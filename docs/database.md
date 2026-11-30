@@ -1,9 +1,19 @@
 # EduLaunch database
 
-30 tables in five schemas, one per service. Each service owns its tables; links between services (for example a
-student's recommendation to a programme) hold the other table's id without a foreign key. The diagrams are in
-`docs/diagrams/erd/` (`edulaunch-erd.drawio`, one page per module) and are generated from
-`docs/diagrams/scripts/gen_erd.py`.
+31 tables in five schemas, one per service. Each service owns its tables; links between services (for example a
+student's recommendation to a programme) hold the other table's id without a foreign key.
+
+The diagram is `docs/diagrams/erd/edulaunch-erd.drawio`, built from the code by
+`python3 docs/diagrams/scripts/gen_db_drawio.py`. Run it again after changing a table:
+
+| Page | What it shows |
+|---|---|
+| 1 Core ERD | The 14 tables the system is about (student, results, interests, programmes, requirements, recommendations), key columns only |
+| 2 Full ERD | All 31 tables, grouped by service, with the foreign keys inside each service |
+| 3 profile … 7 content | One page per service database: its tables in full, plus the other services' tables it points to (grey, dashed) |
+
+The functional decomposition is `docs/diagrams/decomposition/edulaunch-decomposition.drawio`
+(`gen_decomposition_drawio.py`).
 
 ## Naming rules
 
