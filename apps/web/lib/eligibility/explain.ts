@@ -1,16 +1,18 @@
 import { format, type Dictionary } from '../i18n/locale';
 
 /** The sentences a rule is told with: the eligibility check's short ones, or the recommendation cards' fuller ones. */
-type Texts = Pick<Dictionary['eligibility'], 'grade' | 'gradeMissing' | 'credits' | 'cgpa' | 'cgpaMissing' | 'muet' | 'muetMissing' | 'fromList' | 'otherSubject'>;
+type Texts = Pick<Dictionary['eligibility'], 'grade' | 'gradeMissing' | 'credits' | 'cgpa' | 'cgpaMissing' | 'muet' | 'muetMissing' | 'fromList' | 'otherSubject' | 'field'>;
 
 export interface CheckedRule {
-  type: 'min_grade' | 'key_subject' | 'min_credits' | 'min_cgpa' | 'min_muet' | 'subjects_from_list';
+  type: 'min_grade' | 'key_subject' | 'min_credits' | 'min_cgpa' | 'min_muet' | 'subjects_from_list' | 'related_field';
   subjectId: string | null;
   required: string | number | null;
   actual: string | number | null;
   passed: boolean;
   minGrade?: string | null;
   subjectIds?: string[];
+  /** related_field: not decided from the student's results; they confirm it. */
+  unknown?: boolean;
 }
 
 const number = (value: string | number | null, digits: number) => (typeof value === 'number' ? value.toFixed(digits) : String(value ?? ''));
@@ -29,6 +31,9 @@ export function explainRule(rule: CheckedRule, subjectNames: ReadonlyMap<string,
       return format(missing ? t.cgpaMissing : t.cgpa, { required: number(rule.required, 2), actual: number(rule.actual, 2) });
     case 'min_muet':
       return format(missing ? t.muetMissing : t.muet, { required: number(rule.required, 1), actual: number(rule.actual, 1) });
+    case 'related_field':
+      // Passed or not on the NEC field; otherwise the broad field differs, or it is left for the student to confirm.
+      return rule.unknown ? t.field.unknown : missing ? t.field.other : format(rule.passed ? t.field.met : t.field.notMet, { code: rule.actual ?? '' });
     default: {
       const subject = (rule.subjectId && subjectNames.get(rule.subjectId)) || t.otherSubject;
       return format(missing ? t.gradeMissing : t.grade, { subject, required: rule.required ?? '', actual: rule.actual ?? '' });

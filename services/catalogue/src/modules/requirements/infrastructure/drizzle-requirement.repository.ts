@@ -5,9 +5,9 @@ import * as schema from '../../../infrastructure/db/schema.js';
 import { Requirement, type ReviewStatus } from '../domain/requirement.js';
 import { RequirementRepository } from '../domain/requirement.repository.js';
 
-const { requirements, requirementConditions, conditionSubjects, programs, subjects } = schema;
+const { requirements, requirementConditions, conditionSubjects, conditionNecs, necFields, programs, subjects } = schema;
 type RequirementRow = typeof requirements.$inferSelect;
-type RuleRow = typeof requirementConditions.$inferSelect & { subjectIds: string[] };
+type RuleRow = typeof requirementConditions.$inferSelect & { subjectIds: string[]; necCodes: string[] };
 
 /** One programme's requirements for one route and candidate category. */
 const keyOf = (programId: string, entryRoute: string, sourceCategory: string | null): SQL =>
@@ -40,7 +40,7 @@ export class DrizzleRequirementRepository extends RequirementRepository {
     return rows.map((r) => this.toDomain(r, rules.filter((x) => x.requirementId === r.id)));
   }
 
-  /** The lines of these requirements in order, each with the subjects it names (condition_subject). */
+  /** The lines of these requirements in order, each with the subjects (condition_subject) and NEC fields (condition_nec) it names. */
   private async conditionsOf(requirementIds: string[]): Promise<RuleRow[]> {
     const rows = await this.db
       .select()
@@ -48,12 +48,16 @@ export class DrizzleRequirementRepository extends RequirementRepository {
       .where(inArray(requirementConditions.requirementId, requirementIds))
       .orderBy(requirementConditions.orGroup, requirementConditions.position, requirementConditions.id);
     if (rows.length === 0) return [];
-    const links = await this.db
-      .select()
-      .from(conditionSubjects)
-      .where(inArray(conditionSubjects.conditionId, rows.map((r) => r.id)))
-      .orderBy(conditionSubjects.position);
-    return rows.map((r) => ({ ...r, subjectIds: links.filter((l) => l.conditionId === r.id).map((l) => l.subjectId) }));
+    const ids = rows.map((r) => r.id);
+    const [links, necs] = await Promise.all([
+      this.db.select().from(conditionSubjects).where(inArray(conditionSubjects.conditionId, ids)).orderBy(conditionSubjects.position),
+      this.db.select().from(conditionNecs).where(inArray(conditionNecs.conditionId, ids)).orderBy(conditionNecs.position),
+    ]);
+    return rows.map((r) => ({
+      ...r,
+      subjectIds: links.filter((l) => l.conditionId === r.id).map((l) => l.subjectId),
+      necCodes: necs.filter((l) => l.conditionId === r.id).map((l) => l.necCode),
+    }));
   }
 
   async nextVersionNo(programId: string, entryRoute: string, sourceCategory: string | null): Promise<number> {
@@ -101,6 +105,8 @@ export class DrizzleRequirementRepository extends RequirementRepository {
         );
         const links = s.rules.flatMap((r) => (r.subjectId ? [r.subjectId] : r.subjectIds).map((subjectId, position) => ({ conditionId: r.id, subjectId, position })));
         if (links.length) await tx.insert(conditionSubjects).values(links).onConflictDoNothing();
+        const necs = s.rules.flatMap((r) => r.necCodes.map((necCode, position) => ({ conditionId: r.id, necCode, position })));
+        if (necs.length) await tx.insert(conditionNecs).values(necs).onConflictDoNothing();
       }
     });
   }
@@ -133,6 +139,18 @@ export class DrizzleRequirementRepository extends RequirementRepository {
     return !!row;
   }
 
+  async institutionsOf(programIds: string[]): Promise<Map<string, string | null>> {
+    if (programIds.length === 0) return new Map();
+    const rows = await this.db.select({ id: programs.id, institutionId: programs.institutionId }).from(programs).where(inArray(programs.id, programIds));
+    return new Map(rows.map((r) => [r.id, r.institutionId]));
+  }
+
+  async knownNecCodes(codes: string[]): Promise<Set<string>> {
+    if (codes.length === 0) return new Set();
+    const rows = await this.db.select({ code: necFields.code }).from(necFields).where(inArray(necFields.code, codes));
+    return new Set(rows.map((r) => r.code));
+  }
+
   async subjectQualifications(ids: string[]): Promise<Map<string, string>> {
     if (ids.length === 0) return new Map();
     const rows = await this.db.select({ id: subjects.id, qualification: subjects.qualification }).from(subjects).where(inArray(subjects.id, ids));
@@ -162,6 +180,7 @@ export class DrizzleRequirementRepository extends RequirementRepository {
         section: r.section,
         subjectIds: ONE_SUBJECT.has(r.conditionType) ? [] : r.subjectIds,
         minCount: r.minCount,
+        necCodes: r.necCodes,
         position: r.position,
       })),
     });

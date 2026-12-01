@@ -22,6 +22,7 @@ const rule = (over: Partial<RequirementRuleDto>): RequirementRuleDto => ({
   section: null,
   subjectIds: [],
   minCount: null,
+  necCodes: [],
   position: 0,
   ...over,
 });

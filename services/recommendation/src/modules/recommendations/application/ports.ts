@@ -8,6 +8,8 @@ export abstract class CatalogueGateway {
   abstract programmesAt(levels: StudyLevel[]): Promise<ProgramSummary[]>;
   abstract publishedRequirements(programIds: string[]): Promise<PublishedRequirement[]>;
   abstract subjectNames(): Promise<Map<string, string>>;
+  /** NEC field (4 digits) -> the broad field it belongs to, for "diploma in a related field" lines. */
+  abstract necFields(): Promise<Map<string, string | null>>;
   /** The broad fields of study: their RIASEC profile and English name (field relations are keyed by it). */
   abstract fields(): Promise<Array<{ id: string; nameEn: string | null; riasecWeights: Riasec | null }>>;
 }

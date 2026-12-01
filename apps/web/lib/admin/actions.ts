@@ -787,3 +787,27 @@ export async function acceptFoundProgrammes(_prev: AdminFormState, form: FormDat
   refresh();
   return { savedAt: Date.now(), imported };
 }
+
+export interface CopyRequirementState {
+  doneAt?: number;
+  created?: number;
+  skipped?: Array<{ programId: string; reason: 'not_found' | 'same_programme' | 'other_institution' | 'draft_exists' }>;
+  error?: AdminErrorKey;
+}
+
+/** "Use for other programmes": copies this requirement into the chosen programmes as new drafts. */
+export async function copyRequirementToProgrammes(_prev: CopyRequirementState, form: FormData): Promise<CopyRequirementState> {
+  const locale = localeOf(form);
+  const id = text(form, 'id');
+  const programIds = form.getAll('programIds').map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  const part = text(form, 'part') === 'all' ? 'all' : 'general';
+  if (!id || programIds.length === 0) return { error: 'generic' };
+  const token = await adminToken(locale);
+  try {
+    const out = await api.copyRequirement(token, id, { programIds, part });
+    refresh();
+    return { doneAt: Date.now(), created: out.created.length, skipped: out.skipped };
+  } catch (err) {
+    return { error: errorKey(err) };
+  }
+}

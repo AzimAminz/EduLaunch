@@ -30,6 +30,8 @@ export class CheckEligibility implements UseCase<{ caller: Caller; programId: st
   async execute({ caller, programId }: { caller: Caller; programId: string }): Promise<EligibilityAnswer> {
     const studentId = await this.profile.studentIdFor(caller);
     const [snapshot, requirements, subjectNames] = await Promise.all([this.profile.snapshot(studentId), this.catalogue.publishedRequirements([programId]), this.catalogue.subjectNames()]);
+    // NEC fields are only needed for "diploma in a related field" lines.
+    const necField = requirements.some((r) => r.rules.some((x) => x.conditionType === 'related_field')) ? await this.catalogue.necFields() : new Map<string, string | null>();
     if (requirements.length === 0) return { state: 'no_requirement' };
 
     const forRoute = requirementsFor(requirements, snapshot);
@@ -44,7 +46,7 @@ export class CheckEligibility implements UseCase<{ caller: Caller; programId: st
     if (needsNumbers && snapshot.cgpa === null) return { state: 'no_results', entryRoute: forRoute[0]!.entryRoute, missing: 'cgpa' };
 
     // One requirement per candidate category of the route: the student is shown the one they come closest to.
-    const { requirement, result } = bestOf(forRoute, (r) => this.engine.check(r, { snapshot, subjectNames }))!;
+    const { requirement, result } = bestOf(forRoute, (r) => this.engine.check(r, { snapshot, subjectNames, necField }))!;
     return { state: 'checked', entryRoute: requirement.entryRoute, status: result.status, isTargetBased: snapshot.isTargetBased, groups: result.groups, toConfirm: result.toConfirm };
   }
 }

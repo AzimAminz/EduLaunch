@@ -53,6 +53,7 @@ const SaveRecordBody = RecordKey.extend({
   muetBand: z.number().nullable().default(null),
   fieldId: z.uuid().nullable().default(null),
   customFieldName: z.string().trim().min(1).max(80).nullable().default(null),
+  necCode: z.string().regex(/^\d{4}$/).nullable().default(null),
   programmeName: z.string().max(120).nullable().default(null),
   qualificationLevel: z.number().int().nullable().default(null),
   stream: z.enum(MatriculationStreams).nullable().default(null),

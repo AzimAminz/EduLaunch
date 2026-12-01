@@ -135,6 +135,7 @@ async function Academic({ lang, dict, searchParams }: { lang: Locale; dict: Dict
               subjects={subjects}
               grades={hasSubjectGrades(qualification) ? GradeScales[qualification] : []}
               fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang))}
+              necFields={reference.necFields}
               years={Array.from({ length: 6 }, (_, i) => thisYear - i)}
               initial={{
                 examYear: record?.examYear ?? null,
@@ -145,6 +146,7 @@ async function Academic({ lang, dict, searchParams }: { lang: Locale; dict: Dict
                 qualificationLevel: record?.qualificationLevel ?? null,
                 stream: record?.stream ?? null,
                 customFieldName: record?.customFieldName ?? null,
+                necCode: record?.necCode ?? null,
                 semesterGpas: record?.semesterGpas ?? null,
                 // A saved matriculation stream lists its subjects again, with the grades already saved.
                 rows: !hasSubjectGrades(qualification)

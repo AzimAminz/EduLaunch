@@ -155,3 +155,44 @@ describe('readSentence', () => {
   });
 });
 
+
+describe('Syarat Khas patterns found in the imported ePanduan text', () => {
+  const item = (text: string, section: string | null = null): Extract<TextBlock, { kind: 'item' }> => ({ kind: 'item', text, subjects: [], section });
+  const yes = () => true;
+
+  it('reads "any N subjects at a level" as credits at that level', () => {
+    expect(suggestRules(item('Mendapat sekurang-kurangnya Gred B- dalam mana-mana DUA (2) mata pelajaran pada peringkat Matrikulasi / Asasi.'), [], yes)).toEqual({
+      kind: 'rules',
+      rules: [expect.objectContaining({ type: 'min_credits', grade: 'B-', value: '2', section: 'MATRIKULASI / ASASI' })],
+    });
+    const stpm = suggestRules(item('Mendapat sekurang-kurangnya Gred C dalam mana-mana SATU (1) mata pelajaran pada peringkat STPM.'), [], yes);
+    expect(stpm).toEqual({ kind: 'rules', rules: [expect.objectContaining({ type: 'min_credits', grade: 'C', value: '1', section: 'STPM' })] });
+  });
+
+  it('keeps the heading as the level when there is one', () => {
+    const r = suggestRules(item('Mendapat sekurang-kurangnya Gred B- dalam mana-mana DUA (2) mata pelajaran pada peringkat STPM.', 'STPM'), [], yes);
+    expect(r.kind === 'rules' && r.rules[0]!.section).toBeUndefined();
+  });
+
+  it('leaves "not already counted" and "excluding" lines for the student to confirm', () => {
+    expect(suggestRules(item('Mendapat sekurang-kurangnya Gred B dalam mana-mana SATU (1) mata pelajaran yang belum diambil kira pada peringkat Matrikulasi / Asasi.'), [], yes)).toEqual({ kind: 'text', type: 'declaration' });
+    expect(suggestRules(item('Mendapat sekurang-kurangnya Gred B dalam mana-mana SATU (1) mata pelajaran pada peringkat STPM tidak termasuk mata pelajaran berikut: Pengajian Am'), [], yes)).toEqual({ kind: 'text', type: 'declaration' });
+  });
+
+  it('reads tests, descent, age, sports, music certificates and STAM as conditions to confirm', () => {
+    for (const text of [
+      'Melepasi tahap minimum ujian Malaysian Educators Selection Inventory (MEdSI) yang ditetapkan oleh Universiti Awam.',
+      'Berketurunan Melayu, Anak Negeri Sabah, Anak Negeri Sarawak dan Orang Asli sahaja.',
+      '(2) Pemohon hendaklah berusia 18 tahun dan ke atas semasa permohonan.',
+      'Sijil The Associated Board of the Royal Schools of Music (ABRSM) sekurang-kurangnya Gred 5;',
+      'Mendapat sekurang-kurangnya JAYYID JIDDAN pada peringkat STAM.',
+      'Mempunyai daya penglihatan, pendengaran atau percakapan yang baik.',
+    ]) {
+      expect(suggestRules(item(text), [], yes)).toEqual({ kind: 'text', type: 'declaration' });
+    }
+  });
+
+  it('keeps information about the programme as a note', () => {
+    expect(suggestRules(item('Program 2u2i/3u1i'), [], yes)).toEqual({ kind: 'text', type: 'note' });
+  });
+});

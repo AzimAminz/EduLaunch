@@ -157,8 +157,9 @@ function priorStudyOf(record: ReturnType<AcademicRecord['toSnapshot']> | undefin
   if (!record) return null;
   const fieldId = record.fieldId ?? null;
   const fieldName = record.customFieldName ?? null;
+  const necCode = record.necCode ?? null;
   const programmeName = record.programmeName ?? null;
   const stream = record.stream ?? null;
-  if (!fieldId && !fieldName && !programmeName && !stream) return null;
-  return { qualification: record.qualification, fieldId, fieldName, programmeName, stream };
+  if (!fieldId && !fieldName && !necCode && !programmeName && !stream) return null;
+  return { qualification: record.qualification, fieldId, necCode, fieldName, programmeName, stream };
 }

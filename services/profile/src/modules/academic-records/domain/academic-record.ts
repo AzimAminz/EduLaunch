@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError, createEvent } from '@edulaunch/ddd';
-import { Events, MAX_SEMESTERS, MatriculationStreams, MuetBands, hasCgpa, hasSemesters, hasProgramme, hasSubjectGrades, isValidGrade, qualificationLevelsFor, requiresSubjects, type RecordQualification } from '@edulaunch/contracts';
+import { Events, MAX_SEMESTERS, MatriculationStreams, MuetBands, hasCgpa, hasSemesters, hasProgramme, hasSubjectGrades, isValidGrade, qualificationLevelsFor, requiresSubjects, type RecordQualification, NEC_CODE } from '@edulaunch/contracts';
 
 export type RecordKind = 'actual' | 'target' | 'school';
 
@@ -20,6 +20,8 @@ export interface ResultDetails {
   fieldId: string | null;
   /** The field typed by the student when it is not in the catalogue; used instead of `fieldId`. */
   customFieldName?: string | null;
+  /** The detailed field of study as a National Education Code (4 digits, e.g. 0613 Computer Science); optional. */
+  necCode?: string | null;
   programmeName: string | null;
   /** SKM 1–3, DKM 4 / DLKM 5. */
   qualificationLevel?: number | null;
@@ -40,6 +42,7 @@ interface AcademicRecordProps {
   muetBand: number | null;
   fieldId: string | null;
   customFieldName: string | null;
+  necCode: string | null;
   programmeName: string | null;
   qualificationLevel: number | null;
   stream: string | null;
@@ -59,7 +62,7 @@ export class AcademicRecord extends AggregateRoot<string, AcademicRecordProps> {
       throw new DomainError('invalid_record', 'School grades use the school grade scale, and only school records use it');
     }
     if (input.kind === 'target' && input.qualification !== 'spm') throw new DomainError('invalid_record', 'Only SPM has target grades');
-    return new AcademicRecord(id, { ...input, formLevel: null, cgpa: null, muetBand: null, fieldId: null, customFieldName: null, programmeName: null, qualificationLevel: null, stream: null, semesterGpas: null, subjects: [], status: 'draft', confirmedAt: null });
+    return new AcademicRecord(id, { ...input, formLevel: null, cgpa: null, muetBand: null, fieldId: null, customFieldName: null, necCode: null, programmeName: null, qualificationLevel: null, stream: null, semesterGpas: null, subjects: [], status: 'draft', confirmedAt: null });
   }
 
   static restore(id: string, props: AcademicRecordProps): AcademicRecord {
@@ -150,18 +153,21 @@ export class AcademicRecord extends AggregateRoot<string, AcademicRecordProps> {
     if (cgpa !== null && (cgpa < 0 || cgpa > 4 || Math.round(cgpa * 100) !== cgpa * 100)) throw new DomainError('invalid_record', 'CGPA is a number from 0.00 to 4.00');
     if (muetBand !== null && (q === 'school' || q === 'spm')) throw new DomainError('invalid_record', 'MUET is recorded with results after SPM');
     if (muetBand !== null && !(MuetBands as readonly number[]).includes(muetBand)) throw new DomainError('invalid_record', 'Choose a MUET band from 1.0 to 5+');
-    if ((fieldId !== null || customFieldName !== null || programmeName !== null) && !hasProgramme(q)) throw new DomainError('invalid_record', 'Only a diploma or certificate has a field and programme name');
+    const necCode = details.necCode ?? null;
+    if (necCode !== null && !NEC_CODE.test(necCode)) throw new DomainError('invalid_record', 'An NEC field has four digits');
+    if ((fieldId !== null || customFieldName !== null || necCode !== null || programmeName !== null) && !hasProgramme(q)) throw new DomainError('invalid_record', 'Only a diploma or certificate has a field and programme name');
     if (programmeName !== null && programmeName.length > 120) throw new DomainError('invalid_record', 'A programme name can have at most 120 characters');
     const changed =
       cgpa !== this.props.cgpa ||
       muetBand !== this.props.muetBand ||
       fieldId !== this.props.fieldId ||
       customFieldName !== this.props.customFieldName ||
+      necCode !== this.props.necCode ||
       programmeName !== this.props.programmeName ||
       qualificationLevel !== this.props.qualificationLevel ||
       stream !== this.props.stream ||
       JSON.stringify(semesterGpas) !== JSON.stringify(this.props.semesterGpas);
-    Object.assign(this.props, { cgpa, muetBand, fieldId, customFieldName, programmeName, qualificationLevel, stream, semesterGpas });
+    Object.assign(this.props, { cgpa, muetBand, fieldId, customFieldName, necCode, programmeName, qualificationLevel, stream, semesterGpas });
     if (changed) this.reopen();
   }
 

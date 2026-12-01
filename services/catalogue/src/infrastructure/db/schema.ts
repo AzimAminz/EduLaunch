@@ -15,7 +15,7 @@ const timestamps = {
 
 export const reviewStatus = catalogue.enum('review_status', ['draft', 'in_review', 'returned', 'published', 'archived']);
 export const studyLevel = catalogue.enum('study_level', ['form4_stream', 'certificate', 'skills', 'foundation', 'matriculation', 'stpm', 'diploma', 'degree']);
-export const conditionTypeEnum = catalogue.enum('condition_type', ['min_grade', 'min_credits', 'min_cgpa', 'min_muet', 'key_subject', 'subjects_from_list', 'declaration', 'note']);
+export const conditionTypeEnum = catalogue.enum('condition_type', ['min_grade', 'min_credits', 'min_cgpa', 'min_muet', 'key_subject', 'subjects_from_list', 'declaration', 'note', 'related_field']);
 
 export const institutions = catalogue.table('institution', {
   id: id(),
@@ -207,6 +207,24 @@ export const conditionSubjects = catalogue.table(
  * source lists them (`source_category`: the ePanduan candidate category, e.g. "stpm:S"). Recommendations filter on
  * this before any requirement rule is written; the rules themselves stay in `requirement` per route.
  */
+/**
+ * The NEC fields a "diploma in a related field" line accepts (related_field), in the order the source lists them.
+ * A code ending in 0 stands for its whole group (0610: every 061x code).
+ */
+export const conditionNecs = catalogue.table(
+  'condition_nec',
+  {
+    conditionId: uuid('condition_id')
+      .notNull()
+      .references(() => requirementConditions.id, { onDelete: 'cascade' }),
+    necCode: text('nec_code')
+      .notNull()
+      .references(() => necFields.code),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.conditionId, t.necCode] })],
+);
+
 export const programEntryRoutes = catalogue.table(
   'program_entry_route',
   {

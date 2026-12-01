@@ -52,10 +52,12 @@ export type ProgramDetail = z.infer<typeof ProgramDetail>;
  * - min_credits: credits in any subjects ("DUA (2) C dalam mana-mana matapelajaran").
  * - subjects_from_list: grade in N subjects from a list ("Gred C dalam TIGA (3): Physics, Chemistry, Biology").
  * - min_cgpa, min_muet: a number at least ("PNGK 2.00", "MUET Band 2.0").
+ * - related_field: the earlier study (a diploma or certificate) must be in one of the listed NEC fields ("Diploma
+ *   dalam bidang berkaitan"); codes ending in 0 stand for their whole group.
  * - declaration: something the student confirms or the university checks (citizenship, health, interview).
  * - note: context shown with the requirements, never checked ("Memiliki SPM dengan mendapat sekurang-kurangnya:-").
  */
-export const ConditionType = z.enum(['min_grade', 'min_credits', 'min_cgpa', 'min_muet', 'key_subject', 'subjects_from_list', 'declaration', 'note']);
+export const ConditionType = z.enum(['min_grade', 'min_credits', 'min_cgpa', 'min_muet', 'key_subject', 'subjects_from_list', 'related_field', 'declaration', 'note']);
 export type ConditionType = z.infer<typeof ConditionType>;
 
 /** Syarat Am (general, set per university and route) or Syarat Khas (special, set per programme). */
@@ -79,6 +81,8 @@ export const RequirementRuleDto = z.object({
   /** subjects_from_list: the subjects to choose from, and how many must reach `minGrade`. */
   subjectIds: z.array(z.uuid()).default([]),
   minCount: z.number().int().nullable().default(null),
+  /** related_field: the NEC fields (4 digits) the earlier diploma or certificate must be in. */
+  necCodes: z.array(z.string().regex(/^\d{4}$/)).default([]),
   position: z.number().int().default(0),
 });
 export type RequirementRuleDto = z.infer<typeof RequirementRuleDto>;
@@ -118,6 +122,8 @@ export const StudentSnapshot = z.object({
     .object({
       qualification: z.string(),
       fieldId: z.uuid().nullable(),
+      /** The NEC field (4 digits) of the diploma or certificate, when the student chose it. */
+      necCode: z.string().regex(/^\d{4}$/).nullable().optional(),
       fieldName: z.string().nullable(),
       programmeName: z.string().nullable(),
       stream: z.string().nullable(),

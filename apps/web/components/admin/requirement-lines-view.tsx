@@ -9,12 +9,12 @@ const PARTS: RequirementPart[] = ['general', 'special'];
  * Stored requirement lines, read only, in the same layout as the ePanduan reference: Syarat Am and Syarat Khas,
  * lines under their SPM / STPM / MUET headings, DAN / ATAU between them, and what each line checks.
  */
-export function RequirementLinesView({ rules, subjectNames, t }: { rules: AdminRule[]; subjectNames: ReadonlyMap<string, string>; t: Dictionary['admin']['requirement'] }) {
-  return <LinesView lines={linesFromRules(rules)} subjectNames={subjectNames} t={t} />;
+export function RequirementLinesView({ rules, subjectNames, necName, t }: { rules: AdminRule[]; subjectNames: ReadonlyMap<string, string>; necName?: (code: string) => string; t: Dictionary['admin']['requirement'] }) {
+  return <LinesView lines={linesFromRules(rules)} subjectNames={subjectNames} necName={necName} t={t} />;
 }
 
 /** The same view for lines being edited (the editor's last step). */
-export function LinesView({ lines, subjectNames, t }: { lines: EditorLine[]; subjectNames: ReadonlyMap<string, string>; t: Dictionary['admin']['requirement'] }) {
+export function LinesView({ lines, subjectNames, necName, t }: { lines: EditorLine[]; subjectNames: ReadonlyMap<string, string>; necName?: (code: string) => string; t: Dictionary['admin']['requirement'] }) {
   const name = (id: string | null) => (id && subjectNames.get(id)) || '?';
   return (
     <div className="grid items-start gap-3 xl:grid-cols-2">
@@ -43,7 +43,7 @@ export function LinesView({ lines, subjectNames, t }: { lines: EditorLine[]; sub
                     <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${isUnchecked(line.type) ? 'bg-muted/50' : 'bg-navy/60'}`} />
                     <div className="flex min-w-0 flex-col items-start gap-1">
                       <p className="text-[13px] leading-relaxed">{line.text.replace('[Contoh]', '').trim()}</p>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isUnchecked(line.type) ? 'bg-bg text-muted' : 'bg-blue text-navy'}`}>{lineSummary(line, name, t)}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${isUnchecked(line.type) ? 'bg-bg text-muted' : 'bg-blue text-navy'}`}>{lineSummary(line, name, t, necName)}</span>
                     </div>
                   </div>
                 </div>
