@@ -74,3 +74,18 @@ describe('subjects and grades', () => {
     expect(gradesFor(undefined)[0]).toBe('A+');
   });
 });
+
+describe('related-field lines (diploma in a related field)', () => {
+  it('saves the NEC fields with the line and needs at least one', () => {
+    const ok = checkLines([newLine('special', { type: 'related_field', necCodes: ['0613', '0610'], text: 'Diploma dalam bidang Sains Komputer atau berkaitan' })]);
+    expect(ok.problems).toEqual([]);
+    expect(ok.rules[0]).toMatchObject({ conditionType: 'related_field', necCodes: ['0613', '0610'], subjectId: null, minGrade: null });
+    const empty = checkLines([newLine('special', { type: 'related_field', text: 'Diploma dalam bidang berkaitan' })]);
+    expect(empty.problems).toEqual([{ line: 0, problem: 'necRequired' }]);
+  });
+
+  it('reads stored NEC fields back into the editor', () => {
+    const [line] = linesFromRules([{ orGroup: 1, conditionType: 'related_field', subjectId: null, minGrade: null, minValue: null, officialText: 'Diploma berkaitan', necCodes: ['0613'] }]);
+    expect(line).toMatchObject({ type: 'related_field', necCodes: ['0613'] });
+  });
+});

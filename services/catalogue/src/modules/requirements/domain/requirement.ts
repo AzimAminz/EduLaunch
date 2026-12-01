@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError, createEvent } from '@edulaunch/ddd';
-import { Events, isEntryRoute, type RequirementPart, type RequirementRuleDto, type ConditionType } from '@edulaunch/contracts';
+import { Events, NEC_CODE, isEntryRoute, type RequirementPart, type RequirementRuleDto, type ConditionType } from '@edulaunch/contracts';
 
 export type ReviewStatus = 'draft' | 'in_review' | 'returned' | 'published' | 'archived';
 
@@ -15,13 +15,15 @@ export interface RequirementRule {
   section: string | null;
   subjectIds: string[];
   minCount: number | null;
+  /** related_field: the NEC fields the earlier diploma or certificate must be in. */
+  necCodes: string[];
   position: number;
 }
 
 /** A line's layout fields when it has none of its own (Syarat Khas, no section, first place). */
-export const LINE_DEFAULTS = { part: 'special', section: null, subjectIds: [], minCount: null, position: 0 } as const satisfies Pick<
+export const LINE_DEFAULTS = { part: 'special', section: null, subjectIds: [], minCount: null, necCodes: [], position: 0 } as const satisfies Pick<
   RequirementRule,
-  'part' | 'section' | 'subjectIds' | 'minCount' | 'position'
+  'part' | 'section' | 'subjectIds' | 'minCount' | 'necCodes' | 'position'
 >;
 
 interface RequirementProps {
@@ -42,6 +44,7 @@ interface RequirementProps {
 // Syarat Am and Syarat Khas together, one rule per line.
 const MAX_RULES = 80;
 const MAX_LIST = 40;
+const MAX_NEC = 30;
 /** Lines that are read, not checked: each stands alone in its group, so it can never make an "ATAU" pass. */
 const UNCHECKED: readonly ConditionType[] = ['declaration', 'note'];
 
@@ -118,6 +121,10 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     return this.props.preparedBy;
   }
 
+  get sourceUrl(): string | null {
+    return this.props.sourceUrl;
+  }
+
   /**
    * An admin changes the rules and source of a draft (or a returned one). As with programmes, any admin may carry on
    * another's draft and then becomes its preparer, so another admin still approves it.
@@ -160,6 +167,12 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
           throw new DomainError('invalid_rule', 'How many subjects is between 1 and the number of subjects listed');
         }
       }
+      if (rule.conditionType === 'related_field') {
+        const codes = rule.necCodes ?? [];
+        if (codes.length === 0 || codes.length > MAX_NEC || codes.some((c) => !NEC_CODE.test(c))) {
+          throw new DomainError('invalid_rule', `A related-field line needs 1 to ${MAX_NEC} NEC fields (four digits each)`);
+        }
+      }
       if (UNCHECKED.includes(rule.conditionType) && rules.some((other) => other !== rule && other.orGroup === rule.orGroup)) {
         throw new DomainError('invalid_rule', 'A note or a declaration stands alone, not as an alternative');
       }
@@ -172,7 +185,14 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
         }
       }
     }
-    this.props.rules = rules.map((r) => ({ ...r, officialText: r.officialText!.trim(), section: r.section?.trim() || null, subjectIds: [...new Set(r.subjectIds)] }));
+    this.props.rules = rules.map((r) => ({
+      ...r,
+      officialText: r.officialText!.trim(),
+      section: r.section?.trim() || null,
+      subjectIds: [...new Set(r.subjectIds)],
+      // NEC fields belong to related-field lines only.
+      necCodes: r.conditionType === 'related_field' ? [...new Set(r.necCodes ?? [])] : [],
+    }));
   }
 
   /** Sends a draft for review; whoever sends it becomes its preparer (and so cannot approve it, unless a super admin). */

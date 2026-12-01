@@ -41,16 +41,17 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
     // What the student studied after SPM: the text model compares its name with every programme's (null without it).
     const prior = snapshot.priorStudy ?? null;
     const priorName = prior?.programmeName ?? prior?.fieldName ?? null;
-    const [requirements, subjectNames, fields, similarities] = await Promise.all([
+    const [requirements, subjectNames, fields, necField, similarities] = await Promise.all([
       this.catalogue.publishedRequirements(programmes.map((p) => p.id)),
       this.catalogue.subjectNames(),
       this.catalogue.fields(),
+      this.catalogue.necFields(),
       priorName ? this.embedder.similarity(priorName, programmes.map((p) => p.name)) : null,
     ]);
     const fieldWeights = new Map(fields.map((f) => [f.id, f.riasecWeights]));
     const relations = new FieldRelations(fields);
     const textSimilarity = similarities ? relativeSimilarity(similarities) : null;
-    const ctx = { snapshot, subjectNames };
+    const ctx = { snapshot, subjectNames, necField };
 
     const candidates = programmes.flatMap((programme, index) => {
       // The requirement for the student's entry route (after SPM, after STPM, after diploma…).

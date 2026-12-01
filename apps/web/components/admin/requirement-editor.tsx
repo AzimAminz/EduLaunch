@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { EntryRoute, RequirementPart } from '@edulaunch/contracts';
 import { discardRequirement, saveRequirement, type AdminFormState } from '@/lib/admin/actions';
 import { linesFromGroup, readSentence, type CategoryGroup } from '@/lib/admin/epanduan-text';
@@ -26,6 +26,15 @@ export interface EditorSubject {
   keywords: string[];
 }
 
+/** An NEC field (4 digits) a "diploma in a related field" line can name. */
+export interface EditorNecField {
+  code: string;
+  name: string;
+}
+
+/** NEC fields for related-field lines: options to pick from, and the name of a code. */
+const NecFields = createContext<{ options: DropdownOption[]; name: (code: string) => string }>({ options: [], name: (code) => code });
+
 /** What ePanduan lists for this programme and route, grouped by categories with the same text. */
 export interface EditorSource {
   groups: CategoryGroup[];
@@ -40,6 +49,8 @@ interface RequirementEditorProps {
   entryRoute: EntryRoute;
   initial: { sourceUrl: string; sourceCategory: string | null; lines: EditorLine[] };
   subjects: EditorSubject[];
+  /** The 157 NEC fields, for "diploma in a related field" lines. */
+  necFields?: EditorNecField[];
   epanduan?: EditorSource | null;
   /** ePanduan category (`jenprog:category`) to fill an empty draft from when it opens. */
   autoFill?: string | null;
@@ -56,11 +67,19 @@ const PARTS: RequirementPart[] = ['general', 'special'];
  * headings, joined by DAN or ATAU. Each line keeps the official sentence and, when it can be checked, the rule a
  * student's results are matched with. Lines can be filled from ePanduan, then edited, moved, added and removed.
  */
-export function RequirementEditor({ locale, id, programmeId, entryRoute, initial, subjects, epanduan, autoFill, copied = null, dict }: RequirementEditorProps) {
+export function RequirementEditor({ locale, id, programmeId, entryRoute, initial, subjects, necFields = [], epanduan, autoFill, copied = null, dict }: RequirementEditorProps) {
   const t = dict.admin.requirement;
   const m = dict.admin.institutions.import;
   const errors = dict.admin.errors;
   const subjectById = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+  const nec = useMemo(() => {
+    const names = new Map(necFields.map((f) => [f.code, f.name]));
+    return {
+      names,
+      options: necFields.map((f) => ({ value: f.code, label: `${f.code} ${f.name}`, keywords: [f.name] })),
+      name: (code: string) => (names.has(code) ? `${code} ${names.get(code)}` : code),
+    };
+  }, [necFields]);
   const validGrade = (subjectId: string, grade: string) => gradesFor(subjectById.get(subjectId)?.qualification).includes(grade);
   /** Both parts of one ePanduan group as lines, with its page as the source. */
   const fromGroup = (index: number) => {
@@ -287,6 +306,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
 
           {PARTS.map((part, i) => (
             <div key={part} hidden={step !== i + 1}>
+              <NecFields.Provider value={nec}>
               <PartEditor
                 part={part}
                 lines={lines.filter((l) => l.part === part)}
@@ -304,6 +324,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                 onRemoveSection={(section) => removeSection(part, section)}
                 readLine={(text, section) => readSentence(text, section || null, subjects, validGrade)}
               />
+              </NecFields.Provider>
             </div>
           ))}
 
@@ -313,7 +334,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                 <h2 className="text-lg font-semibold">{t.finish.title}</h2>
                 <p className="text-sm text-muted">{t.finish.intro}</p>
               </div>
-              <LinesView lines={lines} subjectNames={subjectNames} t={t} />
+              <LinesView lines={lines} subjectNames={subjectNames} necName={nec.name} t={t} />
               <div className="flex flex-col gap-2 rounded-[8px] bg-bg/60 p-4">
                 <h3 className="text-[12px] font-bold uppercase tracking-wide text-muted">{t.preview.title}</h3>
                 {preview.length === 0 ? (
@@ -642,6 +663,7 @@ interface LineProps {
  * matapelajaran", "BAND [1.0] dalam MUET", with the official sentence kept underneath.
  */
 function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOptions, subjectById, problems, onChange, onRemove, onMove, readLine }: LineProps) {
+  const nec = useContext(NecFields);
   const bad = problems.length > 0;
   const [textBefore, setTextBefore] = useState(line.text);
   const [offerRead, setOfferRead] = useState(false);
@@ -706,7 +728,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
           </button>
           <span className="flex flex-wrap items-center gap-2 px-1">
             <button type="button" onClick={onOpen} className={`rounded-full px-2 py-0.5 text-left text-[11px] font-semibold ${unchecked ? 'bg-bg text-muted' : 'bg-blue text-navy'} hover:ring-1 hover:ring-navy/30`}>
-              {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t)}
+              {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name)}
             </button>
           </span>
           {bad && <span className="px-1 text-[12px] text-red">{problems.map((x) => t.problems[x]).join(' ')}</span>}
@@ -827,6 +849,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
                     {numberInput(t.types.min_cgpa, line.value, (value) => onChange({ value }), 'cgpaRange')}
                   </>
                 )}
+                {line.type === 'related_field' && <>{word(p.fieldBefore)}</>}
                 {line.type === 'min_muet' && (
                   <>
                     {word(p.muetBefore)}
@@ -869,11 +892,46 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
                   />
                 </div>
               )}
+              {line.type === 'related_field' && (
+                <div className="flex flex-col gap-2 pl-1">
+                  {line.necCodes.length > 0 && (
+                    <ul className="flex flex-col gap-1">
+                      {line.necCodes.map((code) => (
+                        <li key={code} className="flex items-center gap-2 text-[13px]">
+                          <span aria-hidden className="text-muted">–</span>
+                          <span className="flex-1">{nec.name(code)}</span>
+                          <button
+                            type="button"
+                            onClick={() => onChange({ necCodes: line.necCodes.filter((x) => x !== code) })}
+                            aria-label={`${t.line.remove}: ${nec.name(code)}`}
+                            className="rounded-md p-1 text-muted hover:bg-red/10 hover:text-[#b33a35]"
+                          >
+                            <AdminIcon name="x" size={14} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Dropdown
+                    label={t.line.necFields}
+                    size="sm"
+                    value=""
+                    onChange={(code) => code && !line.necCodes.includes(code) && onChange({ necCodes: [...line.necCodes, code] })}
+                    options={nec.options.filter((o) => !line.necCodes.includes(o.value))}
+                    placeholder={t.line.addNec}
+                    noMatchesLabel={noMatches}
+                    invalid={problems.includes('necRequired')}
+                    resetAfterChoice
+                    hideLabel
+                  />
+                  <p className="text-[12px] text-muted">{t.line.necHint}</p>
+                </div>
+              )}
               {/* What the line asks of a student, in plain words, as students will read it. */}
               <p className="flex items-start gap-2 rounded-[8px] bg-mint px-3 py-2.5 text-[13px] text-[#1f6b47]">
                 <AdminIcon name="checkCircle" size={16} className="mt-0.5 shrink-0" />
                 <span>
-                  <span className="font-semibold">{p.preview}</span> {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t)}
+                  <span className="font-semibold">{p.preview}</span> {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name)}
                 </span>
               </p>
             </div>

@@ -160,7 +160,8 @@
     },
     "fromList": "Mana-mana {count} subjek",
     "fromListDetail": "Sekurang-kurangnya gred {grade} dalam {count} daripada: {subjects}",
-    "toConfirm": "Perlu disahkan"
+    "toConfirm": "Perlu disahkan",
+    "relatedField": "Bidang pengajian terdahulu"
   },
   "soon": {
     "title": "Sedang dibina",
@@ -1111,7 +1112,8 @@
         "quoteRequired": "Tampal ayat sumber (sekurang-kurangnya 5 aksara).",
         "subjectsRequired": "Pilih sekurang-kurangnya satu subjek untuk senarai.",
         "countRange": "Bilangan subjek mesti antara 1 dan jumlah subjek dalam senarai.",
-        "textRequired": "Isi ayat rasmi."
+        "textRequired": "Isi ayat rasmi.",
+        "necRequired": "Pilih sekurang-kurangnya satu bidang NEC."
       },
       "problemsSummary": "Betulkan {count} perkara yang ditanda merah.",
       "preview": {
@@ -1220,7 +1222,10 @@
         "sentencePlaceholder": "Taip atau tampal ayat syarat seperti di ePanduan, contohnya: Gred C bagi matapelajaran Bahasa Melayu.",
         "readAgain": "Baca semula ayat ini",
         "sentenceHint": "Taip atau tampal ayat seperti di ePanduan. Bila anda keluar dari kotak ini, sistem mengisi jenis dan butiran di bawah.",
-        "changedSentence": "Ayat ini telah diubah. Mahu sistem membacanya semula dan mengemas kini butiran di bawah?"
+        "changedSentence": "Ayat ini telah diubah. Mahu sistem membacanya semula dan mengemas kini butiran di bawah?",
+        "necFields": "Bidang yang diterima (kod NEC)",
+        "addNec": "Tambah bidang NEC",
+        "necHint": "Kod yang berakhir dengan 0 (contoh 0610 ICT) meliputi seluruh kumpulannya. Pelajar yang hanya memilih bidang luas akan diminta mengesahkan syarat ini sendiri."
       },
       "kinds": {
         "min_grade": "Satu subjek dengan gred minimum",
@@ -1229,14 +1234,16 @@
         "min_cgpa": "PNGK minimum",
         "min_muet": "Band MUET minimum",
         "declaration": "Syarat yang pelajar sahkan sendiri",
-        "note": "Maklumat sahaja (tidak disemak)"
+        "note": "Maklumat sahaja (tidak disemak)",
+        "related_field": "Bidang pengajian terdahulu (diploma/sijil)"
       },
       "summaryOf": {
         "grade": "Gred {grade} atau lebih dalam {subject}",
         "list": "Gred {grade} atau lebih dalam {count} daripada: {subjects}",
         "credits": "{n} kepujian (Gred {grade} atau lebih) dalam mana-mana subjek",
         "cgpa": "PNGK {value} atau lebih",
-        "muet": "MUET Band {value} atau lebih"
+        "muet": "MUET Band {value} atau lebih",
+        "field": "Diploma atau sijil dalam bidang: {fields}"
       },
       "stepBack": "Kembali",
       "stepNext": {
@@ -1291,7 +1298,8 @@
         "official": "Ayat rasmi (seperti di ePanduan)",
         "preview": "Pelajar perlu:",
         "declarationHint": "Sistem tidak menyemak syarat ini. Pelajar akan diminta mengesahkannya sendiri.",
-        "noteHint": "Ditunjukkan sebagai maklumat sahaja. Tiada apa yang disemak."
+        "noteHint": "Ditunjukkan sebagai maklumat sahaja. Tiada apa yang disemak.",
+        "fieldBefore": "Diploma atau sijil dalam salah satu bidang berikut:"
       },
       "kindExamples": {
         "min_grade": "Contoh: Gred C Bahasa Melayu",
@@ -1300,7 +1308,31 @@
         "min_cgpa": "Contoh: PNGK 2.50",
         "min_muet": "Contoh: Band 2.0",
         "declaration": "Contoh: lulus temu duga, tidak buta warna",
-        "note": "Contoh: ayat pengenalan, catatan tentang yuran"
+        "note": "Contoh: ayat pengenalan, catatan tentang yuran",
+        "related_field": "Contoh: Diploma dalam bidang Sains Komputer atau bidang berkaitan"
+      },
+      "copy": {
+        "title": "Guna untuk program lain",
+        "intro": "Salin syarat ini ke program lain di institusi yang sama. Setiap program mendapat draf baharu yang perlu disemak dan diluluskan oleh admin lain seperti biasa.",
+        "what": "Apa yang disalin",
+        "part": {
+          "general": "Syarat Am sahaja",
+          "generalHint": "Syarat Khas setiap program kekal; hanya Syarat Am diganti.",
+          "noGeneral": "Syarat ini tiada baris Syarat Am.",
+          "all": "Semua baris (Syarat Am dan Syarat Khas)",
+          "allHint": "Gunakan jika program lain mempunyai syarat yang sama sepenuhnya."
+        },
+        "programmes": "Program ({count} dipilih)",
+        "empty": "Tiada program lain di institusi ini.",
+        "submit": "Cipta draf",
+        "copying": "Mencipta draf…",
+        "done": "{count} draf dicipta. Buka setiap program untuk menyemak dan menghantarnya untuk kelulusan.",
+        "skipped": {
+          "not_found": "program tidak dijumpai",
+          "same_programme": "ini program yang sama",
+          "other_institution": "program di institusi lain",
+          "draft_exists": "sudah ada draf terbuka untuk laluan ini"
+        }
       }
     },
     "errors": {
@@ -1743,7 +1775,11 @@
         "foundation": "Asasi biasanya 2 semester; sesetengah universiti 3 semester atau lebih. Tambah semester mengikut program anda."
       },
       "cgpaNote": "PNGK di atas ialah PNGK kumulatif terkini dalam transkrip anda."
-    }
+    },
+    "nec": "Bidang khusus (kod NEC)",
+    "necNone": "Tidak pasti / tiada dalam senarai",
+    "necPlaceholder": "Cari bidang, contoh 0613 Sains Komputer",
+    "necHint": "Pilihan. Ia membantu menyemak syarat \"diploma dalam bidang berkaitan\" dengan tepat. Kod NEC biasanya dinyatakan di laman program atau dalam senarai ePanduan."
   },
   "eligibility": {
     "title": "Boleh ke saya masuk?",
@@ -1778,7 +1814,13 @@
     "checking": "Menyemak kelayakan anda…",
     "fromList": "Gred {grade} dalam {required} subjek daripada: {subjects} (anda ada {actual})",
     "toConfirm": "Perlu disahkan sendiri",
-    "toConfirmNote": "Sistem tidak dapat menyemak perkara ini daripada keputusan anda. Pastikan anda memenuhinya sebelum memohon."
+    "toConfirmNote": "Sistem tidak dapat menyemak perkara ini daripada keputusan anda. Pastikan anda memenuhinya sebelum memohon.",
+    "field": {
+      "met": "Bidang diploma anda (NEC {code}) diterima",
+      "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
+      "other": "Bidang diploma anda bukan dalam bidang yang diterima",
+      "unknown": "Bidang diploma anda perlu disahkan sendiri"
+    }
   },
   "meritLab": {
     "eyebrow": "MERIT LAB",
@@ -2267,7 +2309,13 @@
         "muet": "MUET anda Band {actual}, melepasi syarat minimum Band {required}",
         "muetMissing": "Program ini memerlukan MUET sekurang-kurangnya Band {required}",
         "fromList": "Anda ada {actual} subjek dengan gred {grade} atau lebih baik daripada senarai yang diterima ({subjects})",
-        "otherSubject": "subjek ini"
+        "otherSubject": "subjek ini",
+        "field": {
+          "met": "Bidang diploma anda (NEC {code}) diterima",
+          "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
+          "other": "Bidang diploma anda bukan dalam bidang yang diterima",
+          "unknown": "Bidang diploma anda perlu disahkan sendiri"
+        }
       },
       "unmet": {
         "grade": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}, tetapi anda mendapat {actual}",
@@ -2278,7 +2326,13 @@
         "muet": "Program ini memerlukan MUET sekurang-kurangnya Band {required}, manakala anda Band {actual}",
         "muetMissing": "Program ini memerlukan MUET sekurang-kurangnya Band {required}. Isi keputusan MUET anda supaya kami dapat menyemaknya",
         "fromList": "Program ini memerlukan gred {grade} dalam {required} subjek daripada {subjects}, dan anda ada {actual}",
-        "otherSubject": "subjek ini"
+        "otherSubject": "subjek ini",
+        "field": {
+          "met": "Bidang diploma anda (NEC {code}) diterima",
+          "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
+          "other": "Bidang diploma anda bukan dalam bidang yang diterima",
+          "unknown": "Bidang diploma anda perlu disahkan sendiri"
+        }
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2289,7 +2343,13 @@
         "muet": "MUET Band {actual}",
         "muetMissing": "MUET",
         "fromList": "{actual} subjek gred {grade}+",
-        "otherSubject": "Subjek"
+        "otherSubject": "Subjek",
+        "field": {
+          "met": "Bidang diploma diterima",
+          "notMet": "Bidang diploma lain",
+          "other": "Bidang diploma lain",
+          "unknown": "Bidang diploma perlu disahkan"
+        }
       },
       "chipUnmet": {
         "grade": "{subject}: perlu {required}, anda {actual}",
@@ -2300,7 +2360,13 @@
         "muet": "MUET: perlu Band {required}, anda {actual}",
         "muetMissing": "MUET: perlu Band {required}",
         "fromList": "{required} subjek gred {grade}: anda {actual}",
-        "otherSubject": "Subjek"
+        "otherSubject": "Subjek",
+        "field": {
+          "met": "Bidang diploma diterima",
+          "notMet": "Bidang diploma lain",
+          "other": "Bidang diploma lain",
+          "unknown": "Bidang diploma perlu disahkan"
+        }
       }
     },
     "tiles": {

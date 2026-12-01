@@ -14,4 +14,8 @@ export abstract class RequirementRepository {
   abstract programExists(programId: string): Promise<boolean>;
   /** Each known subject ID with its qualification (spm, stpm…), which decides its grade scale. */
   abstract subjectQualifications(ids: string[]): Promise<Map<string, string>>;
+  /** The NEC codes among these that exist in the catalogue. */
+  abstract knownNecCodes(codes: string[]): Promise<Set<string>>;
+  /** Each programme's institution (null for a Form 4 stream); programmes that do not exist are left out. */
+  abstract institutionsOf(programIds: string[]): Promise<Map<string, string | null>>;
 }

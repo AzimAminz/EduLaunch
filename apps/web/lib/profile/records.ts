@@ -155,6 +155,8 @@ export interface HigherSubmission {
   muetBand: number | null;
   fieldId: string | null;
   customFieldName: string | null;
+  /** The detailed field of study (NEC, 4 digits), when chosen. */
+  necCode: string | null;
   programmeName: string | null;
   qualificationLevel: number | null;
   stream: MatriculationStream | null;
@@ -222,7 +224,9 @@ export function parseHigherSubmission(form: FormData, qualification: HigherQuali
     semesterGpas = values.length ? (values as Array<number | null>) : null;
   }
   const programme = hasProgramme(qualification) ? cleanSubjectName(String(form.get('programmeName') ?? '')).slice(0, 120) : '';
-  return { examYear: year, cgpa, muetBand, fieldId, customFieldName, programmeName: programme || null, qualificationLevel: levels ? level : null, stream, semesterGpas, subjects };
+  const necText = String(form.get('necCode') ?? '');
+  const necCode = hasProgramme(qualification) && /^\d{4}$/.test(necText) ? necText : null;
+  return { examYear: year, cgpa, muetBand, fieldId, customFieldName, necCode, programmeName: programme || null, qualificationLevel: levels ? level : null, stream, semesterGpas, subjects };
 }
 
 /** The subjects of each matriculation stream (KPM), by their official catalogue names. */

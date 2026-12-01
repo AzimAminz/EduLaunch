@@ -3,6 +3,7 @@ import { CurrentCaller, Public, Roles, ZodPipe, type Caller } from '@edulaunch/n
 import { EntryRoutes, RequirementPart, ConditionType } from '@edulaunch/contracts';
 import { z } from 'zod';
 import {
+  CopyRequirementToProgrammes,
   CreateRequirementDraft,
   DiscardRequirementDraft,
   EditRequirementDraft,
@@ -23,6 +24,7 @@ const Rules = z
       section: z.string().max(60).nullable().default(null),
       subjectIds: z.array(z.uuid()).max(40).default([]),
       minCount: z.number().int().nullable().default(null),
+      necCodes: z.array(z.string().regex(/^\d{4}$/)).max(30).default([]),
       position: z.number().int().min(0).default(0),
     }),
   )
@@ -45,6 +47,8 @@ const ReviewBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('return'), reason: z.string().min(5).max(1000) }),
 ]);
 
+const CopyBody = z.object({ programIds: z.array(z.uuid()).min(1).max(100), part: z.enum(['general', 'all']).default('general') });
+
 const PublishedQuery = z.object({ programIds: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.uuid()).max(200)) });
 
 @Controller('requirements')
@@ -55,6 +59,7 @@ export class RequirementsController {
     private readonly published: GetPublishedRequirements,
     private readonly edit: EditRequirementDraft,
     private readonly discard: DiscardRequirementDraft,
+    private readonly copy: CopyRequirementToProgrammes,
   ) {}
 
   /** Used by the recommendation service and by programme pages. */
@@ -74,6 +79,13 @@ export class RequirementsController {
   @Post(':id/review')
   reviewDraft(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(ReviewBody)) body: z.infer<typeof ReviewBody>, @CurrentCaller() caller: Caller) {
     return this.review.execute({ id, adminId: caller.userId, superAdmin: caller.superAdmin, ...body });
+  }
+
+  /** "Use for other programmes": new drafts in other programmes of the same institution (each reviewed as usual). */
+  @Roles('admin')
+  @Post(':id/copy')
+  copyToProgrammes(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(CopyBody)) body: z.infer<typeof CopyBody>, @CurrentCaller() caller: Caller) {
+    return this.copy.execute({ id, adminId: caller.userId, ...body });
   }
 
   @Roles('admin')

@@ -16,8 +16,15 @@ export interface DraftInput {
   adminId: string;
 }
 
-/** Grade rules must name a known subject and a grade from that subject's scale (SPM A+–G, STPM A–F…). */
+/**
+ * Grade rules must name a known subject and a grade from that subject's scale (SPM A+–G, STPM A–F…); related-field
+ * lines must name NEC fields the catalogue knows.
+ */
 async function checkGrades(requirements: RequirementRepository, rules: Omit<RequirementRule, 'id'>[]) {
+  const codes = [...new Set(rules.flatMap((r) => (r.conditionType === 'related_field' ? (r.necCodes ?? []) : [])))];
+  const knownCodes = await requirements.knownNecCodes(codes);
+  const unknownCode = codes.find((c) => !knownCodes.has(c));
+  if (unknownCode) throw new DomainError('invalid_rule', `${unknownCode} is not an NEC field`);
   const ids = [...new Set(rules.flatMap((r) => [r.subjectId, ...(r.subjectIds ?? [])]).filter((id): id is string => !!id))];
   const known = await requirements.subjectQualifications(ids);
   for (const rule of rules) {
@@ -98,6 +105,80 @@ export class DiscardRequirementDraft implements UseCase<{ id: string; adminId: s
     if (!req) throw new NotFoundError('Requirement', id);
     req.assertDiscardable(adminId);
     await this.requirements.delete(id);
+  }
+}
+
+export interface CopyInput {
+  /** The requirement to copy from. */
+  id: string;
+  programIds: string[];
+  adminId: string;
+  /** general: only the Syarat Am lines, into each programme's own requirement (its Syarat Khas stays); all: every line. */
+  part: 'general' | 'all';
+}
+
+export type CopySkip = 'not_found' | 'same_programme' | 'other_institution' | 'draft_exists';
+export interface CopyResult {
+  created: Array<{ programId: string; id: string; versionNo: number }>;
+  skipped: Array<{ programId: string; reason: CopySkip }>;
+}
+
+/**
+ * "Use for other programmes": one requirement's lines (usually the Syarat Am, which a university sets per route) copied
+ * into other programmes of the same institution, each as a new draft for the same route and candidate category. The
+ * drafts go through review like any other, so another admin still checks every programme. A programme that already
+ * has an open draft for that route is skipped, never overwritten.
+ */
+@Injectable()
+export class CopyRequirementToProgrammes implements UseCase<CopyInput, CopyResult> {
+  constructor(private readonly requirements: RequirementRepository) {}
+
+  async execute(input: CopyInput): Promise<CopyResult> {
+    const source = await this.requirements.findById(input.id);
+    if (!source) throw new NotFoundError('Requirement', input.id);
+    const copied = source.rules.filter((r) => input.part === 'all' || r.part === 'general');
+    if (copied.length === 0) throw new DomainError('invalid_rule', 'This requirement has no Syarat Am lines to copy');
+
+    const targets = [...new Set(input.programIds)];
+    const institutions = await this.requirements.institutionsOf([source.programId, ...targets]);
+    const home = institutions.get(source.programId) ?? null;
+    const out: CopyResult = { created: [], skipped: [] };
+    for (const programId of targets) {
+      if (programId === source.programId) {
+        out.skipped.push({ programId, reason: 'same_programme' });
+        continue;
+      }
+      if (!institutions.has(programId)) {
+        out.skipped.push({ programId, reason: 'not_found' });
+        continue;
+      }
+      if (!home || institutions.get(programId) !== home) {
+        out.skipped.push({ programId, reason: 'other_institution' });
+        continue;
+      }
+      const category = source.sourceCategory;
+      if (await this.requirements.findOpen(programId, source.entryRoute, category)) {
+        out.skipped.push({ programId, reason: 'draft_exists' });
+        continue;
+      }
+      // The programme's own published lines stay, except the part being replaced; copied groups come after them.
+      const own = input.part === 'all' ? [] : ((await this.requirements.findLatestPublished(programId, source.entryRoute, category))?.rules.filter((r) => r.part !== 'general') ?? []);
+      const offset = Math.max(0, ...own.map((r) => r.orGroup));
+      const rules = [...own.map((r) => ({ ...r, id: randomUUID() })), ...copied.map((r) => ({ ...r, id: randomUUID(), orGroup: r.orGroup + offset }))];
+      const versionNo = await this.requirements.nextVersionNo(programId, source.entryRoute, category);
+      const draft = Requirement.draft(randomUUID(), {
+        programId,
+        entryRoute: source.entryRoute,
+        versionNo,
+        sourceUrl: source.sourceUrl,
+        sourceCategory: category,
+        preparedBy: input.adminId,
+        rules,
+      });
+      await this.requirements.save(draft);
+      out.created.push({ programId, id: draft.id, versionNo });
+    }
+    return out;
   }
 }
 

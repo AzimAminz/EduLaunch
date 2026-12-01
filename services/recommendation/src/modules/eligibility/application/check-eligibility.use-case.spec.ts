@@ -25,6 +25,7 @@ const spmRequirement: PublishedRequirement = {
       section: null,
       subjectIds: [],
       minCount: null,
+      necCodes: [],
       position: 0,
     },
   ],

@@ -160,7 +160,8 @@
     },
     "fromList": "Any {count} subjects",
     "fromListDetail": "At least grade {grade} in {count} of: {subjects}",
-    "toConfirm": "To confirm"
+    "toConfirm": "To confirm",
+    "relatedField": "Earlier field of study"
   },
   "soon": {
     "title": "Coming soon",
@@ -1111,7 +1112,8 @@
         "quoteRequired": "Paste the source sentence (at least 5 characters).",
         "subjectsRequired": "Choose at least one subject for the list.",
         "countRange": "The number of subjects must be between 1 and the number listed.",
-        "textRequired": "Enter the official sentence."
+        "textRequired": "Enter the official sentence.",
+        "necRequired": "Choose at least one NEC field."
       },
       "problemsSummary": "Fix {count} thing(s) marked in red.",
       "preview": {
@@ -1220,7 +1222,10 @@
         "sentencePlaceholder": "Type or paste the sentence as on ePanduan, for example: Gred C bagi matapelajaran Bahasa Melayu.",
         "readAgain": "Read this sentence again",
         "sentenceHint": "Type or paste the sentence as on ePanduan. When you leave this box, the system fills the kind and details below.",
-        "changedSentence": "This sentence has changed. Read it again and update the details below?"
+        "changedSentence": "This sentence has changed. Read it again and update the details below?",
+        "necFields": "Fields accepted (NEC codes)",
+        "addNec": "Add an NEC field",
+        "necHint": "A code ending in 0 (for example 0610 ICT) covers its whole group. Students who only chose a broad field are asked to confirm this condition themselves."
       },
       "kinds": {
         "min_grade": "One subject with a minimum grade",
@@ -1229,14 +1234,16 @@
         "min_cgpa": "Minimum CGPA",
         "min_muet": "Minimum MUET band",
         "declaration": "Something the student confirms",
-        "note": "Information only (not checked)"
+        "note": "Information only (not checked)",
+        "related_field": "Earlier field of study (diploma/certificate)"
       },
       "summaryOf": {
         "grade": "Grade {grade} or better in {subject}",
         "list": "Grade {grade} or better in {count} of: {subjects}",
         "credits": "{n} credits (Grade {grade} or better) in any subjects",
         "cgpa": "CGPA {value} or higher",
-        "muet": "MUET Band {value} or higher"
+        "muet": "MUET Band {value} or higher",
+        "field": "Diploma or certificate in: {fields}"
       },
       "stepBack": "Back",
       "stepNext": {
@@ -1291,7 +1298,8 @@
         "official": "Official sentence (as on ePanduan)",
         "preview": "Students need:",
         "declarationHint": "The system does not check this. Students are asked to confirm it themselves.",
-        "noteHint": "Shown as information only. Nothing is checked."
+        "noteHint": "Shown as information only. Nothing is checked.",
+        "fieldBefore": "Diploma or certificate in one of these fields:"
       },
       "kindExamples": {
         "min_grade": "Example: Grade C in Bahasa Melayu",
@@ -1300,7 +1308,31 @@
         "min_cgpa": "Example: CGPA 2.50",
         "min_muet": "Example: Band 2.0",
         "declaration": "Example: passes an interview, not colour blind",
-        "note": "Example: an opening sentence, a note about fees"
+        "note": "Example: an opening sentence, a note about fees",
+        "related_field": "Example: Diploma in Computer Science or a related field"
+      },
+      "copy": {
+        "title": "Use for other programmes",
+        "intro": "Copy this requirement into other programmes of the same institution. Each programme gets a new draft that another admin reviews and approves as usual.",
+        "what": "What to copy",
+        "part": {
+          "general": "Syarat Am only",
+          "generalHint": "Each programme keeps its own Syarat Khas; only the Syarat Am is replaced.",
+          "noGeneral": "This requirement has no Syarat Am lines.",
+          "all": "Every line (Syarat Am and Syarat Khas)",
+          "allHint": "Use when the other programmes have exactly the same requirements."
+        },
+        "programmes": "Programmes ({count} chosen)",
+        "empty": "There are no other programmes at this institution.",
+        "submit": "Create drafts",
+        "copying": "Creating drafts…",
+        "done": "{count} drafts created. Open each programme to check it and send it for approval.",
+        "skipped": {
+          "not_found": "programme not found",
+          "same_programme": "this is the same programme",
+          "other_institution": "programme at another institution",
+          "draft_exists": "an open draft for this route already exists"
+        }
       }
     },
     "errors": {
@@ -1743,7 +1775,11 @@
         "foundation": "Foundation is usually 2 semesters; some universities have 3 or more. Add semesters to match your programme."
       },
       "cgpaNote": "The CGPA above is the latest cumulative CGPA on your transcript."
-    }
+    },
+    "nec": "Detailed field (NEC code)",
+    "necNone": "Not sure / not in the list",
+    "necPlaceholder": "Search a field, e.g. 0613 Computer Science",
+    "necHint": "Optional. It lets requirements such as \"a diploma in a related field\" be checked exactly. The NEC code is usually on the programme's page or its ePanduan listing."
   },
   "eligibility": {
     "title": "Can I get in?",
@@ -1778,7 +1814,13 @@
     "checking": "Checking your eligibility…",
     "fromList": "Grade {grade} in {required} subjects from: {subjects} (you have {actual})",
     "toConfirm": "To confirm yourself",
-    "toConfirmNote": "The system cannot check these from your results. Make sure you meet them before applying."
+    "toConfirmNote": "The system cannot check these from your results. Make sure you meet them before applying.",
+    "field": {
+      "met": "Your diploma field (NEC {code}) is accepted",
+      "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
+      "other": "Your diploma field is not one of the accepted fields",
+      "unknown": "Your diploma field needs your own confirmation"
+    }
   },
   "meritLab": {
     "eyebrow": "MERIT LAB",
@@ -2267,7 +2309,13 @@
         "muet": "Your MUET Band {actual} is above the minimum of Band {required}",
         "muetMissing": "This programme needs at least MUET Band {required}",
         "fromList": "You have {actual} subjects at grade {grade} or better from the accepted list ({subjects})",
-        "otherSubject": "this subject"
+        "otherSubject": "this subject",
+        "field": {
+          "met": "Your diploma field (NEC {code}) is accepted",
+          "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
+          "other": "Your diploma field is not one of the accepted fields",
+          "unknown": "Your diploma field needs your own confirmation"
+        }
       },
       "unmet": {
         "grade": "This programme needs at least {required} in {subject}, but you got {actual}",
@@ -2278,7 +2326,13 @@
         "muet": "This programme needs at least MUET Band {required}, and you have Band {actual}",
         "muetMissing": "This programme needs at least MUET Band {required}. Enter your MUET result so we can check it",
         "fromList": "This programme needs grade {grade} in {required} subjects from {subjects}, and you have {actual}",
-        "otherSubject": "this subject"
+        "otherSubject": "this subject",
+        "field": {
+          "met": "Your diploma field (NEC {code}) is accepted",
+          "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
+          "other": "Your diploma field is not one of the accepted fields",
+          "unknown": "Your diploma field needs your own confirmation"
+        }
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2289,7 +2343,13 @@
         "muet": "MUET Band {actual}",
         "muetMissing": "MUET",
         "fromList": "{actual} subjects at {grade}+",
-        "otherSubject": "Subject"
+        "otherSubject": "Subject",
+        "field": {
+          "met": "Diploma field accepted",
+          "notMet": "Different diploma field",
+          "other": "Different diploma field",
+          "unknown": "Diploma field to confirm"
+        }
       },
       "chipUnmet": {
         "grade": "{subject}: {required} needed, you have {actual}",
@@ -2300,7 +2360,13 @@
         "muet": "MUET: Band {required} needed, you have {actual}",
         "muetMissing": "MUET: Band {required} needed",
         "fromList": "{required} subjects at {grade}: you have {actual}",
-        "otherSubject": "Subject"
+        "otherSubject": "Subject",
+        "field": {
+          "met": "Diploma field accepted",
+          "notMet": "Different diploma field",
+          "other": "Different diploma field",
+          "unknown": "Diploma field to confirm"
+        }
       }
     },
     "tiles": {

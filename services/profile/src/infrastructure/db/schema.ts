@@ -53,6 +53,8 @@ export const academicRecords = profile.table('academic_record', {
   fieldId: uuid('field_id'),
   /** A field typed by the student when it is not in the catalogue (e.g. an uncommon foundation programme). */
   customFieldName: text('custom_field_name'),
+  /** The detailed field of study as a National Education Code (4 digits, catalogue nec_field); optional. */
+  necCode: text('nec_code'),
   programmeName: text('programme_name'),
   /** MQF level where a qualification has several: SKM 1–3, DKM 4 / DLKM 5. */
   qualificationLevel: smallint('qualification_level'),
