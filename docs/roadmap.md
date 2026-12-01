@@ -45,6 +45,15 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 | 12 | Public website from Figma: landing, how it works, about, contact, guide/FAQ, privacy and terms | **Done** (22 Nov 2026; checked in the browser) |
 | 13 | **Career data and study roadmap:** careers with MASCO code, qualification level and source; after-Diploma branches (work now, degree, professional qualification, work first); "being prepared" state and data-gap tasks; AI drafts for missing fields from whitelisted Malaysian sources, approved by admins | Planned |
 
+### Changes since v3 (catalogue data completeness, 1 Dec 2026)
+| Change | Detail |
+|---|---|
+| **Kesempurnaan data** tab on each institution | Every requirement slot (route x group of ePanduan categories with the same text) as published, waiting, draft or missing, whether its Syarat Khas has been read, and the programmes still to see to |
+| Bulk fixes | Read Syarat Khas that failed or was never read; create the missing drafts; for requirements published with Syarat Am only, new version drafts with Syarat Khas added (the published version stays until another admin approves) |
+| Syarat Khas reading | Each panel is tried again after 10 s and 30 s; one that still fails no longer fails every reading after it (the 198 failures had been one timeout) |
+| Run on the real data | UTeM: all 210 Syarat Khas readings done, 28 missing drafts and 59 drafts with Syarat Khas added to published requirements. UTM: 16 missing drafts and 32 with Syarat Khas. UPM: 2 missing drafts. Found: 91 UTeM requirements had been published without Syarat Khas |
+| Left | Review and approve the drafts (UTeM 88, UTM 48, UPM 2) in the task inbox; UM (82 programmes, still drafts): read its 95 failed Syarat Khas and create its 87 missing drafts from the same tab |
+
 ### Changes since v3 (Step 11 without AI, 1 Dec 2026)
 | Change | Detail |
 |---|---|
@@ -221,7 +230,7 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 | CI on GitHub | Build, type-check and tests on every pull request | **Done** | — |
 | Bahasa Melayu / English | Every screen and catalogue name in both languages, `/ms` and `/en` addresses, remembered choice | **Done** | Keep adding both languages for each new screen |
 | Data model | Tables from the ERD in each service's schema, migrations | **Done** | Slips are read in memory and not stored, so no slip bucket is needed |
-| Seed catalogue | 5 universities, 30–50 programmes, Form 4 streams, a few certificate and skills programmes; requirements entered by hand and checked | **In Progress** | Real data from official sources through the JPT import (Steps 9 and 11); seed script and 14 sample programmes are done |
+| Seed catalogue | 5 universities, 30–50 programmes, Form 4 streams, a few certificate and skills programmes; requirements entered by hand and checked | **In Progress** (1 Dec 2026: every UTeM, UTM and UPM requirement slot now has a published requirement or a draft with Syarat Khas, waiting for review) | Real data from official sources through the JPT import (Steps 9 and 11); seed script and 14 sample programmes are done |
 | Accounts | Sign up, log in, reset password, choose education level | **Done** | — |
 | Academic profile (manual) | Subjects from the catalogue, add/remove, grade validation | **Done** | — |
 | Programme search | University + field comboboxes, programme details | **Done** | — |
