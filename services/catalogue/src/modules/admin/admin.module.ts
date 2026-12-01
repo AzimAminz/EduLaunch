@@ -299,6 +299,37 @@ export class AdminQueries {
    * An institution's programmes with the values an import compares (live values, and whether a change is pending),
    * keyed by programme code, so "programmes found on ePanduan" can be marked new, changed, the same or missing.
    */
+  /**
+   * Every requirement version of an institution's programmes, for the data completeness view: which routes have a
+   * published, in-review or draft requirement, and whether each has Syarat Khas lines (published before Syarat Khas
+   * was read, some have only Syarat Am).
+   */
+  async institutionRequirements(id: string) {
+    const rows = await this.db
+      .select({
+        id: requirements.id,
+        programId: requirements.programId,
+        entryRoute: requirements.entryRoute,
+        sourceCategory: requirements.sourceCategory,
+        versionNo: requirements.versionNo,
+        status: requirements.reviewStatus,
+        updatedAt: requirements.updatedAt,
+      })
+      .from(requirements)
+      .innerJoin(programs, eq(programs.id, requirements.programId))
+      .where(and(eq(programs.institutionId, id), ne(requirements.reviewStatus, 'archived')))
+      .orderBy(requirements.programId, requirements.entryRoute, requirements.versionNo);
+    if (rows.length === 0) return [];
+    const parts = await this.db
+      .select({ requirementId: requirementConditions.requirementId, part: requirementConditions.part, conditionType: requirementConditions.conditionType })
+      .from(requirementConditions)
+      .where(inArray(requirementConditions.requirementId, rows.map((r) => r.id)));
+    return rows.map((r) => {
+      const own = parts.filter((x) => x.requirementId === r.id);
+      return { ...r, lines: own.length, hasSpecial: own.some((x) => x.part === 'special'), notes: own.filter((x) => x.conditionType === 'note').length };
+    });
+  }
+
   async institutionProgrammes(id: string) {
     const rows = await this.db
       .select({
@@ -552,6 +583,11 @@ export class AdminController {
   @Get('institutions/:id/programmes')
   institutionProgrammes(@Param('id', ParseUUIDPipe) id: string) {
     return this.queries.institutionProgrammes(id);
+  }
+
+  @Get('institutions/:id/requirements')
+  institutionRequirements(@Param('id', ParseUUIDPipe) id: string) {
+    return this.queries.institutionRequirements(id);
   }
 
   @Get('nec-fields')

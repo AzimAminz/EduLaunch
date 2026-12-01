@@ -87,9 +87,13 @@ class ReadSpecialRequirements:
 
     async def run(self, items: list[tuple[str, str, str]]) -> None:
         done: set[tuple[str, str]] = set()
+        by_key = {(category, code): (jenprog, category, code) for jenprog, category, code in items}
         try:
-            async for category, code, text in self._source.special_requirements(items):
-                self._runs.save_special(code, category, text)
+            async for category, code, text, error in self._source.special_requirements(items):
+                if error:
+                    self._runs.fail_special([by_key[(category, code)]], error)
+                else:
+                    self._runs.save_special(code, category, text)
                 done.add((category, code))
         except Exception as err:  # noqa: BLE001 - what was read is kept; the rest is marked failed
             log.warning("Reading Syarat Khas stopped after %s of %s: %s", len(done), len(items), err)

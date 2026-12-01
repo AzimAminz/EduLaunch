@@ -20,6 +20,8 @@ MAX_PAGES = 60
 PAGE_SIZE = 10
 # Requirement panels are small (about 6 KB), so they are read a little faster than list pages (3-9 MB).
 REQUIREMENT_DELAY_SECONDS = 2.0
+# A slow answer is tried again after these waits (seconds) before that one panel is given up.
+RETRY_WAITS = (10.0, 30.0)
 
 
 class EpanduanUnavailable(Exception):
@@ -68,10 +70,12 @@ class HttpEpanduanSource(EpanduanSource):
                     html = await self._get(client, url)
                 yield url, html
 
-    async def special_requirements(self, items: list[tuple[str, str, str]]) -> AsyncIterator[tuple[str, str, str | None]]:
+    async def special_requirements(self, items: list[tuple[str, str, str]]) -> AsyncIterator[tuple[str, str, str | None, str | None]]:
         """Syarat Khas for (jenprog, category, programme code) items, as the page loads them when Syarat is pressed:
         open the category's list once for a session, then ask for each programme's panel. Yields (category, code,
-        text or None when the panel is empty)."""
+        text or None when the panel is empty, error or None). A slow or failed answer is tried again a little later;
+        if it still fails, only that panel (or that category, when its list will not open) is reported failed and
+        the reading goes on."""
         by_category: dict[tuple[str, str], list[str]] = {}
         for jenprog, category, code in items:
             by_category.setdefault((jenprog, category), []).append(code)
@@ -82,17 +86,35 @@ class HttpEpanduanSource(EpanduanSource):
                 timeout=self._timeout,
                 follow_redirects=True,
             ) as client:
-                await self._get(client, list_url)
+                try:
+                    await self._with_retries(lambda url=list_url: self._get(client, url))
+                except EpanduanUnavailable as err:
+                    for code in codes:
+                        yield category, code, None, f"unavailable: {err}"
+                    continue
                 for code in codes:
                     await asyncio.sleep(REQUIREMENT_DELAY_SECONDS)
-                    panel = await self._send(
-                        client.get(
-                            f"{self._base}/ProgramPengajian/modalSyarat/{category}/{code}",
-                            headers={"X-Requested-With": "XMLHttpRequest", "Referer": list_url},
+                    panel_url = f"{self._base}/ProgramPengajian/modalSyarat/{category}/{code}"
+                    try:
+                        panel = await self._with_retries(
+                            lambda url=panel_url, referer=list_url: self._send(client.get(url, headers={"X-Requested-With": "XMLHttpRequest", "Referer": referer}))
                         )
-                    )
-                    yield category, code, requirement_text(panel)
+                    except EpanduanUnavailable as err:
+                        yield category, code, None, f"unavailable: {err}"
+                        continue
+                    yield category, code, requirement_text(panel), None
                 await asyncio.sleep(self._delay)
+
+    @staticmethod
+    async def _with_retries(call):
+        """Runs a request, trying again after each wait in RETRY_WAITS when ePanduan does not answer."""
+        for wait in (*RETRY_WAITS, None):
+            try:
+                return await call()
+            except EpanduanUnavailable:
+                if wait is None:
+                    raise
+                await asyncio.sleep(wait)
 
     @staticmethod
     def _complete(html: str, page: int) -> bool:

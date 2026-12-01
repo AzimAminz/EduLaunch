@@ -369,6 +369,21 @@ const InstitutionProgramme = z.object({
   entryRoutes: z.array(z.string()).default([]),
 });
 export type InstitutionProgramme = z.infer<typeof InstitutionProgramme>;
+/** Every requirement version of an institution's programmes, with whether each has Syarat Khas lines. */
+const InstitutionRequirement = z.object({
+  id: z.uuid(),
+  programId: z.uuid(),
+  entryRoute: z.string(),
+  sourceCategory: z.string().nullable(),
+  versionNo: z.number(),
+  status: z.string(),
+  lines: z.number(),
+  hasSpecial: z.boolean(),
+  notes: z.number(),
+});
+export const listInstitutionRequirements = (token: string, id: string) =>
+  call(token, `/admin/institutions/${encodeURIComponent(id)}/requirements`, z.array(InstitutionRequirement));
+
 export const listInstitutionProgrammes = (token: string, id: string) =>
   call(token, `/admin/institutions/${encodeURIComponent(id)}/programmes`, z.array(InstitutionProgramme));
 

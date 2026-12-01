@@ -12,6 +12,7 @@ import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRou
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
 import { requirementSlots } from './requirement-slots';
+import { loadCatalogueData } from './catalogue-data';
 import { getReferenceData } from '../catalogue/api';
 
 /** Error keys shown from `dict.admin.errors` (or a form's own `errors`). */
@@ -807,6 +808,69 @@ export async function copyRequirementToProgrammes(_prev: CopyRequirementState, f
     const out = await api.copyRequirement(token, id, { programIds, part });
     refresh();
     return { doneAt: Date.now(), created: out.created.length, skipped: out.skipped };
+  } catch (err) {
+    return { error: errorKey(err) };
+  }
+}
+
+export interface CatalogueDataState {
+  doneAt?: number;
+  /** What the action did, for the confirmation. */
+  done?: { action: 'read_special' | 'create_drafts' | 'add_special'; count: number; updated?: number; failed?: number };
+  error?: AdminErrorKey;
+}
+
+/**
+ * Completes an institution's catalogue data in bulk:
+ * - read_special: reads Syarat Khas again where it failed or was never read (in the background, politely);
+ * - create_drafts: makes the missing requirement drafts from ePanduan (and gives untouched drafts their Syarat Khas);
+ * - add_special: for requirements published with Syarat Am only, a new version draft with the Syarat Khas lines added
+ *   to the published lines, for another admin to review. Published versions stay until the drafts are approved.
+ */
+export async function fixCatalogueData(_prev: CatalogueDataState, form: FormData): Promise<CatalogueDataState> {
+  const locale = localeOf(form);
+  const institutionId = text(form, 'institutionId');
+  const action = text(form, 'action');
+  if (!institutionId || !['read_special', 'create_drafts', 'add_special'].includes(action)) return { error: 'generic' };
+  const token = await adminToken(locale);
+  try {
+    if (action === 'create_drafts') {
+      const r = await refreshEpanduanDrafts(locale, institutionId);
+      return { doneAt: Date.now(), done: { action, count: r.created, updated: r.updated } };
+    }
+    const report = await loadCatalogueData(token, institutionId);
+    if (action === 'read_special') {
+      const institution = await api.getInstitutionDetail(token, institutionId);
+      if (!institution.epanduanCode) return { error: 'conflict' };
+      const codes = [...new Set(report.slots.filter((s) => s.issues.includes('special_failed') || s.issues.includes('special_unread')).map((s) => s.programCode!))];
+      let pending = 0;
+      for (let i = 0; i < codes.length; i += 200) pending += (await api.readSpecialRequirements(token, institution.epanduanCode, codes.slice(i, i + 200))).pending;
+      return { doneAt: Date.now(), done: { action, count: pending } };
+    }
+    const reading = await subjectsForReading();
+    let count = 0;
+    let failed = 0;
+    for (const slot of report.slots.filter((s) => s.issues.includes('without_special') && s.group)) {
+      try {
+        const published = await api.getRequirementDetail(token, slot.publishedId!);
+        const special = rulesFromGroup(slot.group!, reading.subjects, reading.validGrade).filter((r) => r.part === 'special');
+        if (special.length === 0) continue;
+        // The published lines stay as they are (an admin may have corrected them); Syarat Khas follows in new groups.
+        const offset = Math.max(0, ...published.rules.map((r) => r.orGroup));
+        const rules = [
+          ...published.rules.map((r) => ({ ...r, officialText: r.officialText ?? '' })),
+          ...special.map((r, i) => ({ ...r, orGroup: r.orGroup + offset, position: published.rules.length + i })),
+        ];
+        const { id } = await api.createRequirementDraft(token, { programId: slot.programId, entryRoute: slot.route, sourceCategory: slot.category });
+        await api.saveRequirementDraft(token, id, { sourceUrl: published.sourceUrl ?? groupSourceUrl(slot.group!), sourceCategory: slot.category, rules });
+        count += 1;
+      } catch (err) {
+        failed += 1;
+        console.error(`catalogue data: Syarat Khas not added for ${slot.programCode} ${slot.route}`, err);
+      }
+    }
+    refresh();
+    return { doneAt: Date.now(), done: { action: 'add_special', count, failed } };
   } catch (err) {
     return { error: errorKey(err) };
   }
