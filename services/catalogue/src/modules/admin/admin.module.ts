@@ -5,7 +5,7 @@ import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, notEx
 import { z } from 'zod';
 import * as schema from '../../infrastructure/db/schema.js';
 
-const { programs, institutions, institutionSources, programFields, programPathways, admissionStats, requirements, requirementConditions, conditionSubjects, necFields } = schema;
+const { programs, institutions, institutionSources, programFields, programPathways, admissionStats, requirements, requirementConditions, conditionSubjects, conditionNecs, necFields } = schema;
 
 type Status = (typeof schema.reviewStatus.enumValues)[number];
 const OPEN: Status[] = ['draft', 'returned', 'in_review'];
@@ -466,6 +466,7 @@ export class AdminQueries {
     const links = rules.length
       ? await this.db.select().from(conditionSubjects).where(inArray(conditionSubjects.conditionId, rules.map((r) => r.id))).orderBy(conditionSubjects.position)
       : [];
+    const necLinks = rules.length ? await this.db.select().from(conditionNecs).where(inArray(conditionNecs.conditionId, rules.map((r) => r.id))).orderBy(conditionNecs.position) : [];
     // One subject for a grade line, a list for "N subjects from this list".
     const subjectsOf = (conditionId: string) => links.filter((l) => l.conditionId === conditionId).map((l) => l.subjectId);
     const single = (type: string) => type === 'min_grade' || type === 'key_subject';
@@ -483,6 +484,7 @@ export class AdminQueries {
           section: r.section,
           subjectIds: single(r.conditionType) ? [] : subjectsOf(r.id),
           minCount: r.minCount,
+          necCodes: necLinks.filter((l) => l.conditionId === r.id).map((l) => l.necCode),
           position: r.position,
         }));
     return {

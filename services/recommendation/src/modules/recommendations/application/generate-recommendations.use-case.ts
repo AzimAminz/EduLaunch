@@ -103,7 +103,8 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
               ? { score: continuity, level: continuityLevel(continuity), fieldMatch, textSimilarity: textSimilarity?.[index] ?? null, qualification: prior.qualification, name: priorName }
               : null,
           met: result.groups.filter((g) => g.passed).flatMap((g) => g.rules.filter((r) => r.passed).slice(0, 1)),
-          unmet: result.groups.filter((g) => !g.passed).map((g) => g.rules),
+          // A group left for the student to confirm (an undecided line) is not missing; the programme page lists it to confirm.
+          unmet: result.groups.filter((g) => !g.passed && !g.rules.some((r) => r.unknown)).map((g) => g.rules),
           toConfirm: result.toConfirm,
         },
       }];
