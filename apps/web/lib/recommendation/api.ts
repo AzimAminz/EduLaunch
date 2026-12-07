@@ -46,6 +46,41 @@ export async function getEligibility(token: string, programId: string): Promise<
   return EligibilityAnswer.parse(await res.json());
 }
 
+const PathwayOption = z.object({
+  programId: z.string(),
+  name: z.string(),
+  institutionId: z.string().nullable(),
+  studyLevel: z.string(),
+  necCode: z.string().nullable(),
+  status: z.enum(['eligible', 'almost']),
+  sameInstitution: z.boolean(),
+});
+export type PathwayOption = z.infer<typeof PathwayOption>;
+
+export const PathwaysAnswer = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('unavailable') }),
+  z.object({ state: z.literal('no_results') }),
+  z.object({ state: z.literal('eligible') }),
+  z.object({
+    state: z.literal('found'),
+    /** Another route the programme takes (a diploma first…), with the programmes of that route the student can enter. */
+    steps: z.array(z.object({ route: z.string(), options: z.array(PathwayOption) })),
+    /** Programmes at the same level in a related field that the student can enter. */
+    similar: z.array(PathwayOption),
+  }),
+]);
+export type PathwaysAnswer = z.infer<typeof PathwaysAnswer>;
+
+/** Other ways into a programme the student cannot enter yet (recommendation service, through the gateway). */
+export async function getPathways(token: string, programId: string): Promise<PathwaysAnswer> {
+  const res = await fetch(`${GATEWAY_URL}/api/recommendation/me/pathways/${encodeURIComponent(programId)}`, {
+    headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`Pathways request failed (${res.status})`);
+  return PathwaysAnswer.parse(await res.json());
+}
+
 const RiasecType = z.enum(['R', 'I', 'A', 'S', 'E', 'C']);
 
 export const Recommendation = z.object({

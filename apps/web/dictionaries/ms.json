@@ -1957,6 +1957,42 @@
     "openLab": "Cuba dalam Merit Lab",
     "targetNote": "Ini merit sasaran, dikira daripada gred sasaran SPM anda."
   },
+  "pathways": {
+    "title": "Laluan lain ke program ini",
+    "intro": "Belum layak sekarang tidak bermakna pintu tertutup. Ini laluan lain yang boleh anda pertimbangkan, disemak dengan syarat yang telah disahkan.",
+    "steps": {
+      "diploma": {
+        "title": "Ambil diploma dahulu",
+        "body": "Program ini juga menerima lepasan diploma. Diploma dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "matrikulasi": {
+        "title": "Ambil matrikulasi atau asasi dahulu",
+        "body": "Program ini juga menerima lepasan matrikulasi dan asasi. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "sijil": {
+        "title": "Ambil sijil dahulu",
+        "body": "Program ini juga menerima lepasan sijil. Sijil dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "skills": {
+        "title": "Ambil program kemahiran dahulu",
+        "body": "Program ini juga menerima lepasan program kemahiran. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "stpm": {
+        "title": "Ambil STPM di Tingkatan 6",
+        "body": "Program ini juga menerima lepasan STPM. Tingkatan 6 ditawarkan di sekolah, jadi tiada program untuk dipilih di sini."
+      }
+    },
+    "similar": {
+      "title": "Program serupa yang anda boleh mohon",
+      "body": "Pada peringkat yang sama, dalam bidang berkaitan:"
+    },
+    "status": {
+      "eligible": "Layak",
+      "almost": "Hampir layak"
+    },
+    "stepNote": "Tamat laluan ini tidak menjamin tempat. Semak syarat lepasan laluan tersebut untuk program ini.",
+    "none": "Belum ada laluan lain dalam katalog untuk program ini. Senarai bertambah apabila lebih banyak syarat disahkan."
+  },
   "settings": {
     "title": "Tetapan",
     "intro": "Urus akaun, keselamatan dan pilihan anda.",
