@@ -32,6 +32,10 @@ export const EligibilityAnswer = z.discriminatedUnion('state', [
     groups: z.array(Group),
     /** Conditions the student confirms or the university checks (interview, citizenship, health). */
     toConfirm: z.array(z.string()).default([]),
+    /** The fewest grade raises that would get the student in (checked by the service); null when none would. */
+    improve: z.array(z.object({ subjectId: z.string(), from: z.string(), to: z.string() })).nullable().default(null),
+    /** The student's own grades, for trying others. */
+    grades: z.array(z.object({ subjectId: z.string(), grade: z.string(), scale: z.string() })).default([]),
   }),
 ]);
 export type EligibilityAnswer = z.infer<typeof EligibilityAnswer>;
@@ -43,6 +47,18 @@ export async function getEligibility(token: string, programId: string): Promise<
     cache: 'no-store',
   });
   if (!res.ok) throw new Error(`Eligibility request failed (${res.status})`);
+  return EligibilityAnswer.parse(await res.json());
+}
+
+/** The same check with some grades changed; nothing is saved. */
+export async function getWhatIf(token: string, programId: string, grades: Array<{ subjectId: string; grade: string }>): Promise<EligibilityAnswer> {
+  const res = await fetch(`${GATEWAY_URL}/api/recommendation/me/eligibility/${encodeURIComponent(programId)}/what-if`, {
+    method: 'POST',
+    headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ grades }),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`What-if request failed (${res.status})`);
   return EligibilityAnswer.parse(await res.json());
 }
 

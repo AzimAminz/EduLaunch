@@ -17,8 +17,8 @@ Version 3.2 · 27 Oct 2026 · current position: **Sprint 5** (Step 9 built, manu
 
 ## Status overview
 
-- **Done:** 14 of 31 items (1 Dec 2026), about 58% counting part-built items as half. Project setup, CI, Bahasa Melayu / English, the data model, accounts, the academic profile, programme search, the eligibility engine, the admin catalogue, recommendations, the merit calculator, offer-chance prediction, the result slip reader and the JPT requirement import (rules only).
-- **In Progress:** 9 items: alternative pathways (what-if missing), the real catalogue, programmes from each institution, requirement model v2, the interest test (activities missing), the study roadmap (careers missing), notifications, all education levels and the content pipeline.
+- **Done:** 15 of 31 items (7 Dec 2026), about 61% counting part-built items as half. Project setup, CI, Bahasa Melayu / English, the data model, accounts, the academic profile, programme search, the eligibility engine, the admin catalogue, recommendations, the merit calculator, offer-chance prediction, the result slip reader, the JPT requirement import (rules only) and alternative pathways.
+- **In Progress:** 8 items: the real catalogue, programmes from each institution, requirement model v2, the interest test (activities missing), the study roadmap (careers missing), notifications, all education levels and the content pipeline.
 - **Not Started:** 8 items: staging deployment, AI extraction (not needed for requirement text so far), Ask AI, PWA, prediction v2, evaluation, hardening, and the write-up and demo.
 - **Outside the 31 items:** the public website (Step 12) and the Android app screens (PR #9, Rami) are merged into `main`.
 - **Must have:** 9 of 10 done; the one left is the real catalogue, because entry requirements are not complete yet.
@@ -45,6 +45,13 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 | 12 | Public website from Figma: landing, how it works, about, contact, guide/FAQ, privacy and terms | **Done** (22 Nov 2026; checked in the browser) |
 | 13 | **Career data and study roadmap:** careers with MASCO code, qualification level and source; after-Diploma branches (work now, degree, professional qualification, work first); "being prepared" state and data-gap tasks; AI drafts for missing fields from whitelisted Malaysian sources, approved by admins | Planned |
 
+### Changes since v3 (what-if, 7 Dec 2026)
+| Change | Detail |
+|---|---|
+| **Gred yang membawa anda kepada layak** in "Boleh ke saya masuk?" | For a student not eligible yet: the fewest grade raises that would get them in, worked out by trying raises and checking each with the eligibility engine (a raise that meets two lines at once is preferred); across the route's categories, the one needing least. When raising grades cannot help (a subject not taken, a CGPA), it says so |
+| **Cuba gred lain** | The student changes any of their grades and checks again; nothing is saved. `POST /api/recommendation/me/eligibility/:programId/what-if` (student), only subjects in their results, grades on that subject's scale |
+| Checked | Unit tests; real local catalogue (an SPM leaver with Bahasa Melayu D is told D to C, and with C is eligible); the page at desktop and phone widths |
+
 ### Changes since v3 (alternative pathways, 7 Dec 2026)
 | Change | Detail |
 |---|---|
@@ -52,7 +59,7 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 | How options are chosen | Related field by NEC code (same field, then narrow, then broad) or a shared catalogue field; only programmes with a published requirement, checked by the same engine; eligible first, then the same university, then the closest field; up to five from the service, three on the page |
 | Endpoint | `GET /api/recommendation/me/pathways/:programId` (student), answers unavailable, no_results, eligible or found |
 | Checked | Unit tests; the real local catalogue (an SPM leaver aiming at a computer science degree is offered UTeM's Diploma Sains Komputer and STPM); the page at desktop and phone widths |
-| Left | What-if "improve a result"; more options once the drafts are approved (most local diplomas still lack Syarat Khas) |
+| Left | More options once the drafts are approved (most local diplomas still lack Syarat Khas) |
 
 ### Changes since v3 (catalogue data completeness, 1 Dec 2026)
 | Change | Detail |
@@ -259,7 +266,7 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 | Merit calculator | Formula per entry route, target vs actual labels | **Done** (8 Nov 2026) | Merit Lab: SPM, STPM, matriculation, foundation and diploma formulas copied from the ePanduan merit calculator's own code, with its official SPM subject list; live "what if". Next: show the student's merit beside each programme's average merit (prediction v1) |
 | Slip upload + OCR | Upload, local OCR, review screen with flagged rows | **Done** (22 Nov 2026) | SPM slip: the portal PDF is read from its text, a photo or scan with local OCR (RapidOCR) in the content service; rows matched by the official 4-digit subject codes, unsure rows flagged, nothing saved until the student saves. The file is read in memory and never stored (no slip bucket needed). Later: STPM and diploma transcripts |
 | Prediction v1 | Margin bands from `ADMISSION_STAT`, "No data" state | **Done** (8 Nov 2026) | The programme page shows the student's merit beside the programme's ePanduan average merit, only when both belong to the same group of candidates (SPM leavers or pre-university); bands are a house rule (+3 above, -2 near) and never shown as a chance or a promise |
-| Alternative pathways | Certificate/skills programmes, stepping-stone pathways, what-if "improve a result", supportive wording | **In Progress** | Done (7 Dec 2026): "Laluan lain" on the programme page, worked out from the catalogue: steps through another route the programme takes (diploma, matriculation or foundation, certificate, skills, STPM) and similar programmes, each checked against a published requirement. Left: what-if "improve a result" |
+| Alternative pathways | Certificate/skills programmes, stepping-stone pathways, what-if "improve a result", supportive wording | **Done** | Done (7 Dec 2026): "Laluan lain" on the programme page, worked out from the catalogue: steps through another route the programme takes (diploma, matriculation or foundation, certificate, skills, STPM) and similar programmes, each checked against a published requirement; what-if: the fewest grade raises that would make the student eligible, and "Cuba gred lain" to try other grades (never saved) |
 | Study roadmap | Roadmap per level: Form 1–3 stream suggestion, after-Diploma branches (work now, degree, professional qualification, work first) with careers | **In Progress** | Done (22 Nov 2026): `/roadmap` with the road by level (Form 4 streams by interest; after SPM: foundation, matriculation, STPM, diploma, TVET with the reachable count; degree after a diploma or pre-university), a target programme with its careers as ePanduan lists them (source linked), the saved plan and next actions. Left: careers with MASCO codes and sources in `CAREER`, after-Diploma "work now / professional qualification" branches, data-gap tasks |
 | Notifications | Requirement change alerts, result-release prompts | **In Progress** | Done: requirement change notices for saved programmes (checked end to end), answers to support questions, the Kemas kini page and the unread badge. Left: result-release prompts |
 | All education levels | Form 1–3, Form 4–5, after SPM, after certificate (Sijil/SVM/SKM), after pre-university or diploma (STPM, matriculation, foundation, A-Level, diploma, DVM, DKM) | **In Progress** | Results forms and the student home per level are done (Form 1–3 sees Form 4 streams by interest fit). Left: alternative pathways for students who do not qualify yet |

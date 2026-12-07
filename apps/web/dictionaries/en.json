@@ -1867,6 +1867,19 @@
       "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
       "other": "Your diploma field is not one of the accepted fields",
       "unknown": "Your diploma field needs your own confirmation"
+    },
+    "improveTitle": "Grades that would make you eligible",
+    "improveBody": "If you reach these grades, you meet this programme's requirements:",
+    "improveBodyTarget": "If you reach these targets, you meet this programme's requirements:",
+    "improveNone": "Raising grades alone is not enough for this programme. See the lines marked ✗ above.",
+    "whatIf": {
+      "title": "Try other grades",
+      "intro": "Change grades to see what happens. This is only a trial; your results are not changed.",
+      "check": "Check",
+      "checking": "Checking…",
+      "reset": "Reset",
+      "result": "With these grades: {status}",
+      "error": "Could not check right now. Please try again shortly."
     }
   },
   "meritLab": {

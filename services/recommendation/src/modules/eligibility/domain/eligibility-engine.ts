@@ -13,6 +13,8 @@ export interface EligibilityResult {
   status: Eligibility;
   passedReasons: string[];
   missing: string[];
+  /** How far each failed group is from passing (grade steps, credits, tenths of CGPA/MUET; Infinity when not entered). */
+  gaps: number[];
   groups: GroupResult[];
   /** Conditions the student confirms or the university checks (interview, citizenship, health), as written. */
   toConfirm: string[];
@@ -72,6 +74,7 @@ export class EligibilityEngine {
       status,
       passedReasons: outcomes.filter((o) => o.passed).map((o) => o.reason),
       missing: failed.map((o) => o.reason),
+      gaps: failed.map((o) => o.gap),
       groups: outcomes.map((o) => ({ passed: o.passed, rules: o.details })),
       toConfirm,
     };

@@ -1867,6 +1867,19 @@
       "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
       "other": "Bidang diploma anda bukan dalam bidang yang diterima",
       "unknown": "Bidang diploma anda perlu disahkan sendiri"
+    },
+    "improveTitle": "Gred yang membawa anda kepada layak",
+    "improveBody": "Jika anda mencapai gred ini, anda memenuhi syarat program ini:",
+    "improveBodyTarget": "Jika anda mencapai sasaran ini, anda memenuhi syarat program ini:",
+    "improveNone": "Menaikkan gred sahaja tidak mencukupi untuk program ini. Lihat syarat bertanda ✗ di atas.",
+    "whatIf": {
+      "title": "Cuba gred lain",
+      "intro": "Ubah gred untuk melihat kesannya. Ini percubaan sahaja; keputusan anda tidak diubah.",
+      "check": "Semak",
+      "checking": "Menyemak…",
+      "reset": "Set semula",
+      "result": "Dengan gred ini: {status}",
+      "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
     }
   },
   "meritLab": {
