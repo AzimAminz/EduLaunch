@@ -130,7 +130,16 @@
       "wayIn": "After SPM, you can get here through foundation, matriculation, STPM or a diploma first.",
       "otherRoutes": "Other routes' requirements ({count})"
     },
-    "reportWrong": "Report wrong information"
+    "reportWrong": "Report wrong information",
+    "masco": {
+      "title": "Careers by MASCO",
+      "narrow": "No occupation is linked to this exact field; these are careers for the closest field.",
+      "critical": "In high demand",
+      "criticalHint": "Critical occupation: skilled, in high demand and strategic (KESUMA).",
+      "salary": "Starting salary, {qualification}: RM {amount}",
+      "more": "View on eMASCO",
+      "source": "Source: {source}, {edition}. Data retrieved {date}. Salaries are a starting-salary guide, not a promise."
+    }
   },
   "requirements": {
     "atLeastGrade": "At least grade {grade}",

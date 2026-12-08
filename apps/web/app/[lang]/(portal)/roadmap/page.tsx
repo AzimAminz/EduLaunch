@@ -6,7 +6,8 @@ import { lang as rootLang } from 'next/root-params';
 import type { ProgramDetail } from '@edulaunch/contracts';
 import { ClearPlan, PlanForm } from '@/components/roadmap/plan-form';
 import { Pending } from '@/components/ui/pending';
-import { getProgramme, getReferenceData } from '@/lib/catalogue/api';
+import { getCareers, getProgramme, getReferenceData, type CareersAnswer } from '@/lib/catalogue/api';
+import { MascoCareers } from '@/components/catalogue/masco-careers';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getInterestTest } from '@/lib/interests/api';
@@ -83,6 +84,9 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   const asked = typeof sp.sasaran === 'string' && UUID.test(sp.sasaran) ? sp.sasaran : null;
   const targetId = [asked, planProgramme, options[0]?.id].find((id): id is string => Boolean(id) && (options.some((o) => o.id === id) || id === planProgramme)) ?? null;
   const target = targetId ? (savedProgrammes.find((p) => p.id === targetId) ?? (await getProgramme(targetId).catch(() => null))) : null;
+  // Careers for the target's field from MASCO 2020; they fill the career stage when ePanduan lists none.
+  const targetNec = target ? (target.details.necCode ?? target.necCode) : null;
+  const careers: CareersAnswer | null = targetNec ? await getCareers(targetNec).catch(() => null) : null;
   const targetRoute = target ? routeOfLevel(target.studyLevel) : null;
   const institution = (id: string | null) => reference?.institutions.find((i) => i.id === id)?.name ?? dict.recommendations.streamProvider;
   const chosenCareer = plan?.steps.find((s) => s.type === 'career')?.label ?? null;
@@ -137,6 +141,7 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
                   target={target}
                   streams={streams}
                   chosenCareer={chosenCareer}
+                  careers={careers}
                 />
               </li>
             </Fragment>
@@ -205,6 +210,7 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
           </section>
 
           <div className="flex flex-col gap-5">
+{target && careers && <MascoCareers answer={careers} locale={lang} studyLevel={target.studyLevel} t={dict.detail.masco} />}
             <SavedPlan lang={lang} t={t} steps={plan?.steps ?? null} dict={dict} />
             <Actions t={t} actions={actions} />
           </div>
@@ -239,8 +245,9 @@ function StageNodes(props: {
   target: ProgramDetail | null;
   streams: Recommendation[];
   chosenCareer: string | null;
+  careers: CareersAnswer | null;
 }) {
-  const { stage, lang, dict, nowLabel, reachable, targetRoute, target, streams, chosenCareer } = props;
+  const { stage, lang, dict, nowLabel, reachable, targetRoute, target, streams, chosenCareer, careers } = props;
   const t = dict.roadmap;
   if (stage.kind === 'now')
     return (
@@ -251,7 +258,20 @@ function StageNodes(props: {
     );
   if (stage.kind === 'career') {
     if (!target) return <Node tone="muted">{t.road.pickTargetFirst}</Node>;
-    if (target.details.careers.length === 0) return <Node tone="muted">{t.road.careersPreparing}</Node>;
+    if (target.details.careers.length === 0) {
+      const groups = careers && careers.match !== 'none' ? careers.groups.slice(0, 3) : [];
+      if (groups.length === 0) return <Node tone="muted">{t.road.careersPreparing}</Node>;
+      return (
+        <div className="flex flex-col gap-2">
+          {groups.map((g) => (
+            <Node key={g.code} tone="plain">
+              <span className="font-semibold">{lang === 'en' && g.titleEn ? g.titleEn : g.title}</span>
+              <span className="text-[13px]">MASCO {g.code}</span>
+            </Node>
+          ))}
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col gap-2">
         {target.details.careers.slice(0, 3).map((c) => (

@@ -54,6 +54,30 @@ export async function getReferenceData() {
   return { institutions, fields, subjects, necFields };
 }
 
+const CareersAnswer = z.object({
+  match: z.enum(['exact', 'narrow', 'none']),
+  release: z.object({ edition: z.string(), source: z.string(), url: z.string(), retrievedAt: z.string() }).nullable(),
+  groups: z.array(
+    z.object({
+      code: z.string(),
+      title: z.string(),
+      titleEn: z.string().nullable(),
+      critical: z.boolean(),
+      salaries: z.array(z.object({ qualification: z.string(), amount: z.number() })),
+      occupations: z.array(z.object({ code: z.string(), title: z.string(), titleEn: z.string().nullable(), tvet: z.boolean() })),
+    }),
+  ),
+});
+export type CareersAnswer = z.infer<typeof CareersAnswer>;
+
+/** Careers for a NEC field of study, from MASCO 2020 (KESUMA's eMASCO); reference data, so cached for hours. */
+export async function getCareers(necCode: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('catalogue-reference');
+  return get(`/careers?nec=${encodeURIComponent(necCode)}`, CareersAnswer);
+}
+
 export async function searchProgrammes(filters: ProgrammeFilters, pageSize = 12) {
   const query = filtersToQuery(filters);
   return get(`/programmes?pageSize=${pageSize}${query ? `&${query}` : ''}`, z.object({ items: z.array(ProgramSummary), total: z.number(), page: z.number(), pageSize: z.number() }));

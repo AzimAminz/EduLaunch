@@ -5,6 +5,7 @@ import { env } from './config.js';
 import { ProgrammesModule } from './modules/programmes/programmes.module.js';
 import { RequirementsModule } from './modules/requirements/requirements.module.js';
 import { ReferenceModule } from './modules/reference/reference.module.js';
+import { CareersModule } from './modules/careers/careers.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 
@@ -16,6 +17,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
     ProgrammesModule,
     RequirementsModule,
     ReferenceModule,
+    CareersModule,
     InstitutionsModule,
     AdminModule,
   ],

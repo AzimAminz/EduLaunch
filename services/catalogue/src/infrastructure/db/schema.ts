@@ -258,6 +258,51 @@ export const careers = catalogue.table('career', {
   outlookNote: text('outlook_note'),
 });
 
+/**
+ * MASCO 2020 (Malaysia Standard Classification of Occupations), from KESUMA's eMASCO portal: official reference data,
+ * loaded from a snapshot (services/catalogue/src/seed/data/masco-2020.json). Careers for a programme come from the
+ * NEC fields eMASCO links each occupation to. Descriptions stay on eMASCO; students follow the link.
+ */
+export const mascoReleases = catalogue.table('masco_release', {
+  edition: text('edition').primaryKey(),
+  source: text('source').notNull(),
+  url: text('url').notNull(),
+  retrievedAt: date('retrieved_at').notNull(),
+});
+
+/** A unit group (4 digits), with KESUMA's starting-salary guide by qualification and the "critical occupation" label. */
+export const mascoUnitGroups = catalogue.table('masco_unit_group', {
+  code: text('code').primaryKey(),
+  title: text('title').notNull(),
+  titleEn: text('title_en'),
+  critical: boolean('critical').notNull().default(false),
+  /** As the guide writes it, e.g. [{ qualification: "Diploma", amount: 2950 }]. */
+  salaries: jsonb('salaries').$type<Array<{ qualification: string; amount: number }>>().notNull().default(sql`'[]'::jsonb`),
+});
+
+/** An occupation (4 digits, dash, 2 digits). */
+export const mascoOccupations = catalogue.table('masco_occupation', {
+  code: text('code').primaryKey(),
+  unitCode: text('unit_code')
+    .notNull()
+    .references(() => mascoUnitGroups.code, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  titleEn: text('title_en'),
+  tvet: boolean('tvet').notNull().default(false),
+});
+
+/** The NEC fields of study eMASCO links an occupation to (no foreign key: eMASCO may name a code we do not list). */
+export const mascoOccupationNecs = catalogue.table(
+  'masco_occupation_nec',
+  {
+    occupationCode: text('occupation_code')
+      .notNull()
+      .references(() => mascoOccupations.code, { onDelete: 'cascade' }),
+    necCode: text('nec_code').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.occupationCode, t.necCode] }), index('masco_occupation_nec_code_idx').on(t.necCode)],
+);
+
 export const activities = catalogue.table('activity', {
   id: id(),
   fieldId: uuid('field_id').notNull().references(() => fields.id),

@@ -12,7 +12,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "node dist/seed/run-seed.js"
+    "db:seed": "node dist/seed/run-seed.js && node dist/seed/run-masco.js",
+    "masco:load": "node dist/seed/run-masco.js"
   },
   "dependencies": {
     "@edulaunch/contracts": "workspace:*",

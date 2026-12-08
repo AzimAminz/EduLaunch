@@ -130,7 +130,16 @@
       "wayIn": "Selepas SPM, anda boleh masuk ke program ini melalui Asasi, Matrikulasi, STPM atau Diploma dahulu.",
       "otherRoutes": "Syarat laluan lain ({count})"
     },
-    "reportWrong": "Laporkan maklumat salah"
+    "reportWrong": "Laporkan maklumat salah",
+    "masco": {
+      "title": "Kerjaya mengikut MASCO",
+      "narrow": "Tiada pekerjaan dipautkan terus kepada bidang ini; ini kerjaya bagi bidang yang paling hampir.",
+      "critical": "Permintaan tinggi",
+      "criticalHint": "Pekerjaan kritikal: berkemahiran, mendapat permintaan tinggi dan strategik (KESUMA).",
+      "salary": "Gaji permulaan {qualification}: RM {amount}",
+      "more": "Lihat di eMASCO",
+      "source": "Sumber: {source}, {edition}. Data diambil {date}. Gaji ialah panduan gaji permulaan, bukan jaminan."
+    }
   },
   "requirements": {
     "atLeastGrade": "Sekurang-kurangnya gred {grade}",

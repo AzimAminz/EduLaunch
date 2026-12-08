@@ -6,7 +6,7 @@ import { lang as rootLang } from 'next/root-params';
 import { routesFor, type ProgramDetail, type PublishedRequirement } from '@edulaunch/contracts';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { EligibilityResult } from '@/components/catalogue/eligibility-result';
-import { NotFoundError, fieldName, getProgramme, getPublishedRequirements, getReferenceData, localName } from '@/lib/catalogue/api';
+import { NotFoundError, fieldName, getCareers, getProgramme, getPublishedRequirements, getReferenceData, localName } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { compareMerit } from '@/lib/merit/compare';
@@ -14,6 +14,7 @@ import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe } from '@/lib/profile/api';
 import { getEligibility, getPathways } from '@/lib/recommendation/api';
 import { Pathways } from '@/components/catalogue/pathways';
+import { MascoCareers } from '@/components/catalogue/masco-careers';
 import { getAccessToken } from '@/lib/supabase/server';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { SaveButton } from '@/components/saved/save-button';
@@ -176,6 +177,11 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
                 ))}
               </ul>
             </Card>
+          )}
+          {(d.necCode ?? programme.necCode) && (
+            <Suspense fallback={null}>
+              <Careers necCode={(d.necCode ?? programme.necCode)!} lang={lang} dict={dict} studyLevel={programme.studyLevel} />
+            </Suspense>
           )}
           {d.fees && (
             <Card title={t.fees}>
@@ -352,6 +358,12 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
       </div>
     </div>
   );
+}
+
+/** Careers for the programme's NEC field (MASCO 2020); nothing when the catalogue cannot answer. */
+async function Careers({ necCode, lang, dict, studyLevel }: { necCode: string; lang: Locale; dict: Dictionary; studyLevel: string }) {
+  const answer = await getCareers(necCode).catch(() => null);
+  return answer ? <MascoCareers answer={answer} locale={lang} studyLevel={studyLevel} t={dict.detail.masco} /> : null;
 }
 
 /** Other ways in, only when the student cannot enter yet; nothing at all when it cannot be worked out. */
