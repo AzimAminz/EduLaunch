@@ -3458,5 +3458,52 @@
         }
       }
     }
+  },
+  "askAi": {
+    "eyebrow": "EDULAUNCH ASSISTANT",
+    "title": "Ask with sources",
+    "intro": "Ask about programmes and careers. Answers are written by AI from EduLaunch's approved data, with a source for every fact. Your eligibility is checked by the requirements engine, not by AI.",
+    "label": "Your question",
+    "placeholder": "Type your question…",
+    "ask": "Ask",
+    "asking": "Searching…",
+    "tryThese": "Try these questions",
+    "examples": [
+      "What are the entry requirements for Diploma Sains Komputer?",
+      "How long is the civil engineering degree?",
+      "Which programmes does UTeM offer?"
+    ],
+    "thinking": "Searching EduLaunch's data and preparing an answer. This may take a few seconds.",
+    "kindProgramme": "Programme",
+    "kindInstitution": "Institution",
+    "kindCareer": "Career (MASCO)",
+    "official": "Official source",
+    "notFound": "Sorry, the answer was not found in EduLaunch's data. Try asking with a programme or field name, or explore programmes directly.",
+    "disclaimer": "AI answers can be wrong. Check the details on the programme page or the official source before you decide.",
+    "aside": {
+      "title": "How it works",
+      "points": [
+        "Only admin-approved data is used.",
+        "Every fact has a source number.",
+        "Your profile and results are not sent to the AI.",
+        "If it is not in the data, the AI says so."
+      ]
+    },
+    "chatTitle": "Conversation",
+    "newChat": "Start a new chat",
+    "welcome": "Hi! I'm EduLaunch's assistant. Ask me about programmes, entry requirements, institutions or careers. I answer from EduLaunch's approved data, with sources.",
+    "replies": {
+      "greeting": "Hi! What would you like to know about programmes or careers?",
+      "thanks": "You're welcome! Ask again if you have another question.",
+      "about": "I'm EduLaunch's assistant. I can explain programmes, entry requirements, study duration, institutions and careers (MASCO) from EduLaunch's data, with a source for every fact. I don't judge your eligibility; use the \"Can I get in?\" check on the programme page.",
+      "blocked": "Sorry, I can't help with that request. I only answer questions about education and careers.",
+      "off_topic": "That question is outside what I know. I can help with programmes, entry requirements, institutions and careers.",
+      "personal_data": "For your safety, don't share your IC number, phone number or email here. Please ask again without personal details.",
+      "self_harm": "You are not alone, and these feelings can be helped. Please talk to someone now: Befrienders 03-7627 2929 (24 hours) or Talian HEAL 15555. If you are in immediate danger, call 999. You can also talk to a parent, teacher or school counsellor you trust.",
+      "unavailable": "The AI assistant is busy for now. The pages below may answer your question; try asking again shortly.",
+      "busy": "You have asked many questions in a short time. Try again in a few minutes.",
+      "error": "The question could not be sent. Try again.",
+      "eligibility": "Your eligibility is not judged by AI. Open the programme page and use the \"Can I get in?\" check — it compares the official requirements with your own results."
+    }
   }
 }

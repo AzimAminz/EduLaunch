@@ -47,8 +47,9 @@ export class ProxyController {
 
     let upstream: globalThis.Response;
     try {
-      // Reading a slip runs OCR, which can take several seconds per page.
-      const timeout = match.route.prefix === '/api/content' && match.upstreamPath.startsWith('/slips') ? 45_000 : 15_000;
+      // Reading a slip runs OCR, which can take several seconds per page; Ask AI runs a model on our own machine.
+      const slow = match.route.prefix === '/api/content' && (match.upstreamPath.startsWith('/slips') || match.upstreamPath.startsWith('/ask'));
+      const timeout = slow ? 45_000 : 15_000;
       upstream = await fetch(url, { method: req.method, headers, body: hasBody ? JSON.stringify(req.body) : undefined, signal: AbortSignal.timeout(timeout) });
     } catch (err) {
       this.logger.error(`${req.method} ${url} failed: ${err instanceof Error ? err.message : String(err)}`);

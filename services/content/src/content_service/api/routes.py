@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import hmac
 from typing import Annotated
 from uuid import UUID
@@ -63,7 +64,9 @@ def start_epanduan_run(
 
 
 @router.get("/epanduan/runs/latest", dependencies=[Depends(require_admin)])
-def latest_epanduan_run(request: Request, institution_code: Annotated[str, Query(alias="institutionCode", pattern="^[A-Za-z]{2}$")]) -> dict:
+def latest_epanduan_run(
+    request: Request, institution_code: Annotated[str, Query(alias="institutionCode", pattern="^[A-Za-z]{2}$")]
+) -> dict:
     return {"run": request.app.state.epanduan_runs.latest(institution_code.upper())}
 
 
@@ -121,7 +124,9 @@ def read_slip(body: SlipRequest, request: Request, student: Annotated[str, Depen
     now = time.monotonic()
     recent = [t for t in _slip_calls.get(student, []) if now - t < SLIP_LIMIT[1]]
     if len(recent) >= SLIP_LIMIT[0]:
-        raise HTTPException(429, detail={"code": "too_many_readings", "message": "Too many slips read; try again in a few minutes"})
+        raise HTTPException(
+            429, detail={"code": "too_many_readings", "message": "Too many slips read; try again in a few minutes"}
+        )
     _slip_calls[student] = [*recent, now]
     try:
         data = base64.b64decode(body.data, validate=True)
@@ -135,3 +140,35 @@ def read_slip(body: SlipRequest, request: Request, student: Annotated[str, Depen
         "examYear": reading.exam_year,
         "rows": [{"code": r.code, "name": r.name, "grade": r.grade, "confidence": r.confidence} for r in reading.rows],
     }
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=400)
+    lang: str = Field(default="ms", pattern="^(ms|en)$")
+    # The student's earlier questions in this chat (not the answers), newest last, for follow-ups.
+    earlier: list[Annotated[str, Field(max_length=400)]] = Field(default_factory=list, max_length=3)
+
+
+@router.post("/ask")
+def ask(body: AskRequest, request: Request, account_id: Annotated[str, Depends(require_student)]) -> dict:
+    """Answers from published programmes and careers only, citing them. The account id is used for the rate limit and
+    is never logged with the question or sent to the model."""
+    return request.app.state.ask.execute(account_id, body.question, body.lang, body.earlier)
+
+
+def _rebuild(use_case) -> None:
+    # Failures are logged and recorded in knowledge_build by the use case; a second rebuild while one runs is skipped.
+    with contextlib.suppress(Exception):
+        use_case.run()
+
+
+@router.post("/knowledge/rebuild", status_code=202, dependencies=[Depends(require_admin)])
+def rebuild_knowledge(request: Request, background: BackgroundTasks) -> dict:
+    """Reads the published catalogue again for Ask AI; takes under a minute, answered at once."""
+    background.add_task(_rebuild, request.app.state.build_knowledge)
+    return {"status": "started"}
+
+
+@router.get("/knowledge/status", dependencies=[Depends(require_admin)])
+def knowledge_status(request: Request) -> dict:
+    return {"build": request.app.state.knowledge.latest_build()}

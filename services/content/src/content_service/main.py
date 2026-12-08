@@ -8,11 +8,15 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool
 
 from .api.routes import router
+from .application.ask import AskQuestion, BuildKnowledge
 from .application.find_programmes import FindInstitutionProgrammes, ReadSpecialRequirements
 from .config import get_settings
 from .domain.errors import DomainError
+from .infrastructure.catalogue_client import CatalogueClient
 from .infrastructure.epanduan_client import HttpEpanduanSource
 from .infrastructure.epanduan_repository import PostgresEpanduanRuns
+from .infrastructure.knowledge_repository import PostgresKnowledge
+from .infrastructure.local_models import LocalModels
 from .infrastructure.slip_reader import SlipReader
 
 
@@ -21,10 +25,19 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     pool = ConnectionPool(settings.database_url, min_size=1, max_size=5, open=True)
     app.state.epanduan_runs = PostgresEpanduanRuns(pool)
-    epanduan = HttpEpanduanSource(settings.epanduan_base_url, settings.crawler_user_agent, settings.epanduan_delay_seconds)
+    epanduan = HttpEpanduanSource(
+        settings.epanduan_base_url, settings.crawler_user_agent, settings.epanduan_delay_seconds
+    )
     app.state.find_programmes = FindInstitutionProgrammes(app.state.epanduan_runs, epanduan)
     app.state.read_requirements = ReadSpecialRequirements(app.state.epanduan_runs, epanduan)
     app.state.slip_reader = SlipReader()
+    knowledge = PostgresKnowledge(pool)
+    models = LocalModels(settings.llm_url, settings.embedding_url)
+    app.state.knowledge = knowledge
+    app.state.build_knowledge = BuildKnowledge(
+        CatalogueClient(settings.catalogue_url, settings.internal_token), models, knowledge
+    )
+    app.state.ask = AskQuestion(models, knowledge)
     yield
     pool.close()
 

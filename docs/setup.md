@@ -72,6 +72,19 @@ Next time, you only need: open Docker Desktop → `pnpm db:start` → `pnpm infr
 
 ---
 
+## Ask AI (optional, free, on your own computer)
+
+Ask AI (`/tanya-ai`) answers students' questions from EduLaunch's published programmes and careers. It uses two free
+models that run on your computer through llama.cpp; nothing is sent to an AI company.
+
+1. Install llama.cpp once: `brew install llama.cpp` (macOS). Other systems: https://github.com/ggml-org/llama.cpp.
+2. In a second terminal: `pnpm ai:start`. The first start downloads about 5 GB (Qwen2.5 7B Instruct and
+   EmbeddingGemma 300M) and keeps them. It needs about 6 GB of free memory; answers take roughly 2 to 20 seconds.
+3. Once, with `pnpm dev` running: `pnpm ai:index` to read the published catalogue into the search index. Run it again
+   after publishing programmes or loading careers.
+
+Without the models the page still works and says the assistant is busy, with links to pages that may help.
+
 ## Useful commands
 
 | Command | What it does |
@@ -83,7 +96,9 @@ Next time, you only need: open Docker Desktop → `pnpm db:start` → `pnpm infr
 | `pnpm build` | Prepare everything as it would run online |
 | `pnpm doctor` | Check that your tools are installed |
 | `pnpm db:migrate` | Add any new database tables or columns your teammates created |
-| `pnpm db:seed` | Load the sample universities and programmes (safe to run again) |
+| `pnpm db:seed` | Load the sample universities and programmes, and MASCO careers (safe to run again) |
+| `pnpm ai:start` | Start Ask AI's two local models (see above) |
+| `pnpm ai:index` | Rebuild Ask AI's search index from the published catalogue |
 | `pnpm admin:grant <email>` | Make a local account an admin (see below) |
 | `pnpm db:seed:demo` | Create the demo super admin again (also part of `pnpm db:seed`) |
 | `pnpm email:build` | Rebuild the e-mail designs after changing their text |
