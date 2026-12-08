@@ -125,7 +125,12 @@ export const Recommendation = z.object({
 });
 export type Recommendation = z.infer<typeof Recommendation>;
 
-const Recommendations = z.object({ items: z.array(Recommendation), generatedAt: z.coerce.date().nullable() });
+const Recommendations = z.object({
+  items: z.array(Recommendation),
+  generatedAt: z.coerce.date().nullable(),
+  /** Fewer than five programmes the student can enter: point them to other ways in. */
+  needsAlternativePathways: z.boolean().default(false),
+});
 export type Recommendations = z.infer<typeof Recommendations>;
 
 async function recommendations(token: string, path: '' | '/refresh', method: 'GET' | 'POST'): Promise<Recommendations> {

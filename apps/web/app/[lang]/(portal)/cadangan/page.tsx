@@ -133,6 +133,10 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
                   </Link>
                 ))}
               </nav>
+              {/* Few programmes to enter yet: the almost-eligible ones show the grades to aim for and other routes in. */}
+              {list.needsAlternativePathways && counts.almost > 0 && status !== 'almost' && (
+                <Prompt title={t.fewEligible.title} body={t.fewEligible.body} href={query({ status: 'almost' })} action={t.fewEligible.action} />
+              )}
               {inStatus.length > 1 && <SortBar t={t} sort={sort} href={(x) => query({ sort: x })} />}
               {shown.length === 0 ? (
                 <p className="rounded-[22px] bg-white p-6 text-sm text-muted">{t.emptyTab}</p>

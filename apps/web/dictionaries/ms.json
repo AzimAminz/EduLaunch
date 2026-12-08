@@ -2498,7 +2498,12 @@
     "requirements": "Syarat kemasukan",
     "moreMet": "+{n} lagi dipenuhi",
     "toConfirmChip": "{n} perlu disemak sendiri",
-    "sourceShort": "Syarat rasmi institusi · disemak admin"
+    "sourceShort": "Syarat rasmi institusi · disemak admin",
+    "fewEligible": {
+      "title": "Pilihan yang anda layak masih sedikit",
+      "body": "Lihat program yang hampir layak. Setiap halaman program menunjukkan gred yang membawa anda kepada layak dan laluan lain, seperti diploma dahulu.",
+      "action": "Lihat hampir layak"
+    }
   },
   "home": {
     "loading": "Memuatkan halaman utama…",
