@@ -25,6 +25,19 @@ export class CareerQueries {
     return { match: exact.length ? 'exact' : rows.length ? 'narrow' : 'none', release, groups: groupCareers(rows) };
   }
 
+  /** Every unit group with its occupations and their NEC fields: what Ask AI indexes about careers. */
+  async unitGroups() {
+    const [release] = await this.db.select().from(schema.mascoReleases).limit(1);
+    const units = await this.db.select().from(schema.mascoUnitGroups).orderBy(schema.mascoUnitGroups.code);
+    const occupations = await this.db.select().from(schema.mascoOccupations).orderBy(schema.mascoOccupations.code);
+    const necs = await this.db.select().from(schema.mascoOccupationNecs);
+    const necBy = new Map<string, string[]>();
+    for (const n of necs) necBy.set(n.occupationCode, [...(necBy.get(n.occupationCode) ?? []), n.necCode]);
+    const byUnit = new Map<string, Array<{ code: string; title: string; titleEn: string | null; nec: string[] }>>();
+    for (const o of occupations) byUnit.set(o.unitCode, [...(byUnit.get(o.unitCode) ?? []), { code: o.code, title: o.title, titleEn: o.titleEn, nec: necBy.get(o.code) ?? [] }]);
+    return { release: release ?? null, unitGroups: units.map((u) => ({ ...u, occupations: byUnit.get(u.code) ?? [] })) };
+  }
+
   private async occupations(where: ReturnType<typeof eq>) {
     const codes = this.db.selectDistinct({ code: schema.mascoOccupationNecs.occupationCode }).from(schema.mascoOccupationNecs).where(where);
     return this.db
@@ -48,6 +61,12 @@ export class CareerQueries {
 @Controller('careers')
 export class CareersController {
   constructor(private readonly queries: CareerQueries) {}
+
+  @Public()
+  @Get('unit-groups')
+  unitGroups() {
+    return this.queries.unitGroups();
+  }
 
   /** Careers linked to a NEC field of study (4 digits), e.g. GET /careers?nec=0613. */
   @Public()
