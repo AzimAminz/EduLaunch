@@ -28,7 +28,8 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       <head>
         <MotionScript />
       </head>
-      <body className="min-h-full font-sans">
+      {/* Browser extensions (ColorZilla, Grammarly…) add attributes to <body> before React loads. */}
+      <body className="min-h-full font-sans" suppressHydrationWarning>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
