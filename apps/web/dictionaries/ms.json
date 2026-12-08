@@ -3460,50 +3460,35 @@
     }
   },
   "askAi": {
-    "eyebrow": "PEMBANTU EDULAUNCH",
     "title": "Tanya dengan sumber",
-    "intro": "Tanya tentang program dan kerjaya. Jawapan ditulis oleh AI daripada data EduLaunch yang telah diluluskan, dengan sumber untuk setiap fakta. Kelayakan anda disemak oleh enjin syarat, bukan oleh AI.",
     "label": "Soalan anda",
-    "placeholder": "Tulis soalan anda…",
+    "placeholder": "Tulis soalan…",
     "ask": "Tanya",
-    "asking": "Sedang mencari…",
-    "tryThese": "Cuba soalan ini",
     "examples": [
       "Apakah syarat kemasukan Diploma Sains Komputer?",
       "Berapa lama tempoh pengajian ijazah kejuruteraan awam?",
       "Program apa yang ada di UTeM?"
     ],
-    "thinking": "Mencari dalam data EduLaunch dan menyediakan jawapan. Ini mungkin mengambil masa beberapa saat.",
-    "kindProgramme": "Program",
-    "kindInstitution": "Institusi",
-    "kindCareer": "Kerjaya (MASCO)",
-    "official": "Sumber rasmi",
-    "notFound": "Maaf, jawapan tidak ditemui dalam data EduLaunch. Cuba tanya dengan nama program atau bidang, atau teroka program secara terus.",
-    "disclaimer": "Jawapan AI boleh tersilap. Semak butiran di halaman program atau sumber rasmi sebelum membuat keputusan.",
-    "aside": {
-      "title": "Cara ia berfungsi",
-      "points": [
-        "Hanya data yang diluluskan admin digunakan.",
-        "Setiap fakta ada nombor sumber.",
-        "Profil dan keputusan anda tidak dihantar kepada AI.",
-        "Jika tiada dalam data, AI akan berkata begitu."
-      ]
-    },
-    "chatTitle": "Perbualan",
-    "newChat": "Mula perbualan baharu",
-    "welcome": "Hai! Saya pembantu EduLaunch. Tanya saya tentang program, syarat kemasukan, institusi atau kerjaya. Saya jawab daripada data EduLaunch yang diluluskan, dengan sumber.",
+    "notFound": "Maaf, saya tak jumpa jawapannya dalam data EduLaunch. Cuba sebut nama program atau bidang.",
+    "disclaimer": "AI boleh tersilap. Semak sumber sebelum membuat keputusan.",
+    "newChat": "Chat baharu",
+    "welcome": "Hai! Tanya saya tentang program, syarat masuk, institusi atau kerjaya.",
     "replies": {
-      "greeting": "Hai! Apa yang anda ingin tahu tentang program atau kerjaya?",
-      "thanks": "Sama-sama! Tanya lagi jika ada soalan lain.",
-      "about": "Saya pembantu EduLaunch. Saya boleh menerangkan program, syarat kemasukan, tempoh pengajian, institusi dan kerjaya (MASCO) daripada data EduLaunch, dengan sumber untuk setiap fakta. Saya tidak menilai kelayakan anda; gunakan semakan \"Boleh ke saya masuk?\" di halaman program.",
-      "blocked": "Maaf, saya tidak dapat membantu dengan permintaan itu. Saya hanya menjawab soalan tentang pendidikan dan kerjaya.",
-      "off_topic": "Soalan itu di luar perkara yang saya tahu. Saya boleh membantu tentang program, syarat kemasukan, institusi dan kerjaya.",
-      "personal_data": "Untuk keselamatan anda, jangan kongsi No. KP, nombor telefon atau e-mel di sini. Sila tanya semula tanpa maklumat peribadi.",
+      "greeting": "Hai! Nak tahu tentang program atau kerjaya apa?",
+      "thanks": "Sama-sama! Tanya lagi bila-bila masa.",
+      "about": "Saya terangkan program, syarat masuk, tempoh pengajian, institusi dan kerjaya daripada data EduLaunch, dengan sumber.",
+      "blocked": "Maaf, saya tak dapat bantu dengan itu. Saya hanya jawab soalan pendidikan dan kerjaya.",
+      "off_topic": "Itu di luar yang saya tahu. Tanya saya tentang program, institusi atau kerjaya.",
+      "personal_data": "Jangan kongsi No. KP, telefon atau e-mel di sini. Tanya semula tanpa maklumat peribadi.",
       "self_harm": "Anda tidak keseorangan, dan perasaan ini boleh dibantu. Sila bercakap dengan seseorang sekarang: Befrienders 03-7627 2929 (24 jam) atau Talian HEAL 15555. Jika anda dalam bahaya segera, hubungi 999. Anda juga boleh berkongsi dengan ibu bapa, guru atau kaunselor sekolah yang anda percayai.",
-      "unavailable": "Pembantu AI sedang sibuk buat sementara. Halaman di bawah mungkin menjawab soalan anda; cuba tanya semula sebentar lagi.",
-      "busy": "Anda telah bertanya banyak soalan dalam masa yang singkat. Cuba lagi dalam beberapa minit.",
-      "error": "Soalan tidak dapat dihantar. Cuba lagi.",
-      "eligibility": "Kelayakan anda tidak dinilai oleh AI. Buka halaman program dan gunakan semakan \"Boleh ke saya masuk?\" — ia menyemak syarat rasmi dengan keputusan anda sendiri."
-    }
+      "unavailable": "Saya sibuk sekejap. Cuba lagi sebentar lagi, atau lihat halaman di bawah.",
+      "busy": "Banyak soalan dalam masa singkat. Cuba lagi dalam beberapa minit.",
+      "error": "Soalan tak dapat dihantar. Cuba lagi.",
+      "eligibility": "Kelayakan anda tidak dinilai oleh AI. Guna semakan \"Boleh ke saya masuk?\" di halaman program:"
+    },
+    "name": "Pembantu EduLaunch",
+    "status": "Jawapan bersumber",
+    "typing": "sedang menaip…",
+    "sources": "Sumber"
   }
 }
