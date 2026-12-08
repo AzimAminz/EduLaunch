@@ -18,7 +18,8 @@ Version 3.2 · 27 Oct 2026 · current position: **Sprint 5** (Step 9 built, manu
 ## Status overview
 
 - **Done:** 16 of 31 items (8 Dec 2026), about 63% counting part-built items as half. Project setup, CI, Bahasa Melayu / English, the data model, accounts, the academic profile, programme search, the eligibility engine, the admin catalogue, recommendations, the merit calculator, offer-chance prediction, the result slip reader, the JPT requirement import (rules only), alternative pathways and all education levels.
-- **In Progress:** 7 items: the real catalogue, programmes from each institution, requirement model v2, the interest test (activities missing), the study roadmap (careers missing), notifications and the content pipeline.
+- **In Progress:** 6 items: the real catalogue, requirement model v2, the interest test (activities missing), the study roadmap (careers missing), notifications and the content pipeline.
+- **On Hold:** 1 item: programmes from each institution (the ePanduan import works; other sources and the weekly re-check wait). Counted as half built in the percentage.
 - **Not Started:** 8 items: staging deployment, AI extraction (not needed for requirement text so far), Ask AI, PWA, prediction v2, evaluation, hardening, and the write-up and demo.
 - **Outside the 31 items:** the public website (Step 12) and the Android app screens (PR #9, Rami) are merged into `main`.
 - **Must have:** 9 of 10 done; the one left is the real catalogue, because entry requirements are not complete yet.
@@ -260,7 +261,7 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 ### Next — intelligence (Weeks 9–18)
 | Item | Outcome | Status | What is left |
 |---|---|---|---|
-| Programmes from each institution | Institution → its official sources → its programmes found automatically (ePanduan by university, its own site or prospectus) → admin accepts → published; merit averages into `ADMISSION_STAT` | **In Progress** | ePanduan import done (Step 9, manual check waiting); weekly automatic re-check; the institution's own site or prospectus later |
+| Programmes from each institution | Institution → its official sources → its programmes found automatically (ePanduan by university, its own site or prospectus) → admin accepts → published; merit averages into `ADMISSION_STAT` | **On Hold** (8 Dec 2026) | ePanduan import done (Step 9, manual check waiting). On hold by decision: weekly automatic re-check and the institution's own site or prospectus |
 | Requirement model v2 | Syarat Am, alternative sets, credits from a list, NEC field rules, self-confirmed conditions, copy to other programmes | **In Progress** | Done: Syarat Am / Khas by section, ATAU sets, N from a list, declarations, fill from ePanduan, copy approved requirements, programme facts as ePanduan lists them. Left: diploma field by NEC code, A-Level / IB points |
 | JPT import (requirements) | Requirement text parsed by rules, AI only for what rules cannot read, validated, drafts for admin approval | **Done** (1 Dec 2026) | Step 11: rules read every condition in the 456 imported texts; no AI or API key needed |
 | Interest test + activities | RIASEC result, activity ratings | **In Progress** | Interest test done (9 Nov 2026): the O*NET Mini Interest Profiler (30 activities, 0–4 scale, sum per Holland type 0–20, as its developers publish), in BM and EN, saved step by step, result with the three-letter code; used under the O*NET Tools Developer License with the required credit. Left: exploration activities |
