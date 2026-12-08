@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import ms from '../../dictionaries/ms.json';
 import { WhatIf } from './what-if';
 
-const tryGrades = vi.fn(async (..._args: unknown[]) => ({ status: 'eligible' as const }));
+const tryGrades = vi.fn<(...args: unknown[]) => Promise<{ status: 'eligible' }>>(async () => ({ status: 'eligible' }));
 vi.mock('@/lib/recommendation/actions', () => ({ tryGrades: (...args: unknown[]) => tryGrades(...args) }));
 
 describe('WhatIf', () => {
