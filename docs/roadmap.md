@@ -50,7 +50,9 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 |---|---|
 | **Gred yang membawa anda kepada layak** in "Boleh ke saya masuk?" | For a student not eligible yet: the fewest grade raises that would get them in, worked out by trying raises and checking each with the eligibility engine (a raise that meets two lines at once is preferred); across the route's categories, the one needing least. When raising grades cannot help (a subject not taken, a CGPA), it says so |
 | **Cuba gred lain** | The student changes any of their grades and checks again; nothing is saved. `POST /api/recommendation/me/eligibility/:programId/what-if` (student), only subjects in their results, grades on that subject's scale |
-| Checked | Unit tests; real local catalogue (an SPM leaver with Bahasa Melayu D is told D to C, and with C is eligible); the page at desktop and phone widths |
+| "Hampir layak" widened | Also when one grade raised by one step meets every failed line (Bahasa Melayu D to C meets both "C in Bahasa Melayu" and "two credits"); before, two failed lines always meant "belum layak". Applies to the programme page, recommendations and pathways |
+| Recommendations page | With fewer than five eligible programmes, a note that the programme pages show the grades to aim for and other routes, with a button to the almost (or not yet) tab |
+| Checked | Unit tests; real local catalogue (an SPM leaver with Bahasa Melayu D is told D to C, and with C is eligible; their six diplomas moved from "belum layak" to "hampir layak"); the pages at desktop and phone widths |
 
 ### Changes since v3 (alternative pathways, 7 Dec 2026)
 | Change | Detail |

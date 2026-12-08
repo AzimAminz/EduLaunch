@@ -2501,8 +2501,11 @@
     "sourceShort": "Official institution requirements · checked by an admin",
     "fewEligible": {
       "title": "Only a few programmes you can enter yet",
-      "body": "Look at the programmes you almost qualify for. Each programme page shows the grades that would make you eligible and other routes in, such as a diploma first.",
-      "action": "See almost eligible"
+      "body": "Each programme page shows the grades that would make you eligible and other routes in, such as a diploma first.",
+      "action": {
+        "almost": "See almost eligible",
+        "not_yet": "See not yet eligible"
+      }
     }
   },
   "home": {

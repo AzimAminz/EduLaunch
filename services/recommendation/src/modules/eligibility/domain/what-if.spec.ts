@@ -1,5 +1,6 @@
 import type { PublishedRequirement, RequirementRuleDto, StudentSnapshot } from '@edulaunch/contracts';
 import { describe, expect, it } from 'vitest';
+import { EligibilityEngine } from './eligibility-engine.js';
 import { suggestImprovements, withGrades } from './what-if.js';
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
@@ -51,5 +52,20 @@ describe('suggestImprovements', () => {
     const s = student({ [BM]: 'C' });
     expect(suggestImprovements([requirement([rule(1, { subjectId: PHYS, minGrade: 'C' })])], s, ctx(s))).toBeNull();
     expect(suggestImprovements([requirement([rule(1, { subjectId: BM, minGrade: 'C' })])], s, ctx(s))).toBeNull();
+  });
+});
+
+describe('almost eligible', () => {
+  const engine = new EligibilityEngine();
+  it('counts one grade one step short as almost, even when it fails two lines', () => {
+    const s = student({ [BM]: 'D', [HIST]: 'C' });
+    const rules = [rule(1, { subjectId: BM, minGrade: 'C' }), rule(2, { conditionType: 'min_credits', minValue: 2, minGrade: 'C' })];
+    expect(engine.check(requirement(rules), ctx(s)).status).toBe('almost');
+  });
+
+  it('keeps not yet when two grades must rise', () => {
+    const s = student({ [BM]: 'D', [MATH]: 'D' });
+    const rules = [rule(1, { subjectId: BM, minGrade: 'C' }), rule(2, { subjectId: MATH, minGrade: 'C' })];
+    expect(engine.check(requirement(rules), ctx(s)).status).toBe('not_yet');
   });
 });

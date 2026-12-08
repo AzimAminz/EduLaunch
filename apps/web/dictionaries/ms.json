@@ -2501,8 +2501,11 @@
     "sourceShort": "Syarat rasmi institusi · disemak admin",
     "fewEligible": {
       "title": "Pilihan yang anda layak masih sedikit",
-      "body": "Lihat program yang hampir layak. Setiap halaman program menunjukkan gred yang membawa anda kepada layak dan laluan lain, seperti diploma dahulu.",
-      "action": "Lihat hampir layak"
+      "body": "Setiap halaman program menunjukkan gred yang membawa anda kepada layak dan laluan lain, seperti diploma dahulu.",
+      "action": {
+        "almost": "Lihat hampir layak",
+        "not_yet": "Lihat belum layak"
+      }
     }
   },
   "home": {

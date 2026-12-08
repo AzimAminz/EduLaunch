@@ -1,4 +1,4 @@
-import type { PublishedRequirement } from '@edulaunch/contracts';
+import { GradeScales, type PublishedRequirement, type StudentSnapshot } from '@edulaunch/contracts';
 import { RuleFactory, isChecked, type EligibilityRule, type RuleContext, type RuleDetail, type RuleOutcome } from './rules.js';
 
 export type Eligibility = 'eligible' | 'almost' | 'not_yet';
@@ -43,12 +43,22 @@ class RuleGroup {
 
 /**
  * Checks a student against a programme's published requirement.
- * "Almost" = exactly one group fails, and it is at most `almostGap` away (one grade step by default).
+ * "Almost" = exactly one group fails and it is at most `almostGap` away (one grade step by default), or one grade
+ * raised by one step meets every failed group (Bahasa Melayu D to C can meet both "C in Bahasa Melayu" and "two
+ * credits").
  */
 export class EligibilityEngine {
   constructor(private readonly almostGap = 1) {}
 
   check(requirement: PublishedRequirement, ctx: RuleContext): EligibilityResult {
+    const result = this.evaluate(requirement, ctx);
+    if (result.status === 'not_yet' && this.almostGap >= 1 && oneStepRaises(ctx.snapshot).some((snapshot) => this.evaluate(requirement, { ...ctx, snapshot }).status === 'eligible')) {
+      return { ...result, status: 'almost' };
+    }
+    return result;
+  }
+
+  private evaluate(requirement: PublishedRequirement, ctx: RuleContext): EligibilityResult {
     const groups = new Map<number, { rules: EligibilityRule[]; texts: Array<string | null> }>();
     const toConfirm: string[] = [];
     for (const dto of requirement.rules) {
@@ -79,4 +89,16 @@ export class EligibilityEngine {
       toConfirm,
     };
   }
+}
+
+/** The student's results with one grade raised by one step, for each grade that can be raised. */
+function oneStepRaises(snapshot: StudentSnapshot): StudentSnapshot[] {
+  return snapshot.grades.flatMap((g, i) => {
+    const scale = GradeScales[g.scale ?? snapshot.gradeScale] as readonly string[];
+    const rank = scale.indexOf(g.grade.toUpperCase());
+    if (rank <= 0) return [];
+    const grades = snapshot.grades.slice();
+    grades[i] = { ...g, grade: scale[rank - 1]! };
+    return [{ ...snapshot, grades }];
+  });
 }
