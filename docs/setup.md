@@ -99,6 +99,7 @@ Without the models the page still works and says the assistant is busy, with lin
 | `pnpm db:seed` | Load the sample universities and programmes, and MASCO careers (safe to run again) |
 | `pnpm ai:start` | Start Ask AI's two local models (see above) |
 | `pnpm ai:index` | Rebuild Ask AI's search index from the published catalogue |
+| `pnpm ai:eval` | Check Ask AI's answers against fixed questions with known answers (`services/content/eval/ask_cases.json`) |
 | `pnpm admin:grant <email>` | Make a local account an admin (see below) |
 | `pnpm db:seed:demo` | Create the demo super admin again (also part of `pnpm db:seed`) |
 | `pnpm email:build` | Rebuild the e-mail designs after changing their text |

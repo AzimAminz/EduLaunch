@@ -142,25 +142,60 @@ def institution_chunks(institution_id: str, name: str, programmes: list[dict]) -
     ]
 
 
-def career_chunk(unit: dict, edition: str) -> Chunk:
-    """One MASCO unit group: its occupations, the fields of study they come from, the salary guide and the label."""
+def career_chunk(
+    unit: dict,
+    edition: str,
+    nec_names: dict[str, str] | None = None,
+    programmes_by_nec: dict[str, list[str]] | None = None,
+) -> Chunk:
+    """One MASCO unit group: its occupations, the fields of study eMASCO links to them (by name), the EduLaunch
+    programmes in those fields, the salary guide (or that there is none) and the critical label. Saying what is not
+    there matters: a small model fills a gap with a guess."""
+    nec_names = nec_names or {}
+    programmes_by_nec = programmes_by_nec or {}
     occupations = ", ".join(o["title"] for o in unit["occupations"][:15])
     necs = sorted({n for o in unit["occupations"] for n in o["nec"]})
+    fields = [f"{nec_names[n]} ({n})" if n in nec_names else n for n in necs]
+    programmes = list(dict.fromkeys(name for n in necs for name in programmes_by_nec.get(n, [])))
     salaries = "; ".join(f"{s['qualification']} RM {s['amount']:,}" for s in unit.get("salaries", []))
+    title = unit["title"] + (f" ({unit['titleEn']})" if unit.get("titleEn") else "")
     text = "\n".join(
         x
         for x in [
-            f"Kerjaya {edition} {unit['code']}: {unit['title']}"
-            + (f" ({unit['titleEn']})" if unit.get("titleEn") else ""),
-            f"Pekerjaan: {occupations}" if occupations else None,
-            f"Bidang pengajian berkaitan (kod NEC): {', '.join(necs)}" if necs else None,
-            f"Panduan gaji permulaan KESUMA: {salaries}" if salaries else None,
-            "Pekerjaan kritikal (permintaan tinggi)." if unit.get("critical") else None,
+            # Short facts first: the model may read only the start of a long passage.
+            f"Kerjaya {edition} {unit['code']}: {title}",
+            f"Panduan gaji permulaan KESUMA: {salaries}"
+            if salaries
+            else "KESUMA tidak menyenaraikan gaji permulaan untuk kumpulan pekerjaan ini.",
+            "KESUMA melabelkannya pekerjaan kritikal (permintaan tinggi)." if unit.get("critical") else None,
+            f"Pekerjaan dalam kumpulan ini: {occupations}" if occupations else None,
+            f"Bidang pengajian berkaitan menurut eMASCO: {', '.join(fields)}" if fields else None,
+            f"Program dalam EduLaunch dalam bidang ini: {', '.join(programmes[:6])}"
+            if programmes
+            else "Belum ada program dalam EduLaunch dalam bidang pengajian ini.",
         ]
         if x
     )
     url = f"https://emasco.mohr.gov.my/masco/{unit['code']}"
     return Chunk("career", unit["code"], 0, f"Kerjaya: {unit['title']}", url, url, text)
+
+
+def critical_careers_chunks(units: list[dict], edition: str) -> list[Chunk]:
+    """KESUMA's critical occupations (high demand) in one place, for "which jobs are in demand now?"."""
+    critical = sorted((u for u in units if u.get("critical")), key=lambda u: u["title"])
+    if not critical:
+        return []
+    head = (
+        f"Pekerjaan kritikal ialah pekerjaan yang KESUMA labelkan sebagai permintaan tinggi di Malaysia ({edition}). "
+        f"Kerjaya yang diperlukan dan banyak peluang sekarang menurut senarai ini ({len(critical)} kumpulan):"
+    )
+    # Titles only: the codes add nothing a student asks about, and a long list of numbers is what a small model copies.
+    lines = [head] + [f"- {u['title']}" for u in critical]
+    url = "https://emasco.mohr.gov.my"
+    return [
+        Chunk("career", "critical", i, "Kerjaya permintaan tinggi (pekerjaan kritikal KESUMA)", url, url, part)
+        for i, part in enumerate(_split("\n".join(lines)))
+    ]
 
 
 def fuse(*rankings: list[str], k: int = 60, limit: int = 6) -> list[str]:
@@ -178,18 +213,19 @@ SYSTEM = {
         "Letakkan nombor sumber selepas setiap fakta, contohnya [1] atau [2]. Jika sumber tidak menjawab soalan, "
         "katakan anda tidak menemui maklumat itu dalam data EduLaunch. Jangan meneka syarat, gaji, yuran atau peluang. "
         "Jangan menilai sama ada pelajar ini layak; minta mereka gunakan semakan 'Boleh ke saya masuk?' di halaman program. "
-        "Jawab dengan ayat lengkap yang menyebut nama program. Kekalkan nama program dan institusi tepat seperti dalam sumber. "
+        "Jawab dengan ayat lengkap yang menyebut nama program. Jangan kaitkan program dengan kerjaya, atau kerjaya dengan bidang, kecuali sumber menyatakannya. Kekalkan nama program dan institusi tepat seperti dalam sumber. "
         'Contoh gaya jawapan: "UTeM menawarkan 48 program dalam EduLaunch, termasuk Diploma Sains Komputer [1]. Tempoh pengajiannya 6 semester [2]." '
+        "Jika sumber memberi senarai panjang, sebut paling banyak 5 contoh dan katakan ada lagi. "
         "Jawab dalam Bahasa Melayu, ringkas (paling banyak 120 patah perkataan)."
     ),
     "en": (
         "You are EduLaunch's assistant for students in Malaysia. Answer ONLY from the numbered sources given. Put the "
         "source number after each fact, for example [1] or [2]. If the sources do not answer the question, say you did "
         "not find it in EduLaunch's data. Do not guess requirements, salaries, fees or chances. Do not judge whether "
-        "this student is eligible; ask them to use the 'Can I get in?' check on the programme page. Answer in full sentences that name the programme. Keep programme and "
+        "this student is eligible; ask them to use the 'Can I get in?' check on the programme page. Answer in full sentences that name the programme. Do not link a programme to a career, or a career to a field, unless a source says so. Keep programme and "
         "institution names exactly as the sources write them, without translating them. "
         'Example of the style: "UTeM offers 48 programmes in EduLaunch, including Diploma Sains Komputer [1]. It takes '
-        '6 semesters [2]." Answer in English, briefly (at most 120 words).'
+        '6 semesters [2]." If a source gives a long list, name at most 5 examples and say there are more. Answer in English, briefly (at most 120 words).'
     ),
 }
 
@@ -340,3 +376,42 @@ def verify_numbers(answer: str, cited: list[int], passages: list[Passage]) -> li
         if all(found(num, p.n) for num in numbers):
             return [p.n]
     return None
+
+
+_PROGRAMME_NAME = re.compile(
+    r"\b(?:Ijazah Sarjana Muda|Sarjana Muda|Diploma|Asasi|Sijil|Bachelor|Foundation)(?:\s+(?:of|in|dengan|dan|&))?"
+    r"(?:\s+[A-Z(][\w()&/-]*){1,3}"
+)
+
+
+def unknown_programme_names(answer: str, passages: list[Passage]) -> list[str]:
+    """Programme names in the answer that no source has, word for word (the first few words are enough). Catches a
+    name the model made up ("Diploma Sains Pengangkutan") and a name it translated ("Bachelor of Science in ...")."""
+    sources = _norm(" ".join(f"{p.title} {p.text}" for p in passages))
+    # The qualification and the next two words: enough to tell a real name from a made-up or translated one, without
+    # tripping on what follows the name ("Diploma Kejuruteraan Mekanikal UTeM").
+    names = [m.group(0) for m in _PROGRAMME_NAME.finditer(_CITE.sub("", answer))]
+    return [n for n in names if " ".join(_norm(n).split()[:3]) not in sources]
+
+
+_NEGATIVE = re.compile(
+    r"\b(tidak (?:di)?senaraikan|tidak menyenaraikan|tidak dinyatakan|tiada (?:dalam|maklumat|data)|belum ada|not listed|not stated|no (?:salary|data))\b",
+    re.IGNORECASE,
+)
+_NEGATIVE_SOURCE = re.compile(r"\b(tidak menyenaraikan|belum ada|tiada)\b", re.IGNORECASE)
+
+
+_GENERIC = {"kerjaya", "berapa", "permulaan", "program", "pengajian", "syarat", "kemasukan", "universiti", "malaysia"}
+
+
+def unsupported_negative(answer: str, cited: list[int], passages: list[Passage], question: str = "") -> bool:
+    """An answer that says something is not there ("salary not listed") must cite a source that says so, and that
+    source must be about what was asked; otherwise the model read the gap off another source."""
+    if not _NEGATIVE.search(answer):
+        return False
+    asked = {w for w in re.findall(r"[^\W\d_]{5,}", question.lower())} - _GENERIC
+
+    def about_it(p: Passage) -> bool:
+        return not asked or bool(asked & set(re.findall(r"[^\W\d_]{5,}", p.title.lower())))
+
+    return not any(_NEGATIVE_SOURCE.search(p.text) and about_it(p) for p in passages if p.n in cited)

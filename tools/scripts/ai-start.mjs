@@ -13,7 +13,7 @@ if (spawnSync('llama-server', ['--version'], { stdio: 'ignore' }).error) {
 
 const servers = [
   ['chat', ['-hf', 'Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M', '--port', '8090', '--host', '127.0.0.1', '-c', '8192', '--jinja']],
-  ['embedding', ['-hf', 'ggml-org/embeddinggemma-300M-GGUF', '--embeddings', '--pooling', 'mean', '--port', '8091', '--host', '127.0.0.1', '-c', '2048']],
+  ['embedding', ['-hf', 'ggml-org/embeddinggemma-300M-GGUF', '--embeddings', '--pooling', 'mean', '--port', '8091', '--host', '127.0.0.1', '-c', '2048', '-b', '2048', '-ub', '2048']],
 ];
 const children = servers.map(([name, args]) => {
   const child = spawn('llama-server', args, { stdio: ['ignore', 'pipe', 'pipe'] });

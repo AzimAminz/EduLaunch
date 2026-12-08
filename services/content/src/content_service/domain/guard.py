@@ -41,6 +41,12 @@ _GREETING = re.compile(
 _THANKS = re.compile(
     r"^\s*(terima kasih|thanks?|thank you|tq|ty|ok(ay)? terima kasih|baik terima kasih)\W*\w{0,10}\W*$", re.IGNORECASE
 )
+_RECOMMEND = re.compile(
+    r"\b(sesuai|padan|cocok)\b.{0,25}\b(dengan|untuk|utk|bagi)\s+(saya|aku|diri saya)\b"
+    r"|\bcadang\w*\b.{0,30}\b(saya|aku)\b|\b(saya|aku)\b.{0,30}\b(patut|sesuai)\b.{0,20}\b(ambil|pilih|belajar|sambung)\b"
+    r"|\bwhat (suits|fits) me\b|\brecommend\b.{0,20}\b(me|for me)\b|\bwhat should i (study|take|choose)\b",
+    re.IGNORECASE,
+)
 _ABOUT = re.compile(
     r"\b(siapa (awak|kamu|anda)|apa (awak|kamu|anda) boleh (buat|tolong)|who are you|what can you (do|help))\b",
     re.IGNORECASE,
@@ -68,6 +74,8 @@ def classify(question: str) -> str | None:
         return "greeting"
     if _THANKS.match(question):
         return "thanks"
+    if _RECOMMEND.search(question):
+        return "recommend"
     if _ABOUT.search(question):
         return "about"
     return None

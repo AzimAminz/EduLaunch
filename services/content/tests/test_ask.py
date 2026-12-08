@@ -18,6 +18,12 @@ class FakeKnowledge:
         self.logged = []
         self.distance = distance
 
+    def title_words(self, q):
+        return []
+
+    def ids_for(self, kind, key):
+        return [i for i, r in self.rows.items() if r["source_kind"] == kind and r["source_key"] == key]
+
     def nearest_distance(self, e):
         return self.distance if self.rows else None
 
@@ -186,5 +192,21 @@ def test_a_programme_named_in_the_question_comes_first():
             return [("named", 3), ("other", 1)]
 
     ask = AskQuestion(FakeModels("x"), NamedLast({"named": ROW, "other": other}))
-    passages, _ = ask.retrieve("Syarat Diploma Sains Komputer?")
+    passages, _, _ = ask.retrieve("Syarat Diploma Sains Komputer?")
     assert [p.key for p in passages] == ["p1", "p2"]
+
+
+def test_jobs_in_demand_always_get_the_critical_list():
+    critical = {**ROW, "source_kind": "career", "source_key": "critical", "title": "Kerjaya permintaan tinggi"}
+
+    class Elsewhere(FakeKnowledge):
+        def by_keywords(self, q, limit):
+            return ["a"]
+
+        def by_vector(self, e, limit):
+            return ["a"]
+
+    passages, _, _ = AskQuestion(FakeModels("x"), Elsewhere({"a": ROW, "c": critical})).retrieve(
+        "kerjaya apa tengah femes sekarang"
+    )
+    assert passages[0].key == "critical"

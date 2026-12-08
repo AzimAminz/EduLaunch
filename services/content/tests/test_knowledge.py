@@ -191,3 +191,71 @@ def test_the_model_reads_a_bounded_prompt():
     content = build_messages("Apa syaratnya?", "ms", ps)[1]["content"]
     assert len(content) < PROMPT_CHARS + 600
     assert "[1] Program 1" in content
+
+
+def test_programme_names_must_be_in_the_sources():
+    from content_service.domain.knowledge import Passage, unknown_programme_names
+
+    ps = [
+        Passage(
+            1,
+            "career",
+            "4224",
+            "Kerjaya: Atendan",
+            "/t",
+            None,
+            "Program dalam EduLaunch dalam bidang ini: Diploma Pengurusan Pelancongan (UiTM)",
+        )
+    ]
+    assert unknown_programme_names("Anda boleh ambil Diploma Pengurusan Pelancongan [1].", ps) == []
+    assert unknown_programme_names("Anda boleh ambil Diploma Sains Pengangkutan [1].", ps) == [
+        "Diploma Sains Pengangkutan"
+    ]
+    assert unknown_programme_names("Try the Bachelor of Science in Tourism [1].", ps) != []
+    assert unknown_programme_names("UTeM ada 6 diploma [1].", ps) == []
+    assert unknown_programme_names("Diploma Pengurusan Pelancongan UiTM ialah 6 semester [1].", ps) == []
+
+
+def test_career_passage_says_what_is_missing_and_names_fields_and_programmes():
+    from content_service.domain.knowledge import career_chunk
+
+    unit = {
+        "code": "5111",
+        "title": "Atendan Perjalanan",
+        "titleEn": None,
+        "critical": False,
+        "salaries": [],
+        "occupations": [{"title": "Pramugari", "nec": ["1015"]}],
+    }
+    text = career_chunk(unit, "MASCO 2020", {"1015": "Perjalanan, pelancongan dan riadah"}, {}).text
+    assert "Perjalanan, pelancongan dan riadah (1015)" in text
+    assert "Belum ada program dalam EduLaunch" in text
+    assert "tidak menyenaraikan gaji permulaan" in text
+    text = career_chunk(unit, "MASCO 2020", {}, {"1015": ["Diploma Pelancongan (UiTM)"]}).text
+    assert "Program dalam EduLaunch dalam bidang ini: Diploma Pelancongan (UiTM)" in text
+
+
+def test_a_missing_fact_must_be_missing_in_the_cited_source():
+    from content_service.domain.knowledge import Passage, unsupported_negative
+
+    has = Passage(
+        1,
+        "career",
+        "2512",
+        "Kerjaya: Pembangun Perisian",
+        "/t",
+        None,
+        "Panduan gaji permulaan KESUMA: Diploma RM 2,520",
+    )
+    none = Passage(
+        2,
+        "career",
+        "5111",
+        "Kerjaya: Atendan",
+        "/t",
+        None,
+        "KESUMA tidak menyenaraikan gaji permulaan untuk kumpulan ini.",
+    )
+    assert unsupported_negative("Gaji pembangun perisian tidak disenaraikan [1].", [1], [has, none])
+    assert not unsupported_negative("Gaji atendan tidak disenaraikan oleh KESUMA [2].", [2], [has, none])
+    assert not unsupported_negative("Gaji permulaan Diploma RM 2,520 [1].", [1], [has, none])

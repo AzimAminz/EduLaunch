@@ -96,6 +96,31 @@ class PostgresKnowledge:
             ).fetchall()
         return [(str(r[0]), int(r[1])) for r in rows]
 
+    def title_words(self, question: str) -> list[tuple[str, str]]:
+        """Passages whose title has a distinctive word of the question (in at most 30 titles, so "malaysia" or
+        "universiti" do not count): (id, title)."""
+        words = list(dict.fromkeys(w for w in re.findall(r"[^\W\d_]{5,}", question.lower())))[:15]
+        if not words:
+            return []
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                "with w as (select unnest(%s::text[]) as word),"
+                " hits as (select w.word, k.id, k.title from w join knowledge_chunk k"
+                "   on to_tsvector('simple', k.title) @@ to_tsquery('simple', w.word)),"
+                " rare as (select word from hits group by word having count(*) <= 30)"
+                " select distinct hits.id::text, hits.title from hits join rare using (word)",
+                (words,),
+            ).fetchall()
+        return [(r[0], r[1]) for r in rows]
+
+    def ids_for(self, kind: str, key: str) -> list[str]:
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                "select id::text from knowledge_chunk where source_kind = %s and source_key = %s order by part",
+                (kind, key),
+            ).fetchall()
+        return [r[0] for r in rows]
+
     def programme_facts(self, keys: list[str]) -> dict[str, str]:
         """The facts passage (part 0) of each programme: its duration, merit and so on."""
         if not keys:

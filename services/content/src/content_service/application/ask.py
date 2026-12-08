@@ -9,6 +9,7 @@ import re
 import threading
 import time
 from collections import defaultdict, deque
+from dataclasses import astuple
 
 import httpx
 
@@ -21,11 +22,14 @@ from ..domain.knowledge import (
     build_messages,
     career_chunk,
     check_citations,
+    critical_careers_chunks,
     fuse,
     institution_chunks,
     is_refusal,
     leaks_instructions,
     programme_chunks,
+    unknown_programme_names,
+    unsupported_negative,
     verify_numbers,
 )
 from ..infrastructure.catalogue_client import CatalogueClient
@@ -42,6 +46,14 @@ OFF_TOPIC_DISTANCE = 0.69  # measured: education and career questions <= 0.65, o
 MAX_EARLIER = 3
 MAX_EXTRA = 2
 NAMED_PAIRS = 3
+MAX_PINNED = 3
+PINNED_OTHERS = 2
+IN_DEMAND = re.compile(
+    r"\b(femes|famous|popular|laku|hot|trending|permintaan tinggi|banyak permintaan|diperlukan|banyak peluang"
+    r"|in demand|high demand|kritikal|critical)\b",
+    re.IGNORECASE,
+)
+RETRY_WITHIN_SECONDS = 12
 # Not logged as written: the text may say who the student is or how they feel.
 SENSITIVE = {"personal_data", "self_harm"}
 
@@ -81,7 +93,14 @@ class BuildKnowledge:
             careers = {}
         if careers.get("release"):
             edition = careers["release"].get("edition", "MASCO")
-            chunks.extend(career_chunk(u, edition) for u in careers["unitGroups"])
+            by_nec: dict[str, list[str]] = defaultdict(list)
+            for p in programmes:
+                nec = p.get("necCode") or (p.get("details") or {}).get("necCode")
+                if nec:
+                    where = institutions.get(p.get("institutionId") or "")
+                    by_nec[nec].append(f"{p['name']} ({where})" if where else p["name"])
+            chunks.extend(career_chunk(u, edition, nec_names, by_nec) for u in careers["unitGroups"])
+            chunks.extend(critical_careers_chunks(careers["unitGroups"], edition))
         return chunks
 
     def run(self) -> int:
@@ -125,7 +144,13 @@ class AskQuestion:
             q.append(now)
             return True
 
-    def retrieve(self, question: str, earlier: list[str] | None = None) -> tuple[list[Passage], float | None]:
+    def retrieve(self, question: str, earlier: list[str] | None = None) -> tuple[list[Passage], float | None, bool]:
+        passages, distance, named, _ = self._retrieve(question, earlier)
+        return passages, distance, named
+
+    def _retrieve(
+        self, question: str, earlier: list[str] | None = None
+    ) -> tuple[list[Passage], float | None, bool, set[str]]:
         """Passages for the question, and how far it is from anything EduLaunch knows. A follow-up ("how long is it?")
         is also searched together with the question before it."""
         texts = [question, *(earlier or [])[-1:]]
@@ -135,6 +160,17 @@ class AskQuestion:
         # side) goes first, whatever the other rankings say. For a follow-up, the one named just before.
         named = next((t for t in titles if t and t[0][1] >= NAMED_PAIRS), [])
         pinned = [i for i, hits in named if hits == named[0][1]][:2]
+        # A short name said in full ("pembangun perisian", "atendan") is pinned too: every word of the title's name
+        # (after "Kerjaya:" and before any bracket) is in the question.
+        # "Which jobs are in demand / popular now?" always gets KESUMA's critical-occupation list.
+        if IN_DEMAND.search(question):
+            pinned = self._knowledge.ids_for("career", "critical")[:2] + pinned
+        spoken = set(re.findall(r"[^\W_]+", " ".join(texts).lower()))
+        candidates = self._knowledge.title_words(" ".join(texts))
+        for i, title in sorted(candidates, key=lambda c: len(c[1])):
+            name = re.findall(r"[^\W_]+", title.split(":", 1)[-1].split("(", 1)[0].lower())
+            if name and set(name) <= spoken and i not in pinned and len(pinned) < MAX_PINNED:
+                pinned.append(i)
         distance: float | None = None
         queries = [question] + ([f"{earlier[-1]} {question}"] if earlier else [])
         for i, q in enumerate(queries):
@@ -147,7 +183,9 @@ class AskQuestion:
             if d is not None:
                 distance = d if distance is None else min(distance, d)
         ids = fuse(*rankings)
-        ids = pinned + [i for i in ids if i not in pinned][: len(ids) - len(pinned)]
+        # With something named, fewer other passages: they only distract a small model.
+        others = [i for i in ids if i not in pinned][: (PINNED_OTHERS if pinned else len(ids))]
+        ids = pinned + others
         rows = self._knowledge.chunks(ids)
         # A programme's requirements passage brings its facts passage along, so "how long is it?" after "what are the
         # requirements?" finds the duration.
@@ -167,10 +205,31 @@ class AskQuestion:
             Passage(n, r["source_kind"], r["source_key"], r["title"], r["url"], r["official_url"], r["chunk_text"])
             for n, r in enumerate((rows[i] for i in ids if i in rows), start=1)
         ]
-        return passages, distance
+        # Whether the question names something EduLaunch has, however far its wording is from our passages.
+        pinned_keys = {rows[i]["source_key"] for i in pinned if i in rows}
+        return passages, distance, bool(candidates), pinned_keys
 
     def _log(self, lang: str, question: str, keys: list[str], grounded: bool, started: float) -> None:
         self._knowledge.log(lang, question, keys, grounded, int((time.monotonic() - started) * 1000))
+
+    def _answer(
+        self, question: str, lang: str, passages: list[Passage], context: list[str]
+    ) -> tuple[str, list[int], bool]:
+        """The model's answer, its citations, and whether it passed every check."""
+        raw = self._models.answer(build_messages(question, lang, passages, context))
+        answer, cited = check_citations(attribute_lists(raw, passages), passages)
+        checked = verify_numbers(answer, cited, passages) if cited else None
+        if checked and checked != cited:
+            answer = re.sub(r"\[\d{1,2}\]", f"[{checked[0]}]", answer)
+        cited = checked or []
+        grounded = (
+            bool(cited)
+            and not is_refusal(answer)
+            and not leaks_instructions(answer)
+            and not unknown_programme_names(answer, passages)
+            and not unsupported_negative(answer, cited, passages, question)
+        )
+        return answer, cited, grounded
 
     def execute(self, account_id: str, question: str, lang: str, earlier: list[str] | None = None) -> dict:
         if not self.allowed(account_id):
@@ -183,7 +242,7 @@ class AskQuestion:
             return {"status": stop}
         # Earlier questions pass the same checks; any that would stop here are left out.
         context = [q for q in (clean(e) for e in (earlier or [])[-MAX_EARLIER:]) if len(q) >= 3 and classify(q) is None]
-        passages, distance = self.retrieve(question, context)
+        passages, distance, named, pinned_keys = self._retrieve(question, context)
         sources = [
             {"n": p.n, "kind": p.kind, "title": p.title, "url": p.url, "officialUrl": p.official_url} for p in passages
         ]
@@ -194,19 +253,29 @@ class AskQuestion:
         if not passages:
             self._log(lang, question, [], False, started)
             return {"status": "no_sources"}
-        if distance is not None and distance > OFF_TOPIC_DISTANCE:
+        if distance is not None and distance > OFF_TOPIC_DISTANCE and not named:
             self._log(lang, question, [], False, started)
             return {"status": "off_topic"}
         try:
-            raw = self._models.answer(build_messages(question, lang, passages, context))
+            answer, cited, grounded = self._answer(question, lang, passages, context)
+            # Rejected, and the question named something: once more with only what it named, which a small model
+            # reads more reliably than the same facts among others.
+            focus = [p for p in passages if p.key in pinned_keys]
+            if (
+                not grounded
+                and focus
+                and len(focus) < len(passages)
+                and time.monotonic() - started < RETRY_WITHIN_SECONDS
+            ):
+                focus = [Passage(n, *astuple(p)[1:]) for n, p in enumerate(focus, start=1)]
+                answer, cited, grounded = self._answer(question, lang, focus, context)
+                passages = focus
+                sources = [
+                    {"n": p.n, "kind": p.kind, "title": p.title, "url": p.url, "officialUrl": p.official_url}
+                    for p in passages
+                ]
         except ModelUnavailable:
             return {"status": "unavailable", "sources": sources}
-        answer, cited = check_citations(attribute_lists(raw, passages), passages)
-        checked = verify_numbers(answer, cited, passages) if cited else None
-        if checked and checked != cited:
-            answer = re.sub(r"\[\d{1,2}\]", f"[{checked[0]}]", answer)
-        cited = checked or []
-        grounded = bool(cited) and not is_refusal(answer) and not leaks_instructions(answer)
         self._log(lang, question, [passages[n - 1].key for n in cited] if grounded else [], grounded, started)
         if not grounded:
             # An answer that cites nothing cannot be checked against the sources, so it is not shown.
