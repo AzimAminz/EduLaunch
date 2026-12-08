@@ -75,6 +75,20 @@ function Reply({ turn, locale, t }: { turn: Turn; locale: Locale; t: T }) {
         {r.status === 'answered' ? <Cited text={r.answer} turn={turn.id} order={new Map(r.sources.map((s, i) => [s.n, i + 1]))} /> : text}
       </p>
       {'sources' in r && r.sources.length > 0 && <Sources sources={r.sources} turn={turn.id} locale={locale} t={t} />}
+      {r.status === 'recommend' && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(
+            [
+              ['cadangan', t.links.recommendations],
+              ['penilaian-minat', t.links.interest],
+            ] as const
+          ).map(([slug, label]) => (
+            <Link key={slug} href={`/${locale}/${slug}`} className="rounded-full bg-navy px-3 py-1.5 text-sm font-semibold text-white hover:bg-navy/90">
+              {label}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -119,7 +133,10 @@ export function AskAi({ locale, t }: { locale: Locale; t: T }) {
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <Image src="/landing/rimau-reading.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-full bg-blue object-contain" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold leading-tight">{t.name}</p>
+          <p className="flex items-center gap-2 font-semibold leading-tight">
+            <span className="truncate">{t.name}</span>
+            <span className="shrink-0 rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold text-navy">{t.beta}</span>
+          </p>
           <p className="truncate text-xs text-muted">{pending ? t.typing : t.status}</p>
         </div>
         {turns.length > 0 && (
@@ -131,6 +148,7 @@ export function AskAi({ locale, t }: { locale: Locale; t: T }) {
 
       <div ref={list} aria-live="polite" className="flex flex-1 flex-col gap-2 overflow-y-auto overscroll-contain bg-bg px-3 py-4 sm:px-5">
         <div className={`${BUBBLE} self-start rounded-bl-[6px] bg-white`}>{t.welcome}</div>
+        <p className="mx-auto my-1 max-w-[90%] rounded-[12px] bg-cream px-3 py-2 text-center text-[13px] text-navy">{t.betaNotice}</p>
         {turns.length === 0 && (
           <div className="mt-auto flex flex-wrap justify-end gap-2 pt-4">
             {t.examples.map((q) => (

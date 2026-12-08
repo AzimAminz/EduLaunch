@@ -7,7 +7,7 @@ const GATEWAY_URL = process.env.GATEWAY_URL ?? 'http://127.0.0.1:4000';
 
 const Source = z.object({ n: z.number().int(), kind: z.enum(['programme', 'institution', 'career']), title: z.string(), url: z.string(), officialUrl: z.string().nullable() });
 const Answer = z.object({
-  status: z.enum(['answered', 'ungrounded', 'no_sources', 'unavailable', 'busy', 'eligibility', 'off_topic', 'blocked', 'personal_data', 'self_harm', 'greeting', 'thanks', 'about']),
+  status: z.enum(['answered', 'ungrounded', 'no_sources', 'unavailable', 'busy', 'eligibility', 'off_topic', 'blocked', 'personal_data', 'self_harm', 'greeting', 'thanks', 'about', 'recommend']),
   answer: z.string().nullable().optional(),
   sources: z.array(Source).max(10).optional(),
 });

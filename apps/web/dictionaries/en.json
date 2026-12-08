@@ -3470,7 +3470,7 @@
       "Which programmes does UTeM offer?"
     ],
     "notFound": "Sorry, I couldn't find that in EduLaunch's data. Try naming a programme or field.",
-    "disclaimer": "AI can make mistakes. Check the sources before you decide.",
+    "disclaimer": "Beta: AI answers may be inaccurate. Check the sources before you decide.",
     "newChat": "New chat",
     "welcome": "Hi! Ask me about programmes, entry requirements, institutions or careers.",
     "replies": {
@@ -3484,11 +3484,18 @@
       "unavailable": "I'm busy for a moment. Try again shortly, or see the pages below.",
       "busy": "Many questions in a short time. Try again in a few minutes.",
       "error": "The question couldn't be sent. Try again.",
-      "eligibility": "Your eligibility isn't judged by AI. Use the \"Can I get in?\" check on the programme page:"
+      "eligibility": "Your eligibility isn't judged by AI. Use the \"Can I get in?\" check on the programme page:",
+      "recommend": "What suits you depends on your results and interests, and EduLaunch works that out itself rather than the AI guessing. See your programme recommendations, or take the interest test first."
     },
     "name": "EduLaunch assistant",
     "status": "Sourced answers",
     "typing": "typing…",
-    "sources": "Sources"
+    "sources": "Sources",
+    "links": {
+      "recommendations": "My recommendations",
+      "interest": "Interest test"
+    },
+    "beta": "Beta",
+    "betaNotice": "This AI is still in beta. Answers may be inaccurate or incomplete, so always check the sources given before you decide."
   }
 }

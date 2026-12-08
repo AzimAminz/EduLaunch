@@ -3470,7 +3470,7 @@
       "Program apa yang ada di UTeM?"
     ],
     "notFound": "Maaf, saya tak jumpa jawapannya dalam data EduLaunch. Cuba sebut nama program atau bidang.",
-    "disclaimer": "AI boleh tersilap. Semak sumber sebelum membuat keputusan.",
+    "disclaimer": "Beta: jawapan AI mungkin belum tepat. Semak sumber sebelum membuat keputusan.",
     "newChat": "Chat baharu",
     "welcome": "Hai! Tanya saya tentang program, syarat masuk, institusi atau kerjaya.",
     "replies": {
@@ -3484,11 +3484,18 @@
       "unavailable": "Saya sibuk sekejap. Cuba lagi sebentar lagi, atau lihat halaman di bawah.",
       "busy": "Banyak soalan dalam masa singkat. Cuba lagi dalam beberapa minit.",
       "error": "Soalan tak dapat dihantar. Cuba lagi.",
-      "eligibility": "Kelayakan anda tidak dinilai oleh AI. Guna semakan \"Boleh ke saya masuk?\" di halaman program:"
+      "eligibility": "Kelayakan anda tidak dinilai oleh AI. Guna semakan \"Boleh ke saya masuk?\" di halaman program:",
+      "recommend": "Pilihan yang sesuai bergantung pada keputusan dan minat anda, dan itu dikira oleh EduLaunch sendiri, bukan diteka oleh AI. Lihat cadangan program anda, atau buat penilaian minat dulu."
     },
     "name": "Pembantu EduLaunch",
     "status": "Jawapan bersumber",
     "typing": "sedang menaip…",
-    "sources": "Sumber"
+    "sources": "Sumber",
+    "links": {
+      "recommendations": "Cadangan saya",
+      "interest": "Penilaian minat"
+    },
+    "beta": "Beta",
+    "betaNotice": "AI ini masih dalam fasa beta. Jawapan mungkin belum tepat atau tidak lengkap, jadi sentiasa semak sumber yang diberi sebelum membuat keputusan."
   }
 }
