@@ -62,11 +62,12 @@ class FakeRuns(EpanduanRuns):
 
 
 class FakeSource(EpanduanSource):
-    def __init__(self, pages_by_category=None, error_at=None, panels=None, panel_error_after=None):
+    def __init__(self, pages_by_category=None, error_at=None, panels=None, panel_error_after=None, failing_panels=()):
         self.pages_by_category = pages_by_category or {}
         self.error_at = error_at
         self.panels = panels or {}
         self.panel_error_after = panel_error_after
+        self.failing_panels = set(failing_panels)
         self.calls = []
 
     async def search(self, jenprog, category, institution_code):
@@ -80,7 +81,10 @@ class FakeSource(EpanduanSource):
         for n, (_, category, code) in enumerate(items):
             if self.panel_error_after is not None and n >= self.panel_error_after:
                 raise EpanduanUnavailable("ePanduan answered 503")
-            yield category, code, self.panels.get((category, code))
+            if (category, code) in self.failing_panels:
+                yield category, code, None, "unavailable: ePanduan did not answer: ReadTimeout"
+                continue
+            yield category, code, self.panels.get((category, code)), None
 
 
 def run(use_case, code="UC"):
@@ -153,6 +157,17 @@ def test_what_was_read_is_kept_when_the_site_stops_answering():
     asyncio.run(use_case.run(items))
     statuses = sorted(v[0] for v in runs.special_rows.values())
     assert statuses == ["done", "failed", "failed"]
+
+
+def test_one_panel_that_cannot_be_read_does_not_stop_the_others():
+    runs = FakeRuns(found=FOUND)
+    source = FakeSource(panels={("S", "UC6522001"): "• PNGK 2.00", ("A", "UC4481002"): "• 5 kredit"}, failing_panels={("G1", "UC6522001")})
+    use_case = ReadSpecialRequirements(runs, source)
+    items = use_case.start("UC", ["UC4481002", "UC6522001"])
+    asyncio.run(use_case.run(items))
+    assert runs.special_rows[("UC6522001", "G1")][0] == "failed"
+    assert runs.special_rows[("UC6522001", "S")] == ("done", "• PNGK 2.00")
+    assert runs.special_rows[("UC4481002", "A")] == ("done", "• 5 kredit")
 
 
 def test_nothing_to_read_when_the_programmes_are_not_in_the_latest_run():

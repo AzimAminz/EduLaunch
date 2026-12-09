@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { EligibilityAnswer } from '@/lib/recommendation/api';
 import { explainRule } from '@/lib/eligibility/explain';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
+import { WhatIf } from './what-if';
 
 interface EligibilityResultProps {
   locale: Locale;
@@ -9,6 +10,8 @@ interface EligibilityResultProps {
   subjectNames: ReadonlyMap<string, string>;
   t: Dictionary['eligibility'];
   routeNames: Record<string, string>;
+  /** Given on the programme page: lets the student try other grades. */
+  programId?: string;
 }
 
 const STATUS_STYLE = {
@@ -21,7 +24,7 @@ const STATUS_STYLE = {
  * "Can I get in?" on the programme page (Figma: Portal / User eligibility). The outcome for the student's
  * entry route, then each requirement with what they have: ✓ met, ✗ not met. Either/or groups are listed together.
  */
-export function EligibilityResult({ locale, answer, subjectNames, t, routeNames }: EligibilityResultProps) {
+export function EligibilityResult({ locale, answer, subjectNames, t, routeNames, programId }: EligibilityResultProps) {
   const routeName = (route: string) => routeNames[route] ?? route;
   const resultsLink = (label: string, query = '') => (
     <Link href={`/${locale}/dokumen${query}`} className="self-start rounded-[10px] bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy/90">
@@ -86,6 +89,26 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames 
               );
             })}
           </ul>
+          {answer.status !== 'eligible' && answer.improve && answer.improve.length > 0 && (
+            <div className="flex flex-col gap-1.5 rounded-[12px] bg-mint/50 px-4 py-3 text-sm">
+              <p className="font-semibold">{t.improveTitle}</p>
+              <p>{answer.isTargetBased ? t.improveBodyTarget : t.improveBody}</p>
+              <ul className="flex flex-col gap-1">
+                {answer.improve.map((c) => (
+                  <li key={c.subjectId} className="flex gap-2">
+                    <span aria-hidden>•</span>
+                    <span>
+                      {subjectNames.get(c.subjectId) ?? c.subjectId}: {c.from} → <strong>{c.to}</strong>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {answer.status !== 'eligible' && !answer.improve && <p className="text-sm text-muted">{t.improveNone}</p>}
+          {answer.status !== 'eligible' && programId && answer.grades.length > 0 && (
+            <WhatIf programId={programId} grades={answer.grades} subjectNames={Object.fromEntries(answer.grades.map((g) => [g.subjectId, subjectNames.get(g.subjectId) ?? g.subjectId]))} t={t} />
+          )}
           {answer.toConfirm.length > 0 && (
             <div className="flex flex-col gap-1.5 rounded-[12px] border border-[#e0a800]/50 bg-cream px-4 py-3 text-sm">
               <p className="font-semibold">{t.toConfirm}</p>

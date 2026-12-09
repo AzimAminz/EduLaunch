@@ -5,6 +5,8 @@ import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { EpanduanCategories, SharedEpanduanCodes } from '@edulaunch/contracts';
 import { EpanduanImport } from '@/components/admin/epanduan-import';
+import { CatalogueDataActions } from '@/components/admin/catalogue-data-actions';
+import { loadCatalogueData } from '@/lib/admin/catalogue-data';
 import { InstitutionDangerZone } from '@/components/admin/institution-danger-zone';
 import { InstitutionForm } from '@/components/admin/institution-form';
 import { InstitutionSources } from '@/components/admin/institution-sources';
@@ -21,11 +23,11 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-const TABS = ['ringkasan', 'program', 'import', 'sumber', 'tetapan'] as const;
+const TABS = ['ringkasan', 'program', 'import', 'data', 'sumber', 'tetapan'] as const;
 type Tab = (typeof TABS)[number];
 type Props = PageProps<'/[lang]/admin/institusi/[id]'>;
 type Sort = (typeof ProgrammeSorts)[number];
-const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'search', sumber: 'link', tetapan: 'sliders' };
+const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'search', data: 'checkCircle', sumber: 'link', tetapan: 'sliders' };
 
 /**
  * An institution's profile, the home of its data: summary, programmes (added by hand now, found from its sources
@@ -71,7 +73,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   }
   const base = `/${locale}/admin/institusi/${id}`;
   const types: Record<string, string> = i.types;
-  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, sumber: i.tabs.sources, tetapan: i.tabs.settings };
+  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, data: i.tabs.data, sumber: i.tabs.sources, tetapan: i.tabs.settings };
   const tabCount: Partial<Record<Tab, number>> = { program: institution.programmes, sumber: institution.sources.length };
   /** A tab's address; `dari` stays so the breadcrumb still returns to the list the admin came from. */
   const tabHref = (key: Tab, extra: Array<[string, string]> = []) => {
@@ -147,6 +149,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         </>
       )}
       {tab === 'import' && <ImportTab locale={locale} dict={dict} institution={institution} />}
+      {tab === 'data' && <DataTab locale={locale} dict={dict} institution={institution} />}
       {tab === 'sumber' && (
         <Card>
           <div className="flex flex-col gap-1">
@@ -411,5 +414,82 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
       t={t}
       levels={dict.levels}
     />
+  );
+}
+
+/**
+ * How complete the institution's catalogue data is: every route of every programme with a requirement published,
+ * waiting or missing, and whether its Syarat Khas has been read; the bulk fixes; and the programmes still to see to.
+ */
+async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail }) {
+  const t = dict.admin.institutions.data;
+  let report;
+  try {
+    report = await loadCatalogueData((await getAccessToken())!, institution.id);
+  } catch {
+    return <LoadError text={dict.admin.errors.generic} />;
+  }
+  const routes: Record<string, string> = dict.requirements.routes;
+  const pendingSpecial = report.slots.filter((s) => s.special === 'pending').length;
+  const todo = report.slots.filter((s) => s.issues.length > 0 || s.state === 'draft' || s.state === 'in_review');
+  const total = report.slots.length;
+  const tiles: Array<[string, number, string]> = [
+    [t.states.published, report.states.published, 'bg-mint'],
+    [t.states.in_review, report.states.in_review, 'bg-blue'],
+    [t.states.draft, report.states.draft, 'bg-cream'],
+    [t.states.missing, report.states.missing, 'bg-red/10'],
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      <Card>
+        <h2 className="text-lg font-semibold">{t.title}</h2>
+        <p className="text-sm text-muted">{format(t.intro, { total, published: report.states.published })}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {tiles.map(([label, n, bg]) => (
+            <div key={label} className={`flex flex-col gap-1 rounded-[8px] px-4 py-3 ${bg}`}>
+              <span className="text-[24px] font-bold leading-none">{n}</span>
+              <span className="text-[13px]">{label}</span>
+            </div>
+          ))}
+        </div>
+        {report.withoutEpanduan > 0 && <p className="text-[13px] text-muted">{format(t.withoutEpanduan, { count: report.withoutEpanduan })}</p>}
+        {pendingSpecial > 0 && <p className="rounded-[8px] bg-cream px-3 py-2 text-[13px]">{format(t.reading, { count: pendingSpecial })}</p>}
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">{t.fixTitle}</h2>
+        <CatalogueDataActions
+          locale={locale}
+          institutionId={institution.id}
+          counts={{ read_special: report.issues.special_failed + report.issues.special_unread, create_drafts: report.issues.missing, add_special: report.issues.without_special }}
+          t={t}
+          errors={dict.admin.errors}
+        />
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">{format(t.listTitle, { count: todo.length })}</h2>
+        {todo.length === 0 ? (
+          <p className="text-sm text-muted">{t.allDone}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-line">
+            {todo.slice(0, 300).map((s) => (
+              <li key={`${s.programId}|${s.route}|${s.category}`} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <Link href={`/${locale}/admin/program/${s.programId}?tab=syarat`} className="min-w-0 text-sm font-semibold text-[#2f5bd3] hover:underline">
+                  {s.programCode ? `${s.programCode} · ` : ''}
+                  {s.programmeName}
+                  <span className="font-normal text-muted"> · {routes[s.route] ?? s.route}</span>
+                </Link>
+                <span className="flex flex-wrap gap-1.5">
+                  {[...(s.issues.length ? s.issues : []), ...(s.state === 'draft' || s.state === 'in_review' ? [s.state] : [])].map((x) => (
+                    <span key={x} className="rounded-full bg-bg px-2 py-0.5 text-[11px] font-semibold">
+                      {t.labels[x as keyof typeof t.labels]}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
   );
 }

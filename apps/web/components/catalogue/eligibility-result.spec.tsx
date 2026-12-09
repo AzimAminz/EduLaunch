@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import ms from '../../dictionaries/ms.json';
 import { EligibilityResult } from './eligibility-result';
 import type { EligibilityAnswer } from '@/lib/recommendation/api';
+
+vi.mock('@/lib/recommendation/actions', () => ({ tryGrades: vi.fn() }));
 
 const names = new Map([
   ['bm', 'Bahasa Melayu'],
@@ -15,6 +17,8 @@ const show = (answer: EligibilityAnswer) => render(<EligibilityResult locale="ms
 const checked: Extract<EligibilityAnswer, { state: 'checked' }> = {
   state: 'checked',
   toConfirm: [],
+  improve: [{ subjectId: 'm', from: 'C+', to: 'B' }],
+  grades: [{ subjectId: 'm', grade: 'C+', scale: 'spm' }],
   entryRoute: 'spm',
   status: 'almost',
   isTargetBased: true,
@@ -42,6 +46,16 @@ describe('EligibilityResult', () => {
     expect(within(items[2]!).getByText('Salah satu daripada:')).toBeInTheDocument();
     // No "update results" button here: the check reads the profile, which is edited from the profile page.
     expect(screen.queryByRole('link', { name: 'Kemas kini keputusan' })).not.toBeInTheDocument();
+  });
+
+  it('names the grades that would make the student eligible, or says raising grades is not enough', () => {
+    const { unmount } = show(checked);
+    expect(screen.getByText('Gred yang membawa anda kepada layak')).toBeInTheDocument();
+    expect(screen.getByText(/Jika anda mencapai sasaran ini/)).toBeInTheDocument();
+    expect(screen.getByText(/Matematik: C\+ →/)).toBeInTheDocument();
+    unmount();
+    show({ ...checked, improve: null });
+    expect(screen.getByText(/Menaikkan gred sahaja tidak mencukupi/)).toBeInTheDocument();
   });
 
   it('asks for results when none are confirmed', () => {

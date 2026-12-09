@@ -829,7 +829,8 @@
         "programmes": "Program",
         "sources": "Sumber rasmi",
         "settings": "Tetapan",
-        "import": "Import ePanduan"
+        "import": "Import ePanduan",
+        "data": "Kesempurnaan data"
       },
       "summary": {
         "programmes": "Program",
@@ -1046,7 +1047,53 @@
         "draftsRefreshed": "Syarat Khas sudah dibaca: {updated} draf dikemas kini, {created} draf baharu. Semak dalam Peti tugasan (Draf saya)."
       },
       "deletionPending": "Menunggu pemadaman",
-      "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu."
+      "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
+      "data": {
+        "title": "Kesempurnaan data katalog",
+        "intro": "{total} slot syarat (satu bagi setiap laluan dan kumpulan kategori ePanduan yang sama teks). {published} sudah diterbitkan dan digunakan untuk semakan pelajar.",
+        "states": {
+          "published": "Diterbitkan",
+          "in_review": "Menunggu semakan",
+          "draft": "Draf",
+          "missing": "Tiada syarat"
+        },
+        "withoutEpanduan": "{count} program tiada bacaan ePanduan (ditambah sendiri atau tiada dalam bacaan terkini); syaratnya ditulis secara manual.",
+        "reading": "Syarat Khas sedang dibaca untuk {count} slot. Muat semula halaman ini dalam beberapa minit.",
+        "fixTitle": "Betulkan secara pukal",
+        "working": "Sedang dijalankan…",
+        "actions": {
+          "read_special": {
+            "title": "Baca Syarat Khas: {count} slot",
+            "body": "Syarat Khas yang gagal dibaca atau belum pernah dibaca dari ePanduan. Dibaca di latar belakang, beberapa saat setiap satu.",
+            "button": "Baca sekarang"
+          },
+          "create_drafts": {
+            "title": "Cipta draf yang tiada: {count} slot",
+            "body": "Draf syarat dibuat daripada teks ePanduan. Draf yang belum disentuh juga mendapat Syarat Khas yang baru dibaca.",
+            "button": "Cipta draf"
+          },
+          "add_special": {
+            "title": "Tambah Syarat Khas pada syarat yang diterbitkan: {count}",
+            "body": "Syarat ini diterbitkan dengan Syarat Am sahaja. Draf versi baharu dibuat dengan Syarat Khas ditambah; versi lama kekal sehingga admin lain meluluskannya.",
+            "button": "Cipta draf versi baharu"
+          }
+        },
+        "done": {
+          "read_special": "{count} bacaan Syarat Khas dimulakan.",
+          "create_drafts": "{count} draf dicipta, {updated} draf dikemas kini.",
+          "add_special": "{count} draf versi baharu dicipta untuk disemak. {failed} gagal."
+        },
+        "listTitle": "Perlu tindakan ({count})",
+        "allDone": "Semua syarat institusi ini sudah lengkap dan diterbitkan.",
+        "labels": {
+          "missing": "Tiada syarat",
+          "special_failed": "Syarat Khas gagal dibaca",
+          "special_unread": "Syarat Khas belum dibaca",
+          "without_special": "Diterbitkan tanpa Syarat Khas",
+          "draft": "Draf",
+          "in_review": "Menunggu semakan"
+        }
+      }
     },
     "requirement": {
       "titleEdit": "Kemas kini syarat: {programme}",
@@ -1820,6 +1867,19 @@
       "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
       "other": "Bidang diploma anda bukan dalam bidang yang diterima",
       "unknown": "Bidang diploma anda perlu disahkan sendiri"
+    },
+    "improveTitle": "Gred yang membawa anda kepada layak",
+    "improveBody": "Jika anda mencapai gred ini, anda memenuhi syarat program ini:",
+    "improveBodyTarget": "Jika anda mencapai sasaran ini, anda memenuhi syarat program ini:",
+    "improveNone": "Menaikkan gred sahaja tidak mencukupi untuk program ini. Lihat syarat bertanda ✗ di atas.",
+    "whatIf": {
+      "title": "Cuba gred lain",
+      "intro": "Ubah gred untuk melihat kesannya. Ini percubaan sahaja; keputusan anda tidak diubah.",
+      "check": "Semak",
+      "checking": "Menyemak…",
+      "reset": "Set semula",
+      "result": "Dengan gred ini: {status}",
+      "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
     }
   },
   "meritLab": {
@@ -1909,6 +1969,42 @@
     "note": "Purata ialah merit purata calon yang mendapat tawaran, jadi ada yang ditawarkan dengan merit lebih rendah. Ia bukan jaminan atau ramalan tawaran.",
     "openLab": "Cuba dalam Merit Lab",
     "targetNote": "Ini merit sasaran, dikira daripada gred sasaran SPM anda."
+  },
+  "pathways": {
+    "title": "Laluan lain ke program ini",
+    "intro": "Belum layak sekarang tidak bermakna pintu tertutup. Ini laluan lain yang boleh anda pertimbangkan, disemak dengan syarat yang telah disahkan.",
+    "steps": {
+      "diploma": {
+        "title": "Ambil diploma dahulu",
+        "body": "Program ini juga menerima lepasan diploma. Diploma dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "matrikulasi": {
+        "title": "Ambil matrikulasi atau asasi dahulu",
+        "body": "Program ini juga menerima lepasan matrikulasi dan asasi. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "sijil": {
+        "title": "Ambil sijil dahulu",
+        "body": "Program ini juga menerima lepasan sijil. Sijil dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "skills": {
+        "title": "Ambil program kemahiran dahulu",
+        "body": "Program ini juga menerima lepasan program kemahiran. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "stpm": {
+        "title": "Ambil STPM di Tingkatan 6",
+        "body": "Program ini juga menerima lepasan STPM. Tingkatan 6 ditawarkan di sekolah, jadi tiada program untuk dipilih di sini."
+      }
+    },
+    "similar": {
+      "title": "Program serupa yang anda boleh mohon",
+      "body": "Pada peringkat yang sama, dalam bidang berkaitan:"
+    },
+    "status": {
+      "eligible": "Layak",
+      "almost": "Hampir layak"
+    },
+    "stepNote": "Tamat laluan ini tidak menjamin tempat. Semak syarat lepasan laluan tersebut untuk program ini.",
+    "none": "Belum ada laluan lain dalam katalog untuk program ini. Senarai bertambah apabila lebih banyak syarat disahkan."
   },
   "settings": {
     "title": "Tetapan",
@@ -2402,7 +2498,15 @@
     "requirements": "Syarat kemasukan",
     "moreMet": "+{n} lagi dipenuhi",
     "toConfirmChip": "{n} perlu disemak sendiri",
-    "sourceShort": "Syarat rasmi institusi · disemak admin"
+    "sourceShort": "Syarat rasmi institusi · disemak admin",
+    "fewEligible": {
+      "title": "Pilihan yang anda layak masih sedikit",
+      "body": "Setiap halaman program menunjukkan gred yang membawa anda kepada layak dan laluan lain, seperti diploma dahulu.",
+      "action": {
+        "almost": "Lihat hampir layak",
+        "not_yet": "Lihat belum layak"
+      }
+    }
   },
   "home": {
     "loading": "Memuatkan halaman utama…",

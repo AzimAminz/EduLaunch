@@ -15,8 +15,9 @@ class EpanduanSource(ABC):
         """Yields (url, html) for each result page."""
 
     @abstractmethod
-    def special_requirements(self, items: list[tuple[str, str, str]]) -> AsyncIterator[tuple[str, str, str | None]]:
-        """Syarat Khas for (jenprog, category, code) items; yields (category, code, text or None)."""
+    def special_requirements(self, items: list[tuple[str, str, str]]) -> AsyncIterator[tuple[str, str, str | None, str | None]]:
+        """Syarat Khas for (jenprog, category, code) items; yields (category, code, text or None, error or None).
+        One item that cannot be read is reported with its error and the rest are still read."""
 
 
 class EpanduanRuns(ABC):

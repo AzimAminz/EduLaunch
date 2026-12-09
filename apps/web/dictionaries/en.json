@@ -829,7 +829,8 @@
         "programmes": "Programmes",
         "sources": "Official sources",
         "settings": "Settings",
-        "import": "Import ePanduan"
+        "import": "Import ePanduan",
+        "data": "Data completeness"
       },
       "summary": {
         "programmes": "Programmes",
@@ -1046,7 +1047,53 @@
         "draftsRefreshed": "Syarat Khas has been read: {updated} drafts updated, {created} new drafts. Review them in the task inbox (My drafts)."
       },
       "deletionPending": "Waiting to be deleted",
-      "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one."
+      "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
+      "data": {
+        "title": "Catalogue data completeness",
+        "intro": "{total} requirement slots (one per route and group of ePanduan categories with the same text). {published} are published and used to check students.",
+        "states": {
+          "published": "Published",
+          "in_review": "Waiting for review",
+          "draft": "Draft",
+          "missing": "No requirement"
+        },
+        "withoutEpanduan": "{count} programmes have no ePanduan reading (added by hand or not in the latest read); their requirements are written by hand.",
+        "reading": "Syarat Khas is being read for {count} slots. Reload this page in a few minutes.",
+        "fixTitle": "Fix in bulk",
+        "working": "Working…",
+        "actions": {
+          "read_special": {
+            "title": "Read Syarat Khas: {count} slots",
+            "body": "Syarat Khas that failed or was never read from ePanduan. Read in the background, a few seconds each.",
+            "button": "Read now"
+          },
+          "create_drafts": {
+            "title": "Create missing drafts: {count} slots",
+            "body": "Requirement drafts made from ePanduan's text. Untouched drafts also take Syarat Khas that has just been read.",
+            "button": "Create drafts"
+          },
+          "add_special": {
+            "title": "Add Syarat Khas to published requirements: {count}",
+            "body": "These were published with Syarat Am only. A new version draft is made with Syarat Khas added; the old version stays until another admin approves.",
+            "button": "Create new version drafts"
+          }
+        },
+        "done": {
+          "read_special": "{count} Syarat Khas readings started.",
+          "create_drafts": "{count} drafts created, {updated} drafts updated.",
+          "add_special": "{count} new version drafts created for review. {failed} failed."
+        },
+        "listTitle": "To see to ({count})",
+        "allDone": "Every requirement of this institution is complete and published.",
+        "labels": {
+          "missing": "No requirement",
+          "special_failed": "Syarat Khas failed",
+          "special_unread": "Syarat Khas not read",
+          "without_special": "Published without Syarat Khas",
+          "draft": "Draft",
+          "in_review": "Waiting for review"
+        }
+      }
     },
     "requirement": {
       "titleEdit": "Update requirements: {programme}",
@@ -1820,6 +1867,19 @@
       "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
       "other": "Your diploma field is not one of the accepted fields",
       "unknown": "Your diploma field needs your own confirmation"
+    },
+    "improveTitle": "Grades that would make you eligible",
+    "improveBody": "If you reach these grades, you meet this programme's requirements:",
+    "improveBodyTarget": "If you reach these targets, you meet this programme's requirements:",
+    "improveNone": "Raising grades alone is not enough for this programme. See the lines marked ✗ above.",
+    "whatIf": {
+      "title": "Try other grades",
+      "intro": "Change grades to see what happens. This is only a trial; your results are not changed.",
+      "check": "Check",
+      "checking": "Checking…",
+      "reset": "Reset",
+      "result": "With these grades: {status}",
+      "error": "Could not check right now. Please try again shortly."
     }
   },
   "meritLab": {
@@ -1909,6 +1969,42 @@
     "note": "The average is the mean merit of students who were offered a place, so some were offered one with a lower merit. It is not a guarantee or a forecast of an offer.",
     "openLab": "Try it in Merit Lab",
     "targetNote": "This is a target merit, worked out from your SPM target grades."
+  },
+  "pathways": {
+    "title": "Other ways into this programme",
+    "intro": "Not eligible yet does not mean the door is closed. These are other routes you could consider, checked against verified requirements.",
+    "steps": {
+      "diploma": {
+        "title": "Take a diploma first",
+        "body": "This programme also takes diploma holders. Diplomas in a related field you can enter now, or almost:"
+      },
+      "matrikulasi": {
+        "title": "Take matriculation or foundation first",
+        "body": "This programme also takes matriculation and foundation students. Programmes in a related field you can enter now, or almost:"
+      },
+      "sijil": {
+        "title": "Take a certificate first",
+        "body": "This programme also takes certificate holders. Certificates in a related field you can enter now, or almost:"
+      },
+      "skills": {
+        "title": "Take a skills programme first",
+        "body": "This programme also takes skills programme graduates. Programmes in a related field you can enter now, or almost:"
+      },
+      "stpm": {
+        "title": "Take STPM in Form 6",
+        "body": "This programme also takes STPM students. Form 6 is offered at schools, so there is no programme to choose here."
+      }
+    },
+    "similar": {
+      "title": "Similar programmes you can apply for",
+      "body": "At the same level, in a related field:"
+    },
+    "status": {
+      "eligible": "Eligible",
+      "almost": "Almost eligible"
+    },
+    "stepNote": "Finishing a route does not guarantee a place. Check this programme's requirements for that route.",
+    "none": "No other routes in the catalogue for this programme yet. The list grows as more requirements are verified."
   },
   "settings": {
     "title": "Settings",
@@ -2402,7 +2498,15 @@
     "requirements": "Entry requirements",
     "moreMet": "+{n} more met",
     "toConfirmChip": "{n} to check yourself",
-    "sourceShort": "Official institution requirements · checked by an admin"
+    "sourceShort": "Official institution requirements · checked by an admin",
+    "fewEligible": {
+      "title": "Only a few programmes you can enter yet",
+      "body": "Each programme page shows the grades that would make you eligible and other routes in, such as a diploma first.",
+      "action": {
+        "almost": "See almost eligible",
+        "not_yet": "See not yet eligible"
+      }
+    }
   },
   "home": {
     "loading": "Loading your home…",
