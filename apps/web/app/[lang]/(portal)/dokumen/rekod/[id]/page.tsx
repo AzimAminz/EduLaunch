@@ -105,6 +105,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
               subjects={hasSubjectGrades(q) ? subjects : []}
               grades={hasSubjectGrades(q) ? GradeScales[q] : []}
               fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang))}
+              necFields={reference.necFields}
               years={years}
               initial={{
                 examYear: record.examYear,
@@ -115,6 +116,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
                 qualificationLevel: record.qualificationLevel,
                 stream: record.stream,
                 customFieldName: record.customFieldName,
+                necCode: record.necCode,
                 semesterGpas: record.semesterGpas,
                 rows: !hasSubjectGrades(q)
                   ? []

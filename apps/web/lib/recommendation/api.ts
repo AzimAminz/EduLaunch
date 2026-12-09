@@ -4,13 +4,16 @@ import { z } from 'zod';
 const GATEWAY_URL = process.env.GATEWAY_URL ?? 'http://127.0.0.1:4000';
 
 const RuleDetail = z.object({
-  type: z.enum(['min_grade', 'key_subject', 'min_credits', 'min_cgpa', 'min_muet', 'subjects_from_list']),
+  type: z.enum(['min_grade', 'key_subject', 'min_credits', 'min_cgpa', 'min_muet', 'subjects_from_list', 'related_field']),
   subjectId: z.string().nullable(),
   required: z.union([z.string(), z.number()]).nullable(),
   actual: z.union([z.string(), z.number()]).nullable(),
   passed: z.boolean(),
   minGrade: z.string().nullable().optional(),
   subjectIds: z.array(z.string()).optional(),
+  necCodes: z.array(z.string()).optional(),
+  /** The line could not be decided from what the student entered; it is listed to confirm. */
+  unknown: z.boolean().optional(),
 });
 export type RuleDetail = z.infer<typeof RuleDetail>;
 

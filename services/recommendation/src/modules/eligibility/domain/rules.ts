@@ -1,4 +1,4 @@
-import type { RequirementRuleDto, StudentSnapshot } from '@edulaunch/contracts';
+import { necMatches, type RequirementRuleDto, type StudentSnapshot } from '@edulaunch/contracts';
 import { Grade } from './grade.js';
 
 /** Declarations (the student or the university confirms) and notes are read, not checked against results. */
@@ -8,6 +8,8 @@ export const isChecked = (type: RequirementRuleDto['conditionType']): type is Ch
 export interface RuleContext {
   snapshot: StudentSnapshot;
   subjectNames: ReadonlyMap<string, string>;
+  /** NEC field (4 digits) -> the broad catalogue field it belongs to; for related_field lines. */
+  necField?: ReadonlyMap<string, string | null>;
 }
 
 /**
@@ -23,10 +25,16 @@ export interface RuleDetail {
   /** subjects_from_list: the grade each listed subject must reach, and the subjects to choose from. */
   minGrade?: string | null;
   subjectIds?: string[];
+  /** related_field: the NEC fields accepted. */
+  necCodes?: string[];
+  /** The line could not be decided from what the student entered; they confirm it themselves. */
+  unknown?: boolean;
 }
 
 export interface RuleOutcome {
   passed: boolean;
+  /** Not decided (not failed): the student confirms it. A group with such a line and no pass is listed to confirm. */
+  unknown?: boolean;
   /** Distance to passing, in grade steps (or tenths for CGPA/MUET). Infinity when nothing to compare. */
   gap: number;
   /** Plain-language reason (English), kept for the recommendation list until it moves to `detail`. */
@@ -64,15 +72,33 @@ export class MinGradeRule extends EligibilityRule {
   }
 }
 
-/** For example "credit (C) in at least 5 subjects". */
+/**
+ * Which exams a credits line counts, from the level it is written for: an STPM or Matrikulasi / Asasi section
+ * ("Gred B- dalam mana-mana DUA (2) mata pelajaran pada peringkat Matrikulasi / Asasi") counts those grades; with no
+ * level, the main grades (SPM, or school grades before SPM).
+ */
+function creditScales(section: string | null, main: string): readonly string[] {
+  if (section && /\bSTPM\b/i.test(section)) return ['stpm'];
+  if (section && /MATRIK|ASASI/i.test(section)) return ['matriculation', 'foundation'];
+  return [main];
+}
+
+/** For example "credit (C) in at least 5 subjects", or "B- in any two subjects at matriculation". */
 export class MinCreditsRule extends EligibilityRule {
   evaluate(ctx: RuleContext): RuleOutcome {
     const needed = this.dto.minValue ?? 0;
-    const scale = ctx.snapshot.gradeScale;
-    const credit = Grade.of(scale, this.dto.minGrade ?? 'C');
-    // Credits count the main (SPM or school) grades only, not STPM or A-Level.
-    const main = ctx.snapshot.grades.filter((g) => (g.scale ?? scale) === scale);
-    const count = main.filter((g) => Grade.of(scale, g.grade).meets(credit)).length;
+    const main = ctx.snapshot.gradeScale;
+    const scales = creditScales(this.dto.section ?? null, main);
+    const letter = this.dto.minGrade ?? 'C';
+    const count = ctx.snapshot.grades.filter((g) => {
+      const scale = g.scale ?? main;
+      if (!scales.includes(scale)) return false;
+      try {
+        return Grade.of(scale, g.grade).meets(Grade.of(scale, letter));
+      } catch {
+        return false; // the minimum is not a grade on this scale
+      }
+    }).length;
     return count >= needed
       ? { passed: true, gap: 0, reason: `${count} credits — minimum ${needed}`, detail: this.detail(needed, count, true) }
       : { passed: false, gap: needed - count, reason: `Needs ${needed} credits (you have ${count})`, detail: this.detail(needed, count, false) };
@@ -125,6 +151,34 @@ export class SubjectsFromListRule extends EligibilityRule {
   }
 }
 
+/**
+ * "Diploma dalam bidang berkaitan": the diploma or certificate the student holds must be in one of the listed NEC
+ * fields. Decided on the NEC field when the student chose one; when only the broad field is known, a matching broad
+ * field leaves it for the student to confirm (a near field may or may not count) and a different one does not pass;
+ * a field the student typed (not in the catalogue) is left to confirm.
+ */
+export class RelatedFieldRule extends EligibilityRule {
+  evaluate(ctx: RuleContext): RuleOutcome {
+    const listed = this.dto.necCodes ?? [];
+    const prior = ctx.snapshot.priorStudy ?? null;
+    const base = { ...this.detail(listed.join(', '), null, false), necCodes: [...listed] };
+    if (prior?.necCode) {
+      const passed = necMatches(listed, prior.necCode);
+      const detail = { ...base, actual: prior.necCode, passed };
+      return passed
+        ? { passed, gap: 0, reason: `Earlier study in NEC field ${prior.necCode} — accepted`, detail }
+        : { passed, gap: Infinity, reason: `Needs earlier study in NEC field ${listed.join(', ')} (yours is ${prior.necCode})`, detail };
+    }
+    if (prior?.fieldId) {
+      const broad = new Set(listed.map((code) => ctx.necField?.get(code)).filter((f): f is string => !!f));
+      if (!broad.has(prior.fieldId)) {
+        return { passed: false, gap: Infinity, reason: `Needs earlier study in NEC field ${listed.join(', ')}`, detail: base };
+      }
+    }
+    return { passed: false, unknown: true, gap: Infinity, reason: 'Earlier field of study to confirm', detail: { ...base, unknown: true } };
+  }
+}
+
 /** Factory: maps the stored rule type to its class (open for new rule types). */
 export class RuleFactory {
   private static readonly registry: Record<CheckedRuleType, new (dto: RequirementRuleDto) => EligibilityRule> = {
@@ -134,6 +188,7 @@ export class RuleFactory {
     min_cgpa: MinCgpaRule,
     min_muet: MinMuetRule,
     subjects_from_list: SubjectsFromListRule,
+    related_field: RelatedFieldRule,
   };
 
   static create(dto: RequirementRuleDto): EligibilityRule {

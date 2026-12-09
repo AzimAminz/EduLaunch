@@ -118,11 +118,12 @@ describe('results after SPM', () => {
 
   it('keeps the diploma field and programme, but no subjects', () => {
     const field = id(9);
-    expect(parseHigherSubmission(form({ examYear: '2026', cgpa: '3.42', muetBand: '3.5', fieldId: field, programmeName: ' Diploma  Sains Komputer ', subjects: '[]' }), 'diploma')).toEqual({
+    expect(parseHigherSubmission(form({ examYear: '2026', cgpa: '3.42', muetBand: '3.5', fieldId: field, necCode: '0613', programmeName: ' Diploma  Sains Komputer ', subjects: '[]' }), 'diploma')).toEqual({
       examYear: 2026,
       cgpa: 3.42,
       muetBand: 3.5,
       fieldId: field,
+      necCode: '0613',
       programmeName: 'Diploma Sains Komputer',
       qualificationLevel: null,
       stream: null,

@@ -59,12 +59,16 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames 
                 const key = (g: typeof group) => `${g.passed}|${g.rules.map((r) => explainRule(r, subjectNames, t)).join('|')}`;
                 return all.findIndex((other) => key(other) === key(group)) === i;
               })
-              .map((group, i) => (
+              .map((group, i) => {
+              // Not decided from the student's results (left to confirm): neither met nor missing.
+              const unsure = !group.passed && group.rules.some((r) => r.unknown);
+              const mark = group.passed ? '✓' : unsure ? '?' : '✗';
+              return (
               <li key={i} className="flex gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
-                <span aria-hidden className={`mt-0.5 font-bold ${group.passed ? 'text-[#2e7d57]' : 'text-red'}`}>
-                  {group.passed ? '✓' : '✗'}
+                <span aria-hidden className={`mt-0.5 font-bold ${group.passed ? 'text-[#2e7d57]' : unsure ? 'text-[#a07400]' : 'text-red'}`}>
+                  {mark}
                 </span>
-                <span className="sr-only">{group.passed ? '✓' : '✗'}</span>
+                <span className="sr-only">{unsure ? t.toConfirm : mark}</span>
                 {group.rules.length === 1 ? (
                   <span>{explainRule(group.rules[0]!, subjectNames, t)}</span>
                 ) : (
@@ -79,7 +83,8 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames 
                   </span>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
           {answer.toConfirm.length > 0 && (
             <div className="flex flex-col gap-1.5 rounded-[12px] border border-[#e0a800]/50 bg-cream px-4 py-3 text-sm">

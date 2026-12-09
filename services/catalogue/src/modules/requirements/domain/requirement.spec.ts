@@ -147,3 +147,21 @@ describe('Requirement', () => {
     ).toThrow('stands alone');
   });
 });
+
+describe('Requirement: diploma in a related field', () => {
+  const field = (necCodes: string[]) => rule({ conditionType: 'related_field', subjectId: null, minGrade: null, necCodes, officialText: 'Diploma dalam bidang Sains Komputer atau berkaitan' });
+  const make = (r: RequirementRule) => Requirement.draft('x', { programId: 'p1', entryRoute: 'diploma', versionNo: 1, preparedBy: 'aina', rules: [r] });
+
+  it('keeps the NEC fields in the order given, without repeats', () => {
+    expect(make(field(['0613', '0612', '0613'])).rules[0]!.necCodes).toEqual(['0613', '0612']);
+  });
+
+  it('needs at least one NEC field, each four digits', () => {
+    expect(() => make(field([]))).toThrow(/NEC field/);
+    expect(() => make(field(['613']))).toThrow(/NEC field/);
+  });
+
+  it('keeps NEC fields off other kinds of line', () => {
+    expect(make(rule({ necCodes: ['0613'] })).rules[0]!.necCodes).toEqual([]);
+  });
+});

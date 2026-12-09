@@ -50,7 +50,8 @@ export interface MatchableSubject {
 }
 
 type Item = Extract<TextBlock, { kind: 'item' }>;
-type Rule = Pick<EditorLine, 'type' | 'subjectId' | 'subjectIds' | 'grade' | 'value' | 'count'>;
+/** A rule may also say which level it is for (its section), when the sentence names one and no heading does. */
+type Rule = Pick<EditorLine, 'type' | 'subjectId' | 'subjectIds' | 'grade' | 'value' | 'count'> & { section?: string };
 
 /** What one line means: rules (several = "ATAU"), or why it stays text. */
 export type Suggestion =
@@ -60,8 +61,17 @@ export type Suggestion =
 
 const WORD_NUMBERS: Record<string, number> = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9 };
 const GRADE = '([A-E][+-]?)';
-/** Conditions a student confirms or the university checks rather than results. */
-const DECLARATION = /temu duga|temuduga|ujian kelayakan|lulus ujian|warganegara|ketidakupayaan|buta warna|rabun|kesihatan|sihat|bebas daripada|tidak mempunyai|ujian fizikal|ujian bakat|perlu menduduki/i;
+/**
+ * Conditions a student confirms or the university checks rather than results: interviews and tests (MEdSI, MSAT,
+ * BMAT…), citizenship, descent and age, health, sports records, music certificates, and STAM results (no STAM
+ * scale in EduLaunch yet).
+ */
+const DECLARATION =
+  /temu duga|temuduga|ujian kelayakan|lulus ujian|warganegara|ketidakupayaan|buta warna|rabun|kesihatan|sihat|bebas daripada|tidak mempunyai|ujian fizikal|ujian bakat|perlu menduduki|MEdSI|tahap minimum ujian|MSAT|BMAT|GAMSAT|MCAT|berketurunan|berusia|bidang sukan|daya penglihatan|pendengaran|percakapan|\bJAYYID\b|\bSTAM\b|Yamaha|ABRSM|Royal Schools of Music|Trinity College|London College of Music|GUILD Music|bidang Muzik/i;
+/** "Any N subjects not already counted" or "excluding …": checked by the student, since the system cannot tell which grades were counted. */
+const NOT_COUNTED = /belum diambil kira|tidak termasuk mata\s?pelajaran/i;
+/** The section a line is written for when the sentence names the level ("pada peringkat Matrikulasi / Asasi"). */
+const SECTION_OF: Record<string, string> = { stpm: 'STPM', matriculation: 'MATRIKULASI / ASASI', foundation: 'MATRIKULASI / ASASI', spm: 'SPM' };
 
 const norm = (s: string) =>
   s
@@ -107,6 +117,15 @@ export function suggestRules(block: Item, subjects: MatchableSubject[], validGra
 
   const muet = /MUET|Malaysian University English Test/i.test(text) ? text.match(/BAND\s*(\d(?:\.\d)?)/i) : null;
   if (muet) return { kind: 'rules', rules: [{ ...blank, type: 'min_muet', value: muet[1]! }] };
+
+  if (NOT_COUNTED.test(text)) return { kind: 'text', type: 'declaration' };
+
+  // "Gred B- dalam mana-mana DUA (2) mata pelajaran pada peringkat Matrikulasi / Asasi": credits at that level.
+  const anyIn = text.match(new RegExp(`Gred\\s+${GRADE}\\s+dalam\\s+mana-mana\\s+([A-Za-z]+)\\s*\\((\\d+)\\)\\s+mata\\s?pelajaran`, 'i'));
+  if (anyIn) {
+    const section = !block.section && level ? SECTION_OF[level] : undefined;
+    return { kind: 'rules', rules: [{ ...blank, type: 'min_credits', grade: anyIn[1]!.toUpperCase(), value: String(numberWord(anyIn[2]!, anyIn[3])), ...(section ? { section } : {}) }] };
+  }
 
   const credits = text.match(new RegExp(`\\b([A-Za-z]+)\\s*\\((\\d+)\\)\\s*(?:Gred\\s+)?${GRADE}\\s+dalam\\s+mana-mana`, 'i'));
   if (credits) return { kind: 'rules', rules: [{ ...blank, type: 'min_credits', grade: credits[3]!.toUpperCase(), value: String(numberWord(credits[1]!, credits[2])) }] };

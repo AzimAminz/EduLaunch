@@ -205,3 +205,18 @@ describe('AcademicRecord form level', () => {
     expect(r.isConfirmed).toBe(false);
   });
 });
+
+describe('AcademicRecord: field of study by NEC code', () => {
+  const diploma = () => AcademicRecord.start('rec9', { studentId: 's1', qualification: 'diploma', kind: 'actual', examYear: 2025 });
+
+  it('keeps the NEC field of a diploma', () => {
+    const r = diploma();
+    r.setResultDetails({ cgpa: 3.1, muetBand: null, fieldId: 'f1', necCode: '0613', programmeName: 'Diploma Sains Komputer' });
+    expect(r.toSnapshot().necCode).toBe('0613');
+  });
+
+  it('refuses a code that is not four digits, and an NEC field on SPM results', () => {
+    expect(() => diploma().setResultDetails({ cgpa: 3.1, muetBand: null, fieldId: null, necCode: '613', programmeName: null })).toThrow(/four digits/);
+    expect(() => spm().setResultDetails({ cgpa: null, muetBand: null, fieldId: null, necCode: '0613', programmeName: null })).toThrow(/diploma or certificate/);
+  });
+});

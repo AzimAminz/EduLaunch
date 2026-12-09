@@ -7,7 +7,7 @@ import { format } from '../i18n/locale';
  * list of lines under section headings (SPM, STPM, MUET), joined by DAN (all must pass) or ATAU (one of them).
  * Every line keeps the official sentence; checkable lines also carry the rule a student's results are matched with.
  */
-export const EditorRuleTypes = ['min_grade', 'subjects_from_list', 'min_credits', 'min_cgpa', 'min_muet', 'declaration', 'note'] as const;
+export const EditorRuleTypes = ['min_grade', 'subjects_from_list', 'min_credits', 'min_cgpa', 'min_muet', 'related_field', 'declaration', 'note'] as const;
 export type EditorRuleType = (typeof EditorRuleTypes)[number];
 
 /** Read, not checked: they stand alone (never in an ATAU). */
@@ -32,6 +32,8 @@ export interface EditorLine {
   value: string;
   /** subjects_from_list: how many of the listed subjects, as typed. */
   count: string;
+  /** related_field: the NEC fields (4 digits) the earlier diploma or certificate must be in. */
+  necCodes: string[];
   /** The official sentence (evidence for checked lines, the text itself for notes and declarations). */
   text: string;
   /** How this line relates to the line before it in the same part. */
@@ -47,6 +49,7 @@ const Line = z.object({
   grade: z.string().max(3).nullable(),
   value: z.string().max(10),
   count: z.string().max(3),
+  necCodes: z.array(z.string().regex(/^\d{4}$/)).max(30).default([]),
   text: z.string().max(1500),
   join: z.enum(['and', 'or']),
 });
@@ -71,6 +74,7 @@ export const newLine = (part: RequirementPart, over: Partial<EditorLine> = {}): 
   grade: null,
   value: '',
   count: '1',
+  necCodes: [],
   text: '',
   join: 'and',
   ...over,
@@ -78,7 +82,7 @@ export const newLine = (part: RequirementPart, over: Partial<EditorLine> = {}): 
 
 interface StoredRule {
   orGroup: number;
-  conditionType: 'min_grade' | 'key_subject' | 'min_credits' | 'min_cgpa' | 'min_muet' | 'subjects_from_list' | 'declaration' | 'note';
+  conditionType: 'min_grade' | 'key_subject' | 'min_credits' | 'min_cgpa' | 'min_muet' | 'subjects_from_list' | 'related_field' | 'declaration' | 'note';
   subjectId: string | null;
   minGrade: string | null;
   minValue: number | null;
@@ -87,6 +91,7 @@ interface StoredRule {
   section?: string | null;
   subjectIds?: string[];
   minCount?: number | null;
+  necCodes?: string[];
   position?: number;
 }
 
@@ -106,6 +111,7 @@ export function linesFromRules(rules: StoredRule[]): EditorLine[] {
       // CGPA keeps two decimals and MUET one, as official sources write them ("2.00", "Band 2.0").
       value: r.minValue === null || type === 'subjects_from_list' ? '' : type === 'min_cgpa' ? r.minValue.toFixed(2) : type === 'min_muet' ? r.minValue.toFixed(1) : String(r.minValue),
       count: String(r.minCount ?? 1),
+      necCodes: r.necCodes ?? [],
       text: r.officialText ?? '',
       join: previous && previous.orGroup === r.orGroup && (previous.part ?? 'special') === (r.part ?? 'special') ? 'or' : 'and',
     });
@@ -113,7 +119,7 @@ export function linesFromRules(rules: StoredRule[]): EditorLine[] {
 }
 
 /** What is wrong with one line, as a dictionary key. */
-export type LineProblem = 'subjectRequired' | 'subjectsRequired' | 'gradeRequired' | 'countRange' | 'cgpaRange' | 'muetRange' | 'creditsRange' | 'textRequired';
+export type LineProblem = 'subjectRequired' | 'subjectsRequired' | 'gradeRequired' | 'countRange' | 'cgpaRange' | 'muetRange' | 'creditsRange' | 'necRequired' | 'textRequired';
 
 export interface SavedRule {
   orGroup: number;
@@ -126,6 +132,7 @@ export interface SavedRule {
   section: string | null;
   subjectIds: string[];
   minCount: number | null;
+  necCodes: string[];
   position: number;
 }
 
@@ -179,6 +186,9 @@ export function checkLines(lines: EditorLine[]): CheckedLines {
       case 'min_credits':
         if (value === null || value < 1 || value > 20 || !Number.isInteger(value)) problem('creditsRange');
         break;
+      case 'related_field':
+        if (line.necCodes.length === 0) problem('necRequired');
+        break;
     }
     rules.push({
       orGroup: group,
@@ -191,6 +201,7 @@ export function checkLines(lines: EditorLine[]): CheckedLines {
       section: line.section.trim() || null,
       subjectIds: line.type === 'subjects_from_list' ? line.subjectIds : [],
       minCount: line.type === 'subjects_from_list' ? count : null,
+      necCodes: line.type === 'related_field' ? line.necCodes : [],
       position,
     });
   });
@@ -208,12 +219,12 @@ export function gradesFor(qualification: string | undefined): readonly string[] 
 
 /** Texts a line summary needs (dict.admin.requirement). */
 export interface SummaryTexts {
-  summaryOf: { grade: string; list: string; credits: string; cgpa: string; muet: string };
+  summaryOf: { grade: string; list: string; credits: string; cgpa: string; muet: string; field: string };
   kinds: Record<EditorRuleType, string>;
 }
 
-/** "Bahasa Melayu ≥ C", "2 daripada [Physics, Chemistry] ≥ C", "PNGK ≥ 2.00", or the kind of a text line. */
-export function lineSummary(line: EditorLine, name: (subjectId: string | null) => string, t: SummaryTexts): string {
+/** "Bahasa Melayu ≥ C", "2 daripada [Physics, Chemistry] ≥ C", "PNGK ≥ 2.00", "Bidang diploma: 0613", or a text line's kind. */
+export function lineSummary(line: EditorLine, name: (subjectId: string | null) => string, t: SummaryTexts, necName: (code: string) => string = (c) => c): string {
   const s = t.summaryOf;
   switch (line.type) {
     case 'min_grade':
@@ -226,6 +237,8 @@ export function lineSummary(line: EditorLine, name: (subjectId: string | null) =
       return format(s.cgpa, { value: line.value || '?' });
     case 'min_muet':
       return format(s.muet, { value: line.value || '?' });
+    case 'related_field':
+      return format(s.field, { fields: line.necCodes.map(necName).join(', ') || '?' });
     default:
       return t.kinds[line.type];
   }

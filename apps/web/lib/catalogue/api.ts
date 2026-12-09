@@ -49,7 +49,7 @@ export async function getReferenceData() {
     get('/fields', z.array(Field)),
     get('/subjects', z.array(Subject)),
     // Field names by NEC code; the page still works without them.
-    get('/nec-fields', z.array(z.object({ code: z.string(), name: z.string() }))).catch(() => []),
+    get('/nec-fields', z.array(z.object({ code: z.string(), name: z.string(), fieldId: z.string().nullable().default(null) }))).catch(() => []),
   ]);
   return { institutions, fields, subjects, necFields };
 }

@@ -37,6 +37,9 @@ function describeSingle(rule: RequirementRuleDto, names: ReadonlyMap<string, str
       };
     case 'declaration':
       return { title: t.toConfirm, detail: (rule.officialText ?? '').replace(SAMPLE_MARKER, '').trim() };
+    case 'related_field':
+      // The official sentence names the fields the way students know them ("Diploma Sains Komputer atau berkaitan").
+      return { title: t.relatedField, detail: (rule.officialText ?? '').replace(SAMPLE_MARKER, '').trim() };
     case 'min_credits':
       return { title: t.credits, detail: format(t.creditsDetail, { count: rule.minValue ?? 0, grade: rule.minGrade ?? 'C' }) };
     case 'min_cgpa':

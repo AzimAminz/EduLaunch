@@ -96,6 +96,7 @@ export class AcademicRecordService {
       muetBand: input.muetBand ?? null,
       fieldId: input.fieldId ?? null,
       customFieldName: input.customFieldName ?? null,
+      necCode: input.necCode ?? null,
       programmeName: input.programmeName ?? null,
       qualificationLevel: input.qualificationLevel ?? null,
       stream: input.stream ?? null,

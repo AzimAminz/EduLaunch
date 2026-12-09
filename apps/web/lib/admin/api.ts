@@ -204,6 +204,7 @@ export const AdminRule = z.object({
   section: z.string().nullable().default(null),
   subjectIds: z.array(z.uuid()).default([]),
   minCount: z.number().nullable().default(null),
+  necCodes: z.array(z.string()).default([]),
   position: z.number().default(0),
 });
 export type AdminRule = z.infer<typeof AdminRule>;
@@ -279,6 +280,17 @@ export const saveRequirementDraft = (
   call(token, `/requirements/${encodeURIComponent(id)}`, Status, send(body, 'PUT'));
 export const reviewRequirement = (token: string, id: string, body: Exclude<ReviewAction, { action: 'archive' | 'reopen' | 'withdraw' | 'discard' }>) =>
   call(token, `/requirements/${encodeURIComponent(id)}/review`, Status, send(body));
+/** "Use for other programmes": new drafts in other programmes of the same institution (each reviewed as usual). */
+export const copyRequirement = (token: string, id: string, body: { programIds: string[]; part: 'general' | 'all' }) =>
+  call(
+    token,
+    `/requirements/${encodeURIComponent(id)}/copy`,
+    z.object({
+      created: z.array(z.object({ programId: z.uuid(), id: z.uuid(), versionNo: z.number() })),
+      skipped: z.array(z.object({ programId: z.uuid(), reason: z.enum(['not_found', 'same_programme', 'other_institution', 'draft_exists']) })),
+    }),
+    send(body),
+  );
 export const discardRequirementDraft = (token: string, id: string) => call(token, `/requirements/${encodeURIComponent(id)}`, z.undefined(), { method: 'DELETE' });
 
 const AdminInstitution = z.object({

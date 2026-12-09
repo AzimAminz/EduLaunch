@@ -5,12 +5,13 @@ import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { RequirementEditor } from '@/components/admin/requirement-editor';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
+import { CopyRequirement } from '@/components/admin/copy-requirement';
 import { ReviewActions } from '@/components/admin/review-actions';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
 import { AdminHeading, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
-import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
 import { groupCategories } from '@/lib/admin/epanduan-text';
 import { linesFromRules } from '@/lib/admin/requirement-form';
 import { getReferenceData, localName } from '@/lib/catalogue/api';
@@ -98,6 +99,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
             autoFill={typeof sp.isi === 'string' ? sp.isi : null}
             copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
             subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
+            necFields={reference.necFields}
             dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
           />
         </FreshOnNavigate>
@@ -147,9 +149,23 @@ async function Requirement({ locale, dict, params, searchParams }: {
       )}
       <Card>
         <h2 className="text-lg font-semibold">{t.requirement.review.lines}</h2>
-        <RequirementLinesView rules={req.rules} subjectNames={subjectNames} t={t.requirement} />
+        <RequirementLinesView rules={req.rules} subjectNames={subjectNames} necName={necNameOf(reference.necFields)} t={t.requirement} />
       </Card>
       <Comparison req={req} dict={dict} subjectNames={subjectNames} />
+      {req.status === 'published' && (
+        <Card>
+          <h2 className="text-lg font-semibold">{t.requirement.copy.title}</h2>
+          <p className="text-sm text-muted">{t.requirement.copy.intro}</p>
+          <CopyRequirement
+            locale={locale}
+            id={req.id}
+            programmes={await otherProgrammes(req.programmeId)}
+            hasGeneral={req.rules.some((r) => r.part === 'general')}
+            t={t.requirement.copy}
+            errors={t.errors}
+          />
+        </Card>
+      )}
       <Card>
         <h2 className="text-lg font-semibold">{t.requirement.review.source}</h2>
         <p className="text-sm text-muted">{t.requirement.review.sourceBody}</p>
@@ -274,5 +290,24 @@ async function epanduanFor(req: RequirementDetail) {
     };
   } catch {
     return null;
+  }
+}
+
+/** "0613 Computer Science" for an NEC code (the code alone when it is not in the list). */
+function necNameOf(fields: Array<{ code: string; name: string }>) {
+  const names = new Map(fields.map((f) => [f.code, f.name]));
+  return (code: string) => (names.has(code) ? `${code} ${names.get(code)}` : code);
+}
+
+/** The other programmes of this programme's institution, for "use for other programmes" (none when unknown). */
+async function otherProgrammes(programmeId: string): Promise<Array<{ id: string; name: string }>> {
+  try {
+    const token = (await getAccessToken())!;
+    const programme = await getProgrammeDetail(token, programmeId);
+    if (!programme.institutionId) return [];
+    const all = await listInstitutionProgrammes(token, programme.institutionId);
+    return all.filter((p) => p.id !== programmeId).map((p) => ({ id: p.id, name: p.programCode ? `${p.programCode} · ${p.name}` : p.name }));
+  } catch {
+    return [];
   }
 }

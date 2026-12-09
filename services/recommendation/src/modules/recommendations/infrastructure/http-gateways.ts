@@ -68,6 +68,11 @@ export class HttpCatalogueGateway extends CatalogueGateway {
     return new Map(rows.map((r) => [r.id, r.name]));
   }
 
+  async necFields() {
+    const rows = await this.client.get('/nec-fields', z.array(z.object({ code: z.string(), fieldId: z.string().nullable().default(null) })));
+    return new Map(rows.map((r) => [r.code, r.fieldId]));
+  }
+
   async fields() {
     const rows = await this.client.get('/fields', z.array(z.object({ id: z.string(), nameEn: z.string().nullable().default(null), riasecWeights: z.record(z.string(), z.number()).nullable() })));
     return rows.map((r) => ({ id: r.id, nameEn: r.nameEn, riasecWeights: r.riasecWeights as Riasec | null }));

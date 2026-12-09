@@ -24,3 +24,13 @@ describe('explainRule', () => {
     expect(explainRule(rule({ subjectId: 'x' }), names, ms.eligibility)).toBe('Subjek: perlu B, anda C+');
   });
 });
+
+describe('explainRule: diploma field', () => {
+  const field = (over: Partial<Parameters<typeof explainRule>[0]>) => ({ type: 'related_field' as const, subjectId: null, required: '0613', actual: '0613', passed: true, ...over });
+  it('says whether the diploma field is accepted, or left to confirm', () => {
+    expect(explainRule(field({}), names, ms.eligibility)).toBe('Bidang diploma anda (NEC 0613) diterima');
+    expect(explainRule(field({ actual: '0411', passed: false }), names, en.eligibility)).toBe('Your diploma field (NEC 0411) is not one of the accepted fields');
+    expect(explainRule(field({ actual: null, passed: false, unknown: true }), names, ms.eligibility)).toBe('Bidang diploma anda perlu disahkan sendiri');
+    expect(explainRule(field({ actual: null, passed: false }), names, ms.eligibility)).toBe('Bidang diploma anda bukan dalam bidang yang diterima');
+  });
+});
