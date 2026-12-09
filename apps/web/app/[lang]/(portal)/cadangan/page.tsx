@@ -104,6 +104,7 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
   const code = (interest?.result?.code.split('') ?? []) as RiasecType[];
   const typeNames = (types: RiasecType[]) => types.map((x) => dict.interest.types[x].name).join(' · ');
   const noResults = merit.basis === 'none';
+  const pathwaysTab = counts.almost > 0 ? 'almost' : counts.not_yet > 0 ? 'not_yet' : null;
 
   return (
     <>
@@ -133,6 +134,10 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
                   </Link>
                 ))}
               </nav>
+              {/* Few programmes to enter yet: the next tab's programme pages show the grades to aim for and other routes in. */}
+              {list.needsAlternativePathways && pathwaysTab && (
+                <Prompt title={t.fewEligible.title} body={t.fewEligible.body} href={query({ status: pathwaysTab })} action={status !== pathwaysTab ? t.fewEligible.action[pathwaysTab] : null} />
+              )}
               {inStatus.length > 1 && <SortBar t={t} sort={sort} href={(x) => query({ sort: x })} />}
               {shown.length === 0 ? (
                 <p className="rounded-[22px] bg-white p-6 text-sm text-muted">{t.emptyTab}</p>
@@ -266,16 +271,18 @@ function Pagination({ dict, page, totalPages, href }: { dict: Dictionary; page: 
   );
 }
 
-function Prompt({ title, body, href, action }: { title: string; body: string; href: string; action: string }) {
+function Prompt({ title, body, href, action }: { title: string; body: string; href: string; action: string | null }) {
   return (
     <section className="flex flex-col gap-3 rounded-[18px] bg-cream p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
         <h2 className="text-[17px] font-semibold">{title}</h2>
         <p className="text-sm">{body}</p>
       </div>
-      <Link href={href} className="inline-flex h-10 shrink-0 items-center self-start rounded-[10px] bg-navy px-4 text-sm font-semibold text-white hover:bg-navy/90 sm:self-center">
-        {action} →
-      </Link>
+      {action && (
+        <Link href={href} className="inline-flex h-10 shrink-0 items-center self-start rounded-[10px] bg-navy px-4 text-sm font-semibold text-white hover:bg-navy/90 sm:self-center">
+          {action} →
+        </Link>
+      )}
     </section>
   );
 }

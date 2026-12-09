@@ -12,7 +12,8 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe } from '@/lib/profile/api';
-import { getEligibility } from '@/lib/recommendation/api';
+import { getEligibility, getPathways } from '@/lib/recommendation/api';
+import { Pathways } from '@/components/catalogue/pathways';
 import { getAccessToken } from '@/lib/supabase/server';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { SaveButton } from '@/components/saved/save-button';
@@ -140,6 +141,9 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
           {/* The student's own check reads their session, so it streams in after the rest of the page. */}
           <Suspense fallback={<p className="rounded-[22px] bg-white p-6 text-sm text-muted">{dict.eligibility.checking}</p>}>
             <Eligibility lang={lang} dict={dict} programId={programme.id} subjectNames={subjectNames} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <OtherPathways lang={lang} dict={dict} programId={programme.id} institutions={reference.institutions} />
           </Suspense>
           <Suspense fallback={null}>
             <MeritStanding lang={lang} dict={dict} entryRoutes={programme.entryRoutes} averageMerit={programme.averageMerit} />
@@ -340,7 +344,7 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
   }
   return (
     <div className="flex flex-col gap-2">
-      <EligibilityResult locale={lang} answer={answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} />
+      <EligibilityResult locale={lang} answer={answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
       <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
         <Link href={`/${lang}/bantuan?program=${programId}#tanya`} className="text-sm font-semibold text-muted hover:text-navy hover:underline">
           {dict.detail.reportWrong}
@@ -348,6 +352,16 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
       </div>
     </div>
   );
+}
+
+/** Other ways in, only when the student cannot enter yet; nothing at all when it cannot be worked out. */
+async function OtherPathways({ lang, dict, programId, institutions }: { lang: Locale; dict: Dictionary; programId: string; institutions: Array<{ id: string; name: string; shortName: string | null }> }) {
+  const token = await getAccessToken();
+  if (!token) return null;
+  const answer = await getPathways(token, programId).catch(() => null);
+  if (answer?.state !== 'found') return null;
+  const names = new Map(institutions.map((i) => [i.id, i.shortName ?? i.name]));
+  return <Pathways locale={lang} answer={answer} t={dict.pathways} levelNames={dict.levels} institutionName={(id) => (id ? (names.get(id) ?? null) : null)} />;
 }
 
 /**

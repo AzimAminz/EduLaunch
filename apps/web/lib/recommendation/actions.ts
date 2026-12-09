@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isLocale } from '../i18n/locale';
 import { getAccessToken } from '../supabase/server';
-import { refreshRecommendations } from './api';
+import { getWhatIf, refreshRecommendations } from './api';
 
 /** "Kira semula": works the student's list out again now (new programmes, changed requirements). */
 export async function recalculateRecommendations(form: FormData): Promise<void> {
@@ -18,4 +18,18 @@ export async function recalculateRecommendations(form: FormData): Promise<void> 
     // The page shows the list it has; the student can try again.
   }
   revalidatePath(`/${lang}/cadangan`);
+}
+
+export type WhatIfResult = { status: 'eligible' | 'almost' | 'not_yet' } | { error: true };
+
+/** "What if I get B in Mathematics?": checks the programme again with the grades to try; nothing is saved. */
+export async function tryGrades(programId: string, grades: Array<{ subjectId: string; grade: string }>): Promise<WhatIfResult> {
+  const token = await getAccessToken();
+  if (!token) return { error: true };
+  try {
+    const answer = await getWhatIf(token, programId, grades.slice(0, 30));
+    return answer.state === 'checked' ? { status: answer.status } : { error: true };
+  } catch {
+    return { error: true };
+  }
 }

@@ -1867,6 +1867,19 @@
       "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
       "other": "Your diploma field is not one of the accepted fields",
       "unknown": "Your diploma field needs your own confirmation"
+    },
+    "improveTitle": "Grades that would make you eligible",
+    "improveBody": "If you reach these grades, you meet this programme's requirements:",
+    "improveBodyTarget": "If you reach these targets, you meet this programme's requirements:",
+    "improveNone": "Raising grades alone is not enough for this programme. See the lines marked ✗ above.",
+    "whatIf": {
+      "title": "Try other grades",
+      "intro": "Change grades to see what happens. This is only a trial; your results are not changed.",
+      "check": "Check",
+      "checking": "Checking…",
+      "reset": "Reset",
+      "result": "With these grades: {status}",
+      "error": "Could not check right now. Please try again shortly."
     }
   },
   "meritLab": {
@@ -1956,6 +1969,42 @@
     "note": "The average is the mean merit of students who were offered a place, so some were offered one with a lower merit. It is not a guarantee or a forecast of an offer.",
     "openLab": "Try it in Merit Lab",
     "targetNote": "This is a target merit, worked out from your SPM target grades."
+  },
+  "pathways": {
+    "title": "Other ways into this programme",
+    "intro": "Not eligible yet does not mean the door is closed. These are other routes you could consider, checked against verified requirements.",
+    "steps": {
+      "diploma": {
+        "title": "Take a diploma first",
+        "body": "This programme also takes diploma holders. Diplomas in a related field you can enter now, or almost:"
+      },
+      "matrikulasi": {
+        "title": "Take matriculation or foundation first",
+        "body": "This programme also takes matriculation and foundation students. Programmes in a related field you can enter now, or almost:"
+      },
+      "sijil": {
+        "title": "Take a certificate first",
+        "body": "This programme also takes certificate holders. Certificates in a related field you can enter now, or almost:"
+      },
+      "skills": {
+        "title": "Take a skills programme first",
+        "body": "This programme also takes skills programme graduates. Programmes in a related field you can enter now, or almost:"
+      },
+      "stpm": {
+        "title": "Take STPM in Form 6",
+        "body": "This programme also takes STPM students. Form 6 is offered at schools, so there is no programme to choose here."
+      }
+    },
+    "similar": {
+      "title": "Similar programmes you can apply for",
+      "body": "At the same level, in a related field:"
+    },
+    "status": {
+      "eligible": "Eligible",
+      "almost": "Almost eligible"
+    },
+    "stepNote": "Finishing a route does not guarantee a place. Check this programme's requirements for that route.",
+    "none": "No other routes in the catalogue for this programme yet. The list grows as more requirements are verified."
   },
   "settings": {
     "title": "Settings",
@@ -2449,7 +2498,15 @@
     "requirements": "Entry requirements",
     "moreMet": "+{n} more met",
     "toConfirmChip": "{n} to check yourself",
-    "sourceShort": "Official institution requirements · checked by an admin"
+    "sourceShort": "Official institution requirements · checked by an admin",
+    "fewEligible": {
+      "title": "Only a few programmes you can enter yet",
+      "body": "Each programme page shows the grades that would make you eligible and other routes in, such as a diploma first.",
+      "action": {
+        "almost": "See almost eligible",
+        "not_yet": "See not yet eligible"
+      }
+    }
   },
   "home": {
     "loading": "Loading your home…",

@@ -1867,6 +1867,19 @@
       "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
       "other": "Bidang diploma anda bukan dalam bidang yang diterima",
       "unknown": "Bidang diploma anda perlu disahkan sendiri"
+    },
+    "improveTitle": "Gred yang membawa anda kepada layak",
+    "improveBody": "Jika anda mencapai gred ini, anda memenuhi syarat program ini:",
+    "improveBodyTarget": "Jika anda mencapai sasaran ini, anda memenuhi syarat program ini:",
+    "improveNone": "Menaikkan gred sahaja tidak mencukupi untuk program ini. Lihat syarat bertanda ✗ di atas.",
+    "whatIf": {
+      "title": "Cuba gred lain",
+      "intro": "Ubah gred untuk melihat kesannya. Ini percubaan sahaja; keputusan anda tidak diubah.",
+      "check": "Semak",
+      "checking": "Menyemak…",
+      "reset": "Set semula",
+      "result": "Dengan gred ini: {status}",
+      "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
     }
   },
   "meritLab": {
@@ -1956,6 +1969,42 @@
     "note": "Purata ialah merit purata calon yang mendapat tawaran, jadi ada yang ditawarkan dengan merit lebih rendah. Ia bukan jaminan atau ramalan tawaran.",
     "openLab": "Cuba dalam Merit Lab",
     "targetNote": "Ini merit sasaran, dikira daripada gred sasaran SPM anda."
+  },
+  "pathways": {
+    "title": "Laluan lain ke program ini",
+    "intro": "Belum layak sekarang tidak bermakna pintu tertutup. Ini laluan lain yang boleh anda pertimbangkan, disemak dengan syarat yang telah disahkan.",
+    "steps": {
+      "diploma": {
+        "title": "Ambil diploma dahulu",
+        "body": "Program ini juga menerima lepasan diploma. Diploma dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "matrikulasi": {
+        "title": "Ambil matrikulasi atau asasi dahulu",
+        "body": "Program ini juga menerima lepasan matrikulasi dan asasi. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "sijil": {
+        "title": "Ambil sijil dahulu",
+        "body": "Program ini juga menerima lepasan sijil. Sijil dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "skills": {
+        "title": "Ambil program kemahiran dahulu",
+        "body": "Program ini juga menerima lepasan program kemahiran. Program dalam bidang berkaitan yang anda layak atau hampir layak sekarang:"
+      },
+      "stpm": {
+        "title": "Ambil STPM di Tingkatan 6",
+        "body": "Program ini juga menerima lepasan STPM. Tingkatan 6 ditawarkan di sekolah, jadi tiada program untuk dipilih di sini."
+      }
+    },
+    "similar": {
+      "title": "Program serupa yang anda boleh mohon",
+      "body": "Pada peringkat yang sama, dalam bidang berkaitan:"
+    },
+    "status": {
+      "eligible": "Layak",
+      "almost": "Hampir layak"
+    },
+    "stepNote": "Tamat laluan ini tidak menjamin tempat. Semak syarat lepasan laluan tersebut untuk program ini.",
+    "none": "Belum ada laluan lain dalam katalog untuk program ini. Senarai bertambah apabila lebih banyak syarat disahkan."
   },
   "settings": {
     "title": "Tetapan",
@@ -2449,7 +2498,15 @@
     "requirements": "Syarat kemasukan",
     "moreMet": "+{n} lagi dipenuhi",
     "toConfirmChip": "{n} perlu disemak sendiri",
-    "sourceShort": "Syarat rasmi institusi · disemak admin"
+    "sourceShort": "Syarat rasmi institusi · disemak admin",
+    "fewEligible": {
+      "title": "Pilihan yang anda layak masih sedikit",
+      "body": "Setiap halaman program menunjukkan gred yang membawa anda kepada layak dan laluan lain, seperti diploma dahulu.",
+      "action": {
+        "almost": "Lihat hampir layak",
+        "not_yet": "Lihat belum layak"
+      }
+    }
   },
   "home": {
     "loading": "Memuatkan halaman utama…",
