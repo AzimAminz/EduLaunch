@@ -66,7 +66,19 @@ pnpm infra:down
 pnpm db:stop
 ```
 
-Next time, you only need: open Docker Desktop → `pnpm db:start` → `pnpm infra:up` → `pnpm dev`.
+### Starting again next time
+
+You do not need the bootstrap again. Open Docker Desktop, wait until it is running, then:
+
+```bash
+pnpm db:start     # the database
+pnpm infra:up     # the helpers (messages and fast storage)
+pnpm dev          # EduLaunch itself; leave this terminal open
+```
+
+Pulled new code from a teammate? Run `pnpm install` and `pnpm db:migrate` before `pnpm dev`.
+
+Want Ask AI as well? Open a **second** terminal and run `pnpm ai:start` (see [Ask AI](#ask-ai-optional-free-on-your-own-computer)).
 
 **A one-time download.** The first time it starts, the recommendation service downloads a small language model (about 120 MB, free, from Hugging Face) into `.cache/models` and keeps it there. It compares programme names with what a student studied before (for example "Diploma Sains Komputer"), on your own computer: nothing is sent out. Recommendations work without it too (field matching only); to skip the download, put `EMBEDDINGS=off` in `services/recommendation/.env`.
 
@@ -79,9 +91,18 @@ models that run on your computer through llama.cpp; nothing is sent to an AI com
 
 1. Install llama.cpp once: `brew install llama.cpp` (macOS). Other systems: https://github.com/ggml-org/llama.cpp.
 2. In a second terminal: `pnpm ai:start`. The first start downloads about 5 GB (Qwen2.5 7B Instruct and
-   EmbeddingGemma 300M) and keeps them. It needs about 6 GB of free memory; answers take roughly 2 to 20 seconds.
-3. Once, with `pnpm dev` running: `pnpm ai:index` to read the published catalogue into the search index. Run it again
-   after publishing programmes or loading careers.
+   EmbeddingGemma 300M) and keeps them. It needs about 6 GB of free memory. Leave this terminal open; Ctrl + C stops
+   the models.
+3. With `pnpm dev` and `pnpm ai:start` both running: `pnpm ai:index` to read the published catalogue and careers into
+   the search index. Run it again after publishing programmes, loading careers, or pulling new Ask AI code.
+4. Open http://localhost:3000/ms/tanya-ai.
+
+Ask AI is marked **Beta** on the page: it answers only from EduLaunch's sources, shows them under each answer, and
+tells students to check them. Answers take a few seconds up to about 40 seconds on a laptop.
+
+To check its accuracy after a change, run `pnpm ai:eval` (models and database running). It asks fixed questions from
+`services/content/eval/ask_cases.json` and prints how many passed and the slowest answer; aim for every case passing
+and the slowest under 45 seconds, the gateway's limit.
 
 Without the models the page still works and says the assistant is busy, with links to pages that may help.
 
@@ -202,6 +223,8 @@ Inside each part, the code is sorted the same way:
 | `port is already allocated` or `EADDRINUSE` | Another program is using that address. Close it, or stop the old `pnpm dev` |
 | `Invalid environment variables` | Run `pnpm env:setup` (the database must be running) |
 | Sign-in to the database fails after resetting it | Run `pnpm env:setup`, then `pnpm db:migrate` |
+| Ask AI always says it is busy | Start the models in another terminal with `pnpm ai:start` and wait until both lines say `listening` |
+| Ask AI says it found nothing for every question | Build the index: `pnpm ai:index` (with `pnpm dev` and `pnpm ai:start` running) |
 | Red errors in VS Code but the terminal is fine | Press Cmd/Ctrl + Shift + P → **TypeScript: Restart TS Server** |
 | Anything else | Run `node tools/scripts/bootstrap.mjs` again. It fixes most problems. |
 
