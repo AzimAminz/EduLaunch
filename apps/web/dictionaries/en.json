@@ -2796,29 +2796,6 @@
     "loading": "Loading your roadmap…",
     "needLevel": "Choose your education level first so we can draw your road.",
     "chooseLevel": "Choose level",
-    "road": {
-      "title": "Your road",
-      "stage": {
-        "now": "Now",
-        "form4_stream": "Form 4–5",
-        "spm": "SPM",
-        "afterSpm": "After SPM",
-        "foundation": "Foundation",
-        "matriculation": "Matriculation",
-        "stpm": "STPM",
-        "diploma": "Diploma",
-        "tvet": "TVET",
-        "degree": "Degree",
-        "career": "Careers"
-      },
-      "youNow": "You are here",
-      "reachable": "{count} programmes you are eligible or almost eligible for",
-      "interestFit": "Interest: {level}",
-      "takeInterest": "Take the Interest Quest to see matching streams",
-      "pickTargetFirst": "Choose a target programme to see its careers",
-      "careersPreparing": "This programme's careers are being prepared",
-      "note": "Programme counts come from your suggestions. Study lengths are usual estimates; check with the institution."
-    },
     "routes": {
       "form4_stream": {
         "name": "Form 4 stream",
@@ -2853,35 +2830,6 @@
         "detail": "Usually 3 to 5 years at university"
       }
     },
-    "plan": {
-      "title": "Target & careers",
-      "noOptions": "Save programmes or check Suggestions first to choose a target.",
-      "target": "Target programme",
-      "savedGroup": "Saved",
-      "suggestedGroup": "Suggestions you can reach",
-      "show": "Show",
-      "chooseCareer": "Careers you are interested in",
-      "noCareers": "This programme's careers are not available from an official source yet.",
-      "save": "Save plan",
-      "saving": "Saving…",
-      "saved": "Plan saved.",
-      "error": "The plan could not be saved. Please try again.",
-      "careerSource": "Careers as ePanduan lists them for this programme.",
-      "openSource": "View source"
-    },
-    "mine": {
-      "title": "My plan",
-      "empty": "No plan yet. Choose a target and a career, then save.",
-      "unavailable": "Your plan could not be loaded right now.",
-      "clear": "Clear",
-      "types": {
-        "route": "Route",
-        "programme": "Target programme",
-        "career": "Career",
-        "note": "Note"
-      },
-      "note": "This plan is your own guide and can be changed at any time."
-    },
     "actions": {
       "title": "Next actions",
       "results": "Complete your academic results",
@@ -2892,37 +2840,149 @@
       "targets": "Set your SPM target grades",
       "doneLabel": "Done:"
     },
-    "afterDiploma": {
-      "title": "After your diploma: three paths",
-      "intro": "Based on your diploma field: {field}.",
-      "introNoField": "Choose your diploma's field in your results so we can show related careers.",
-      "addResult": "Add your diploma result first",
-      "work": {
-        "title": "Work now",
-        "salary": "Diploma starting salary: {range}",
-        "noSalary": "KESUMA does not list a diploma starting salary for this field yet.",
-        "preparing": "Careers for this field are being prepared.",
-        "chooseField": "Choose your diploma's field to see careers",
-        "critical": "High demand",
-        "more": "and {count} more career groups"
+    "tree": {
+      "label": "Your path chart",
+      "intro": "Press any box to see its details.",
+      "columns": {
+        "now": "Now",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "path": "Option",
+        "stream": "Stream",
+        "next": "Career or programme"
       },
-      "degree": {
-        "title": "Continue to a degree",
-        "count": "{count} degree programmes you qualify or almost qualify for",
-        "none": "No degree programme you qualify or almost qualify for yet. Make sure your SPM and diploma results are complete",
+      "legendPlan": "Your plan",
+      "legendMuted": "No match yet",
+      "onPlan": "In your plan:",
+      "loading": "Loading…",
+      "close": "Close",
+      "saving": "Saving…",
+      "saveError": "Your choice could not be saved. Try again.",
+      "addResult": "Add your diploma result",
+      "kinds": {
+        "now": "You now",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "stream": "Form 4 stream",
+        "path": "After your diploma",
+        "more": "More programmes"
+      },
+      "nodes": {
+        "reachable": "{count} matches",
+        "noMatch": "No match yet",
         "eligible": "Eligible",
         "almost": "Almost eligible",
+        "notYet": "Not yet eligible",
+        "more": "+{count} more",
+        "takeInterest": "Take the Interest Quest first",
+        "interestFit": {
+          "high": "Interest: high",
+          "medium": "Interest: medium",
+          "low": "Interest: low"
+        },
+        "paths": {
+          "work": "Work now",
+          "degree": "Continue to a degree",
+          "both": "Work first, continue later"
+        },
+        "careers": "{count} careers",
+        "degrees": "{count} degree programmes",
+        "addResult": "Add your result first",
+        "chooseField": "Choose your diploma field",
+        "preparing": "Being prepared",
+        "bothSub": "Compare salaries"
+      },
+      "now": {
+        "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
+        "start": "Start choosing a route",
+        "change": "Change education level"
+      },
+      "route": {
+        "matches": "Your matches",
+        "count": "{count} programmes you qualify or almost qualify for",
+        "none": "None yet",
+        "pick": "Choose a programme on this route",
+        "complete": "Complete your results",
         "all": "See all in My recommendations"
       },
-      "both": {
-        "title": "Work first, continue later",
-        "body": "Start working with your diploma, then continue to a degree. Entry requirements can change every year, so check again before you apply.",
-        "now": "Starting salary now",
-        "later": "After a degree",
-        "compare": "Starting salary now and after a degree, for the same careers:"
+      "programme": {
+        "institution": "Institution",
+        "level": "Level",
+        "duration": "Duration",
+        "semesters": "{count} semesters",
+        "status": "Eligibility",
+        "eligibility": {
+          "eligible": "Eligible",
+          "almost": "Almost eligible",
+          "not_yet": "Not yet eligible"
+        },
+        "merit": "Average merit {year}",
+        "hint": "Make this programme your target, then choose a career under it.",
+        "isTarget": "This is your target programme. Choose a career under it to complete your plan.",
+        "choose": "Make it my target",
+        "seeCareers": "See careers",
+        "open": "See programme details"
       },
-      "source": "Careers and salaries: {edition} and KESUMA's starting-salary guide (a guide, not a promise). Degree programmes: from your recommendations.",
-      "sourceNoSalary": "Degree programmes: from your recommendations."
+      "career": {
+        "salary": "Starting salary ({qualification})",
+        "demand": "Demand",
+        "critical": "High (KESUMA critical occupation)",
+        "examples": "Example jobs",
+        "sourceMasco": "Source: eMASCO (MASCO 2020) and KESUMA's starting-salary guide. Salaries are a guide, not a promise.",
+        "sourceEpanduan": "Source: careers ePanduan lists for this programme.",
+        "choose": "Choose this career",
+        "chosen": "✓ Your chosen career",
+        "emasco": "See on eMASCO"
+      },
+      "stream": {
+        "fit": "Interest match",
+        "levels": {
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        },
+        "open": "See this stream",
+        "interest": "Take the Interest Quest",
+        "interestBody": "Answer the Interest Quest so we can suggest Form 4 streams that suit you."
+      },
+      "work": {
+        "body": "Start working with your diploma. These careers are in your field of study according to eMASCO.",
+        "pay": "Diploma starting salary",
+        "chooseField": "Choose your diploma field",
+        "pick": "Choose a career beside it"
+      },
+      "degree": {
+        "body": "Continue to a bachelor's degree. These programmes come from your recommendations, based on your results and diploma field.",
+        "complete": "Complete your SPM and diploma results",
+        "pick": "Choose a programme beside it"
+      },
+      "both": {
+        "body": "Start working with your diploma, then continue to a degree. Entry requirements can change every year, so check again before you apply.",
+        "compare": "Starting salary for the same careers:",
+        "now": "With a diploma",
+        "later": "With a degree"
+      },
+      "more": {
+        "body": "There are {count} more programmes on this route in your recommendations."
+      },
+      "steps": {
+        "title": "Your plan in 3 steps",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "empty": "Not chosen",
+        "clear": "Start again",
+        "hintRoute": "Press a route in the chart, then choose a programme you like.",
+        "hintCareer": "Press your target programme in the chart, then choose a career.",
+        "hintDone": "Your plan is complete. You can change it at any time."
+      },
+      "next": {
+        "title": "Next step",
+        "all": "All steps ({count})",
+        "done": "All steps done."
+      }
     }
   },
   "site": {

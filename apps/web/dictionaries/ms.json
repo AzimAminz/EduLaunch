@@ -2796,29 +2796,6 @@
     "loading": "Memuatkan roadmap…",
     "needLevel": "Pilih peringkat pendidikan anda dahulu supaya kami boleh melukis laluan anda.",
     "chooseLevel": "Pilih peringkat",
-    "road": {
-      "title": "Laluan anda",
-      "stage": {
-        "now": "Sekarang",
-        "form4_stream": "Tingkatan 4–5",
-        "spm": "SPM",
-        "afterSpm": "Selepas SPM",
-        "foundation": "Asasi",
-        "matriculation": "Matrikulasi",
-        "stpm": "STPM",
-        "diploma": "Diploma",
-        "tvet": "TVET",
-        "degree": "Ijazah",
-        "career": "Kerjaya"
-      },
-      "youNow": "Anda sekarang",
-      "reachable": "{count} program yang anda layak atau hampir layak",
-      "interestFit": "Minat: {level}",
-      "takeInterest": "Ambil Quest Minat untuk melihat aliran yang sepadan",
-      "pickTargetFirst": "Pilih program sasaran untuk melihat kerjayanya",
-      "careersPreparing": "Senarai kerjaya program ini sedang disediakan",
-      "note": "Bilangan program dikira daripada senarai cadangan anda. Tempoh pengajian ialah anggaran lazim; semak dengan institusi."
-    },
     "routes": {
       "form4_stream": {
         "name": "Aliran Tingkatan 4",
@@ -2853,35 +2830,6 @@
         "detail": "Lazimnya 3 hingga 5 tahun di universiti"
       }
     },
-    "plan": {
-      "title": "Sasaran & kerjaya",
-      "noOptions": "Simpan program atau semak Cadangan saya dahulu untuk memilih sasaran.",
-      "target": "Program sasaran",
-      "savedGroup": "Disimpan",
-      "suggestedGroup": "Cadangan yang anda boleh capai",
-      "show": "Tunjuk",
-      "chooseCareer": "Kerjaya yang anda minati",
-      "noCareers": "Senarai kerjaya untuk program ini belum tersedia daripada sumber rasmi.",
-      "save": "Simpan rancangan",
-      "saving": "Menyimpan…",
-      "saved": "Rancangan disimpan.",
-      "error": "Rancangan tidak dapat disimpan. Cuba lagi.",
-      "careerSource": "Senarai kerjaya seperti yang disenaraikan ePanduan untuk program ini.",
-      "openSource": "Lihat sumber"
-    },
-    "mine": {
-      "title": "Rancangan saya",
-      "empty": "Belum ada rancangan. Pilih sasaran dan kerjaya, kemudian simpan.",
-      "unavailable": "Rancangan anda tidak dapat dimuatkan sekarang.",
-      "clear": "Kosongkan",
-      "types": {
-        "route": "Laluan",
-        "programme": "Program sasaran",
-        "career": "Kerjaya",
-        "note": "Nota"
-      },
-      "note": "Rancangan ini untuk panduan anda sendiri dan boleh ditukar bila-bila masa."
-    },
     "actions": {
       "title": "Tindakan seterusnya",
       "results": "Lengkapkan keputusan akademik anda",
@@ -2892,37 +2840,149 @@
       "targets": "Tetapkan sasaran gred SPM anda",
       "doneLabel": "Selesai:"
     },
-    "afterDiploma": {
-      "title": "Selepas Diploma: tiga laluan",
-      "intro": "Berdasarkan bidang Diploma anda: {field}.",
-      "introNoField": "Pilih bidang Diploma anda dalam keputusan supaya kami boleh menunjukkan kerjaya yang berkaitan.",
-      "addResult": "Masukkan keputusan Diploma anda dahulu",
-      "work": {
-        "title": "Kerja sekarang",
-        "salary": "Gaji permulaan Diploma: {range}",
-        "noSalary": "KESUMA belum menyenaraikan gaji permulaan Diploma untuk bidang ini.",
-        "preparing": "Senarai kerjaya untuk bidang ini sedang disediakan.",
-        "chooseField": "Pilih bidang Diploma anda untuk melihat kerjaya",
-        "critical": "Permintaan tinggi",
-        "more": "dan {count} lagi kumpulan kerjaya"
+    "tree": {
+      "label": "Carta laluan anda",
+      "intro": "Tekan mana-mana kotak untuk melihat butirannya.",
+      "columns": {
+        "now": "Sekarang",
+        "route": "Laluan",
+        "programme": "Program",
+        "career": "Kerjaya",
+        "path": "Pilihan",
+        "stream": "Aliran",
+        "next": "Kerjaya atau program"
       },
-      "degree": {
-        "title": "Sambung Ijazah",
-        "count": "{count} program Ijazah yang anda layak atau hampir layak",
-        "none": "Belum ada program Ijazah yang anda layak atau hampir layak. Pastikan keputusan SPM dan Diploma anda lengkap",
+      "legendPlan": "Rancangan anda",
+      "legendMuted": "Belum ada padanan",
+      "onPlan": "Dalam rancangan anda:",
+      "loading": "Memuatkan…",
+      "close": "Tutup",
+      "saving": "Menyimpan…",
+      "saveError": "Pilihan tidak dapat disimpan. Cuba lagi.",
+      "addResult": "Masukkan keputusan Diploma anda",
+      "kinds": {
+        "now": "Anda sekarang",
+        "route": "Laluan",
+        "programme": "Program",
+        "career": "Kerjaya",
+        "stream": "Aliran Tingkatan 4",
+        "path": "Selepas Diploma",
+        "more": "Lagi program"
+      },
+      "nodes": {
+        "reachable": "{count} padanan",
+        "noMatch": "Belum ada padanan",
         "eligible": "Layak",
         "almost": "Hampir layak",
+        "notYet": "Belum layak",
+        "more": "+{count} lagi",
+        "takeInterest": "Ambil Quest Minat dahulu",
+        "interestFit": {
+          "high": "Minat: tinggi",
+          "medium": "Minat: sederhana",
+          "low": "Minat: rendah"
+        },
+        "paths": {
+          "work": "Kerja sekarang",
+          "degree": "Sambung Ijazah",
+          "both": "Kerja dulu, sambung kemudian"
+        },
+        "careers": "{count} kerjaya",
+        "degrees": "{count} program Ijazah",
+        "addResult": "Masukkan keputusan dahulu",
+        "chooseField": "Pilih bidang Diploma",
+        "preparing": "Sedang disediakan",
+        "bothSub": "Bandingkan gaji"
+      },
+      "now": {
+        "body": "Ini tempat anda sekarang. Tekan satu laluan di sebelah untuk melihat program yang anda boleh capai.",
+        "start": "Mula pilih laluan",
+        "change": "Tukar peringkat pendidikan"
+      },
+      "route": {
+        "matches": "Padanan anda",
+        "count": "{count} program layak atau hampir layak",
+        "none": "Belum ada",
+        "pick": "Pilih program di laluan ini",
+        "complete": "Lengkapkan keputusan anda",
         "all": "Lihat semua dalam Cadangan saya"
       },
-      "both": {
-        "title": "Kerja dulu, sambung kemudian",
-        "body": "Mula bekerja dengan Diploma, kemudian sambung Ijazah. Syarat masuk program boleh berubah setiap tahun, jadi semak semula sebelum memohon.",
-        "now": "Gaji permulaan sekarang",
-        "later": "Selepas Ijazah",
-        "compare": "Gaji permulaan sekarang dan selepas Ijazah untuk kerjaya yang sama:"
+      "programme": {
+        "institution": "Institusi",
+        "level": "Peringkat",
+        "duration": "Tempoh",
+        "semesters": "{count} semester",
+        "status": "Kelayakan",
+        "eligibility": {
+          "eligible": "Layak",
+          "almost": "Hampir layak",
+          "not_yet": "Belum layak"
+        },
+        "merit": "Purata merit {year}",
+        "hint": "Jadikan program ini sasaran anda, kemudian pilih kerjaya di bawahnya.",
+        "isTarget": "Ini program sasaran anda. Pilih satu kerjaya di bawahnya untuk melengkapkan rancangan.",
+        "choose": "Jadikan sasaran saya",
+        "seeCareers": "Lihat kerjaya",
+        "open": "Lihat butiran program"
       },
-      "source": "Kerjaya dan gaji: {edition} dan panduan gaji permulaan KESUMA (anggaran, bukan jaminan). Program Ijazah: daripada cadangan anda.",
-      "sourceNoSalary": "Program Ijazah: daripada cadangan anda."
+      "career": {
+        "salary": "Gaji permulaan ({qualification})",
+        "demand": "Permintaan",
+        "critical": "Tinggi (pekerjaan kritikal KESUMA)",
+        "examples": "Contoh pekerjaan",
+        "sourceMasco": "Sumber: eMASCO (MASCO 2020) dan panduan gaji permulaan KESUMA. Gaji ialah panduan, bukan jaminan.",
+        "sourceEpanduan": "Sumber: kerjaya yang disenaraikan ePanduan untuk program ini.",
+        "choose": "Pilih kerjaya ini",
+        "chosen": "✓ Kerjaya pilihan anda",
+        "emasco": "Lihat di eMASCO"
+      },
+      "stream": {
+        "fit": "Padanan minat",
+        "levels": {
+          "high": "Tinggi",
+          "medium": "Sederhana",
+          "low": "Rendah"
+        },
+        "open": "Lihat aliran ini",
+        "interest": "Ambil Quest Minat",
+        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan aliran Tingkatan 4 yang sepadan dengan anda."
+      },
+      "work": {
+        "body": "Mula bekerja dengan Diploma anda. Kerjaya ini dalam bidang pengajian anda menurut eMASCO.",
+        "pay": "Gaji permulaan Diploma",
+        "chooseField": "Pilih bidang Diploma anda",
+        "pick": "Pilih kerjaya di sebelah"
+      },
+      "degree": {
+        "body": "Sambung ke Ijazah sarjana muda. Program ini daripada cadangan anda, berdasarkan keputusan dan bidang Diploma anda.",
+        "complete": "Lengkapkan keputusan SPM dan Diploma",
+        "pick": "Pilih program di sebelah"
+      },
+      "both": {
+        "body": "Mula bekerja dengan Diploma, kemudian sambung Ijazah. Syarat masuk program boleh berubah setiap tahun, jadi semak semula sebelum memohon.",
+        "compare": "Gaji permulaan untuk kerjaya yang sama:",
+        "now": "Dengan Diploma",
+        "later": "Dengan Ijazah"
+      },
+      "more": {
+        "body": "Ada {count} lagi program di laluan ini dalam senarai cadangan anda."
+      },
+      "steps": {
+        "title": "Rancangan anda dalam 3 langkah",
+        "route": "Laluan",
+        "programme": "Program",
+        "career": "Kerjaya",
+        "empty": "Belum dipilih",
+        "clear": "Mula semula",
+        "hintRoute": "Tekan satu laluan dalam carta, kemudian pilih program yang anda minati.",
+        "hintCareer": "Tekan program sasaran anda dalam carta, kemudian pilih satu kerjaya.",
+        "hintDone": "Rancangan anda lengkap. Anda boleh menukarnya bila-bila masa."
+      },
+      "next": {
+        "title": "Langkah seterusnya",
+        "all": "Semua langkah ({count})",
+        "done": "Semua langkah selesai."
+      }
     }
   },
   "site": {
