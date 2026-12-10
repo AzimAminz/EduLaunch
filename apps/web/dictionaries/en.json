@@ -2891,6 +2891,38 @@
       "pickTarget": "Choose a target programme from Suggestions",
       "targets": "Set your SPM target grades",
       "doneLabel": "Done:"
+    },
+    "afterDiploma": {
+      "title": "After your diploma: three paths",
+      "intro": "Based on your diploma field: {field}.",
+      "introNoField": "Choose your diploma's field in your results so we can show related careers.",
+      "addResult": "Add your diploma result first",
+      "work": {
+        "title": "Work now",
+        "salary": "Diploma starting salary: {range}",
+        "noSalary": "KESUMA does not list a diploma starting salary for this field yet.",
+        "preparing": "Careers for this field are being prepared.",
+        "chooseField": "Choose your diploma's field to see careers",
+        "critical": "High demand",
+        "more": "and {count} more career groups"
+      },
+      "degree": {
+        "title": "Continue to a degree",
+        "count": "{count} degree programmes you qualify or almost qualify for",
+        "none": "No degree programme you qualify or almost qualify for yet. Make sure your SPM and diploma results are complete",
+        "eligible": "Eligible",
+        "almost": "Almost eligible",
+        "all": "See all in My recommendations"
+      },
+      "both": {
+        "title": "Work first, continue later",
+        "body": "Start working with your diploma, then continue to a degree. Entry requirements can change every year, so check again before you apply.",
+        "now": "Starting salary now",
+        "later": "After a degree",
+        "compare": "Starting salary now and after a degree, for the same careers:"
+      },
+      "source": "Careers and salaries: {edition} and KESUMA's starting-salary guide (a guide, not a promise). Degree programmes: from your recommendations.",
+      "sourceNoSalary": "Degree programmes: from your recommendations."
     }
   },
   "site": {

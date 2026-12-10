@@ -2891,6 +2891,38 @@
       "pickTarget": "Pilih program sasaran dari Cadangan saya",
       "targets": "Tetapkan sasaran gred SPM anda",
       "doneLabel": "Selesai:"
+    },
+    "afterDiploma": {
+      "title": "Selepas Diploma: tiga laluan",
+      "intro": "Berdasarkan bidang Diploma anda: {field}.",
+      "introNoField": "Pilih bidang Diploma anda dalam keputusan supaya kami boleh menunjukkan kerjaya yang berkaitan.",
+      "addResult": "Masukkan keputusan Diploma anda dahulu",
+      "work": {
+        "title": "Kerja sekarang",
+        "salary": "Gaji permulaan Diploma: {range}",
+        "noSalary": "KESUMA belum menyenaraikan gaji permulaan Diploma untuk bidang ini.",
+        "preparing": "Senarai kerjaya untuk bidang ini sedang disediakan.",
+        "chooseField": "Pilih bidang Diploma anda untuk melihat kerjaya",
+        "critical": "Permintaan tinggi",
+        "more": "dan {count} lagi kumpulan kerjaya"
+      },
+      "degree": {
+        "title": "Sambung Ijazah",
+        "count": "{count} program Ijazah yang anda layak atau hampir layak",
+        "none": "Belum ada program Ijazah yang anda layak atau hampir layak. Pastikan keputusan SPM dan Diploma anda lengkap",
+        "eligible": "Layak",
+        "almost": "Hampir layak",
+        "all": "Lihat semua dalam Cadangan saya"
+      },
+      "both": {
+        "title": "Kerja dulu, sambung kemudian",
+        "body": "Mula bekerja dengan Diploma, kemudian sambung Ijazah. Syarat masuk program boleh berubah setiap tahun, jadi semak semula sebelum memohon.",
+        "now": "Gaji permulaan sekarang",
+        "later": "Selepas Ijazah",
+        "compare": "Gaji permulaan sekarang dan selepas Ijazah untuk kerjaya yang sama:"
+      },
+      "source": "Kerjaya dan gaji: {edition} dan panduan gaji permulaan KESUMA (anggaran, bukan jaminan). Program Ijazah: daripada cadangan anda.",
+      "sourceNoSalary": "Program Ijazah: daripada cadangan anda."
     }
   },
   "site": {

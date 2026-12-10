@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import type { ProgramDetail } from '@edulaunch/contracts';
+import { AfterDiploma } from '@/components/roadmap/after-diploma';
 import { ClearPlan, PlanForm } from '@/components/roadmap/plan-form';
 import { Pending } from '@/components/ui/pending';
 import { getCareers, getProgramme, getReferenceData, type CareersAnswer } from '@/lib/catalogue/api';
@@ -13,6 +14,7 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { getInterestTest } from '@/lib/interests/api';
 import { getMe, getRoadmap, listRecords, listSavedProgrammes, type RoadmapStep } from '@/lib/profile/api';
 import { getRecommendations, type Recommendation } from '@/lib/recommendation/api';
+import { degreeOptions, diplomaRecord, isDiplomaHolder } from '@/lib/roadmap/after-diploma';
 import { reachableByRoute, routeOfLevel, stagesFor, type Route, type Stage } from '@/lib/roadmap/paths';
 import { getAccessToken } from '@/lib/supabase/server';
 
@@ -91,6 +93,13 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   const institution = (id: string | null) => reference?.institutions.find((i) => i.id === id)?.name ?? dict.recommendations.streamProvider;
   const chosenCareer = plan?.steps.find((s) => s.type === 'career')?.label ?? null;
 
+  // After a diploma: work now, a degree, or both, from the diploma's own field (not the target's).
+  const diplomaHolder = isDiplomaHolder(level, me?.higherQualification ?? null);
+  const diploma = diplomaHolder ? diplomaRecord(records) : null;
+  const diplomaNec = diploma?.necCode ?? null;
+  const diplomaCareers: CareersAnswer | null = diplomaNec ? (diplomaNec === targetNec ? careers : await getCareers(diplomaNec).catch(() => null)) : null;
+  const diplomaField = diplomaNec ? { code: diplomaNec, name: reference?.necFields.find((f) => f.code === diplomaNec)?.name ?? null } : null;
+
   const nowLabel =
     school && me?.formYear
       ? format(dict.onboarding.levels.form1_3.short, { form: me.formYear })
@@ -149,6 +158,8 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
         </ol>
         <p className="text-[12px] text-muted">{t.road.note}</p>
       </section>
+
+      {diplomaHolder && <AfterDiploma lang={lang} t={t.afterDiploma} field={diplomaField} hasResult={diploma !== null} careers={diplomaCareers} degrees={degreeOptions(items)} />}
 
       {!school && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
@@ -210,7 +221,7 @@ async function Roadmap({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
           </section>
 
           <div className="flex flex-col gap-5">
-{target && careers && <MascoCareers answer={careers} locale={lang} studyLevel={target.studyLevel} t={dict.detail.masco} />}
+            {target && careers && <MascoCareers answer={careers} locale={lang} studyLevel={target.studyLevel} t={dict.detail.masco} />}
             <SavedPlan lang={lang} t={t} steps={plan?.steps ?? null} dict={dict} />
             <Actions t={t} actions={actions} />
           </div>
