@@ -334,7 +334,8 @@
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
-      "support": "Sokongan"
+      "support": "Sokongan",
+      "dataGaps": "Data belum lengkap"
     },
     "status": {
       "draft": "Draf",
@@ -364,7 +365,8 @@
         "drafts": "Draf anda",
         "waiting": "Menunggu admin lain",
         "published": "Program diterbitkan",
-        "withoutRequirements": "Tanpa syarat"
+        "withoutRequirements": "Tanpa syarat",
+        "dataGaps": "Data belum lengkap"
       },
       "yourWork": "Perlu tindakan anda",
       "toReview": "Untuk anda semak",
@@ -1463,6 +1465,37 @@
         "subject": "Balasan EduLaunch: pertanyaan anda",
         "taken": "Admin lain sudah menandakan mesej ini."
       }
+    },
+    "dataGaps": {
+      "title": "Data belum lengkap",
+      "intro": "{count} program diterbitkan kurang data yang pelajar perlukan. Betulkan satu demi satu; setiap perubahan disemak admin lain.",
+      "introClear": "Semua program diterbitkan mempunyai data yang pelajar perlukan.",
+      "tabs": {
+        "semua": "Perlu dibetulkan",
+        "tiada-nec": "Tiada bidang NEC",
+        "nec-umum": "NEC tiada kerjaya",
+        "tiada-syarat": "Tiada syarat",
+        "tiada-tempoh": "Tiada tempoh",
+        "merit": "Purata merit (maklumat)"
+      },
+      "gaps": {
+        "no_nec": "Tiada bidang NEC",
+        "nec_no_careers": "NEC terlalu umum",
+        "no_requirement": "Tiada syarat diterbitkan",
+        "no_duration": "Tiada tempoh",
+        "no_merit": "Tiada purata merit"
+      },
+      "why": {
+        "no_nec": "Tanpa bidang NEC, pelajar tidak nampak kerjaya dan gaji, dan carta Roadmap terhenti di program ini. Pilih kod NEC yang paling khusus.",
+        "nec_no_careers": "eMASCO tidak memautkan sebarang pekerjaan kepada kod NEC ini (selalunya kod 'not further defined'). Pilih kod NEC yang lebih khusus supaya kerjaya muncul.",
+        "no_requirement": "Tanpa syarat yang diterbitkan, semakan 'Boleh ke saya masuk?' tidak dapat dibuat untuk program ini.",
+        "no_duration": "Tempoh pengajian tidak dipaparkan kepada pelajar.",
+        "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan purata merit untuk semua program, jadi peluang tawaran tidak dapat dianggar. Tiada tindakan diperlukan."
+      },
+      "fix": "Betulkan",
+      "notInSource": "Tiada dalam sumber rasmi",
+      "empty": "Tiada program dengan masalah ini.",
+      "emptyAll": "Tiada apa-apa untuk dibetulkan."
     }
   },
   "footer": {

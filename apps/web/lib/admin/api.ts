@@ -321,6 +321,28 @@ export const getInstitutionDetail = (token: string, id: string) => call(token, `
 
 const NecField = z.object({ code: z.string(), name: z.string(), fieldId: z.uuid().nullable() });
 export type NecField = z.infer<typeof NecField>;
+/** What published programmes are missing (see the catalogue service's AdminQueries.dataGaps). */
+export const DataGaps = ['no_nec', 'nec_no_careers', 'no_requirement', 'no_duration', 'no_merit'] as const;
+export type DataGap = (typeof DataGaps)[number];
+/** Gaps an admin cannot fill: ePanduan does not publish an average merit for every programme. */
+export const INFO_ONLY_GAPS: readonly DataGap[] = ['no_merit'];
+const DataGapsAnswer = z.object({
+  items: z.array(
+    z.object({
+      programmeId: z.uuid(),
+      programmeName: z.string(),
+      institutionName: z.string().nullable(),
+      studyLevel: z.string(),
+      necCode: z.string().nullable(),
+      necName: z.string().nullable(),
+      gaps: z.array(z.enum(DataGaps)),
+    }),
+  ),
+  counts: z.record(z.enum(DataGaps), z.number()),
+});
+export type DataGapsAnswer = z.infer<typeof DataGapsAnswer>;
+export const getDataGaps = (token: string) => call(token, '/admin/data-gaps', DataGapsAnswer);
+
 export const listNecFields = (token: string) => call(token, '/admin/nec-fields', z.array(NecField));
 
 /** Institutions with how many programmes each has (all, published, not yet published). */

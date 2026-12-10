@@ -5,7 +5,8 @@ import { taskHref } from '@/components/admin/task-list';
 import { AdminIcon } from '@/components/admin/icons';
 import { AdminHeading, HowItWorks, LoadError, timeAgo } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
-import { getTasks, type AdminTasks } from '@/lib/admin/api';
+import { getDataGaps, getTasks, type AdminTasks } from '@/lib/admin/api';
+import { rowsFor } from '@/lib/admin/data-gaps';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
@@ -27,11 +28,17 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   const account = await requireRole(locale, 'admin');
   const t = dict.admin;
   let tasks: AdminTasks;
+  const token = (await getAccessToken())!;
+  // Programmes with data to fix; the home page still opens when the count cannot be read.
+  const gapsPromise = getDataGaps(token)
+    .then((g) => rowsFor(g.items, 'semua').length)
+    .catch(() => null);
   try {
-    tasks = await getTasks((await getAccessToken())!);
+    tasks = await getTasks(token);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
+  const dataGaps = await gapsPromise;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const h = t.home;
@@ -43,6 +50,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
     { label: h.counts.waiting, value: tasks.waiting.length, href: inbox('waiting') },
     { label: h.counts.published, value: tasks.counts.published, href: `${base}/program?status=published` },
     { label: h.counts.withoutRequirements, value: tasks.counts.withoutRequirements, href: `${base}/program?syarat=tiada`, warn: tasks.counts.withoutRequirements > 0 },
+    ...(dataGaps === null ? [] : [{ label: h.counts.dataGaps, value: dataGaps, href: `${base}/data-belum-lengkap`, warn: dataGaps > 0 }]),
   ];
   const groups = [
     { title: h.toReview, rows: tasks.toReview, href: inbox('toReview'), tab: 'toReview' },
@@ -72,7 +80,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       <AdminHeading title={format(h.greeting, { name: account.name ?? account.email })} intro={finding} />
 
       {/* One strip, split by rules: each count opens its list. */}
-      <div className="grid grid-cols-2 overflow-hidden rounded-[8px] border border-line bg-white sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 overflow-hidden rounded-[8px] border border-line bg-white sm:grid-cols-3 xl:grid-cols-7">
         {counts.map((c) => (
           <Link
             key={c.label}

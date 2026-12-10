@@ -334,7 +334,8 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "support": "Support"
+      "support": "Support",
+      "dataGaps": "Incomplete data"
     },
     "status": {
       "draft": "Draft",
@@ -364,7 +365,8 @@
         "drafts": "Your drafts",
         "waiting": "With another admin",
         "published": "Published programmes",
-        "withoutRequirements": "No requirements"
+        "withoutRequirements": "No requirements",
+        "dataGaps": "Incomplete data"
       },
       "yourWork": "Needs your action",
       "toReview": "For you to review",
@@ -1463,6 +1465,37 @@
         "subject": "EduLaunch reply: your question",
         "taken": "Another admin has already marked this message."
       }
+    },
+    "dataGaps": {
+      "title": "Incomplete data",
+      "intro": "{count} published programmes lack data students need. Fix them one by one; every change is reviewed by another admin.",
+      "introClear": "Every published programme has the data students need.",
+      "tabs": {
+        "semua": "To fix",
+        "tiada-nec": "No NEC field",
+        "nec-umum": "NEC without careers",
+        "tiada-syarat": "No requirement",
+        "tiada-tempoh": "No duration",
+        "merit": "Average merit (information)"
+      },
+      "gaps": {
+        "no_nec": "No NEC field",
+        "nec_no_careers": "NEC too general",
+        "no_requirement": "No published requirement",
+        "no_duration": "No duration",
+        "no_merit": "No average merit"
+      },
+      "why": {
+        "no_nec": "Without an NEC field, students see no careers or salaries, and the Roadmap chart stops at this programme. Choose the most specific NEC code.",
+        "nec_no_careers": "eMASCO links no occupation to this NEC code (often a 'not further defined' code). Choose a more specific NEC code so careers appear.",
+        "no_requirement": "Without a published requirement, the 'Can I get in?' check cannot be made for this programme.",
+        "no_duration": "The duration is not shown to students.",
+        "no_merit": "Information only: ePanduan does not publish an average merit for every programme, so offer chances cannot be estimated. No action needed."
+      },
+      "fix": "Fix",
+      "notInSource": "Not in the official source",
+      "empty": "No programme has this problem.",
+      "emptyAll": "Nothing to fix."
     }
   },
   "footer": {

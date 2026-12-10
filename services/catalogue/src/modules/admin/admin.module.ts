@@ -1,7 +1,7 @@
 import { Controller, Get, Inject, Injectable, Module, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { NotFoundError } from '@edulaunch/ddd';
 import { CurrentCaller, DRIZZLE, Roles, ZodPipe, type Caller, type Database } from '@edulaunch/nest-kit';
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, notExists, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, notExists, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import * as schema from '../../infrastructure/db/schema.js';
 
@@ -29,6 +29,29 @@ export interface AdminTask {
 }
 
 /**
+ * What a published programme is missing, and what students lose for it:
+ * - no_nec: no NEC field, so no careers, salaries or after-Diploma branches;
+ * - nec_no_careers: an NEC field eMASCO links no occupation to (often a "not further defined" code), same loss;
+ * - no_requirement: no published entry requirement, so "Can I get in?" cannot be checked;
+ * - no_duration: no duration shown;
+ * - no_merit: no average merit, so no offer chance (information only: ePanduan does not publish it for every
+ *   programme, so an admin usually cannot fill it).
+ * Form 4 streams have no NEC field, duration or merit by nature, so only the requirement check applies to them.
+ */
+export const DataGaps = ['no_nec', 'nec_no_careers', 'no_requirement', 'no_duration', 'no_merit'] as const;
+export type DataGap = (typeof DataGaps)[number];
+
+export interface DataGapRow {
+  programmeId: string;
+  programmeName: string;
+  institutionName: string | null;
+  studyLevel: string;
+  necCode: string | null;
+  necName: string | null;
+  gaps: DataGap[];
+}
+
+/**
  * Read side of the admin console (no business rules, so no domain layer): what is waiting for whom,
  * programme lists with their requirement versions, and one requirement next to the version it replaces.
  */
@@ -38,6 +61,40 @@ export class AdminQueries {
 
   /** Everything not yet published, as tasks for the signed-in admin. */
   /** A super admin may approve their own work, so it shows under "to review" instead of "waiting for others". */
+  /** Published programmes with at least one data gap, and how many have each gap. */
+  async dataGaps(): Promise<{ items: DataGapRow[]; counts: Record<DataGap, number> }> {
+    const stream = sql`${programs.studyLevel} = 'form4_stream'`;
+    const rows = await this.db
+      .select({
+        programmeId: programs.id,
+        programmeName: programs.name,
+        institutionName: institutions.name,
+        studyLevel: programs.studyLevel,
+        necCode: programs.necCode,
+        necName: necFields.name,
+        noNec: sql<boolean>`${programs.necCode} is null and not ${stream}`,
+        necNoCareers: sql<boolean>`${programs.necCode} is not null and not exists (select 1 from catalogue.masco_occupation_nec n where n.nec_code = ${programs.necCode})`,
+        noRequirement: sql<boolean>`not exists (select 1 from ${requirements} r where r.program_id = ${programs.id} and r.review_status = 'published')`,
+        noDuration: sql<boolean>`${programs.durationSemesters} is null and not ${stream}`,
+        noMerit: sql<boolean>`not ${stream} and not exists (select 1 from ${admissionStats} a where a.program_id = ${programs.id})`,
+      })
+      .from(programs)
+      .leftJoin(institutions, eq(institutions.id, programs.institutionId))
+      .leftJoin(necFields, eq(necFields.code, programs.necCode))
+      .where(eq(programs.publishStatus, 'published'))
+      .orderBy(asc(institutions.name), asc(programs.name));
+    const counts = Object.fromEntries(DataGaps.map((g) => [g, 0])) as Record<DataGap, number>;
+    const items: DataGapRow[] = [];
+    for (const r of rows) {
+      const flags: Record<DataGap, boolean> = { no_nec: r.noNec, nec_no_careers: r.necNoCareers, no_requirement: r.noRequirement, no_duration: r.noDuration, no_merit: r.noMerit };
+      const gaps = DataGaps.filter((g) => flags[g]);
+      if (!gaps.length) continue;
+      for (const g of gaps) counts[g] += 1;
+      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, gaps });
+    }
+    return { items, counts };
+  }
+
   async tasks(adminId: string, superAdmin = false) {
     const [programmeRows, changeRows, requirementRows, deletionRows] = await Promise.all([
       this.db
@@ -568,6 +625,11 @@ export class AdminController {
       page: q.page,
       pageSize: q.pageSize,
     });
+  }
+
+  @Get('data-gaps')
+  dataGaps() {
+    return this.queries.dataGaps();
   }
 
   @Get('institutions')

@@ -49,6 +49,16 @@ describe('AdminQueries (integration)', () => {
     expect(page.items.map((p) => p.id)).toEqual([withoutRules]);
   });
 
+  it('lists what published programmes are missing, and skips drafts', async () => {
+    await db.update(schema.programs).set({ durationSemesters: 6, necCode: '0613' }).where(eq(schema.programs.id, withRules));
+    const { items, counts } = await queries.dataGaps();
+    const mine = items.filter((i) => ([withRules, withoutRules, draft] as string[]).includes(i.programmeId));
+    expect(mine.find((i) => i.programmeId === withoutRules)?.gaps).toEqual(['no_nec', 'no_requirement', 'no_duration', 'no_merit']);
+    expect(mine.find((i) => i.programmeId === withRules)?.gaps).toEqual(['no_merit']);
+    expect(mine.some((i) => i.programmeId === draft)).toBe(false);
+    expect(counts.no_requirement).toBeGreaterThanOrEqual(1);
+  });
+
   it('sorts by a column in either direction, and pages the result', async () => {
     const byName = await queries.programmes({ institutionId, sort: 'name', direction: 'desc', page: 1, pageSize: 2 });
     expect(byName.total).toBe(3);
