@@ -70,6 +70,41 @@ describe('suggestRules', () => {
     expect(suggestRules(interview!, SUBJECTS, anyGrade)).toEqual({ kind: 'text', type: 'declaration' });
   });
 
+  // Found by the eligibility golden set (UT6481004, UC6522002, UT6345003): only one subject of "A / B / C" was kept.
+  it('keeps every alternative in "A / B / C", and needs each item when the count covers them all', () => {
+    const subjects: MatchableSubject[] = [
+      ...SUBJECTS,
+      { id: 'bio-stpm', qualification: 'stpm', keywords: ['Biologi (STPM)', 'Biology (STPM)'] },
+      { id: 'mat', qualification: 'spm', keywords: ['Matematik', 'Mathematics'] },
+      { id: 'addmat', qualification: 'spm', keywords: ['Matematik Tambahan', 'Additional Mathematics'] },
+    ];
+    const both = items(['• Mendapat sekurang-kurangnya Gred B- dalam DUA (2) mata pelajaran di peringkat STPM:', '  - Mathematics T', '  - Physics / Chemistry / Biology'].join('\n'))[0]!;
+    expect(suggestRules(both, subjects, anyGrade)).toEqual({
+      kind: 'rules',
+      rules: [
+        expect.objectContaining({ type: 'min_grade', subjectId: 'mat-stpm', grade: 'B-', join: 'and' }),
+        expect.objectContaining({ type: 'subjects_from_list', subjectIds: ['fiz-stpm', 'kim-stpm', 'bio-stpm'], grade: 'B-', count: '1', join: 'and' }),
+      ],
+    });
+    const oneOf = items(['• Mendapat sekurang-kurangnya Gred C dalam SATU (1) mata pelajaran di peringkat SPM:', '  - Matematik / Matematik Tambahan'].join('\n'))[0]!;
+    expect(suggestRules(oneOf, subjects, anyGrade)).toMatchObject({ rules: [{ type: 'subjects_from_list', subjectIds: ['mat', 'addmat'], count: '1' }] });
+
+    const lines = linesFromText(['• Mendapat sekurang-kurangnya Gred B- dalam DUA (2) mata pelajaran di peringkat STPM:', '  - Mathematics T', '  - Physics / Chemistry'].join('\n'), 'special', subjects, anyGrade);
+    expect(lines.map((l) => [l.type, l.join])).toEqual([
+      ['min_grade', 'and'],
+      ['subjects_from_list', 'and'],
+    ]);
+  });
+
+  it('matches English names of matriculation subjects at that level', () => {
+    const subjects: MatchableSubject[] = [
+      { id: 'mat', qualification: 'spm', keywords: ['Matematik', 'Mathematics'] },
+      { id: 'mat-matrik', qualification: 'matriculation', keywords: ['Matematik (Matrikulasi)', 'Mathematics (Matriculation)', 'Matematik'] },
+    ];
+    const line = items(['• Mendapat sekurang-kurangnya Gred B- dalam SATU (1) mata pelajaran di peringkat Matrikulasi / Asasi:', '  - Mathematics'].join('\n'))[0]!;
+    expect(suggestRules(line, subjects, anyGrade)).toMatchObject({ rules: [{ subjectIds: ['mat-matrik'] }] });
+  });
+
   it('keeps a line with an unknown subject as text, and leaves a grade the subject cannot take empty', () => {
     expect(suggestRules(items('• Gred A bagi matapelajaran SENI KHAT.')[0]!, SUBJECTS, anyGrade)).toEqual({ kind: 'text', type: 'note', reason: 'subject' });
     expect(suggestRules(items('• Gred C+ bagi matapelajaran BAHASA MELAYU.')[0]!, SUBJECTS, (_id, g) => g !== 'C+')).toMatchObject({ rules: [{ subjectId: 'bm', grade: null }] });

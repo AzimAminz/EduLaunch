@@ -28,6 +28,7 @@
     "email:build": "node tools/scripts/build-email-templates.mjs",
     "ai:start": "node tools/scripts/ai-start.mjs",
     "ai:index": "cd services/content && uv run python -m content_service.tools.build_knowledge",
+    "eval": "pnpm --filter @edulaunch/recommendation-service eval",
     "ai:eval": "cd services/content && uv run python -m content_service.tools.evaluate_ask"
   },
   "devDependencies": {

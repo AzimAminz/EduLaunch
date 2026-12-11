@@ -51,9 +51,9 @@ export interface MatchableSubject {
 
 type Item = Extract<TextBlock, { kind: 'item' }>;
 /** A rule may also say which level it is for (its section), when the sentence names one and no heading does. */
-type Rule = Pick<EditorLine, 'type' | 'subjectId' | 'subjectIds' | 'grade' | 'value' | 'count'> & { section?: string };
+type Rule = Pick<EditorLine, 'type' | 'subjectId' | 'subjectIds' | 'grade' | 'value' | 'count'> & { section?: string; join?: 'and' };
 
-/** What one line means: rules (several = "ATAU"), or why it stays text. */
+/** What one line means: rules (several = "ATAU", unless a rule says it joins with DAN), or why it stays text. */
 export type Suggestion =
   | { kind: 'rules'; rules: Rule[] }
   /** declaration: a condition to confirm; note: context; subject: a named subject is unknown. */
@@ -76,7 +76,7 @@ const SECTION_OF: Record<string, string> = { stpm: 'STPM', matriculation: 'MATRI
 const norm = (s: string) =>
   s
     .toLowerCase()
-    .replace(/\((?:kertas julai|stpm|spm)\)/g, '')
+    .replace(/\((?:kertas julai|stpm|spm|matrikulasi|matriculation|asasi|foundation)\)/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
@@ -97,6 +97,12 @@ export function matchSubject(name: string, level: string | null, subjects: Match
     if (hit) return hit;
   }
   return null;
+}
+
+/** Every subject a list item names ("Physics / Chemistry / Biology" → three), each at that level when it has one. */
+export function matchSubjects(name: string, level: string | null, subjects: MatchableSubject[]): MatchableSubject[] {
+  const found = name.split('/').map((n) => matchSubject(n, level, subjects));
+  return [...new Map(found.filter((s): s is MatchableSubject => !!s).map((s) => [s.id, s])).values()];
 }
 
 const numberWord = (word: string, digits?: string) => (digits ? Number(digits) : (WORD_NUMBERS[word.toLowerCase()] ?? NaN));
@@ -133,12 +139,26 @@ export function suggestRules(block: Item, subjects: MatchableSubject[], validGra
   const fromList = text.match(new RegExp(`Gred\\s+${GRADE}\\s+dalam\\s+([A-Za-z]+)\\s*\\((\\d+)\\)\\s+mata\\s?pelajaran`, 'i'));
   if (fromList && block.subjects.length) {
     const grade = fromList[1]!.toUpperCase();
-    const found = block.subjects.map((n) => matchSubject(n, level, subjects));
-    const ids = [...new Set(found.filter((s): s is MatchableSubject => !!s).map((s) => s.id))];
+    // Each listed item is one subject to choose; "A / B / C" in an item are alternatives for it.
+    const items = block.subjects.map((n) => matchSubjects(n, level, subjects).map((s) => s.id)).filter((ids) => ids.length > 0);
+    const ids = [...new Set(items.flat())];
     if (ids.length === 0) return { kind: 'text', type: 'note', reason: 'subject' };
-    const count = Math.min(numberWord(fromList[2]!, fromList[3]), ids.length);
-    const gradeOk = ids.every((id) => validGrade(id, grade));
-    return { kind: 'rules', rules: [{ ...blank, type: 'subjects_from_list', subjectIds: ids, grade: gradeOk ? grade : null, count: String(count) }] };
+    const needed = numberWord(fromList[2]!, fromList[3]);
+    const gradeOf = (list: string[]) => (list.every((id) => validGrade(id, grade)) ? grade : null);
+    // Every item needed and one has alternatives ("DUA (2): Mathematics T; Physics / Chemistry"): one line per item, all
+    // met (DAN), so Physics and Chemistry together do not stand in for Mathematics T.
+    if (items.length > 1 && needed >= items.length && items.some((list) => list.length > 1)) {
+      return {
+        kind: 'rules',
+        rules: items.map((list) =>
+          list.length === 1
+            ? { ...blank, subjectId: list[0]!, grade: gradeOf(list), join: 'and' as const }
+            : { ...blank, type: 'subjects_from_list' as const, subjectIds: list, grade: gradeOf(list), count: '1', join: 'and' as const },
+        ),
+      };
+    }
+    const count = Math.min(needed, ids.length);
+    return { kind: 'rules', rules: [{ ...blank, type: 'subjects_from_list', subjectIds: ids, grade: gradeOf(ids), count: String(count) }] };
   }
 
   const named = text.match(new RegExp(`Gred\\s+${GRADE}\\s+(?:bagi|dalam)\\s+(?:mata\\s?pelajaran|matapelajaran)\\s+(.+?)(?:\\s+mulai\\b|\\s+di peringkat\\b|\\.?$)`, 'i'));
@@ -187,7 +207,7 @@ export function linesFromText(text: string | null, part: RequirementPart, subjec
     if (suggestion.kind === 'text') {
       lines.push(newLine(part, { ...base, type: suggestion.type, join: 'and' }));
     } else {
-      suggestion.rules.forEach((rule, i) => lines.push(newLine(part, { ...base, ...rule, join: i === 0 ? join : 'or' })));
+      suggestion.rules.forEach(({ join: own, ...rule }, i) => lines.push(newLine(part, { ...base, ...rule, join: i === 0 ? join : (own ?? 'or') })));
     }
     join = 'and';
   }
