@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { AdminIcon } from '@/components/admin/icons';
+import { RereadRequirements } from '@/components/admin/reread-requirements';
 import { AdminHeading, AdminTabs, EmptyState, LoadError, buttonClass } from '@/components/admin/ui';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { getDataGaps, type DataGapsAnswer } from '@/lib/admin/api';
@@ -55,6 +56,7 @@ async function DataGaps({ locale, dict, searchParams }: { locale: Locale; dict: 
     <>
       <AdminHeading title={t.title} intro={toFix ? format(t.intro, { count: toFix }) : t.introClear} />
       <AdminTabs items={tabs} label={t.title} />
+      {(tab === 'semua' || tab === 'tiada-syarat') && <RereadRequirements locale={locale} t={t.reread} errors={dict.admin.errors} />}
 
       {gap && (
         <p className={`flex items-start gap-2 rounded-[8px] px-4 py-3 text-sm ${gap === 'no_merit' ? 'bg-blue' : 'bg-cream'}`}>

@@ -1495,7 +1495,22 @@
       "fix": "Betulkan",
       "notInSource": "Tiada dalam sumber rasmi",
       "empty": "Tiada program dengan masalah ini.",
-      "emptyAll": "Tiada apa-apa untuk dibetulkan."
+      "emptyAll": "Tiada apa-apa untuk dibetulkan.",
+      "reread": {
+        "title": "Baca semula syarat dari ePanduan",
+        "intro": "Pembaca syarat telah diperbaiki. Ini membaca semula teks rasmi setiap program: syarat diterbitkan yang kini dibaca berbeza mendapat draf versi baharu, dan draf yang belum disunting diisi semula. Draf yang disunting orang tidak diganti. Tiada apa yang diterbitkan; draf perlu diluluskan admin lain.",
+        "button": "Baca semula",
+        "running": "Sedang membaca semula…",
+        "done": "{programmes} program disemak: {created} draf versi baharu, {refilled} draf diisi semula, {same} syarat sudah sama.",
+        "toInbox": "Buka peti tugasan untuk menyemak draf",
+        "skipped": "{count} syarat dibiarkan",
+        "reasons": {
+          "in_review": "sedang disemak",
+          "edited": "draf telah disunting orang",
+          "special_not_read": "Syarat Khas belum dibaca",
+          "failed": "gagal dibaca, cuba lagi"
+        }
+      }
     }
   },
   "footer": {

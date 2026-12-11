@@ -96,6 +96,15 @@ describe('suggestRules', () => {
     ]);
   });
 
+  it('takes the SPM subject when a line names no level', () => {
+    const subjects: MatchableSubject[] = [
+      { id: 'chem-alevel', qualification: 'a_level', keywords: ['Chemistry (A-Level)', 'Kimia'] },
+      { id: 'kim', qualification: 'spm', keywords: ['Kimia', 'Chemistry'] },
+    ];
+    const line = items(['• Mendapat sekurang-kurangnya Gred C dalam DUA (2) mata pelajaran berikut:', '  - Fizik', '  - Kimia'].join('\n'))[0]!;
+    expect(suggestRules(line, subjects, anyGrade)).toMatchObject({ rules: [{ subjectIds: ['kim'] }] });
+  });
+
   it('matches English names of matriculation subjects at that level', () => {
     const subjects: MatchableSubject[] = [
       { id: 'mat', qualification: 'spm', keywords: ['Matematik', 'Mathematics'] },

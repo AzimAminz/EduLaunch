@@ -1495,7 +1495,22 @@
       "fix": "Fix",
       "notInSource": "Not in the official source",
       "empty": "No programme has this problem.",
-      "emptyAll": "Nothing to fix."
+      "emptyAll": "Nothing to fix.",
+      "reread": {
+        "title": "Read requirements again from ePanduan",
+        "intro": "The requirement reader has improved. This reads every programme's official text again: a published requirement that now reads differently gets a new draft version, and drafts nobody edited are refilled. Drafts a person edited are never replaced. Nothing is published; another admin approves the drafts.",
+        "button": "Read again",
+        "running": "Reading again…",
+        "done": "{programmes} programmes checked: {created} new draft versions, {refilled} drafts refilled, {same} requirements already the same.",
+        "toInbox": "Open the task inbox to review the drafts",
+        "skipped": "{count} requirements left alone",
+        "reasons": {
+          "in_review": "in review",
+          "edited": "draft edited by a person",
+          "special_not_read": "Syarat Khas not read yet",
+          "failed": "could not be read, try again"
+        }
+      }
     }
   },
   "footer": {

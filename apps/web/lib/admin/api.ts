@@ -224,6 +224,8 @@ const RequirementDetail = z.object({
   sourceUrl: z.string().nullable(),
   sourceCategory: z.string().nullable().default(null),
   updatedAt: z.coerce.date(),
+  /** Older catalogue versions do not send it. */
+  createdAt: z.coerce.date().optional(),
   rules: z.array(AdminRule),
   previous: z.object({ versionNo: z.number(), sourceUrl: z.string().nullable(), rules: z.array(AdminRule) }).nullable(),
 });

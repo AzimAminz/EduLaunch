@@ -527,6 +527,7 @@ export class AdminQueries {
         sourceUrl: requirements.sourceUrl,
         sourceCategory: requirements.sourceCategory,
         updatedAt: requirements.updatedAt,
+        createdAt: requirements.createdAt,
       })
       .from(requirements)
       .innerJoin(programs, eq(programs.id, requirements.programId))

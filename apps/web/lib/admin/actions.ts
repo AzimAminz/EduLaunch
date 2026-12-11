@@ -11,6 +11,7 @@ import * as api from './api';
 import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
+import { newestVersion, rereadDecision, type RereadSkip } from './reread';
 import { requirementSlots } from './requirement-slots';
 import { loadCatalogueData } from './catalogue-data';
 import { getReferenceData } from '../catalogue/api';
@@ -53,6 +54,16 @@ export interface AdminFormState {
   alongside?: { action: 'submit' | 'approve'; done: number; failed: number };
   /** Bulk send or approve from the task inbox: how many went through, and which did not and why. */
   bulk?: { done: number; failed: Array<{ name: string; error: AdminErrorKey }> };
+  /** Reading requirements again from ePanduan: drafts made or refilled, slots already the same, and slots left alone. */
+  reread?: RereadSummary;
+}
+
+export interface RereadSummary {
+  programmes: number;
+  created: number;
+  refilled: number;
+  same: number;
+  skipped: Array<{ programId: string; name: string; reason: RereadSkip | 'failed' }>;
 }
 
 const localeOf = (form: FormData): Locale => {
@@ -628,6 +639,90 @@ async function syncEpanduanDrafts(
     }
   }
   return result;
+}
+
+/**
+ * Reads one programme's requirements again from its ePanduan text (after the reader improved): a published
+ * requirement that now reads differently gets a new draft version, a draft nobody edited is refilled, and anything a
+ * person edited or is reviewing is left alone. Nothing is published: another admin approves as usual.
+ */
+async function rereadProgramme(
+  token: string,
+  programId: string,
+  reading: ReadingSubjects,
+  readings: { found: Map<string, api.FoundProgramme>; special: api.SpecialRequirement[] },
+): Promise<Omit<RereadSummary, 'programmes'>> {
+  const out: Omit<RereadSummary, 'programmes'> = { created: 0, refilled: 0, same: 0, skipped: [] };
+  const programme = await api.getProgrammeDetail(token, programId);
+  const found = programme.programCode ? readings.found.get(programme.programCode) : undefined;
+  if (!found) return out;
+  const special = readings.special.filter((x) => x.code === programme.programCode);
+  const kept = new Set(programme.entryRoutes);
+  const categories = found.categories.filter((c) => c.route && (kept.size === 0 || kept.has(c.route)));
+  for (const slot of requirementSlots(EntryRoutes, categories, special, programme.requirements)) {
+    if (!slot.group) continue; // written without ePanduan
+    const latest = newestVersion(slot.versions);
+    const rules = rulesFromGroup(slot.group, reading.subjects, reading.validGrade);
+    if (rules.length === 0) continue;
+    const specialStatus = slot.group.special?.status ?? null;
+    if (!latest) {
+      // No requirement for this slot yet: a first draft, as drafting from ePanduan makes.
+      if (specialStatus === 'pending' || specialStatus === 'failed') {
+        out.skipped.push({ programId, name: programme.name, reason: 'special_not_read' });
+        continue;
+      }
+      const { id } = await api.createRequirementDraft(token, { programId, entryRoute: slot.route, sourceCategory: slot.category });
+      await api.saveRequirementDraft(token, id, { sourceUrl: groupSourceUrl(slot.group), sourceCategory: slot.category, rules });
+      out.created += 1;
+      continue;
+    }
+    const detail = await api.getRequirementDetail(token, latest.id);
+    const decision = rereadDecision({ latest: detail, same: sameRules(detail.rules, rules), special: specialStatus });
+    const body = { sourceUrl: detail.sourceUrl ?? groupSourceUrl(slot.group), sourceCategory: slot.category, rules };
+    if (decision.kind === 'same') out.same += 1;
+    else if (decision.kind === 'skip') out.skipped.push({ programId, name: programme.name, reason: decision.reason });
+    else if (decision.kind === 'refill') {
+      await api.saveRequirementDraft(token, latest.id, body);
+      out.refilled += 1;
+    } else {
+      const { id } = await api.createRequirementDraft(token, { programId, entryRoute: slot.route, sourceCategory: slot.category });
+      await api.saveRequirementDraft(token, id, body);
+      out.created += 1;
+    }
+  }
+  return out;
+}
+
+/** Reads every programme's requirements again from ePanduan, institution by institution (see rereadProgramme). */
+export async function rereadFromEpanduan(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  const summary: RereadSummary = { programmes: 0, created: 0, refilled: 0, same: 0, skipped: [] };
+  try {
+    const [institutions, reading] = await Promise.all([api.listInstitutions(token), subjectsForReading()]);
+    for (const institution of institutions) {
+      const programmes = (await api.listInstitutionProgrammes(token, institution.id)).filter((p) => p.programCode && p.status !== 'archived');
+      if (programmes.length === 0) continue;
+      const codes = programmes.map((p) => p.programCode!);
+      const [found, special] = await Promise.all([api.listFoundProgrammes(token, codes), api.listSpecialRequirements(token, codes)]);
+      const readings = { found: new Map(found.map((f) => [f.code, f])), special };
+      for (const p of programmes) {
+        summary.programmes += 1;
+        try {
+          const r = await rereadProgramme(token, p.id, reading, readings);
+          summary.created += r.created;
+          summary.refilled += r.refilled;
+          summary.same += r.same;
+          summary.skipped.push(...r.skipped);
+        } catch {
+          summary.skipped.push({ programId: p.id, name: p.name, reason: 'failed' });
+        }
+      }
+    }
+  } catch (err) {
+    return { error: errorKey(err) };
+  }
+  if (summary.created || summary.refilled) refresh();
+  return { reread: summary, savedAt: Date.now() };
 }
 
 /**

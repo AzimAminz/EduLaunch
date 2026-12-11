@@ -91,7 +91,8 @@ function levelOf(text: string, section: string | null): string | null {
 /** The subject a name refers to ("BAHASA MELAYU / BAHASA MELAYU (KERTAS JULAI)" → Bahasa Melayu), at that level. */
 export function matchSubject(name: string, level: string | null, subjects: MatchableSubject[]): MatchableSubject | null {
   const names = name.split('/').map(norm).filter(Boolean);
-  const pool = level ? subjects.filter((s) => s.qualification === level) : subjects;
+  // With no level named, SPM first: "Kimia" in an SPM-route line is SPM Kimia, not A-Level Chemistry.
+  const pool = subjects.filter((s) => s.qualification === (level ?? 'spm'));
   for (const candidate of [pool, subjects]) {
     const hit = candidate.find((s) => s.keywords.some((k) => names.includes(norm(k))));
     if (hit) return hit;
