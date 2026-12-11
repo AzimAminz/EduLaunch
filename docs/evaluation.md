@@ -8,7 +8,7 @@ How we measure whether EduLaunch gives students correct answers. Each part says 
 | 2 | Reading of ePanduan requirement text into rules | `pnpm eval` | Held-out set: 14/15 texts exact, recall 99.4%, precision 100% |
 | 3 | Ask AI: accuracy, refusals, safety, speed | `pnpm ai:start`, then `pnpm ai:eval` | 46/48 cases; safety 16/16; median 8.4 s when the model is used |
 | 4 | Offer-chance prediction | none (no back-test possible yet) | Not measurable with one year of data; collection plan below |
-| 5 | Usability with students | user-test kit | To be run |
+| 5 | Usability with students | [user-test kit](user-test/README.md) | Kit ready; sessions not yet run |
 
 Results files (not committed): `services/recommendation/eval/results/`, `apps/web/eval/results/`, `services/content/eval/results/`.
 
@@ -164,4 +164,21 @@ Until there are at least two years, the band is a comparison with last year's fi
 
 ## 5. Usability
 
-The user-test kit (task script, System Usability Scale in Bahasa Melayu, consent form, results sheet) is still to come. This section will hold its results.
+**Question:** can students do the main tasks without help, and how usable do they find EduLaunch?
+
+**Method.** A moderated test with 5 to 8 students, using the kit in [user-test/](user-test/README.md):
+- **Persona and test emails:** participants use a fictional student's results and a test email, so no personal data is entered.
+- **Eight tasks:** sign up, enter results, read recommendations, check one programme's requirements, save and compare, Merit Lab, Ask AI, roadmap. Each has a time limit and a stated success condition.
+- **Recorded per task:** success without help, success after one hint, or failure, and the time taken.
+- **Questionnaire:** the System Usability Scale, translated into Bahasa Melayu by the team (not a validated translation).
+- **Scoring:** `node tools/scripts/user-test-score.mjs docs/user-test/keputusan.csv`.
+
+**Result.** Not yet run. To be filled in:
+
+| Measure | Result |
+|---|---|
+| Participants (devices) | |
+| Task success without help, per task | |
+| Median time per task | |
+| Mean SUS (SD) | |
+| Most serious problems (how many participants hit each) | |

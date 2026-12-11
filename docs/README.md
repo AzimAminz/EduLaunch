@@ -9,6 +9,7 @@
 | [system-design.md](system-design.md) | Roles, architecture, the ten modules, data flows, API outline, security, testing |
 | [ai-and-cost-plan.md](ai-and-cost-plan.md) | Recommendation, offer-chance prediction, content collection, model choices, keeping cost near zero |
 | [evaluation.md](evaluation.md) | How accuracy is measured (eligibility, requirement reading, Ask AI, offer chance, usability), results and limits |
+| [user-test/](user-test/README.md) | User test kit: facilitator script, persona, consent form and SUS in Bahasa Melayu, results sheet |
 | [roadmap.md](roadmap.md) | Now / Next / Later, sprint plan, priorities, risks, success measures |
 | [diagrams/erd/](diagrams/erd/) | ERD (24 tables; technical tables such as chat history, search chunks, notifications and audit log are left out): `edulaunch-erd.drawio` (full + one page per module), Mermaid files, PNG previews |
 | [diagrams/decomposition/](diagrams/decomposition/) | Functional decomposition: 10 modules × 5 functions |
