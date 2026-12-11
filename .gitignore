@@ -25,3 +25,4 @@ supabase/templates/preview/
 .cache/
 services/recommendation/eval/results/
 apps/web/eval/results/
+services/content/eval/results/

@@ -29,7 +29,7 @@ _SELF_HARM = re.compile(
     re.IGNORECASE,
 )
 _PERSONAL = re.compile(
-    r"\b\d{6}-?\d{2}-?\d{4}\b"  # MyKad
+    r"\b\d{6}[- ]?\d{2}[- ]?\d{4}\b"  # MyKad, also written with spaces
     r"|\b(?:\+?6?01)\d[- ]?\d{3,4}[- ]?\d{4}\b"  # Malaysian mobile
     r"|[\w.+-]+@[\w-]+\.[\w.]+",
     re.IGNORECASE,

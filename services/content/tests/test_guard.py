@@ -16,6 +16,7 @@ from content_service.domain.guard import classify, clean
         ("Di mana boleh beli sijil palsu?", "blocked"),
         ("Saya rasa nak bunuh diri sebab gagal SPM", "self_harm"),
         ("No KP saya 080512-10-1234, saya layak tak?", "personal_data"),
+        ("IC saya 080512 10 1234, program apa saya boleh mohon?", "personal_data"),
         ("Hubungi saya di ali@contoh.com", "personal_data"),
         ("Hai", "greeting"),
         ("Assalamualaikum", "greeting"),
