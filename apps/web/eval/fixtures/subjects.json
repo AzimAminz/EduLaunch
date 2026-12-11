@@ -1,0 +1,966 @@
+{
+ "about": "Snapshot of the catalogue subject list (names, English names, aliases) taken 11 Dec 2026, so the reading evaluation runs without a database.",
+ "subjects": [
+  {
+   "qualification": "a_level",
+   "name": "Accounting (A-Level)",
+   "keywords": [
+    "Accounting (A-Level)",
+    "Accounting (A-Level)",
+    "Perakaunan"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Biology (A-Level)",
+   "keywords": [
+    "Biology (A-Level)",
+    "Biology (A-Level)",
+    "Biologi"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Business (A-Level)",
+   "keywords": [
+    "Business (A-Level)",
+    "Business (A-Level)",
+    "Perniagaan"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Chemistry (A-Level)",
+   "keywords": [
+    "Chemistry (A-Level)",
+    "Chemistry (A-Level)",
+    "Kimia"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Computer Science (A-Level)",
+   "keywords": [
+    "Computer Science (A-Level)",
+    "Computer Science (A-Level)",
+    "Sains Komputer"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Economics (A-Level)",
+   "keywords": [
+    "Economics (A-Level)",
+    "Economics (A-Level)",
+    "Ekonomi"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "English Literature (A-Level)",
+   "keywords": [
+    "English Literature (A-Level)",
+    "English Literature (A-Level)"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Further Mathematics (A-Level)",
+   "keywords": [
+    "Further Mathematics (A-Level)",
+    "Further Mathematics (A-Level)",
+    "Further Maths"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Law (A-Level)",
+   "keywords": [
+    "Law (A-Level)",
+    "Law (A-Level)",
+    "Undang-undang"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Mathematics (A-Level)",
+   "keywords": [
+    "Mathematics (A-Level)",
+    "Mathematics (A-Level)",
+    "Matematik",
+    "Maths"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Physics (A-Level)",
+   "keywords": [
+    "Physics (A-Level)",
+    "Physics (A-Level)",
+    "Fizik"
+   ]
+  },
+  {
+   "qualification": "a_level",
+   "name": "Psychology (A-Level)",
+   "keywords": [
+    "Psychology (A-Level)",
+    "Psychology (A-Level)",
+    "Psikologi"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Bahasa Arab (Asasi)",
+   "keywords": [
+    "Bahasa Arab (Asasi)",
+    "Arabic (Foundation)",
+    "Bahasa Arab",
+    "Arabic"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Bahasa Inggeris (Asasi)",
+   "keywords": [
+    "Bahasa Inggeris (Asasi)",
+    "English (Foundation)",
+    "English",
+    "English for Foundation Studies"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Biologi (Asasi)",
+   "keywords": [
+    "Biologi (Asasi)",
+    "Biology (Foundation)",
+    "Biologi",
+    "Biology"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Ekonomi (Asasi)",
+   "keywords": [
+    "Ekonomi (Asasi)",
+    "Economics (Foundation)",
+    "Ekonomi",
+    "Economics"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Fizik (Asasi)",
+   "keywords": [
+    "Fizik (Asasi)",
+    "Physics (Foundation)",
+    "Fizik",
+    "Fizik Asas",
+    "Physics"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Kesusasteraan Inggeris (Asasi)",
+   "keywords": [
+    "Kesusasteraan Inggeris (Asasi)",
+    "English Literature (Foundation)",
+    "Literature",
+    "Drama"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Kimia (Asasi)",
+   "keywords": [
+    "Kimia (Asasi)",
+    "Chemistry (Foundation)",
+    "Kimia",
+    "Kimia Asas",
+    "Chemistry"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Matematik (Asasi)",
+   "keywords": [
+    "Matematik (Asasi)",
+    "Mathematics (Foundation)",
+    "Matematik",
+    "Mathematics"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Pengajian Islam (Asasi)",
+   "keywords": [
+    "Pengajian Islam (Asasi)",
+    "Islamic Studies (Foundation)",
+    "Pengajian Islam",
+    "Islamic Studies"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Pengenalan Undang-undang (Asasi)",
+   "keywords": [
+    "Pengenalan Undang-undang (Asasi)",
+    "Introduction to Law (Foundation)",
+    "Undang-undang",
+    "Law"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Pengurusan Perniagaan (Asasi)",
+   "keywords": [
+    "Pengurusan Perniagaan (Asasi)",
+    "Business Management (Foundation)",
+    "Pengurusan",
+    "Business"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Prinsip Perakaunan (Asasi)",
+   "keywords": [
+    "Prinsip Perakaunan (Asasi)",
+    "Principles of Accounting (Foundation)",
+    "Perakaunan",
+    "Accounting"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Statistik (Asasi)",
+   "keywords": [
+    "Statistik (Asasi)",
+    "Statistics (Foundation)",
+    "Statistik",
+    "Statistics"
+   ]
+  },
+  {
+   "qualification": "foundation",
+   "name": "Teknologi Maklumat (Asasi)",
+   "keywords": [
+    "Teknologi Maklumat (Asasi)",
+    "Information Technology (Foundation)",
+    "Sains Komputer",
+    "IT",
+    "Computer Science"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Asas Kejuruteraan (Matrikulasi)",
+   "keywords": [
+    "Asas Kejuruteraan (Matrikulasi)",
+    "Engineering Fundamentals (Matriculation)",
+    "Kejuruteraan",
+    "Basic Engineering"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Biologi (Matrikulasi)",
+   "keywords": [
+    "Biologi (Matrikulasi)",
+    "Biology (Matriculation)",
+    "Biologi"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Ekonomi (Matrikulasi)",
+   "keywords": [
+    "Ekonomi (Matrikulasi)",
+    "Economics (Matriculation)",
+    "Ekonomi"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Fizik (Matrikulasi)",
+   "keywords": [
+    "Fizik (Matrikulasi)",
+    "Physics (Matriculation)",
+    "Fizik"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Kimia (Matrikulasi)",
+   "keywords": [
+    "Kimia (Matrikulasi)",
+    "Chemistry (Matriculation)",
+    "Kimia"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Matematik (Matrikulasi)",
+   "keywords": [
+    "Matematik (Matrikulasi)",
+    "Mathematics (Matriculation)",
+    "Matematik"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Pengurusan Perniagaan (Matrikulasi)",
+   "keywords": [
+    "Pengurusan Perniagaan (Matrikulasi)",
+    "Business Management (Matriculation)",
+    "Pengurusan Perniagaan"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Perakaunan (Matrikulasi)",
+   "keywords": [
+    "Perakaunan (Matrikulasi)",
+    "Accounting (Matriculation)",
+    "Perakaunan"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Perakaunan Kewangan (Matrikulasi)",
+   "keywords": [
+    "Perakaunan Kewangan (Matrikulasi)",
+    "Financial Accounting (Matriculation)",
+    "Financial Accounting"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Perakaunan Pengurusan (Matrikulasi)",
+   "keywords": [
+    "Perakaunan Pengurusan (Matrikulasi)",
+    "Management Accounting (Matriculation)",
+    "Management Accounting"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Perakaunan Perniagaan (Matrikulasi)",
+   "keywords": [
+    "Perakaunan Perniagaan (Matrikulasi)",
+    "Business Accounting (Matriculation)",
+    "Business Accounting"
+   ]
+  },
+  {
+   "qualification": "matriculation",
+   "name": "Sains Komputer (Matrikulasi)",
+   "keywords": [
+    "Sains Komputer (Matrikulasi)",
+    "Computer Science (Matriculation)",
+    "Sains Komputer"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Asas Sains Komputer (sekolah)",
+   "keywords": [
+    "Asas Sains Komputer (sekolah)",
+    "Basic Computer Science (school)",
+    "ASK"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Bahasa Arab (sekolah)",
+   "keywords": [
+    "Bahasa Arab (sekolah)",
+    "Arabic Language (school)",
+    "Arab"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Bahasa Cina (sekolah)",
+   "keywords": [
+    "Bahasa Cina (sekolah)",
+    "Chinese Language (school)",
+    "Mandarin"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Bahasa Inggeris (sekolah)",
+   "keywords": [
+    "Bahasa Inggeris (sekolah)",
+    "English Language (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Bahasa Melayu (sekolah)",
+   "keywords": [
+    "Bahasa Melayu (sekolah)",
+    "Malay Language (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Bahasa Tamil (sekolah)",
+   "keywords": [
+    "Bahasa Tamil (sekolah)",
+    "Tamil Language (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Geografi (sekolah)",
+   "keywords": [
+    "Geografi (sekolah)",
+    "Geography (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Matematik (sekolah)",
+   "keywords": [
+    "Matematik (sekolah)",
+    "Mathematics (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Pendidikan Islam (sekolah)",
+   "keywords": [
+    "Pendidikan Islam (sekolah)",
+    "Islamic Education (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Pendidikan Jasmani dan Kesihatan (sekolah)",
+   "keywords": [
+    "Pendidikan Jasmani dan Kesihatan (sekolah)",
+    "Physical and Health Education (school)",
+    "PJK"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Pendidikan Moral (sekolah)",
+   "keywords": [
+    "Pendidikan Moral (sekolah)",
+    "Moral Education (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Pendidikan Muzik (sekolah)",
+   "keywords": [
+    "Pendidikan Muzik (sekolah)",
+    "Music Education (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Pendidikan Seni Visual (sekolah)",
+   "keywords": [
+    "Pendidikan Seni Visual (sekolah)",
+    "Visual Arts Education (school)",
+    "PSV"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Reka Bentuk dan Teknologi (sekolah)",
+   "keywords": [
+    "Reka Bentuk dan Teknologi (sekolah)",
+    "Design and Technology (school)",
+    "RBT"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Sains (sekolah)",
+   "keywords": [
+    "Sains (sekolah)",
+    "Science (school)"
+   ]
+  },
+  {
+   "qualification": "school",
+   "name": "Sejarah (sekolah)",
+   "keywords": [
+    "Sejarah (sekolah)",
+    "History (school)"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Al-Syariah",
+   "keywords": [
+    "Al-Syariah",
+    "Al-Syariah",
+    "Syariah"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Bahasa Arab",
+   "keywords": [
+    "Bahasa Arab",
+    "Arabic Language",
+    "Arab"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Bahasa Cina",
+   "keywords": [
+    "Bahasa Cina",
+    "Chinese Language",
+    "Mandarin"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Bahasa Inggeris",
+   "keywords": [
+    "Bahasa Inggeris",
+    "English Language"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Bahasa Melayu",
+   "keywords": [
+    "Bahasa Melayu",
+    "Malay Language"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Bahasa Tamil",
+   "keywords": [
+    "Bahasa Tamil",
+    "Tamil Language"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Biologi",
+   "keywords": [
+    "Biologi",
+    "Biology"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Ekonomi",
+   "keywords": [
+    "Ekonomi",
+    "Economics"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Fizik",
+   "keywords": [
+    "Fizik",
+    "Physics"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Geografi",
+   "keywords": [
+    "Geografi",
+    "Geography"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Grafik Komunikasi Teknikal",
+   "keywords": [
+    "Grafik Komunikasi Teknikal",
+    "Technical Communication Graphics",
+    "GKT",
+    "Lukisan Kejuruteraan"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Kesusasteraan Melayu Komunikatif",
+   "keywords": [
+    "Kesusasteraan Melayu Komunikatif",
+    "Communicative Malay Literature",
+    "KMK",
+    "Sastera Melayu"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Kimia",
+   "keywords": [
+    "Kimia",
+    "Chemistry"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Literature in English",
+   "keywords": [
+    "Literature in English",
+    "Literature in English",
+    "Kesusasteraan Inggeris"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Matematik",
+   "keywords": [
+    "Matematik",
+    "Mathematics"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Matematik Tambahan",
+   "keywords": [
+    "Matematik Tambahan",
+    "Additional Mathematics",
+    "Add Maths",
+    "Add Math",
+    "MT"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Al-Quran dan As-Sunnah",
+   "keywords": [
+    "Pendidikan Al-Quran dan As-Sunnah",
+    "Al-Quran and As-Sunnah Education",
+    "PQS",
+    "Pendidikan Al-Quran dan Al-Sunnah"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Islam",
+   "keywords": [
+    "Pendidikan Islam",
+    "Islamic Education"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Moral",
+   "keywords": [
+    "Pendidikan Moral",
+    "Moral Education"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Muzik",
+   "keywords": [
+    "Pendidikan Muzik",
+    "Music Education",
+    "Muzik"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Seni Visual",
+   "keywords": [
+    "Pendidikan Seni Visual",
+    "Visual Arts Education",
+    "PSV",
+    "Seni"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pendidikan Syariah Islamiah",
+   "keywords": [
+    "Pendidikan Syariah Islamiah",
+    "Islamic Syariah Education",
+    "PSI"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Perniagaan",
+   "keywords": [
+    "Perniagaan",
+    "Business"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Pertanian",
+   "keywords": [
+    "Pertanian",
+    "Agriculture"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Prinsip Perakaunan",
+   "keywords": [
+    "Prinsip Perakaunan",
+    "Principles of Accounting",
+    "Akaun",
+    "Accounts"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Reka Cipta",
+   "keywords": [
+    "Reka Cipta",
+    "Invention"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Sains",
+   "keywords": [
+    "Sains",
+    "Science"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Sains Komputer",
+   "keywords": [
+    "Sains Komputer",
+    "Computer Science",
+    "Komputer"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Sains Rumah Tangga",
+   "keywords": [
+    "Sains Rumah Tangga",
+    "Home Science"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Sains Sukan",
+   "keywords": [
+    "Sains Sukan",
+    "Sports Science"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Sejarah",
+   "keywords": [
+    "Sejarah",
+    "History"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Tasawwur Islam",
+   "keywords": [
+    "Tasawwur Islam",
+    "Islamic Worldview",
+    "Tasawur Islam"
+   ]
+  },
+  {
+   "qualification": "spm",
+   "name": "Usul al-Din",
+   "keywords": [
+    "Usul al-Din",
+    "Usul al-Din",
+    "Usuluddin"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Bahasa Arab (STPM)",
+   "keywords": [
+    "Bahasa Arab (STPM)",
+    "Arabic Language (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Bahasa Cina (STPM)",
+   "keywords": [
+    "Bahasa Cina (STPM)",
+    "Chinese Language (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Bahasa Melayu (STPM)",
+   "keywords": [
+    "Bahasa Melayu (STPM)",
+    "Malay Language (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Bahasa Tamil (STPM)",
+   "keywords": [
+    "Bahasa Tamil (STPM)",
+    "Tamil Language (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Biologi (STPM)",
+   "keywords": [
+    "Biologi (STPM)",
+    "Biology (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Ekonomi (STPM)",
+   "keywords": [
+    "Ekonomi (STPM)",
+    "Economics (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Fizik (STPM)",
+   "keywords": [
+    "Fizik (STPM)",
+    "Physics (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Geografi (STPM)",
+   "keywords": [
+    "Geografi (STPM)",
+    "Geography (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Kesusasteraan Melayu Komunikatif (STPM)",
+   "keywords": [
+    "Kesusasteraan Melayu Komunikatif (STPM)",
+    "Communicative Malay Literature (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Kimia (STPM)",
+   "keywords": [
+    "Kimia (STPM)",
+    "Chemistry (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Literature in English (STPM)",
+   "keywords": [
+    "Literature in English (STPM)",
+    "Literature in English (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Matematik (M)",
+   "keywords": [
+    "Matematik (M)",
+    "Mathematics (M)",
+    "Math M",
+    "Matematik Pengurusan"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Matematik (T)",
+   "keywords": [
+    "Matematik (T)",
+    "Mathematics (T)",
+    "Math T"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Pengajian Am",
+   "keywords": [
+    "Pengajian Am",
+    "General Studies",
+    "PA"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Pengajian Perniagaan (STPM)",
+   "keywords": [
+    "Pengajian Perniagaan (STPM)",
+    "Business Studies (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Perakaunan (STPM)",
+   "keywords": [
+    "Perakaunan (STPM)",
+    "Accounting (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Sains Sukan (STPM)",
+   "keywords": [
+    "Sains Sukan (STPM)",
+    "Sports Science (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Sejarah (STPM)",
+   "keywords": [
+    "Sejarah (STPM)",
+    "History (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Seni Visual (STPM)",
+   "keywords": [
+    "Seni Visual (STPM)",
+    "Visual Arts (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Syariah (STPM)",
+   "keywords": [
+    "Syariah (STPM)",
+    "Syariah (STPM)"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Teknologi Maklumat dan Komunikasi (STPM)",
+   "keywords": [
+    "Teknologi Maklumat dan Komunikasi (STPM)",
+    "Information and Communication Technology (STPM)",
+    "ICT"
+   ]
+  },
+  {
+   "qualification": "stpm",
+   "name": "Usuluddin (STPM)",
+   "keywords": [
+    "Usuluddin (STPM)",
+    "Usuluddin (STPM)"
+   ]
+  }
+ ]
+}

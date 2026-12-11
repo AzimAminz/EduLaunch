@@ -62,9 +62,10 @@ describe('suggestRules', () => {
 
   it('writes "N subjects from a list" with the subjects found at that level, and conditions as declarations', () => {
     const [threeOf, oneOf, interview] = items(SPECIAL);
+    // THREE of three listed: each one is needed.
     expect(suggestRules(threeOf!, SUBJECTS, anyGrade)).toEqual({
       kind: 'rules',
-      rules: [{ type: 'subjects_from_list', subjectId: null, subjectIds: ['mat-stpm', 'fiz-stpm', 'kim-stpm'], grade: 'C', value: '', count: '3' }],
+      rules: ['mat-stpm', 'fiz-stpm', 'kim-stpm'].map((id) => expect.objectContaining({ type: 'min_grade', subjectId: id, grade: 'C', join: 'and' })),
     });
     expect(suggestRules(oneOf!, SUBJECTS, anyGrade)).toMatchObject({ rules: [{ type: 'subjects_from_list', subjectIds: ['fiz'], count: '1' }] });
     expect(suggestRules(interview!, SUBJECTS, anyGrade)).toEqual({ kind: 'text', type: 'declaration' });
@@ -96,6 +97,46 @@ describe('suggestRules', () => {
     ]);
   });
 
+  // Real text (UC6522002, Matrikulasi N): (Mathematics and Physics/Chemistry) ATAU (Mathematics and Biology, and SPM Fizik).
+  it('turns alternatives of several conditions into conditions that must all be met, with the same meaning', () => {
+    const subjects: MatchableSubject[] = [
+      { id: 'mat-m', qualification: 'matriculation', keywords: ['Matematik (Matrikulasi)', 'Mathematics (Matriculation)'] },
+      { id: 'fiz-m', qualification: 'matriculation', keywords: ['Fizik (Matrikulasi)', 'Physics (Matriculation)'] },
+      { id: 'kim-m', qualification: 'matriculation', keywords: ['Kimia (Matrikulasi)', 'Chemistry (Matriculation)'] },
+      { id: 'bio-m', qualification: 'matriculation', keywords: ['Biologi (Matrikulasi)', 'Biology (Matriculation)'] },
+      { id: 'fiz', qualification: 'spm', keywords: ['Fizik', 'Physics'] },
+    ];
+    const text = [
+      '• Mendapat sekurang-kurangnya PNGK 2.00 pada peringkat Matrikulasi / Asasi.',
+      '• Mendapat sekurang-kurangnya Gred C dalam DUA (2) mata pelajaran di peringkat Matrikulasi / Asasi:',
+      '  - Mathematics',
+      '  - Physics / Chemistry',
+      'ATAU',
+      'Mendapat sekurang-kurangnya Gred C dalam DUA (2) mata pelajaran di peringkat Matrikulasi / Asasi:',
+      '  - Mathematics',
+      '  - Biology',
+      'Mendapat sekurang-kurangnya Gred C dalam SATU (1) mata pelajaran di peringkat SPM:',
+      '  - Fizik',
+      'Mendapat sekurang-kurangnya BAND 2.0 dalam Malaysian University English Test (MUET).',
+    ].join('\n');
+    const lines = linesFromText(text, 'special', subjects, anyGrade);
+    const shown = lines.map((l) => [l.join, l.type, l.subjectId ?? l.subjectIds.join('+')]);
+    expect(shown).toEqual([
+      ['and', 'min_cgpa', ''],
+      ['and', 'min_grade', 'mat-m'], // in both alternatives: needed on its own
+      ['and', 'subjects_from_list', 'fiz-m+kim-m'], // Physics/Chemistry, or else Biology …
+      ['or', 'min_grade', 'bio-m'],
+      ['and', 'subjects_from_list', 'fiz-m+kim-m'], // … and Physics/Chemistry, or else SPM Fizik
+      ['or', 'subjects_from_list', 'fiz'],
+      ['and', 'min_muet', ''],
+    ]);
+  });
+
+  it('leaves a block with a condition to confirm in it for the student to confirm', () => {
+    const text = ['• Mendapat sekurang-kurangnya Gred C dalam mata pelajaran Fizik.', 'ATAU', 'Lulus ujian bakat yang ditetapkan.'].join('\n');
+    expect(linesFromText(text, 'special', SUBJECTS, anyGrade).map((l) => l.type)).toEqual(['declaration']);
+  });
+
   it('takes the SPM subject when a line names no level', () => {
     const subjects: MatchableSubject[] = [
       { id: 'chem-alevel', qualification: 'a_level', keywords: ['Chemistry (A-Level)', 'Kimia'] },
@@ -112,6 +153,25 @@ describe('suggestRules', () => {
     ];
     const line = items(['• Mendapat sekurang-kurangnya Gred B- dalam SATU (1) mata pelajaran di peringkat Matrikulasi / Asasi:', '  - Mathematics'].join('\n'))[0]!;
     expect(suggestRules(line, subjects, anyGrade)).toMatchObject({ rules: [{ subjectIds: ['mat-matrik'] }] });
+  });
+
+  it('takes both levels for "Matrikulasi / Asasi", and no other level when one is named', () => {
+    const subjects: MatchableSubject[] = [
+      { id: 'fiz-m', qualification: 'matriculation', keywords: ['Fizik (Matrikulasi)', 'Physics (Matriculation)', 'Physics'] },
+      { id: 'fiz-f', qualification: 'foundation', keywords: ['Fizik (Asasi)', 'Physics (Foundation)', 'Physics'] },
+      { id: 'ict-stpm', qualification: 'stpm', keywords: ['Information And Communication Technology'] },
+      { id: 'mat', qualification: 'spm', keywords: ['Matematik'] },
+    ];
+    const both = items('• Mendapat sekurang-kurangnya Gred B dalam mata pelajaran Physics di peringkat Matrikulasi / Asasi.')[0]!;
+    expect(suggestRules(both, subjects, anyGrade)).toMatchObject({ rules: [{ subjectId: 'fiz-m' }, { subjectId: 'fiz-f' }] });
+    const spm = items(['• Mendapat sekurang-kurangnya Gred C dalam SATU (1) mata pelajaran di peringkat SPM:', '  - Matematik / Information And Communication Technology'].join('\n'))[0]!;
+    expect(suggestRules(spm, subjects, anyGrade)).toMatchObject({ rules: [{ subjectIds: ['mat'] }] });
+  });
+
+  it("ignores apostrophes in subject names (Syari'ah)", () => {
+    const subjects: MatchableSubject[] = [{ id: 'syariah', qualification: 'stpm', keywords: ['Syariah'] }];
+    const line = items("• Mendapat sekurang-kurangnya Gred C dalam mata pelajaran Syari'ah di peringkat STPM.")[0]!;
+    expect(suggestRules(line, subjects, anyGrade)).toMatchObject({ rules: [{ subjectId: 'syariah' }] });
   });
 
   it('keeps a line with an unknown subject as text, and leaves a grade the subject cannot take empty', () => {
@@ -133,12 +193,33 @@ describe('linesFromText', () => {
     ]);
     expect(general.every((l) => l.part === 'general')).toBe(true);
     const special = linesFromText(SPECIAL, 'special', SUBJECTS, anyGrade);
-    expect(special.map((l) => [l.type, l.join])).toEqual([
-      ['subjects_from_list', 'and'],
-      ['subjects_from_list', 'or'],
-      ['declaration', 'and'],
+    // (Mathematics T and Physics and Chemistry) ATAU SPM Fizik: each of the three, or else Fizik.
+    expect(special.map((l) => [l.type, l.join, l.subjectId ?? l.subjectIds.join('+')])).toEqual([
+      ['min_grade', 'and', 'mat-stpm'],
+      ['subjects_from_list', 'or', 'fiz'],
+      ['min_grade', 'and', 'fiz-stpm'],
+      ['subjects_from_list', 'or', 'fiz'],
+      ['min_grade', 'and', 'kim-stpm'],
+      ['subjects_from_list', 'or', 'fiz'],
+      ['declaration', 'and', ''],
     ]);
     expect(special[1]!.text).toBe('Mendapat sekurang-kurangnya Gred C dalam SATU (1) mata pelajaran di peringkat SPM: Fizik');
+  });
+
+  it('reads a line after ATAU that names no exam at the exam of the line before it', () => {
+    const subjects: MatchableSubject[] = [
+      { id: 'acc-m', qualification: 'matriculation', keywords: ['Accounting'] },
+      { id: 'acc-stpm', qualification: 'stpm', keywords: ['Accounting'] },
+    ];
+    const text = [
+      '• Mendapat sekurang-kurangnya Gred C dalam SATU (1) mata pelajaran di peringkat Matrikulasi:',
+      '  - Accounting',
+      'ATAU',
+      'Mendapat sekurang-kurangnya Gred B dalam SATU (1) mata pelajaran berikut:',
+      '  - Accounting',
+    ].join('\n');
+    const lines = linesFromText(text, 'special', subjects, anyGrade);
+    expect(lines.map((l) => l.subjectIds.join('+') || l.subjectId)).toEqual(['acc-m', 'acc-m']);
   });
 });
 

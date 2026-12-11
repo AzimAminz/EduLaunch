@@ -24,3 +24,4 @@ supabase/templates/preview/
 # Downloaded AI models (recommendation service embeddings)
 .cache/
 services/recommendation/eval/results/
+apps/web/eval/results/
