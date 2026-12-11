@@ -1,6 +1,8 @@
 /**
- * Requirement reading golden set: reads 30 official ePanduan texts (fixtures) with the same reader admins use
+ * Requirement reading golden sets: reads official ePanduan texts (fixtures) with the same reader admins use
  * ("Isi dari ePanduan", "Baca semula") and compares each condition with the hand-written expectation.
+ * Development set: 30 texts, also used to find and fix reader bugs. Held-out set: 15 other texts, written before
+ * the reader was run on them and never used to change it; its figure is the honest one.
  *
  *   pnpm --filter @edulaunch/web eval
  *
@@ -15,14 +17,19 @@ import { gradesFor, type SavedRule } from '../lib/admin/requirement-form';
 
 type Condition = string | { anyOf: Array<Array<string>> };
 interface Golden {
-  macros: Record<string, string[] | string>;
+  macros?: Record<string, string[] | string>;
   cases: Array<{ code: string; category: string; expect: Array<Condition> }>;
 }
+type Text = { code: string; category: string; name: string; general: string | null; special: string | null };
 
 const here = import.meta.dirname;
 const read = <T>(file: string) => JSON.parse(readFileSync(join(here, file), 'utf8')) as T;
 const golden = read<Golden>('requirement-reading-golden.json');
-const { texts } = read<{ texts: Array<{ code: string; category: string; name: string; general: string | null; special: string | null }> }>('fixtures/requirement-texts.json');
+const macros = golden.macros!;
+const SETS = [
+  { name: 'development', golden, texts: read<{ texts: Text[] }>('fixtures/requirement-texts.json').texts, size: 30 },
+  { name: 'held-out', golden: read<Golden>('requirement-reading-holdout.json'), texts: read<{ texts: Text[] }>('fixtures/requirement-texts-holdout.json').texts, size: 15 },
+];
 const { subjects: list } = read<{ subjects: Array<{ qualification: string; name: string; keywords: string[] }> }>('fixtures/subjects.json');
 
 const PREFIX: Record<string, string> = { t: 'stpm', m: 'matriculation', f: 'foundation' };
@@ -50,7 +57,7 @@ function expectedRule(text: string): string {
   if (t === 'confirm') return 'confirm';
   if ((m = /^grade (.+) (\S+)$/.exec(t))) return gradeRule(subject(m[1]!), m[2]!);
   if ((m = /^list (\S+) (\d+) \[(.*)\]$/.exec(t))) {
-    const names = m[3]!.replace('@ISLAM', String(golden.macros['@ISLAM'])).split(',');
+    const names = m[3]!.replace('@ISLAM', String(macros['@ISLAM'])).split(',');
     return listRule(m[1]!, Number(m[2]), names.map(subject));
   }
   if ((m = /^credits (\S+) (\d+)(?: @(\w+))?$/.exec(t))) return `credits ${m[1]} ${m[2]}${m[3] ? ` @${m[3]}` : ''}`;
@@ -83,7 +90,12 @@ function producedRule(r: SavedRule): string | null {
   }
 }
 
-const condition = (rules: string[]) => [...new Set(rules)].sort().join(' | ');
+/** A condition met by any of its rules; "1 of [A, B] at G" is written as "A at G | B at G" (the same meaning). */
+const condition = (rules: string[]) =>
+  [...new Set(rules.flatMap((r) => {
+    const one = /^list (\S+) 1 \[(.*)\]$/.exec(r);
+    return one ? one[2]!.split(', ').map((id) => gradeRule(id, one[1]!)) : [r];
+  }))].sort().join(' | ');
 
 /** (A and B) or (C and D) as conditions that must all be met: one from each alternative, minus any containing another. */
 function conditionsOf(alternatives: string[][][]): string[] {
@@ -97,13 +109,13 @@ function conditionsOf(alternatives: string[][][]): string[] {
 function expected(items: Condition[]): string[] {
   return items.flatMap((item) => {
     if (typeof item !== 'string') return conditionsOf(item.anyOf.map((alt) => alt.map((c) => c.split(' | ').map(expectedRule))));
-    const macro = golden.macros[item];
+    const macro = macros[item];
     if (Array.isArray(macro)) return expected(macro);
     return [condition(item.split(' | ').map(expectedRule))];
   });
 }
 
-function produced(text: (typeof texts)[number]): string[] {
+function produced(text: Text): string[] {
   const rules = rulesFromGroup({ key: '', categories: [], general: text.general, special: text.special ? { status: 'done', text: text.special } : null }, subjects, validGrade);
   const groups = new Map<string, string[]>();
   for (const r of rules) {
@@ -131,9 +143,11 @@ function compare(want: string[], got: string[]) {
   return { matched, missing, extra: left };
 }
 
-test('requirement reading golden set', () => {
-  const results = golden.cases.map((c) => {
-    const text = texts.find((t) => t.code === c.code && t.category === c.category);
+const pct = (a: number, b: number) => Math.round((a / b) * 1000) / 10;
+
+function score(set: (typeof SETS)[number]) {
+  const results = set.golden.cases.map((c) => {
+    const text = set.texts.find((t) => t.code === c.code && t.category === c.category);
     if (!text) throw new Error(`No fixture text for ${c.code} ${c.category}`);
     const want = expected(c.expect);
     const got = produced(text);
@@ -143,24 +157,24 @@ test('requirement reading golden set', () => {
   const readTotal = results.reduce((a, r) => a + r.read, 0);
   const matched = results.reduce((a, r) => a + r.matched, 0);
   const exact = results.filter((r) => r.missing.length === 0 && r.extra.length === 0).length;
-  const pct = (a: number, b: number) => Math.round((a / b) * 1000) / 10;
-  const summary = {
-    ranAt: new Date().toISOString(),
-    texts: results.length,
-    exactTexts: exact,
-    conditions: expectedTotal,
-    recall: pct(matched, expectedTotal),
-    precision: pct(matched, readTotal),
-  };
+  const summary = { set: set.name, texts: results.length, exactTexts: exact, conditions: expectedTotal, recall: pct(matched, expectedTotal), precision: pct(matched, readTotal) };
 
-  console.log(`\nRequirement reading — ${results.length} texts: ${exact} read exactly (${pct(exact, results.length)}%)`);
+  console.log(`\nRequirement reading (${set.name}) — ${results.length} texts: ${exact} read exactly (${pct(exact, results.length)}%)`);
   console.log(`  conditions: ${matched}/${expectedTotal} read correctly (recall ${summary.recall}%), ${matched}/${readTotal} of those read are correct (precision ${summary.precision}%)`);
   for (const r of results.filter((x) => x.missing.length || x.extra.length)) {
     console.log(`  ✗ ${r.code} ${r.category} ${r.name}`);
     for (const m of r.missing) console.log(`      missing: ${m}`);
     for (const e of r.extra) console.log(`      extra:   ${e}`);
   }
+  return { ...summary, results };
+}
+
+test('requirement reading golden sets', () => {
+  const sets = SETS.map((set) => {
+    const scored = score(set);
+    expect(scored.texts).toBe(set.size);
+    return scored;
+  });
   mkdirSync(join(here, 'results'), { recursive: true });
-  writeFileSync(join(here, 'results', 'requirement-reading.json'), `${JSON.stringify({ ...summary, results }, null, 2)}\n`);
-  expect(results.length).toBe(30);
+  writeFileSync(join(here, 'results', 'requirement-reading.json'), `${JSON.stringify({ ranAt: new Date().toISOString(), sets }, null, 2)}\n`);
 });
