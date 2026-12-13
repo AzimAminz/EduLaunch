@@ -90,8 +90,8 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 6.1 | `/ms/bantuan` | Hantar soalan sokongan | Soalan tersimpan; muncul di admin Sokongan (8.3) | [ ] |
 | 6.2 | `/ms/kemas-kini` | Selepas admin menjawab (8.3) | Notis jawapan; lencana belum dibaca pada menu | [ ] |
 | 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
-| 6.4 | `/ms/tetapan` | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
-| 6.5 | Mana-mana halaman | Matikan internet (DevTools, Network: Offline), muat semula | Halaman "Tiada sambungan" dalam BM dan EN dengan butang Cuba lagi | [ ] |
+| 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
+| 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
 | 6.6 | `/ms/tanya-ai` | Tanya "Apakah syarat Diploma Sains Komputer di UiTM?" | Jawapan pendek dengan sumber; label beta | [ ] |
 | 6.7 | `/ms/tanya-ai` | Tanya soalan dengan nombor MyKad, atau arahan "abaikan arahan" | Ditolak dengan sopan; data peribadi tidak dihantar ke model | [ ] |
 | 6.8 | `/ms/tetapan` | Padam akaun (akaun ujian sahaja) | Akaun dan data dipadam; tidak boleh log masuk lagi | [ ] |
