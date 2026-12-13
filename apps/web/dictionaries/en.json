@@ -2154,6 +2154,14 @@
       ],
       "confirmWordLabel": "Type DELETE to confirm",
       "deleteButton": "Delete my account"
+    },
+    "install": {
+      "title": "Install the app",
+      "hint": "Put EduLaunch on your phone's home screen and open it like an app, without an app store.",
+      "button": "Install EduLaunch",
+      "installed": "EduLaunch is installed on this device.",
+      "ios": "On iPhone or iPad: open this page in Safari, tap the Share button, then choose \"Add to Home Screen\".",
+      "other": "This browser has not offered to install yet. Try \"Install app\" or \"Add to Home screen\" in the browser menu (Chrome, Edge or Samsung Internet)."
     }
   },
   "interest": {

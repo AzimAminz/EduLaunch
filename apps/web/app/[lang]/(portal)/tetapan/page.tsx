@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { AvatarField } from '@/components/settings/avatar-field';
+import { InstallApp } from '@/components/settings/install-app';
 import { DeleteAccountForm, EmailForm, NotificationsForm, ParentConsentForm, PasswordForm, ProfileForm, SignOutOthers } from '@/components/settings/forms';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -113,6 +114,9 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
                   </Link>
                 ))}
               </div>
+            </Panel>
+            <Panel title={t.install.title} description={t.install.hint}>
+              <InstallApp t={t.install} />
             </Panel>
           </>
         )}

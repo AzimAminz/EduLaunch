@@ -2154,6 +2154,14 @@
       ],
       "confirmWordLabel": "Taip PADAM untuk mengesahkan",
       "deleteButton": "Padam akaun saya"
+    },
+    "install": {
+      "title": "Pasang aplikasi",
+      "hint": "Letak EduLaunch di skrin utama telefon dan buka seperti aplikasi, tanpa kedai aplikasi.",
+      "button": "Pasang EduLaunch",
+      "installed": "EduLaunch sudah dipasang pada peranti ini.",
+      "ios": "Di iPhone atau iPad: buka laman ini dalam Safari, tekan butang Kongsi, kemudian pilih \"Tambah ke Skrin Utama\".",
+      "other": "Pelayar ini belum menawarkan pemasangan. Cuba pilihan \"Pasang aplikasi\" atau \"Tambah ke skrin utama\" dalam menu pelayar (Chrome, Edge atau Samsung Internet)."
     }
   },
   "interest": {
