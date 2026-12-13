@@ -101,6 +101,43 @@ def found_programmes(request: Request, codes: Annotated[str, Query(max_length=24
     return [found for prefix, group in by_institution.items() for found in runs.found(prefix, group)]
 
 
+# --- Prospectus PDFs ----------------------------------------------------------------------------------------------
+
+
+class ProspectusRequest(BaseModel):
+    institution_id: UUID = Field(alias="institutionId")
+    file_name: str = Field(alias="fileName", min_length=1, max_length=200)
+    source_url: str | None = Field(default=None, alias="sourceUrl", max_length=500, pattern=r"^https://")
+    data: str = Field(description="The PDF, base64-encoded", max_length=28 * 1024 * 1024)
+
+
+@router.post("/prospectus/runs", status_code=202, dependencies=[Depends(require_admin)])
+def start_prospectus_run(
+    body: ProspectusRequest, request: Request, background: BackgroundTasks, x_user_id: Annotated[str, Header()] = ""
+) -> dict:
+    """Reads a prospectus in the background (the local model reads each page that names a programme level)."""
+    import base64
+    import binascii
+
+    try:
+        data = base64.b64decode(body.data, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, detail={"code": "not_pdf", "message": "The file could not be decoded"}) from None
+    try:
+        requested_by = UUID(x_user_id) if x_user_id else None
+    except ValueError:
+        requested_by = None
+    use_case = request.app.state.read_prospectus
+    run_id, pages = use_case.start(body.institution_id, body.file_name, data, body.source_url, requested_by)
+    background.add_task(use_case.run, run_id, pages)
+    return {"id": str(run_id), "status": "running", "pages": len(pages)}
+
+
+@router.get("/prospectus/runs/latest", dependencies=[Depends(require_admin)])
+def latest_prospectus_run(request: Request, institution_id: Annotated[UUID, Query(alias="institutionId")]) -> dict:
+    return {"run": request.app.state.prospectus_runs.latest(institution_id)}
+
+
 # --- Result slips -------------------------------------------------------------------------------------------------
 
 MAX_SLIP_BYTES = 8 * 1024 * 1024

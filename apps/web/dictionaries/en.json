@@ -1107,6 +1107,38 @@
           "draft": "Draft",
           "in_review": "Waiting for review"
         }
+      },
+      "prospectus": {
+        "title": "Prospectus PDF",
+        "intro": "Upload this institution's official prospectus. The local AI model reads each page that names a programme level and proposes programmes with an exact quote and page number. Proposals whose quote is not in the PDF are dropped.",
+        "file": "PDF file",
+        "fileHint": "Up to 20 MB. Scanned PDFs (no text) cannot be read. The file is not kept.",
+        "sourceUrl": "Official link to the PDF (optional)",
+        "sourceUrlHint": "The official page where this PDF is published, kept as the source.",
+        "upload": "Read prospectus",
+        "uploading": "Uploading…",
+        "started": "Reading. The list updates by itself.",
+        "source": "Source",
+        "running": "Reading: {read} pages checked of {pages} PDF pages.",
+        "done": "{found} programmes found in {read} pages read ({pages} pages in all).",
+        "failed": "The reading failed. Try again.",
+        "modelUnavailable": "The local AI model is not running. Start it with pnpm ai:start, then upload again.",
+        "semesters": "{n} semesters",
+        "page": "Page {n}",
+        "inCatalogue": "Already in the catalogue",
+        "add": "Add as draft",
+        "note": "The level comes from the programme name, not from the AI. A duration is kept only when its number is in the quote. Each programme is added through the normal form as a draft, and another admin approves it.",
+        "errors": {
+          "file": "Choose a PDF file.",
+          "too_large": "The file is larger than 20 MB.",
+          "source_url": "The link must start with https://.",
+          "not_pdf": "This file is not a PDF.",
+          "no_text": "This PDF has no text layer (a scan), so it cannot be read.",
+          "unchanged": "This same file was already read for this institution.",
+          "run_in_progress": "A prospectus is already being read for this institution. Wait until it finishes.",
+          "unreadable_pdf": "This PDF cannot be read.",
+          "generic": "Could not start the reading. Try again."
+        }
       }
     },
     "requirement": {

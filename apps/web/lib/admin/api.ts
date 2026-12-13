@@ -524,3 +524,34 @@ export const getCareerDrafts = (token: string) => call(token, '/admin/career-dra
 export const prepareCareerDrafts = (token: string) => call(token, '/admin/career-drafts/prepare', z.object({ fields: z.number(), proposed: z.number() }), { method: 'POST' });
 export const decideCareerDraft = (token: string, nec: string, occupation: string, status: CareerDraftStatus) =>
   call(token, `/admin/career-drafts/${nec}/${occupation}`, z.object({ status: z.string() }), send({ status }, 'PUT'));
+
+const ProspectusRun = z.object({
+  id: z.uuid(),
+  fileName: z.string(),
+  sourceUrl: z.string().nullable(),
+  status: z.enum(['running', 'done', 'failed']),
+  pages: z.number(),
+  pagesRead: z.number(),
+  found: z.number(),
+  error: z.string().nullable(),
+  startedAt: z.coerce.date(),
+  finishedAt: z.coerce.date().nullable(),
+  programmes: z.array(
+    z.object({
+      name: z.string(),
+      level: z.enum(['degree', 'foundation', 'diploma', 'certificate']),
+      durationSemesters: z.number().nullable(),
+      page: z.number(),
+      quote: z.string(),
+    }),
+  ),
+});
+export type ProspectusRun = z.infer<typeof ProspectusRun>;
+
+/** The newest prospectus reading of an institution, with the programmes it found (each with its quote and page). */
+export const latestProspectusRun = (token: string, institutionId: string) =>
+  callService('content', token, `/prospectus/runs/latest?institutionId=${encodeURIComponent(institutionId)}`, z.object({ run: ProspectusRun.nullable() })).then((r) => r.run);
+
+/** Starts reading a prospectus PDF in the background. */
+export const startProspectusRun = (token: string, body: { institutionId: string; fileName: string; sourceUrl: string | null; data: string }) =>
+  callService('content', token, '/prospectus/runs', z.object({ id: z.uuid(), pages: z.number() }), send(body));

@@ -37,6 +37,8 @@ interface ProgrammeFormProps {
   values?: PendingDetails & { id: string };
   /** A new programme started from an institution's page: that institution is chosen already. */
   initialInstitutionId?: string;
+  /** A new programme started from something found (a prospectus PDF line): name, level, duration and source. */
+  prefill?: { name?: string; studyLevel?: string; durationSemesters?: number; sourceUrl?: string };
   /** Entry routes (with the ePanduan category each came from) and the newest average merit, kept outside `values`. */
   admission?: { entryRouteRows: RouteRow[]; averageMerit: { intakeYear: number; value: number } | null };
   /** Names of the entry routes ("Lepasan STPM"). */
@@ -65,18 +67,18 @@ type Flag = (typeof FLAGS)[number];
  * With a programme code, "fill from ePanduan" fills every step from the last ePanduan reading, for the admin to
  * check; without one (a private college, a programme not on ePanduan) everything is typed in the same fields.
  */
-export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fields, necFields, mode, values, initialInstitutionId, admission, routeNames, cancelHref }: ProgrammeFormProps) {
+export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fields, necFields, mode, values, initialInstitutionId, prefill, admission, routeNames, cancelHref }: ProgrammeFormProps) {
   const f = t.programmeForm;
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(mode === 'new' ? createProgramme : updateProgramme, {});
   const [institutionId, setInstitutionId] = useState(values?.institutionId ?? initialInstitutionId ?? '');
-  const [level, setLevel] = useState<string>(values?.studyLevel ?? '');
+  const [level, setLevel] = useState<string>(values?.studyLevel ?? prefill?.studyLevel ?? '');
   const [necCode, setNecCode] = useState(values?.necCode ?? '');
   const [studyMode, setStudyMode] = useState<string>(values?.studyMode ?? '');
   const [fieldIds, setFieldIds] = useState<string[]>(values?.fieldIds ?? []);
-  const [duration, setDuration] = useState(values?.durationSemesters ? String(values.durationSemesters) : '');
+  const [duration, setDuration] = useState(values?.durationSemesters ? String(values.durationSemesters) : prefill?.durationSemesters ? String(prefill.durationSemesters) : '');
   const [upu, setUpu] = useState(values?.programCode ?? '');
-  const [source, setSource] = useState(values?.sourceUrl ?? '');
-  const [name, setName] = useState(values?.name ?? '');
+  const [source, setSource] = useState(values?.sourceUrl ?? prefill?.sourceUrl ?? '');
+  const [name, setName] = useState(values?.name ?? prefill?.name ?? '');
   const [campuses, setCampuses] = useState<string[]>(values?.campuses ?? []);
   const [careers, setCareers] = useState<string[]>(values?.careers ?? []);
   const [fees, setFees] = useState(values?.fees ?? '');

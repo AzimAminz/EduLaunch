@@ -10,6 +10,7 @@ from psycopg_pool import ConnectionPool
 from .api.routes import router
 from .application.ask import AskQuestion, BuildKnowledge
 from .application.find_programmes import FindInstitutionProgrammes, ReadSpecialRequirements
+from .application.read_prospectus import ReadProspectus
 from .config import get_settings
 from .domain.errors import DomainError
 from .infrastructure.catalogue_client import CatalogueClient
@@ -17,6 +18,7 @@ from .infrastructure.epanduan_client import HttpEpanduanSource
 from .infrastructure.epanduan_repository import PostgresEpanduanRuns
 from .infrastructure.knowledge_repository import PostgresKnowledge
 from .infrastructure.local_models import LocalModels
+from .infrastructure.prospectus_repository import PostgresProspectusRuns
 from .infrastructure.slip_reader import SlipReader
 
 
@@ -38,6 +40,8 @@ async def lifespan(app: FastAPI):
         CatalogueClient(settings.catalogue_url, settings.internal_token), models, knowledge
     )
     app.state.ask = AskQuestion(models, knowledge)
+    app.state.prospectus_runs = PostgresProspectusRuns(pool)
+    app.state.read_prospectus = ReadProspectus(app.state.prospectus_runs, models)
     yield
     pool.close()
 

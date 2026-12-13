@@ -13,9 +13,10 @@ import { InstitutionSources } from '@/components/admin/institution-sources';
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { FilterSelect } from '@/components/admin/filter-select';
 import { ProgrammeTable } from '@/components/admin/programme-table';
+import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { AdminHeading, AdminTabs, ButtonLink, Card, ListToolbar, LoadError, Pagination, timeAgo } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, ProgrammeSorts, ReviewStatus, getInstitutionDetail, latestEpanduanRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
+import { AdminApiError, ProgrammeSorts, ReviewStatus, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -148,7 +149,12 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
           </div>
         </>
       )}
-      {tab === 'import' && <ImportTab locale={locale} dict={dict} institution={institution} />}
+      {tab === 'import' && (
+        <>
+          <ImportTab locale={locale} dict={dict} institution={institution} />
+          <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} />
+        </>
+      )}
       {tab === 'data' && <DataTab locale={locale} dict={dict} institution={institution} />}
       {tab === 'sumber' && (
         <Card>
@@ -355,6 +361,29 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
 }
 
 /** "Import ePanduan": the latest read of this institution's programmes on ePanduan, compared with the catalogue. */
+/** Programmes read from the institution's own prospectus PDF by the local AI model, each with its quote. */
+async function ProspectusCard({ locale, dict, institutionId }: { locale: Locale; dict: Dictionary; institutionId: string }) {
+  const t = dict.admin.institutions.prospectus;
+  const token = (await getAccessToken())!;
+  const [run, programmes] = await Promise.all([latestProspectusRun(token, institutionId).catch(() => null), listProgrammes(token, { institutionId, pageSize: 100 }).catch(() => null)]);
+  return (
+    <Card>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold">{t.title}</h2>
+        <p className="text-sm text-muted">{t.intro}</p>
+      </div>
+      <ProspectusPanel
+        locale={locale}
+        institutionId={institutionId}
+        run={run}
+        existing={(programmes?.items ?? []).map((p) => p.name.replace(/\s+/g, ' ').trim().toLowerCase())}
+        levels={dict.levels as Record<string, string>}
+        t={t}
+      />
+    </Card>
+  );
+}
+
 async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail }) {
   const t = dict.admin;
   const m = t.institutions.import;

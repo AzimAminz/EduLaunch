@@ -45,3 +45,10 @@ class LocalModels:
         if choice.get("finish_reason") == "length" and "\n" in text:
             text = text.rsplit("\n", 1)[0].rstrip()  # cut off mid-sentence: keep the complete lines
         return text
+
+    def extract(self, messages: list[dict], max_tokens: int = 900) -> str:
+        """A longer, deterministic answer for reading documents (JSON the caller checks)."""
+        data = self._post(
+            f"{self._llm}/v1/chat/completions", {"messages": messages, "temperature": 0, "max_tokens": max_tokens}
+        )
+        return data["choices"][0]["message"]["content"]

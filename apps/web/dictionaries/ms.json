@@ -1107,6 +1107,38 @@
           "draft": "Draf",
           "in_review": "Menunggu semakan"
         }
+      },
+      "prospectus": {
+        "title": "Prospektus PDF",
+        "intro": "Muat naik prospektus rasmi institusi ini. Model AI tempatan membaca setiap halaman yang menyebut peringkat program dan mencadangkan program dengan petikan tepat dan nombor halaman. Cadangan yang petikannya tiada dalam PDF dibuang.",
+        "file": "Fail PDF",
+        "fileHint": "Maksimum 20 MB. PDF imbasan (tiada teks) tidak dapat dibaca. Fail tidak disimpan.",
+        "sourceUrl": "Pautan rasmi PDF (pilihan)",
+        "sourceUrlHint": "Laman rasmi tempat PDF ini diterbitkan, untuk dirujuk sebagai sumber.",
+        "upload": "Baca prospektus",
+        "uploading": "Memuat naik…",
+        "started": "Sedang dibaca. Senarai akan dikemas kini sendiri.",
+        "source": "Sumber",
+        "running": "Sedang membaca: {read} halaman daripada {pages} halaman PDF disemak.",
+        "done": "{found} program ditemui daripada {read} halaman yang dibaca ({pages} halaman semuanya).",
+        "failed": "Bacaan gagal. Cuba lagi.",
+        "modelUnavailable": "Model AI tempatan tidak berjalan. Mulakan dengan pnpm ai:start, kemudian muat naik semula.",
+        "semesters": "{n} semester",
+        "page": "Halaman {n}",
+        "inCatalogue": "Sudah dalam katalog",
+        "add": "Tambah sebagai draf",
+        "note": "Tahap program ditentukan daripada namanya, bukan oleh AI. Tempoh hanya diambil jika nombornya ada dalam petikan. Setiap program ditambah melalui borang biasa sebagai draf, dan admin lain meluluskannya.",
+        "errors": {
+          "file": "Pilih satu fail PDF.",
+          "too_large": "Fail melebihi 20 MB.",
+          "source_url": "Pautan mesti bermula dengan https://.",
+          "not_pdf": "Fail ini bukan PDF.",
+          "no_text": "PDF ini tiada lapisan teks (imbasan), jadi tidak dapat dibaca.",
+          "unchanged": "Fail yang sama sudah dibaca untuk institusi ini.",
+          "run_in_progress": "Satu prospektus sedang dibaca untuk institusi ini. Tunggu sehingga selesai.",
+          "unreadable_pdf": "PDF ini tidak dapat dibaca.",
+          "generic": "Tidak dapat memulakan bacaan. Cuba lagi."
+        }
       }
     },
     "requirement": {
