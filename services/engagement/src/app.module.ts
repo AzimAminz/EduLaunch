@@ -5,6 +5,7 @@ import { env } from './config.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ContactModule } from './modules/contact/contact.module.js';
+import { ResultReleasesModule } from './modules/result-releases/result-releases.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ContactModule } from './modules/contact/contact.module.js';
     SupportModule,
     NotificationsModule,
     ContactModule,
+    ResultReleasesModule,
   ],
 })
 export class AppModule {}

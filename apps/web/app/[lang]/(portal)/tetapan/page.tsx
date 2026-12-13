@@ -135,7 +135,7 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
         )}
         {section === 'notifikasi' && (
           <Panel title={t.notifications.title} description={t.notifications.hint}>
-            <NotificationsForm locale={lang} requirementChanges={(await getNotificationPrefs(token).catch(() => null))?.requirementChanges ?? true} t={t} errors={dict.auth.errors} />
+            <NotificationsForm locale={lang} prefs={(await getNotificationPrefs(token).catch(() => null)) ?? { requirementChanges: true, resultReleases: true }} t={t} errors={dict.auth.errors} />
           </Panel>
         )}
         {section === 'privasi' && (

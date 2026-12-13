@@ -335,7 +335,8 @@
       "programmes": "Program",
       "institutions": "Institusi",
       "support": "Sokongan",
-      "dataGaps": "Data belum lengkap"
+      "dataGaps": "Data belum lengkap",
+      "resultReleases": "Pengumuman keputusan"
     },
     "status": {
       "draft": "Draf",
@@ -1511,6 +1512,42 @@
           "failed": "gagal dibaca, cuba lagi"
         }
       }
+    },
+    "resultReleases": {
+      "title": "Pengumuman keputusan",
+      "intro": "Rekod tarikh rasmi keputusan SPM, STPM atau Matrikulasi diumumkan. Pada tarikh itu, pelajar yang belum memasukkan keputusan tersebut menerima notifikasi di Kemas kini.",
+      "newTitle": "Pengumuman baharu",
+      "listTitle": "Pengumuman",
+      "exam": "Peperiksaan",
+      "exams": {
+        "spm": "SPM",
+        "stpm": "STPM",
+        "matriculation": "Matrikulasi"
+      },
+      "examYear": "Tahun peperiksaan",
+      "releaseDate": "Tarikh keputusan diumumkan",
+      "releaseDateHint": "Tarikh seperti dalam pengumuman rasmi. Jika tarikh ini hari ini atau sudah lepas, notifikasi dihantar serta-merta.",
+      "sourceUrl": "Pautan pengumuman rasmi",
+      "sourceUrlHint": "Halaman rasmi (https) yang menyatakan tarikh ini, contohnya kenyataan media kementerian atau majlis peperiksaan.",
+      "save": "Simpan pengumuman",
+      "saving": "Menyimpan…",
+      "saved": "Pengumuman disimpan.",
+      "remove": "Buang",
+      "removing": "Membuang…",
+      "empty": "Belum ada pengumuman.",
+      "itemTitle": "Keputusan {exam} {year}",
+      "itemDate": "Diumumkan pada {date}",
+      "sent": "Dihantar kepada {count} pelajar.",
+      "waiting": "Belum dihantar: akan dihantar pada tarikh ini.",
+      "errors": {
+        "invalid": "Semak semula maklumat yang diisi.",
+        "source_url": "Pautan sumber mesti alamat https yang sah.",
+        "exam_year": "Tahun peperiksaan mesti dalam dua tahun lepas atau tahun depan.",
+        "release_date": "Tarikh pengumuman mesti dalam tahun peperiksaan atau dua tahun selepasnya.",
+        "duplicate": "Peperiksaan dan tahun ini sudah ada pengumuman.",
+        "already_sent": "Pengumuman ini sudah dihantar kepada pelajar dan tidak boleh dibuang.",
+        "generic": "Tidak dapat disimpan. Cuba lagi."
+      }
     }
   },
   "footer": {
@@ -2131,7 +2168,9 @@
       "title": "Makluman dalam portal",
       "hint": "Muncul di Kemas kini. Kami tidak menghantar e-mel pemasaran.",
       "requirementChanges": "Perubahan syarat program yang disimpan",
-      "requirementChangesHint": "Beritahu saya bila syarat kemasukan program dalam Pilihan disimpan berubah."
+      "requirementChangesHint": "Beritahu saya bila syarat kemasukan program dalam Pilihan disimpan berubah.",
+      "resultReleases": "Keputusan peperiksaan diumumkan",
+      "resultReleasesHint": "Beritahu saya apabila keputusan SPM, STPM atau Matrikulasi diumumkan, jika saya belum memasukkannya."
     },
     "privacy": {
       "dataTitle": "Muat turun data anda",
@@ -2739,7 +2778,7 @@
     "aProgramme": "program yang anda simpan",
     "emptyTitle": "Tiada kemas kini",
     "emptyBody": "Simpan program yang anda minati. Kami akan memberitahu anda di sini apabila syarat kemasukannya berubah.",
-    "note": "Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi.",
+    "note": "Notis perubahan syarat dan pengumuman keputusan boleh dimatikan di Tetapan › Notifikasi.",
     "types": {
       "requirementChanged": {
         "title": "Syarat kemasukan {programme} telah dikemas kini",
@@ -2748,9 +2787,19 @@
       "ticketReplied": {
         "title": "Pertanyaan anda telah dijawab",
         "body": "Baca jawapan pasukan EduLaunch di halaman Bantuan."
+      },
+      "resultsReleased": {
+        "title": "Keputusan {exam} {year} sudah diumumkan",
+        "body": "Masukkan keputusan sebenar anda untuk menyemak kelayakan dan cadangan terkini."
       }
     },
-    "openHelp": "Baca jawapan"
+    "openHelp": "Baca jawapan",
+    "openResults": "Masukkan keputusan",
+    "exams": {
+      "spm": "SPM",
+      "stpm": "STPM",
+      "matriculation": "Matrikulasi"
+    }
   },
   "compare": {
     "title": "Banding program",

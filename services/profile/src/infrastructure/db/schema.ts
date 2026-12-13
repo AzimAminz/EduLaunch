@@ -42,7 +42,7 @@ export const students = profile.table('student', {
   /** Where the student is in the interest test: the question open and the questions flagged to come back to. */
   interestProgress: jsonb('interest_progress').$type<{ current: number; flags: string[] }>(),
   /** What the student wants to be told about (Settings → Notifications). */
-  notificationPrefs: jsonb('notification_prefs').$type<{ requirementChanges: boolean }>().notNull().default({ requirementChanges: true }),
+  notificationPrefs: jsonb('notification_prefs').$type<{ requirementChanges: boolean; resultReleases?: boolean }>().notNull().default({ requirementChanges: true }),
 });
 
 export const academicRecords = profile.table('academic_record', {

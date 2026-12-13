@@ -335,7 +335,8 @@
       "programmes": "Programmes",
       "institutions": "Institutions",
       "support": "Support",
-      "dataGaps": "Incomplete data"
+      "dataGaps": "Incomplete data",
+      "resultReleases": "Result announcements"
     },
     "status": {
       "draft": "Draft",
@@ -1511,6 +1512,42 @@
           "failed": "could not be read, try again"
         }
       }
+    },
+    "resultReleases": {
+      "title": "Result announcements",
+      "intro": "Record the official date SPM, STPM or matriculation results come out. On that date, students who have not entered those results get a notice in Updates.",
+      "newTitle": "New announcement",
+      "listTitle": "Announcements",
+      "exam": "Exam",
+      "exams": {
+        "spm": "SPM",
+        "stpm": "STPM",
+        "matriculation": "Matriculation"
+      },
+      "examYear": "Exam year",
+      "releaseDate": "Results release date",
+      "releaseDateHint": "The date in the official announcement. If it is today or has passed, the notice goes out straight away.",
+      "sourceUrl": "Official announcement link",
+      "sourceUrlHint": "The official page (https) that gives this date, such as the ministry's or exam council's press statement.",
+      "save": "Save announcement",
+      "saving": "Saving…",
+      "saved": "Announcement saved.",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "empty": "No announcements yet.",
+      "itemTitle": "{exam} {year} results",
+      "itemDate": "Out on {date}",
+      "sent": "Sent to {count} students.",
+      "waiting": "Not sent yet: goes out on this date.",
+      "errors": {
+        "invalid": "Check the details you entered.",
+        "source_url": "The source link must be a valid https address.",
+        "exam_year": "The exam year must be within the last two years or next year.",
+        "release_date": "The release date must be in the exam year or up to two years after.",
+        "duplicate": "This exam and year already have an announcement.",
+        "already_sent": "This announcement has been sent to students and cannot be removed.",
+        "generic": "Could not save. Try again."
+      }
     }
   },
   "footer": {
@@ -2131,7 +2168,9 @@
       "title": "Notices in the portal",
       "hint": "They appear under Updates. We never send marketing e-mail.",
       "requirementChanges": "Changes to saved programmes' requirements",
-      "requirementChangesHint": "Tell me when the entry requirements of a programme in Saved choices change."
+      "requirementChangesHint": "Tell me when the entry requirements of a programme in Saved choices change.",
+      "resultReleases": "Exam results released",
+      "resultReleasesHint": "Tell me when SPM, STPM or matriculation results come out, if I have not entered them yet."
     },
     "privacy": {
       "dataTitle": "Download your data",
@@ -2739,7 +2778,7 @@
     "aProgramme": "a programme you saved",
     "emptyTitle": "No updates",
     "emptyBody": "Save programmes you like. We will tell you here when their entry requirements change.",
-    "note": "Requirement change notices can be turned off in Settings › Notifications.",
+    "note": "Requirement change and results notices can be turned off in Settings › Notifications.",
     "types": {
       "requirementChanged": {
         "title": "Entry requirements for {programme} have been updated",
@@ -2748,9 +2787,19 @@
       "ticketReplied": {
         "title": "Your question has been answered",
         "body": "Read the EduLaunch team's answer on the Help page."
+      },
+      "resultsReleased": {
+        "title": "{exam} {year} results are out",
+        "body": "Enter your actual results to check your eligibility and latest recommendations."
       }
     },
-    "openHelp": "Read the answer"
+    "openHelp": "Read the answer",
+    "openResults": "Enter results",
+    "exams": {
+      "spm": "SPM",
+      "stpm": "STPM",
+      "matriculation": "Matriculation"
+    }
   },
   "compare": {
     "title": "Compare programmes",

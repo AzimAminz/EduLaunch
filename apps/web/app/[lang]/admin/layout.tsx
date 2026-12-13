@@ -57,6 +57,7 @@ async function AdminSidebar({ locale, dict }: { locale: Locale; dict: Dictionary
         { href: base, label: t.home, icon: 'home' },
         { href: `${base}/tugasan`, label: t.tasks, icon: 'inbox', badge: waiting ? String(waiting) : undefined },
         { href: `${base}/sokongan`, label: t.support, icon: 'message', badge: questions ? String(questions) : undefined },
+        { href: `${base}/pengumuman-keputusan`, label: t.resultReleases, icon: 'bell' },
       ],
     },
     {
