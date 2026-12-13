@@ -90,6 +90,11 @@ export class HttpCatalogueGateway extends CatalogueGateway {
     const rows = await this.client.get('/fields', z.array(z.object({ id: z.string(), nameEn: z.string().nullable().default(null), riasecWeights: z.record(z.string(), z.number()).nullable() })));
     return rows.map((r) => ({ id: r.id, nameEn: r.nameEn, riasecWeights: r.riasecWeights as Riasec | null }));
   }
+
+  async activityFields() {
+    const rows = await this.client.get('/activities', z.array(z.object({ id: z.string(), fieldId: z.string() })));
+    return new Map(rows.map((r) => [r.id, r.fieldId]));
+  }
 }
 
 @Injectable()

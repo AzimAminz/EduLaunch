@@ -161,3 +161,18 @@ export type RoadmapStep = z.infer<typeof RoadmapStep>;
 export const getRoadmap = (token: string) => call(token, '/me/roadmap', z.object({ steps: z.array(RoadmapStep) }));
 export const saveRoadmap = (token: string, steps: Array<{ type: 'route' | 'career' | 'note'; label: string } | { type: 'programme'; programId: string; label: string }>) =>
   call(token, '/me/roadmap', z.object({ steps: z.array(z.unknown()) }), { method: 'PUT', body: JSON.stringify({ steps }) });
+
+const ActivityAttempt = z.object({
+  activityId: z.uuid(),
+  enjoymentRating: z.number().int().min(1).max(5).nullable(),
+  reflection: z.string().nullable(),
+  completedAt: z.coerce.date().nullable(),
+});
+export type ActivityAttempt = z.infer<typeof ActivityAttempt>;
+
+/** The exploration activities the student finished. */
+export const listActivityAttempts = (token: string) => call(token, '/me/activities', z.array(ActivityAttempt));
+
+/** Saves a finished activity: how much the student enjoyed it (1 to 5) and an optional note. */
+export const finishActivity = (token: string, activityId: string, body: { enjoymentRating: number; reflection: string | null }) =>
+  call(token, `/me/activities/${activityId}`, ActivityAttempt, { method: 'PUT', body: JSON.stringify(body) });

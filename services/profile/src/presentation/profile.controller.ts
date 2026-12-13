@@ -60,6 +60,10 @@ const SaveRecordBody = RecordKey.extend({
   semesterGpas: z.array(z.number().min(0).max(4).nullable()).max(MAX_SEMESTERS).nullable().default(null),
 });
 
+const ActivityBody = z.object({ enjoymentRating: z.number().int().min(1).max(5), reflection: z.string().trim().max(500).nullable().default(null) });
+
+const MAX_ACTIVITY_ATTEMPTS = 200;
+
 /** How many programmes a student can save. */
 const MAX_SAVED_PROGRAMMES = 100;
 
@@ -236,6 +240,40 @@ export class ProfileController {
     if (!res.ok && res.status !== 404) throw new ServiceUnavailableException(`Could not delete the sign-in account (${res.status})`);
     await this.db.delete(schema.accounts).where(eq(schema.accounts.id, caller.userId));
     await this.events.publish([createEvent(Events.AccountDeleted, { accountId: caller.userId, studentId })]);
+  }
+
+  /** Exploration activities the student finished, with how much they enjoyed each and what they noted. */
+  @Roles('student')
+  @Get('me/activities')
+  async activities(@CurrentCaller() caller: Caller) {
+    const { studentId } = await this.me.execute(caller);
+    const t = schema.activityAttempts;
+    return this.db
+      .select({ activityId: t.activityId, enjoymentRating: t.enjoymentRating, reflection: t.reflection, completedAt: t.completedAt })
+      .from(t)
+      .where(eq(t.studentId, studentId));
+  }
+
+  /** Records a finished activity (again overwrites). The rating feeds the student's next recommendations. */
+  @Roles('student')
+  @Put('me/activities/:activityId')
+  async finishActivity(
+    @CurrentCaller() caller: Caller,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @Body(new ZodPipe(ActivityBody)) body: z.infer<typeof ActivityBody>,
+  ) {
+    const { studentId } = await this.me.execute(caller);
+    // Activity IDs belong to the catalogue (no foreign key), so a cap keeps made-up IDs from flooding the table.
+    const t = schema.activityAttempts;
+    const [count] = await this.db.select({ n: sql<number>`count(*)::int` }).from(t).where(and(eq(t.studentId, studentId), sql`${t.activityId} <> ${activityId}`));
+    if ((count?.n ?? 0) >= MAX_ACTIVITY_ATTEMPTS) throw new DomainError('too_many_activities', `Up to ${MAX_ACTIVITY_ATTEMPTS} activities are kept`);
+    const row = { enjoymentRating: body.enjoymentRating, reflection: body.reflection || null, completedAt: new Date() };
+    await this.db
+      .insert(schema.activityAttempts)
+      .values({ studentId, activityId, ...row })
+      .onConflictDoUpdate({ target: [schema.activityAttempts.studentId, schema.activityAttempts.activityId], set: row });
+    await this.events.publish([createEvent(Events.ActivityCompleted, { studentId, activityId })]);
+    return { activityId, ...row };
   }
 
   @Roles('student')

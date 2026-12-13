@@ -125,7 +125,11 @@ export class GetStudentSnapshot implements UseCase<{ studentId: string }, Studen
   async execute({ studentId }: { studentId: string }): Promise<StudentSnapshot> {
     const student = await this.students.findById(studentId);
     if (!student) throw new NotFoundError('Student', studentId);
-    const [records, riasec] = await Promise.all([this.records.listByStudent(studentId), this.students.latestRiasec(studentId)]);
+    const [records, riasec, activityRatings] = await Promise.all([
+      this.records.listByStudent(studentId),
+      this.students.latestRiasec(studentId),
+      this.students.activityRatings(studentId),
+    ]);
     const confirmed = records.filter((r) => r.isConfirmed).map((r) => r.toSnapshot());
     const graded = gradedRecordFor(student.educationLevel, confirmed);
     // CGPA and MUET come from the newest result after SPM (STPM, matriculation, foundation, A-Level, diploma).
@@ -148,6 +152,7 @@ export class GetStudentSnapshot implements UseCase<{ studentId: string }, Studen
       muetBand: higher?.muetBand ?? null,
       riasec,
       priorStudy: priorStudyOf(higher),
+      activityRatings,
     };
   }
 }

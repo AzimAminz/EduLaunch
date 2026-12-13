@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node dist/seed/run-seed.js && node dist/seed/run-masco.js",
-    "masco:load": "node dist/seed/run-masco.js"
+    "masco:load": "node dist/seed/run-masco.js",
+    "activities:load": "node dist/seed/run-activities.js"
   },
   "dependencies": {
     "@edulaunch/contracts": "workspace:*",

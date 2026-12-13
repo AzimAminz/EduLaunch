@@ -307,5 +307,27 @@ export const activities = catalogue.table('activity', {
   id: id(),
   fieldId: uuid('field_id').notNull().references(() => fields.id),
   title: text('activity_title').notNull(),
+  titleEn: text('activity_title_en'),
   type: text('activity_type').notNull(),
+  summary: text('summary'),
+  summaryEn: text('summary_en'),
+  minutes: integer('minutes'),
+  /** Bilingual steps: each a question with options, the right option and why. */
+  content: jsonb('content').$type<ActivityContent>(),
 });
+
+export interface Bilingual {
+  ms: string;
+  en: string;
+}
+export interface ActivityStep {
+  prompt: Bilingual;
+  options: Bilingual[];
+  answer: number;
+  explain: Bilingual;
+}
+export interface ActivityContent {
+  intro: Bilingual;
+  steps: ActivityStep[];
+  outro: Bilingual;
+}

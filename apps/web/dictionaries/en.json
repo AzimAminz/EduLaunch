@@ -3694,5 +3694,59 @@
     },
     "beta": "Beta",
     "betaNotice": "This AI is still in beta. Answers may be inaccurate or incomplete, so always check the sources given before you decide."
+  },
+  "activities": {
+    "title": "Exploration activities",
+    "intro": "Try a short task from a field. Then say how much you enjoyed it. Your rating slightly adjusts the interest match in your programme recommendations.",
+    "minutes": "{n} min",
+    "steps": "{n} questions",
+    "done": "Done",
+    "yourRating": "Your rating: {rating}/5",
+    "start": "Start",
+    "again": "Try again",
+    "empty": "No activities yet.",
+    "unavailable": "Activities cannot be loaded right now. Try again shortly.",
+    "loading": "Loading activities…",
+    "back": "All activities",
+    "field": "Field: {field}",
+    "progress": "Question {step} of {total}",
+    "check": "Check answer",
+    "correct": "Correct.",
+    "notQuite": "Not quite. The right answer: {answer}.",
+    "next": "Next",
+    "finish": "See summary",
+    "score": "You got {right} of {total} right.",
+    "scoreNote": "This score is not saved and does not affect recommendations. What matters is whether you enjoyed it.",
+    "rateTitle": "How much did you enjoy this activity?",
+    "rateHint": "1 = not at all, 5 = a lot.",
+    "rating": {
+      "1": "Not at all",
+      "2": "Not much",
+      "3": "It was okay",
+      "4": "Enjoyed it",
+      "5": "Enjoyed it a lot"
+    },
+    "reflection": "What did you like or dislike? (optional)",
+    "reflectionHint": "Only you see this note. Up to 500 characters. Do not write personal details.",
+    "save": "Save rating",
+    "saving": "Saving…",
+    "saved": "Saved. Your recommendations will update shortly.",
+    "errors": {
+      "rating": "Choose a rating from 1 to 5.",
+      "limit": "You have reached the limit of saved activities.",
+      "generic": "Could not save. Try again."
+    },
+    "nextTitle": "Next steps",
+    "exploreField": "See programmes in this field",
+    "seeRecommendations": "See my recommendations",
+    "interestTest": "Take the interest assessment",
+    "noInterest": "Activity ratings work together with your interest assessment. Take the interest assessment so they affect your recommendations.",
+    "types": {
+      "puzzle": "Puzzle",
+      "hands_on": "Hands-on",
+      "simulation": "Simulation",
+      "scenario": "Scenario",
+      "creative": "Creative"
+    }
   }
 }

@@ -1,6 +1,18 @@
-import { Controller, Get, Inject, Injectable, Module } from '@nestjs/common';
+import { Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
 import { DRIZZLE, Public, type Database } from '@edulaunch/nest-kit';
+import { eq, isNotNull } from 'drizzle-orm';
 import * as schema from '../../infrastructure/db/schema.js';
+
+const activityCols = {
+  id: schema.activities.id,
+  fieldId: schema.activities.fieldId,
+  title: schema.activities.title,
+  titleEn: schema.activities.titleEn,
+  type: schema.activities.type,
+  summary: schema.activities.summary,
+  summaryEn: schema.activities.summaryEn,
+  minutes: schema.activities.minutes,
+};
 
 /** Read-only lookup data (query side). No business rules, so no domain layer. */
 @Injectable()
@@ -29,6 +41,25 @@ export class ReferenceQueries {
   /** National Education Code fields (code, name and the broad field it belongs to), to name a field of study. */
   necFields() {
     return this.db.select({ code: schema.necFields.code, name: schema.necFields.name, fieldId: schema.necFields.fieldId }).from(schema.necFields).orderBy(schema.necFields.code);
+  }
+
+  /** Exploration activities that have content, with the field each one belongs to. Steps only for one activity. */
+  activities() {
+    return this.db
+      .select({ ...activityCols, fieldName: schema.fields.name, fieldNameEn: schema.fields.nameEn })
+      .from(schema.activities)
+      .innerJoin(schema.fields, eq(schema.fields.id, schema.activities.fieldId))
+      .where(isNotNull(schema.activities.content))
+      .orderBy(schema.activities.title);
+  }
+
+  async activity(id: string) {
+    const [row] = await this.db
+      .select({ ...activityCols, content: schema.activities.content, fieldName: schema.fields.name, fieldNameEn: schema.fields.nameEn })
+      .from(schema.activities)
+      .innerJoin(schema.fields, eq(schema.fields.id, schema.activities.fieldId))
+      .where(eq(schema.activities.id, id));
+    return row?.content ? row : undefined;
   }
 
   institutions() {
@@ -65,6 +96,20 @@ export class ReferenceController {
   @Get('nec-fields')
   necFields() {
     return this.queries.necFields();
+  }
+
+  @Public()
+  @Get('activities')
+  activities() {
+    return this.queries.activities();
+  }
+
+  @Public()
+  @Get('activities/:id')
+  async activity(@Param('id', ParseUUIDPipe) id: string) {
+    const row = await this.queries.activity(id);
+    if (!row) throw new NotFoundException();
+    return row;
   }
 
   @Public()

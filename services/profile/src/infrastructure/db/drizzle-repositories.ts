@@ -47,6 +47,15 @@ export class DrizzleStudentRepository extends StudentRepository {
     return row?.scores ?? null;
   }
 
+  async activityRatings(studentId: string) {
+    const t = schema.activityAttempts;
+    const rows = await this.db
+      .select({ activityId: t.activityId, rating: t.enjoymentRating })
+      .from(t)
+      .where(and(eq(t.studentId, studentId), sql`${t.enjoymentRating} is not null`));
+    return rows.map((r) => ({ activityId: r.activityId, rating: r.rating! }));
+  }
+
   private async findOne(where: ReturnType<typeof eq>): Promise<Student | null> {
     const [row] = await this.db
       .select({ s: students, fullName: accounts.fullName })

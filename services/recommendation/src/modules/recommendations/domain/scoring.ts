@@ -98,3 +98,26 @@ export class MatchScorer {
     return Math.round(raw);
   }
 }
+
+/** How far one rating point above or below "neutral" (3) moves a field's interest fit. */
+export const ACTIVITY_NUDGE_PER_POINT = 0.05;
+
+/**
+ * Per field, a small shift to interest fit from the activities the student rated: enjoying a field's activity
+ * (4 or 5) raises it, disliking it (1 or 2) lowers it. Averaged per field so doing more activities never stacks up.
+ */
+export function activityNudges(ratings: ReadonlyArray<{ activityId: string; rating: number }>, activityField: ReadonlyMap<string, string>): Map<string, number> {
+  const sums = new Map<string, { total: number; n: number }>();
+  for (const r of ratings) {
+    const field = activityField.get(r.activityId);
+    if (!field) continue;
+    const s = sums.get(field) ?? { total: 0, n: 0 };
+    sums.set(field, { total: s.total + (r.rating - 3), n: s.n + 1 });
+  }
+  return new Map([...sums].map(([field, s]) => [field, (s.total / s.n) * ACTIVITY_NUDGE_PER_POINT]));
+}
+
+/** Interest fit with an activity nudge, kept within 0 to 1. */
+export function nudgedFit(fit: number, nudge: number | undefined): number {
+  return Math.min(1, Math.max(0, fit + (nudge ?? 0)));
+}

@@ -14,6 +14,8 @@ export abstract class CatalogueGateway {
   abstract necFields(): Promise<Map<string, string | null>>;
   /** The broad fields of study: their RIASEC profile and English name (field relations are keyed by it). */
   abstract fields(): Promise<Array<{ id: string; nameEn: string | null; riasecWeights: Riasec | null }>>;
+  /** Which field each exploration activity belongs to. */
+  abstract activityFields(): Promise<Map<string, string>>;
 }
 
 /**
