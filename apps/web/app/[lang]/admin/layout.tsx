@@ -67,6 +67,7 @@ async function AdminSidebar({ locale, dict }: { locale: Locale; dict: Dictionary
         { href: `${base}/institusi`, label: t.institutions, icon: 'building' },
         { href: `${base}/program`, label: t.programmes, icon: 'rules' },
         { href: `${base}/data-belum-lengkap`, label: t.dataGaps, icon: 'puzzle' },
+        { href: `${base}/draf-kerjaya`, label: t.careerDrafts, icon: 'sparkle' },
       ],
     },
   ];

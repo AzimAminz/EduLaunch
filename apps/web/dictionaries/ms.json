@@ -138,7 +138,8 @@
       "criticalHint": "Pekerjaan kritikal: berkemahiran, mendapat permintaan tinggi dan strategik (KESUMA).",
       "salary": "Gaji permulaan {qualification}: RM {amount}",
       "more": "Lihat di eMASCO",
-      "source": "Sumber: {source}, {edition}. Data diambil {date}. Gaji ialah panduan gaji permulaan, bukan jaminan."
+      "source": "Sumber: {source}, {edition}. Data diambil {date}. Gaji ialah panduan gaji permulaan, bukan jaminan.",
+      "reviewed": "Tiada pekerjaan dipautkan terus kepada bidang ini dalam eMASCO. Admin EduLaunch memilih kerjaya ini daripada senarai MASCO 2020 bagi bidang yang paling hampir."
     }
   },
   "requirements": {
@@ -336,7 +337,8 @@
       "institutions": "Institusi",
       "support": "Sokongan",
       "dataGaps": "Data belum lengkap",
-      "resultReleases": "Pengumuman keputusan"
+      "resultReleases": "Pengumuman keputusan",
+      "careerDrafts": "Draf kerjaya"
     },
     "status": {
       "draft": "Draf",
@@ -1488,7 +1490,7 @@
       },
       "why": {
         "no_nec": "Tanpa bidang NEC, pelajar tidak nampak kerjaya dan gaji, dan carta Roadmap terhenti di program ini. Pilih kod NEC yang paling khusus.",
-        "nec_no_careers": "eMASCO tidak memautkan sebarang pekerjaan kepada kod NEC ini (selalunya kod 'not further defined'). Pilih kod NEC yang lebih khusus supaya kerjaya muncul.",
+        "nec_no_careers": "eMASCO tidak memautkan sebarang pekerjaan kepada kod NEC ini (selalunya kod 'not further defined'). Pilih kod NEC yang lebih khusus, atau luluskan kerjaya yang dicadangkan di halaman Draf kerjaya.",
         "no_requirement": "Tanpa syarat yang diterbitkan, semakan 'Boleh ke saya masuk?' tidak dapat dibuat untuk program ini.",
         "no_duration": "Tempoh pengajian tidak dipaparkan kepada pelajar.",
         "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan purata merit untuk semua program, jadi peluang tawaran tidak dapat dianggar. Tiada tindakan diperlukan."
@@ -1548,6 +1550,34 @@
         "already_sent": "Pengumuman ini sudah dihantar kepada pelajar dan tidak boleh dibuang.",
         "generic": "Tidak dapat disimpan. Cuba lagi."
       }
+    },
+    "careerDrafts": {
+      "title": "Draf kerjaya",
+      "intro": "Bagi bidang NEC yang eMASCO tidak pautkan kepada sebarang pekerjaan, model teks menyusun pekerjaan MASCO 2020 bidang yang paling hampir mengikut kesesuaian dengan nama program dan kerjaya yang disenaraikan di ePanduan. Hanya pekerjaan yang anda luluskan dipaparkan kepada pelajar.",
+      "prepare": "Sediakan draf",
+      "preparing": "Menyediakan… (model teks dimuatkan kali pertama)",
+      "prepared": "{proposed} cadangan untuk {fields} bidang.",
+      "errors": {
+        "model": "Model teks tidak dapat dimuatkan. Semak sambungan internet untuk muat turun kali pertama.",
+        "generic": "Tidak dapat menyediakan draf. Cuba lagi."
+      },
+      "empty": "Tiada bidang NEC tanpa kerjaya. Tiada apa-apa untuk disemak.",
+      "noDrafts": "Belum ada cadangan. Tekan Sediakan draf.",
+      "programmes": "Program: {list}",
+      "more": "dan {n} lagi",
+      "solved": "Sudah ada kerjaya diluluskan",
+      "stillGap": "Belum ada kerjaya diluluskan",
+      "score": "Kesesuaian {score}",
+      "status": {
+        "pending": "Menunggu",
+        "approved": "Diluluskan",
+        "rejected": "Ditolak"
+      },
+      "approve": "Luluskan",
+      "reject": "Tolak",
+      "undo": "Buat semula",
+      "decideError": "Tidak dapat disimpan. Cuba lagi.",
+      "note": "Kesesuaian ialah skor model teks, bukan jaminan. Tolak pekerjaan yang tidak berkaitan; pelajar hanya melihat yang diluluskan, dengan nota bahawa ia dipilih oleh admin EduLaunch."
     }
   },
   "footer": {

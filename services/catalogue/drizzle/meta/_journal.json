@@ -120,6 +120,13 @@
       "when": 1797165361932,
       "tag": "0016_activity_content",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797165851922,
+      "tag": "0017_career_drafts",
+      "breakpoints": true
     }
   ]
 }

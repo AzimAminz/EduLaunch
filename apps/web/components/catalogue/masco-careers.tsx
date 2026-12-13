@@ -30,6 +30,7 @@ export function MascoCareers({ answer, locale, studyLevel, t }: MascoCareersProp
         {t.title}
       </h2>
       {answer.match === 'narrow' && <p className="text-[13px] text-muted">{t.narrow}</p>}
+      {answer.match === 'reviewed' && <p className="text-[13px] text-muted">{t.reviewed}</p>}
       <ul className="flex flex-col divide-y divide-line">
         {answer.groups.slice(0, GROUPS).map((g) => {
           const salary = level ? g.salaries.find((s) => level.test(s.qualification)) : undefined;

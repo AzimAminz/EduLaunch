@@ -1,12 +1,15 @@
 import { Controller, Get, Inject, Injectable, Module, Query } from '@nestjs/common';
-import { eq, inArray, like } from 'drizzle-orm';
+import { and, eq, inArray, like } from 'drizzle-orm';
 import { DRIZZLE, Public, type Database } from '@edulaunch/nest-kit';
 import * as schema from '../../infrastructure/db/schema.js';
 import { groupCareers, type CareerGroup } from './careers.js';
 
 export interface CareersAnswer {
-  /** exact: occupations eMASCO links to this NEC field; narrow: to the same narrow field (first three digits). */
-  match: 'exact' | 'narrow' | 'none';
+  /**
+   * exact: occupations eMASCO links to this NEC field; reviewed: none are linked, so EduLaunch admins chose these
+   * from the nearest field's MASCO occupations; narrow: occupations of the same narrow field (first three digits).
+   */
+  match: 'exact' | 'reviewed' | 'narrow' | 'none';
   release: { edition: string; source: string; url: string; retrievedAt: string } | null;
   groups: CareerGroup[];
 }
@@ -20,9 +23,16 @@ export class CareerQueries {
     const [release] = await this.db.select().from(schema.mascoReleases).limit(1);
     if (!/^\d{4}$/.test(nec) || !release) return { match: 'none', release: release ?? null, groups: [] };
     const exact = await this.occupations(eq(schema.mascoOccupationNecs.necCode, nec));
+    if (exact.length) return { match: 'exact', release, groups: groupCareers(exact) };
+    const approved = this.db
+      .select({ code: schema.careerDrafts.occupationCode })
+      .from(schema.careerDrafts)
+      .where(and(eq(schema.careerDrafts.necCode, nec), eq(schema.careerDrafts.status, 'approved')));
+    const reviewed = await this.rows(inArray(schema.mascoOccupations.code, approved));
+    if (reviewed.length) return { match: 'reviewed', release, groups: groupCareers(reviewed) };
     // NEC narrow fields end in 0 (0610 covers 0611–0619), so a broad programme code also looks one level wider.
-    const rows = exact.length ? exact : await this.occupations(like(schema.mascoOccupationNecs.necCode, `${nec.slice(0, 3)}%`));
-    return { match: exact.length ? 'exact' : rows.length ? 'narrow' : 'none', release, groups: groupCareers(rows) };
+    const rows = await this.occupations(like(schema.mascoOccupationNecs.necCode, `${nec.slice(0, 3)}%`));
+    return { match: rows.length ? 'narrow' : 'none', release, groups: groupCareers(rows) };
   }
 
   /** Every unit group with its occupations and their NEC fields: what Ask AI indexes about careers. */
@@ -38,8 +48,12 @@ export class CareerQueries {
     return { release: release ?? null, unitGroups: units.map((u) => ({ ...u, occupations: byUnit.get(u.code) ?? [] })) };
   }
 
-  private async occupations(where: ReturnType<typeof eq>) {
+  private occupations(where: ReturnType<typeof eq>) {
     const codes = this.db.selectDistinct({ code: schema.mascoOccupationNecs.occupationCode }).from(schema.mascoOccupationNecs).where(where);
+    return this.rows(inArray(schema.mascoOccupations.code, codes));
+  }
+
+  private rows(where: ReturnType<typeof eq>) {
     return this.db
       .select({
         code: schema.mascoOccupations.code,
@@ -54,7 +68,7 @@ export class CareerQueries {
       })
       .from(schema.mascoOccupations)
       .innerJoin(schema.mascoUnitGroups, eq(schema.mascoOccupations.unitCode, schema.mascoUnitGroups.code))
-      .where(inArray(schema.mascoOccupations.code, codes));
+      .where(where);
   }
 }
 

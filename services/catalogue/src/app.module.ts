@@ -8,6 +8,7 @@ import { ReferenceModule } from './modules/reference/reference.module.js';
 import { CareersModule } from './modules/careers/careers.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { CareerDraftsModule } from './modules/career-drafts/career-drafts.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
     CareersModule,
     InstitutionsModule,
     AdminModule,
+    CareerDraftsModule,
   ],
 })
 export class AppModule {}

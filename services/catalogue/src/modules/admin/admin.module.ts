@@ -73,7 +73,7 @@ export class AdminQueries {
         necCode: programs.necCode,
         necName: necFields.name,
         noNec: sql<boolean>`${programs.necCode} is null and not ${stream}`,
-        necNoCareers: sql<boolean>`${programs.necCode} is not null and not exists (select 1 from catalogue.masco_occupation_nec n where n.nec_code = ${programs.necCode})`,
+        necNoCareers: sql<boolean>`${programs.necCode} is not null and not exists (select 1 from catalogue.masco_occupation_nec n where n.nec_code = ${programs.necCode}) and not exists (select 1 from catalogue.career_draft d where d.nec_code = ${programs.necCode} and d.status = 'approved')`,
         noRequirement: sql<boolean>`not exists (select 1 from ${requirements} r where r.program_id = ${programs.id} and r.review_status = 'published')`,
         noDuration: sql<boolean>`${programs.durationSemesters} is null and not ${stream}`,
         noMerit: sql<boolean>`not ${stream} and not exists (select 1 from ${admissionStats} a where a.program_id = ${programs.id})`,

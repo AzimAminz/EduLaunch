@@ -55,7 +55,7 @@ export async function getReferenceData() {
 }
 
 const CareersAnswer = z.object({
-  match: z.enum(['exact', 'narrow', 'none']),
+  match: z.enum(['exact', 'reviewed', 'narrow', 'none']),
   release: z.object({ edition: z.string(), source: z.string(), url: z.string(), retrievedAt: z.string() }).nullable(),
   groups: z.array(
     z.object({

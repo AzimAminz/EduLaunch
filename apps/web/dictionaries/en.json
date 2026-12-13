@@ -138,7 +138,8 @@
       "criticalHint": "Critical occupation: skilled, in high demand and strategic (KESUMA).",
       "salary": "Starting salary, {qualification}: RM {amount}",
       "more": "View on eMASCO",
-      "source": "Source: {source}, {edition}. Data retrieved {date}. Salaries are a starting-salary guide, not a promise."
+      "source": "Source: {source}, {edition}. Data retrieved {date}. Salaries are a starting-salary guide, not a promise.",
+      "reviewed": "eMASCO links no occupation directly to this field. EduLaunch admins chose these careers from the MASCO 2020 list for the nearest field."
     }
   },
   "requirements": {
@@ -336,7 +337,8 @@
       "institutions": "Institutions",
       "support": "Support",
       "dataGaps": "Incomplete data",
-      "resultReleases": "Result announcements"
+      "resultReleases": "Result announcements",
+      "careerDrafts": "Career drafts"
     },
     "status": {
       "draft": "Draft",
@@ -1488,7 +1490,7 @@
       },
       "why": {
         "no_nec": "Without an NEC field, students see no careers or salaries, and the Roadmap chart stops at this programme. Choose the most specific NEC code.",
-        "nec_no_careers": "eMASCO links no occupation to this NEC code (often a 'not further defined' code). Choose a more specific NEC code so careers appear.",
+        "nec_no_careers": "eMASCO links no occupation to this NEC code (often a 'not further defined' code). Choose a more specific NEC code, or approve the proposed careers on the Career drafts page.",
         "no_requirement": "Without a published requirement, the 'Can I get in?' check cannot be made for this programme.",
         "no_duration": "The duration is not shown to students.",
         "no_merit": "Information only: ePanduan does not publish an average merit for every programme, so offer chances cannot be estimated. No action needed."
@@ -1548,6 +1550,34 @@
         "already_sent": "This announcement has been sent to students and cannot be removed.",
         "generic": "Could not save. Try again."
       }
+    },
+    "careerDrafts": {
+      "title": "Career drafts",
+      "intro": "For NEC fields eMASCO links to no occupation, the text model ranks the MASCO 2020 occupations of the nearest field by how well they fit the programme names and the careers ePanduan lists. Only occupations you approve are shown to students.",
+      "prepare": "Prepare drafts",
+      "preparing": "Preparing… (the text model loads the first time)",
+      "prepared": "{proposed} proposals for {fields} fields.",
+      "errors": {
+        "model": "The text model could not be loaded. Check the internet connection for the first download.",
+        "generic": "Could not prepare drafts. Try again."
+      },
+      "empty": "No NEC field without careers. Nothing to review.",
+      "noDrafts": "No proposals yet. Press Prepare drafts.",
+      "programmes": "Programmes: {list}",
+      "more": "and {n} more",
+      "solved": "Has approved careers",
+      "stillGap": "No approved careers yet",
+      "score": "Fit {score}",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "undo": "Undo",
+      "decideError": "Could not save. Try again.",
+      "note": "Fit is the text model's score, not a guarantee. Reject unrelated occupations; students only see approved ones, with a note that EduLaunch admins chose them."
     }
   },
   "footer": {

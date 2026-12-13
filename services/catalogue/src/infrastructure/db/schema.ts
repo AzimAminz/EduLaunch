@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * Tables owned by the catalogue service. IDs that point to other services
@@ -301,6 +301,30 @@ export const mascoOccupationNecs = catalogue.table(
     necCode: text('nec_code').notNull(),
   },
   (t) => [primaryKey({ columns: [t.occupationCode, t.necCode] }), index('masco_occupation_nec_code_idx').on(t.necCode)],
+);
+
+export const careerDraftStatus = catalogue.enum('career_draft_status', ['pending', 'approved', 'rejected']);
+
+/**
+ * Careers for an NEC field eMASCO links no occupation to (often a "not further defined" code). The text model ranks
+ * the occupations of the nearest narrow field against the field and its programmes; an admin approves the ones that
+ * fit. Only approved rows are shown to students, labelled as chosen by EduLaunch from MASCO, not as eMASCO's links.
+ */
+export const careerDrafts = catalogue.table(
+  'career_draft',
+  {
+    necCode: text('nec_code').notNull(),
+    occupationCode: text('occupation_code')
+      .notNull()
+      .references(() => mascoOccupations.code, { onDelete: 'cascade' }),
+    /** Similarity from the text model (higher fits better); for ordering only. */
+    score: real('score').notNull(),
+    status: careerDraftStatus('status').notNull().default('pending'),
+    preparedAt: timestamp('prepared_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedBy: uuid('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.necCode, t.occupationCode] })],
 );
 
 export const activities = catalogue.table('activity', {

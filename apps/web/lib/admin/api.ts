@@ -494,3 +494,33 @@ export const listFoundProgrammes = (token: string, codes: string[]) =>
 /** The entry routes a programme takes candidates from, with the ePanduan category each came from. */
 export const setEntryRoutes = (token: string, id: string, routes: Array<{ entryRoute: string; sourceCategory: string | null }>) =>
   call(token, `/programmes/${encodeURIComponent(id)}/entry-routes`, z.undefined(), send({ routes }, 'PUT'));
+
+const CareerDraft = z.object({
+  occupationCode: z.string(),
+  title: z.string(),
+  titleEn: z.string().nullable(),
+  unitTitle: z.string(),
+  score: z.number(),
+  status: z.enum(['pending', 'approved', 'rejected']),
+  decidedAt: z.coerce.date().nullable(),
+});
+const CareerDraftsAnswer = z.object({
+  fields: z.array(
+    z.object({
+      necCode: z.string(),
+      necName: z.string().nullable(),
+      isGap: z.boolean(),
+      programmes: z.array(z.object({ id: z.uuid(), name: z.string() })),
+      drafts: z.array(CareerDraft),
+    }),
+  ),
+});
+export type CareerDraftsAnswer = z.infer<typeof CareerDraftsAnswer>;
+export type CareerDraftStatus = z.infer<typeof CareerDraft>['status'];
+
+/** NEC fields eMASCO links no careers to, with the careers the text model proposed and what admins decided. */
+export const getCareerDrafts = (token: string) => call(token, '/admin/career-drafts', CareerDraftsAnswer);
+/** Asks the text model for new proposals (pending ones are replaced; decided ones are kept). */
+export const prepareCareerDrafts = (token: string) => call(token, '/admin/career-drafts/prepare', z.object({ fields: z.number(), proposed: z.number() }), { method: 'POST' });
+export const decideCareerDraft = (token: string, nec: string, occupation: string, status: CareerDraftStatus) =>
+  call(token, `/admin/career-drafts/${nec}/${occupation}`, z.object({ status: z.string() }), send({ status }, 'PUT'));
