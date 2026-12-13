@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
@@ -11,6 +12,7 @@ from .api.routes import router
 from .application.ask import AskQuestion, BuildKnowledge
 from .application.find_programmes import FindInstitutionProgrammes, ReadSpecialRequirements
 from .application.read_prospectus import ReadProspectus
+from .application.weekly_recheck import WeeklyRecheck
 from .config import get_settings
 from .domain.errors import DomainError
 from .infrastructure.catalogue_client import CatalogueClient
@@ -33,16 +35,23 @@ async def lifespan(app: FastAPI):
     app.state.find_programmes = FindInstitutionProgrammes(app.state.epanduan_runs, epanduan)
     app.state.read_requirements = ReadSpecialRequirements(app.state.epanduan_runs, epanduan)
     app.state.slip_reader = SlipReader()
+    catalogue = CatalogueClient(settings.catalogue_url, settings.internal_token)
+    recheck = None
+    if settings.epanduan_weekly_recheck:
+        weekly = WeeklyRecheck(catalogue, app.state.epanduan_runs, app.state.find_programmes)
+        recheck = asyncio.create_task(weekly.forever())
     knowledge = PostgresKnowledge(pool)
     models = LocalModels(settings.llm_url, settings.embedding_url)
     app.state.knowledge = knowledge
     app.state.build_knowledge = BuildKnowledge(
-        CatalogueClient(settings.catalogue_url, settings.internal_token), models, knowledge
+        catalogue, models, knowledge
     )
     app.state.ask = AskQuestion(models, knowledge)
     app.state.prospectus_runs = PostgresProspectusRuns(pool)
     app.state.read_prospectus = ReadProspectus(app.state.prospectus_runs, models)
     yield
+    if recheck:
+        recheck.cancel()
     pool.close()
 
 

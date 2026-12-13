@@ -51,3 +51,7 @@ class CatalogueClient:
 
     def careers(self) -> dict:
         return self._get("/careers/unit-groups")  # type: ignore[return-value]
+
+    def epanduan_codes(self) -> list[str]:
+        """Every institution's ePanduan code (two letters), for the weekly re-check."""
+        return list(self._get("/internal/epanduan-codes"))  # type: ignore[arg-type]

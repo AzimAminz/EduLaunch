@@ -62,6 +62,12 @@ export class ReferenceQueries {
     return row?.content ? row : undefined;
   }
 
+  /** Distinct ePanduan institution codes, for the content service's weekly re-check. */
+  async epanduanCodes() {
+    const rows = await this.db.selectDistinct({ code: schema.institutions.epanduanCode }).from(schema.institutions).where(isNotNull(schema.institutions.epanduanCode));
+    return rows.map((r) => r.code!).filter((c) => /^[A-Z]{2}$/.test(c)).sort();
+  }
+
   institutions() {
     return this.db
       .select({
@@ -110,6 +116,13 @@ export class ReferenceController {
     const row = await this.queries.activity(id);
     if (!row) throw new NotFoundException();
     return row;
+  }
+
+  /** Service-to-service (internal token only; the gateway does not route /internal). */
+  @Public()
+  @Get('internal/epanduan-codes')
+  epanduanCodes() {
+    return this.queries.epanduanCodes();
   }
 
   @Public()
