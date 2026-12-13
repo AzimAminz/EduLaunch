@@ -1,5 +1,7 @@
 # Manual test checklist
 
+> For testing the whole system function by function, use [panduan-ujian-fungsi.md](panduan-ujian-fungsi.md) (Bahasa Melayu, 13 Dec 2026). This file keeps the older checks by build step.
+
 Automatic tests check the code. These checks are done by a person, in the browser, after the automatic tests pass. Tick each box; if something does not match, write down what you saw and tell the team.
 
 **Before you start:** Docker Desktop is open, `pnpm dev` is running, and the terminal shows `[gateway] listening on :4000`.
