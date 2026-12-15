@@ -66,7 +66,7 @@ async function Drafts({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </div>
         <CheckNow locale={locale} t={t} />
       </div>
-      {fields.length === 0 ? <EmptyState done text={t.empty} /> : <CareerFields locale={locale} fields={fields} t={t} />}
+      {fields.length === 0 ? <EmptyState done text={t.empty} /> : <CareerFields locale={locale} fields={fields} t={t} paging={dict.admin.pagination} />}
       <Explain label={t.how}>{t.intro}</Explain>
     </div>
   );

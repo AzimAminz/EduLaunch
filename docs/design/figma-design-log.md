@@ -680,7 +680,7 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 
 ## 31. Kerjaya apabila bidangnya banyak, dan kemas kini ePanduan di Utama (15 Dis 2026)
 - **Kerjaya:** hanya satu bidang terbuka pada satu masa, bermula dengan yang pertama belum diputuskan; selepas simpan, bidang seterusnya terbuka sendiri. Bidang lain menjadi baris ringkas (paling banyak lima cip, kemudian "+N").
-- Dengan enam bidang atau lebih, muncul carian (bidang, program, kerjaya) dan tapisan Semua / Perlu dipilih / Sudah dipilih / Bidang terdekat dengan bilangan. Senarai pendek kekal tanpa kawalan ini.
+- Sentiasa ada: carian dengan cadangan (bidang, program, kerjaya yang dipilih; bahagian yang ditaip ditebalkan), susunan (perlu dipilih dahulu, nama A–Z, Z–A, program terbanyak), tapisan Semua / Perlu dipilih / Sudah dipilih / Bidang terdekat dengan bilangan, dan bar halaman 10 / 20 / 50.
 - Apabila lebih daripada satu bidang menunggu: butang "Guna bidang terdekat untuk semua N" dengan dialog pengesahan.
 - Tanda yang belum disimpan kekal apabila menapis atau membuka bidang lain, dan ditanda "Belum disimpan". Semakan mingguan yang terlepas dinyatakan dalam kad status.
 - **Utama:** kad "Kemas kini di ePanduan", satu baris bagi setiap institusi (bilangan baharu, berubah, tiada lagi), pautan ke tab Import dan butang sembunyi. Kad hilang apabila tiada kemas kini.

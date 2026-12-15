@@ -339,6 +339,11 @@ export function LoadError({ text }: { text: string }) {
  * The line under a list: "1–20 of 48" on the left; rows per page, previous, nearby pages and next on the right.
  * Arrows with nowhere to go are dimmed. `href(page)` and `sizeHref(size)` keep the list's filters and sort.
  */
+/** A step in a list: a link when the list lives in the address, a button when it lives on the page. */
+function PageStep({ to, ...rest }: { to: string | (() => void); className: string; children: ReactNode; 'aria-label'?: string; 'aria-current'?: 'page' | 'true' }) {
+  return typeof to === 'string' ? <Link href={to} {...rest} /> : <button type="button" onClick={to} {...rest} />;
+}
+
 export function Pagination({
   page,
   pageSize,
@@ -351,8 +356,8 @@ export function Pagination({
   page: number;
   pageSize: number;
   total: number;
-  href: (page: number) => string;
-  sizeHref?: (size: number) => string;
+  href: (page: number) => string | (() => void);
+  sizeHref?: (size: number) => string | (() => void);
   sizes?: readonly number[];
   t: AdminDict['pagination'];
 }) {
@@ -368,9 +373,9 @@ export function Pagination({
         <AdminIcon name={icon} size={15} />
       </span>
     ) : (
-      <Link href={href(target)} aria-label={aria} className={`${cell} text-navy hover:bg-navy/[0.06] ${focusRing}`}>
+      <PageStep to={href(target)} aria-label={aria} className={`${cell} text-navy hover:bg-navy/[0.06] ${focusRing}`}>
         <AdminIcon name={icon} size={15} />
-      </Link>
+      </PageStep>
     );
   return (
     <nav aria-label={t.label} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
@@ -380,14 +385,14 @@ export function Pagination({
           <div className="hidden items-center gap-1 text-[13px] sm:flex">
             <span className="mr-1 text-muted">{t.perPage}</span>
             {sizes.map((size) => (
-              <Link
+              <PageStep
                 key={size}
-                href={sizeHref(size)}
+                to={sizeHref(size)}
                 aria-current={size === pageSize ? 'true' : undefined}
                 className={`${cell} ${focusRing} ${size === pageSize ? 'bg-navy/[0.08] font-semibold text-navy' : 'text-muted hover:text-navy'}`}
               >
                 {size}
-              </Link>
+              </PageStep>
             ))}
           </div>
         )}
@@ -397,14 +402,14 @@ export function Pagination({
             {shown.map((p, i) => (
               <span key={p} className="flex items-center gap-0.5">
                 {i > 0 && p - shown[i - 1]! > 1 && <span className="px-1 text-muted">…</span>}
-                <Link
-                  href={href(p)}
+                <PageStep
+                  to={href(p)}
                   aria-label={format(t.page, { page: p })}
                   aria-current={p === page ? 'page' : undefined}
                   className={`${cell} ${focusRing} ${p === page ? 'bg-navy font-semibold text-white' : 'text-navy hover:bg-navy/[0.06]'}`}
                 >
                   {p}
-                </Link>
+                </PageStep>
               </span>
             ))}
             {arrow(page < pages ? page + 1 : null, 'arrowRight', t.next)}

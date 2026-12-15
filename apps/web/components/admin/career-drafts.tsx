@@ -1,13 +1,16 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { keepNearestForAll, prepareDrafts, saveCareers } from '@/lib/admin/career-draft-actions';
-import { careerView, type CareerFieldView, type CareerFilter } from '@/lib/admin/careers';
+import { CAREER_SORTS, careerSuggestions, careerView, type CareerFieldView, type CareerFilter, type CareerSort } from '@/lib/admin/careers';
+import { pageOf } from '@/lib/admin/list-params';
 import { format, type Dictionary } from '@/lib/i18n/locale';
+import { Dropdown } from '@/components/ui/dropdown';
 import { Modal } from '@/components/ui/modal';
 import { AdminIcon } from './icons';
+import { SearchSuggest } from './search-suggest';
 import { toast } from './toast';
-import { Chip, EmptyState, IconText, buttonClass, focusRing } from './ui';
+import { Chip, EmptyState, IconText, Pagination, buttonClass, focusRing } from './ui';
 
 type T = Dictionary['admin']['careerDrafts'];
 
@@ -15,8 +18,6 @@ type T = Dictionary['admin']['careerDrafts'];
 const FIRST = 6;
 /** Careers named on a closed field; the rest are counted. */
 const NAMED = 5;
-/** With fewer fields than this the whole list is in view, so no filter or search is shown. */
-const SHORT_LIST = 6;
 
 /** Runs the weekly search now. */
 export function CheckNow({ locale, t }: { locale: string; t: T }) {
@@ -43,65 +44,97 @@ export function CheckNow({ locale, t }: { locale: string; t: T }) {
 
 /**
  * The fields of study, one open at a time. The first undecided field is open; saving it opens the next, so a long
- * list is worked through without scrolling or looking for what is left. A filter and a search appear when the list
- * is long.
+ * list is worked through without scrolling or looking for what is left.
  */
-export function CareerFields({ locale, fields, t }: { locale: string; fields: CareerFieldView[]; t: T }) {
-  const sorted = careerView(fields, 'all', '');
+export function CareerFields({ locale, fields, t, paging }: { locale: string; fields: CareerFieldView[]; t: T; paging: Dictionary['admin']['pagination'] }) {
+  const [sort, setSort] = useState<CareerSort>('waiting');
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+  const top = useRef<HTMLDivElement>(null);
+  const sorted = careerView(fields, 'all', '', sort);
   const waiting = sorted.filter((f) => f.waiting);
   // Undefined follows the list by itself: what is left to choose, and the first of it open.
   const [filter, setFilter] = useState<CareerFilter>();
   const [q, setQ] = useState('');
   const [picked, setOpen] = useState<string | null>();
-  const open = picked === undefined ? waiting[0]?.nec : picked;
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const counts = { all: fields.length, waiting: waiting.length, chosen: fields.filter((f) => f.options.some((o) => o.chosen)).length, nearest: fields.filter((f) => !f.waiting && !f.options.some((o) => o.chosen)).length };
   // Everything decided while looking at what was left: the list goes back to all of them.
-  const shownFilter = filter ? (counts[filter] ? filter : 'all') : waiting.length && waiting.length < fields.length ? 'waiting' : 'all';
-  const visible = useMemo(() => new Set(careerView(fields, shownFilter, q).map((f) => f.nec)), [fields, shownFilter, q]);
-  const long = fields.length >= SHORT_LIST;
+  // A search with no filter chosen looks through every field.
+  const shownFilter = filter ? (counts[filter] ? filter : 'all') : !q.trim() && waiting.length && waiting.length < fields.length ? 'waiting' : 'all';
+  const found = careerView(fields, shownFilter, q, sort);
+  const shown = pageOf(found, page, size);
+  const visible = new Set(shown.items.map((f) => f.nec));
+  const open = picked === undefined ? shown.items.find((f) => f.waiting)?.nec : picked;
+  const turnTo = (p: number) => () => {
+    setPage(p);
+    setOpen(undefined);
+    top.current?.scrollIntoView({ block: 'start' });
+  };
 
   return (
-    <div className="flex flex-col gap-3">
-      {(long || waiting.length > 1) && (
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          {long && (
-            <>
-              <label className="flex h-11 min-w-0 items-center gap-2.5 rounded-[10px] border border-line bg-white px-3.5 text-muted focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15 lg:h-10 lg:w-[300px]">
-                <AdminIcon name="search" size={16} />
-                <span className="sr-only">{t.search}</span>
-                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-muted" />
-              </label>
-              <div role="group" aria-label={t.filter} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0">
-                {(['all', 'waiting', 'chosen', 'nearest'] as const)
-                  .filter((key) => key === 'all' || counts[key] > 0)
-                  .map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={shownFilter === key}
-                      onClick={() => setFilter(key)}
-                      className={`inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 ${focusRing} ${shownFilter === key ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/30'}`}
-                    >
-                      {t.filters[key]}
-                      <span className={`tabular-nums ${shownFilter === key ? 'text-white/70' : 'text-muted'}`}>{counts[key]}</span>
-                    </button>
-                  ))}
-              </div>
-            </>
-          )}
-          {waiting.length > 1 && (
-            <button type="button" onClick={() => setConfirming(true)} className={`${buttonClass('secondary', 'sm')} self-start lg:ml-auto lg:self-center`}>
-              {format(t.nearestAll, { n: waiting.length })}
-            </button>
-          )}
+    <div ref={top} className="flex scroll-mt-20 flex-col gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <SearchSuggest
+          value={q}
+          onChange={(value) => {
+            setQ(value);
+            setPage(1);
+          }}
+          // A suggestion can be a field outside the filter, which would show an empty list.
+          onChoose={() => setFilter('all')}
+          suggestions={careerSuggestions(fields, q).map((s) => ({ text: s.text, kind: t.kinds[s.kind] }))}
+          label={t.search}
+          hint={t.searchHint}
+          className="min-w-0 flex-1 sm:max-w-[420px]"
+        />
+        <Dropdown
+          label={t.sort}
+          hideLabel
+          size="sm"
+          searchable={false}
+          value={sort}
+          onChange={(value) => {
+            setSort(value as CareerSort);
+            setPage(1);
+          }}
+          options={CAREER_SORTS.map((value) => ({ value, label: t.sorts[value] }))}
+          placeholder={t.sort}
+          noMatchesLabel={t.noMatch}
+          className="sm:w-[230px]"
+        />
+      </div>
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div role="group" aria-label={t.filter} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          {(['all', 'waiting', 'chosen', 'nearest'] as const)
+            .filter((key) => key === 'all' || counts[key] > 0)
+            .map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={shownFilter === key}
+                onClick={() => {
+                  setFilter(key);
+                  setPage(1);
+                }}
+                className={`inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 ${focusRing} ${shownFilter === key ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/30'}`}
+              >
+                {t.filters[key]}
+                <span className={`tabular-nums ${shownFilter === key ? 'text-white/70' : 'text-muted'}`}>{counts[key]}</span>
+              </button>
+            ))}
         </div>
-      )}
+        {waiting.length > 1 && (
+          <button type="button" onClick={() => setConfirming(true)} className={`${buttonClass('secondary', 'sm')} self-start lg:ml-auto lg:self-center`}>
+            {format(t.nearestAll, { n: waiting.length })}
+          </button>
+        )}
+      </div>
 
       {visible.size === 0 && <EmptyState icon="search" text={t.noMatch} />}
       {sorted.map((f) => (
-        // Hidden, not removed: ticks not saved yet survive a search or a filter.
+        // Hidden, not removed: ticks not saved yet survive a search, a filter or a page turn.
         // A saved choice (or new proposals) starts the field's list afresh.
         <div key={`${f.nec}:${f.options.map((o) => o.code + Number(o.chosen)).sort().join()}`} hidden={!visible.has(f.nec)}>
           <CareerField
@@ -115,6 +148,18 @@ export function CareerFields({ locale, fields, t }: { locale: string; fields: Ca
           />
         </div>
       ))}
+
+      <Pagination
+        page={shown.page}
+        pageSize={size}
+        total={found.length}
+        href={turnTo}
+        sizeHref={(n) => () => {
+          setSize(n);
+          setPage(1);
+        }}
+        t={paging}
+      />
 
       <Modal
         open={confirming}

@@ -1461,7 +1461,20 @@
       "nearestAll": "Guna bidang terdekat untuk semua {n}",
       "nearestAllTitle": "Guna bidang terdekat untuk {n} bidang?",
       "nearestAllBody": "Pelajar terus nampak kerjaya bidang terdekat, dilabel begitu. Anda boleh mengubah mana-mana bidang kemudian.",
-      "nearestAllDone": "{n} bidang menggunakan kerjaya bidang terdekat."
+      "nearestAllDone": "{n} bidang menggunakan kerjaya bidang terdekat.",
+      "searchHint": "Taip nama bidang, program atau kerjaya yang dipilih",
+      "kinds": {
+        "field": "Bidang",
+        "programme": "Program",
+        "career": "Kerjaya"
+      },
+      "sort": "Susun",
+      "sorts": {
+        "waiting": "Perlu dipilih dahulu",
+        "name": "Nama A–Z",
+        "nameDesc": "Nama Z–A",
+        "programmes": "Program terbanyak"
+      }
     },
     "translations": {
       "title": "Terjemahan",

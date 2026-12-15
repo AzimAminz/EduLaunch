@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awaitsChoice, careerView, searchIsLate, type CareerFieldView } from './careers';
+import { awaitsChoice, careerSuggestions, careerView, searchIsLate, type CareerFieldView } from './careers';
 
 const draft = (status: 'pending' | 'approved' | 'rejected') => ({ occupationCode: '2511-04', title: 'x', titleEn: null, unitTitle: 'y', score: 0.8, status, decidedAt: null });
 
@@ -28,6 +28,17 @@ describe('careerView', () => {
     expect(names(fields, 'all', 'syariah')).toEqual(['Undang-undang']);
     expect(names(fields, 'all', 'juruteknik')).toEqual(['Biologi']);
     expect(names(fields, 'all', 'guru')).toEqual([]);
+  });
+  it('sorts by name either way or by how many programmes use the field', () => {
+    expect(names(fields, 'all', '', 'name')).toEqual(['Biologi', 'Seni', 'Undang-undang']);
+    expect(names(fields, 'all', '', 'nameDesc')).toEqual(['Undang-undang', 'Seni', 'Biologi']);
+    expect(names(fields, 'all', '', 'programmes')).toEqual(['Undang-undang', 'Biologi', 'Seni']);
+  });
+  it('suggests fields at first, then anything that can be found, best start first', () => {
+    expect(careerSuggestions(fields, '').map((s) => s.text)).toEqual(['Undang-undang', 'Biologi', 'Seni']);
+    expect(careerSuggestions(fields, 'juru')).toEqual([{ kind: 'career', text: 'Juruteknik' }]);
+    expect(careerSuggestions(fields, 's').map((s) => s.text)).toEqual(['Seni', 'Diploma Syariah']);
+    expect(careerSuggestions(fields, 'seni')).toEqual([]);
   });
 });
 

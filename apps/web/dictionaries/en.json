@@ -1461,7 +1461,20 @@
       "nearestAll": "Use the nearest field for all {n}",
       "nearestAllTitle": "Use the nearest field for {n} fields?",
       "nearestAllBody": "Students keep seeing the careers of the nearest field, labelled as such. You can change any field later.",
-      "nearestAllDone": "{n} fields use the careers of the nearest field."
+      "nearestAllDone": "{n} fields use the careers of the nearest field.",
+      "searchHint": "Type a field, a programme or a chosen career",
+      "kinds": {
+        "field": "Field",
+        "programme": "Programme",
+        "career": "Career"
+      },
+      "sort": "Sort",
+      "sorts": {
+        "waiting": "To choose first",
+        "name": "Name A–Z",
+        "nameDesc": "Name Z–A",
+        "programmes": "Most programmes"
+      }
     },
     "translations": {
       "title": "Translations",
