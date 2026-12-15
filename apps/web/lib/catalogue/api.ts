@@ -78,9 +78,9 @@ export async function getCareers(necCode: string) {
   return get(`/careers?nec=${encodeURIComponent(necCode)}`, CareersAnswer);
 }
 
-const Translation = z.object({ source: z.string(), english: z.string() });
+const Translation = z.object({ source: z.string(), sourceLanguage: z.enum(['ms', 'en']), translated: z.string() });
 
-/** English for the BM programme names and requirement sentences of published data (glossary or approved by an admin). */
+/** The other-language wording of official programme names and requirement sentences (glossary, local model or an admin). */
 async function getTranslations() {
   'use cache';
   cacheLife('minutes');
@@ -89,13 +89,13 @@ async function getTranslations() {
 }
 
 /**
- * Turns official BM text into the reader's language. Text with no approved English stays in BM, and so does
- * everything when the translations cannot be read: a page never fails over its wording.
+ * Turns official text into the reader's language: BM text into English, and English text into BM. Text with no
+ * translation stays as the source wrote it, and so does everything when the translations cannot be read: a page never
+ * fails over its wording.
  */
 export async function getTranslator(locale: Locale): Promise<(text: string) => string> {
-  if (locale !== 'en') return (text) => text;
-  const english = new Map((await getTranslations().catch(() => [])).map((t) => [t.source, t.english]));
-  return (text) => english.get(text) ?? text;
+  const other = new Map((await getTranslations().catch(() => [])).filter((t) => t.sourceLanguage !== locale).map((t) => [t.source, t.translated]));
+  return (text) => other.get(text) ?? text;
 }
 
 /** Names come in the reader's language when one is given; without it, as the official source writes them. */

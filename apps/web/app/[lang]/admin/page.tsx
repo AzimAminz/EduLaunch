@@ -7,7 +7,6 @@ import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram,
 import { DataGaps, INFO_ONLY_GAPS, type ReviewStatus } from '@/lib/admin/api';
 import { GAP_TABS, rowsFor, type GapTab } from '@/lib/admin/data-gaps';
 import { loadOverview } from '@/lib/admin/overview';
-import { groupHref, groupTasks } from '@/lib/admin/task-groups';
 import { withFrom } from '@/lib/admin/trail';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -38,50 +37,40 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { tasks, gaps, quality, questions, contact, releases, institutions, statuses } = data;
+  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
-  const groups = { toReview: groupTasks(tasks.toReview), returned: groupTasks(tasks.returned), myDrafts: groupTasks(tasks.myDrafts), othersDrafts: groupTasks(tasks.othersDrafts), waiting: groupTasks(tasks.waiting) };
   const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
-  const drafts = groups.myDrafts.length + groups.othersDrafts.length;
 
   // In the order they matter: people waiting first, then unfinished work, then data to complete.
   const actions: Array<{ label: string; count: number; href: string; icon: AdminIconName; tone: Tone }> = [
-    { label: h.act.toReview, count: groups.toReview.length, href: `${base}/tugasan?tab=toReview`, icon: 'eye' as const, tone: 'info' as const },
-    { label: h.act.returned, count: groups.returned.length, href: `${base}/tugasan?tab=returned`, icon: 'undo' as const, tone: 'bad' as const },
     { label: h.act.questions, count: questions?.length ?? 0, href: `${base}/sokongan`, icon: 'message' as const, tone: 'info' as const },
     { label: h.act.contact, count: contact?.open.length ?? 0, href: `${base}/sokongan?tab=contact`, icon: 'mail' as const, tone: 'info' as const },
-    { label: h.act.myDrafts, count: groups.myDrafts.length, href: `${base}/tugasan?tab=myDrafts`, icon: 'pencil' as const, tone: 'idle' as const },
-    { label: h.act.othersDrafts, count: groups.othersDrafts.length, href: `${base}/tugasan?tab=othersDrafts`, icon: 'users' as const, tone: 'idle' as const },
+    { label: h.act.drafts, count: unpublished.drafts, href: `${base}/program?status=draft`, icon: 'checkCircle' as const, tone: 'ok' as const },
+    { label: h.act.changes, count: unpublished.changes, href: `${base}/program?syarat=ubah`, icon: 'eyeOff' as const, tone: 'warn' as const },
     { label: h.act.gaps, count: toFix, href: `${base}/data-belum-lengkap`, icon: 'pulse' as const, tone: 'warn' as const },
-    { label: h.act.careers, count: quality.careers ?? 0, href: `${base}/draf-kerjaya`, icon: 'briefcase' as const, tone: 'warn' as const },
-    { label: h.act.translations, count: quality.translations ?? 0, href: `${base}/terjemahan`, icon: 'languages' as const, tone: 'warn' as const },
   ].filter((a) => a.count > 0);
 
-  const finding = groups.toReview.length
-    ? format(h.finding.toReview, { count: groups.toReview.length })
-    : groups.returned.length
-      ? format(h.finding.returned, { count: groups.returned.length })
-      : questions?.length
-        ? format(h.finding.questions, { count: questions.length })
-        : drafts
-          ? format(h.finding.drafts, { count: drafts })
-          : toFix
-            ? format(h.finding.gaps, { count: toFix })
-            : h.finding.clear;
+  const finding = questions?.length
+    ? format(h.finding.questions, { count: questions.length })
+    : unpublished.drafts
+      ? format(h.finding.drafts, { count: unpublished.drafts })
+      : unpublished.changes
+        ? format(h.finding.changes, { count: unpublished.changes })
+        : toFix
+          ? format(h.finding.gaps, { count: toFix })
+          : h.finding.clear;
 
-  const order: ReviewStatus[] = ['published', 'in_review', 'returned', 'draft', 'archived'];
+  const order: ReviewStatus[] = ['published', 'draft', 'archived'];
   const parts = statuses ? order.filter((s) => statuses[s] > 0 || s === 'published' || s === 'draft').map((s) => ({ label: t.status[s], value: statuses[s], tone: STATUS_TONE[s], href: `${base}/program?status=${s}` })) : [];
   const total = parts.reduce((n, p) => n + p.value, 0);
   const offering = [...(institutions ?? [])].filter((i) => i.programmes > 0).sort((a, b) => b.programmes - a.programmes || a.name.localeCompare(b.name, locale));
   const largest = offering[0]?.programmes ?? 1;
-  const published = tasks.counts.published;
+  const published = statuses?.published ?? 0;
   const healthy = Math.max(0, published - toFix);
   const health = percent(healthy, published);
   const gapTab = (gap: (typeof DataGaps)[number]) => (Object.keys(GAP_TABS) as GapTab[]).find((k) => GAP_TABS[k] === gap)!;
 
-  // What this admin was last working on, newest first.
-  const recent = groupTasks([...tasks.returned, ...tasks.myDrafts, ...tasks.othersDrafts].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())).slice(0, 5);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
   const next = (releases ?? []).filter((r) => !r.sentAt && r.releaseDate >= today).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
 
@@ -124,13 +113,6 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           </ul>
         </nav>
       )}
-      {groups.waiting.length > 0 && (
-        <Link href={`${base}/tugasan?tab=waiting`} className={`-mt-1 inline-flex items-center gap-2 self-start rounded-sm text-sm text-muted hover:text-navy hover:underline ${focusRing}`}>
-          <AdminIcon name="clock" size={15} />
-          {format(h.waiting, { count: groups.waiting.length })}
-        </Link>
-      )}
-
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           {statuses && (
@@ -175,20 +157,17 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
             </Card>
           )}
           {recent.length > 0 && (
-            <Card flush title={h.recent} action={<MoreLink href={`${base}/tugasan`}>{h.viewAll}</MoreLink>}>
+            <Card flush title={h.recent} action={<MoreLink href={`${base}/program?status=draft`}>{h.viewAll}</MoreLink>}>
               <ul className="pb-2">
-                {recent.map((g) => (
-                  <li key={g.key}>
-                    <Link href={withFrom(groupHref(g, locale), base)} className={`flex items-center gap-3 px-4 py-2.5 hover:bg-[#f7f9fd] sm:px-5 ${focusRing} focus-visible:ring-inset`}>
-                      <Monogram size="md" shortName={institutions?.find((i) => i.id === g.institutionId)?.shortName ?? null} name={g.institutionName ?? g.name} />
+                {recent.map((p) => (
+                  <li key={p.id}>
+                    <Link href={withFrom(`${base}/program/${p.id}`, base)} className={`flex items-center gap-3 px-4 py-2.5 hover:bg-[#f7f9fd] sm:px-5 ${focusRing} focus-visible:ring-inset`}>
+                      <Monogram size="md" shortName={institutions?.find((i) => i.name === p.institutionName)?.shortName ?? null} name={p.institutionName ?? p.name} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{g.name}</span>
-                        <span className="block truncate text-[13px] text-muted">
-                          {t.status[g.status]}
-                          {g.requirements.length > 0 && ` · ${format(t.tasks.requirements, { count: g.requirements.length })}`}
-                        </span>
+                        <span className="block truncate text-sm font-semibold">{p.name}</span>
+                        <span className="block truncate text-[13px] text-muted">{p.status === 'draft' ? t.status.draft : t.programmes.changeBadge}</span>
                       </span>
-                      <span className="shrink-0 text-[13px] tabular-nums text-muted">{timeAgo(g.since, now, t)}</span>
+                      <span className="shrink-0 text-[13px] tabular-nums text-muted">{timeAgo(p.updatedAt, now, t)}</span>
                     </Link>
                   </li>
                 ))}

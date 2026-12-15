@@ -665,3 +665,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Sokongan:** senarai dan jawapan sebelah-menyebelah; pada telefon, satu demi satu.
 - **Sistem komponen:** `components/admin/ui.tsx` (kad, butang, lencana, jubin ikon, keadaan kosong), `charts.tsx`, `menu.tsx`, `stepper.tsx`, `toast.tsx`. Hijau = diterbitkan atau selesai, kuning = perlu perhatian, merah = ralat atau padam, biru = maklumat, kelabu = draf. Warna sentiasa disertai ikon atau teks.
 - Tiada fungsi, peraturan kelulusan atau kebenaran yang dibuang. Figma belum dikemas kini untuk skrin ini.
+
+## 29. Admin: ambil, semak, terbitkan (15 Dis 2026)
+- **Semakan dibuang**, begitu juga peranan admin biasa dan kelulusan admin kedua. Menu Kerja kini Utama, Sokongan dan Notis keputusan. Ini menggantikan bahagian 25.4 dan baris Semakan dalam bahagian 28.
+- **Utama:** dua kad kerja, "Semak & terbitkan" (draf) dan "Terbitkan perubahan".
+- **Senarai program** (Program, dan tab Program institusi): kotak pilih pada setiap baris, bar "N belum diterbitkan" dengan "Pilih semua N". Selepas dipilih, bar menjadi navy dengan butang kuning "Terbitkan N" dan dialog pengesahan. Program belum lengkap tiada kotak, menunjukkan sebabnya dengan ikon amaran, dan disenaraikan dalam kotak kuning selepas terbit.
+- **Import ePanduan:** satu butang. Bar kemajuan bertukar daripada kategori yang dibaca, kepada "Menyediakan draf", kepada "Membaca Syarat Khas".
+- Figma belum dikemas kini untuk skrin ini.

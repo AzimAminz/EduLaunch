@@ -122,7 +122,7 @@ Without the models the page still works and says the assistant is busy, with lin
 | `pnpm ai:index` | Rebuild Ask AI's search index from the published catalogue |
 | `pnpm ai:eval` | Check Ask AI's answers against fixed questions with known answers (`services/content/eval/ask_cases.json`) |
 | `pnpm admin:grant <email>` | Make a local account an admin (see below) |
-| `pnpm db:seed:demo` | Create the demo super admin again (also part of `pnpm db:seed`) |
+| `pnpm db:seed:demo` | Create the demo admin again (also part of `pnpm db:seed`) |
 | `pnpm email:build` | Rebuild the e-mail designs after changing their text |
 
 Working on one part only? Add `--filter`, for example `pnpm --filter @edulaunch/catalogue-service dev`.
@@ -144,21 +144,22 @@ To make the account a student again: `pnpm admin:grant you@example.com --revoke`
 
 Only the database can give someone admin rights. Users cannot make themselves admin.
 
-To try the review workflow you need **two** admin accounts: the admin who prepares a draft cannot approve it. Create a second account, run `pnpm admin:grant` for it too, and use it in another browser or a private window.
+There is one kind of admin. The admin panel shows the tag **Super admin** for every admin account, and an admin publishes their own work: no second account is needed.
 
-### Demo super admin (one account for demos)
+### Demo admin
 
-`pnpm db:seed` also creates a **super admin** on your local Supabase:
+`pnpm db:seed` also creates an admin on your local Supabase:
 
 | Email | Password |
 |---|---|
 | `superadmin@edulaunch.test` | `EduLaunch@2026` |
 
-A super admin is still an admin (same pages), but may also **approve their own work**: their own programme, change, requirement draft or institution delete shows **Luluskan** as well as **Tarik balik**, and appears under **Peti tugasan → Untuk saya**. The approval is recorded as theirs, so the history stays honest. Ordinary admins still need a second admin.
-
 - Change the login with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD` before running `pnpm db:seed:demo`.
-- Make any local account a super admin: `pnpm admin:grant you@example.com --super`.
-- The seeder only runs against a local Supabase (127.0.0.1 or localhost) and refuses anything else. Do not create a super admin with a known password on a shared or public server.
+- The seeder only runs against a local Supabase (127.0.0.1 or localhost) and refuses anything else. Do not create an admin with a known password on a shared or public server.
+
+### Reading ePanduan
+
+Three readers work side by side, each waiting 4 seconds between its own requests. Change this in `services/content/.env` with `EPANDUAN_READERS` and `EPANDUAN_DELAY_SECONDS`; keep it polite, it is a public site.
 
 ---
 
@@ -208,7 +209,7 @@ Inside each part, the code is sorted the same way:
 
 | Folder | What it holds |
 |---|---|
-| `domain/` | The rules, for example "another admin must approve a change". No database here. |
+| `domain/` | The rules, for example "a programme with changes keeps its published version until it is published again". No database here. |
 | `application/` | The steps for each action, for example "save a programme". |
 | `infrastructure/` | Talking to the database and to other parts. |
 | `presentation/` | The web addresses (endpoints) the part answers. |

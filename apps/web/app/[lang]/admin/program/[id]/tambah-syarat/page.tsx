@@ -33,7 +33,7 @@ export default async function AddRequirementPage({ params, searchParams }: Props
   );
 }
 
-const OPEN = new Set(['draft', 'returned', 'in_review']);
+const OPEN = new Set(['draft']);
 
 async function Choose({ locale, dict, params, searchParams }: { locale: Locale; dict: Dictionary; params: Props['params']; searchParams: Props['searchParams'] }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -115,7 +115,7 @@ async function Choose({ locale, dict, params, searchParams }: { locale: Locale; 
           ...trail({
             locale,
             from: readFrom(sp.dari, locale),
-            labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+            labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
             institution: programme.institutionId ? { id: programme.institutionId, name: programme.institutionName ?? '' } : null,
           }),
           { label: programme.name, href: withFrom(`/${locale}/admin/program/${id}?tab=syarat`, readFrom(sp.dari, locale)) },

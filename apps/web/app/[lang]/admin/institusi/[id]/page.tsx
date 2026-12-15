@@ -13,11 +13,13 @@ import { InstitutionSources } from '@/components/admin/institution-sources';
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { FilterSelect } from '@/components/admin/filter-select';
 import { ProgrammeTable } from '@/components/admin/programme-table';
+import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { PartsLegend, StackBar } from '@/components/admin/charts';
 import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, STATUS_TONE, timeAgo } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
+import { publishList } from '@/lib/admin/publish-list';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -53,7 +55,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   const { id } = await params;
   // A malformed link is treated like an institution that does not exist.
   if (!z.uuid().safeParse(id).success) notFound();
-  const account = await requireRole(locale, 'admin');
+  await requireRole(locale, 'admin');
   const sp = await searchParams;
   // The sources now live in Settings; their old address still opens them.
   const tab: Tab = sp.tab === 'sumber' ? 'tetapan' : (TABS.find((x) => x === sp.tab) ?? 'ringkasan');
@@ -66,12 +68,14 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
 
   let institution: InstitutionDetail;
   let programmes;
+  let publish;
   try {
     const token = (await getAccessToken())!;
     [institution, programmes] = await Promise.all([
       getInstitutionDetail(token, id),
       tab === 'program' ? listProgrammes(token, { institutionId: id, query, status, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }) : null,
     ]);
+    if (programmes) publish = await publishList(token, programmes.items, { query, institutionId: id, status });
   } catch (err) {
     if (err instanceof AdminApiError && err.status === 404) notFound();
     return <LoadError text={t.errors.generic} />;
@@ -110,16 +114,10 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
           </ButtonLink>
         }
       />
-      {institution.deletionRequestedBy && tab !== 'tetapan' && (
-        <Callout tone="bad" icon="trash" action={<ButtonLink size="sm" href={tabHref('tetapan')}>{i.danger.title}</ButtonLink>}>
-          {institution.deletionRequestedBy === account.id ? i.danger.requestedByYou : i.danger.requestedByOther}
-        </Callout>
-      )}
-
       <AdminTabs label={institution.name} items={TABS.map((key) => ({ href: tabHref(key), label: tabLabel[key], icon: TAB_ICON[key], current: key === tab, count: tabCount[key] }))} />
 
       {tab === 'ringkasan' && <Summary locale={locale} dict={dict} institution={institution} here={here} tabHref={tabHref} />}
-      {tab === 'program' && programmes && (
+      {tab === 'program' && programmes && publish && (
         <>
           <ListToolbar
             action={base}
@@ -136,8 +134,11 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
               ]}
             />
           </ListToolbar>
+          {/* Another filter starts a new selection; another page keeps it. */}
+          <PublishSelection key={`${status}|${query}`} locale={locale} filters={{ institutionId: id, status, q: query }} page={publish.page} total={publish.total} t={t.programmes.publish} errors={t.errors}>
           <div className="flex flex-col gap-3">
             <ProgrammeTable
+              holds={publish.holds}
               rows={programmes.items}
               locale={locale}
               dict={dict}
@@ -149,6 +150,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
             />
             <Pagination page={programmes.page} pageSize={programmes.pageSize} total={programmes.total} href={(page) => programmeHref({ ...list, page })} sizeHref={(pageSize) => programmeHref({ ...list, pageSize, page: 1 })} t={t.pagination} />
           </div>
+          </PublishSelection>
         </>
       )}
       {tab === 'import' && (
@@ -180,7 +182,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
             <Card title={i.sourcesTitle} icon="link">
               <InstitutionSources locale={locale} institution={institution} t={t} noMatches={dict.directory.noMatches} />
             </Card>
-            <InstitutionDangerZone key={institution.deletionRequestedBy ?? 'none'} locale={locale} institution={institution} confirmationText={institution.shortName ?? institution.name} me={account.id} superAdmin={account.superAdmin} t={t} />
+            <InstitutionDangerZone locale={locale} institution={institution} confirmationText={institution.shortName ?? institution.name} t={t} />
           </div>
         </div>
       )}
@@ -190,7 +192,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
 
 /**
  * The institution at a glance: its programme counts (each opens the matching list), what needs doing here (drafts
- * waiting for review, drafts sent back, published programmes students cannot yet check against), and the facts
+ * to check and publish, published programmes with newer drafts, published ones students cannot yet check against), and the facts
  * an admin checks the data against: the institution itself, its last ePanduan read and its official sources.
  */
 async function Summary({ locale, dict, institution, here, tabHref }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail; here: string; tabHref: (key: Tab) => string }) {
@@ -201,14 +203,13 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
   const programmesTab = (status?: string, missing?: boolean) =>
     missing ? `/${locale}/admin/program?institusi=${institution.id}&syarat=tiada` : tabHref('program') + (status ? `&status=${status}` : '');
 
-  let waiting, returned, missing, draft, run;
+  let missing, changes, draft, run;
   try {
     const token = (await getAccessToken())!;
     const few = { institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
-    [waiting, returned, missing, draft, run] = await Promise.all([
-      listProgrammes(token, { ...few, status: 'in_review' }),
-      listProgrammes(token, { ...few, status: 'returned' }),
+    [missing, changes, draft, run] = await Promise.all([
       listProgrammes(token, { ...few, missingRequirements: true }),
+      listProgrammes(token, { ...few, withChanges: true }),
       listProgrammes(token, { ...few, status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
     ]);
@@ -216,20 +217,15 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
     return <LoadError text={t.errors.generic} />;
   }
   const now = new Date().getTime();
-  // Everything not yet published that is neither with an admin nor sent back is a draft.
-  const drafts = Math.max(0, institution.open - waiting.total - returned.total);
   const parts = [
     { label: t.status.published, value: institution.published, tone: STATUS_TONE.published, href: programmesTab('published') },
-    ...(waiting.total ? [{ label: t.status.in_review, value: waiting.total, tone: STATUS_TONE.in_review, href: programmesTab('in_review') }] : []),
-    ...(returned.total ? [{ label: t.status.returned, value: returned.total, tone: STATUS_TONE.returned, href: programmesTab('returned') }] : []),
-    { label: t.status.draft, value: drafts, tone: STATUS_TONE.draft, href: programmesTab('draft') },
+    { label: t.status.draft, value: institution.open, tone: STATUS_TONE.draft, href: programmesTab('draft') },
     ...(institution.archived ? [{ label: t.status.archived, value: institution.archived, tone: STATUS_TONE.archived, href: programmesTab('archived') }] : []),
   ];
   const groups = [
-    { title: s.waiting, icon: 'eye' as const, tone: 'info' as const, rows: waiting.items, total: waiting.total, href: programmesTab('in_review') },
-    { title: s.returned, icon: 'undo' as const, tone: 'bad' as const, rows: returned.items, total: returned.total, href: programmesTab('returned') },
+    { title: s.drafts, icon: 'pencil' as const, tone: 'info' as const, rows: draft.items, total: draft.total, href: programmesTab('draft') },
+    { title: s.changes, icon: 'eyeOff' as const, tone: 'warn' as const, rows: changes.items, total: changes.total, href: programmesTab('published') },
     { title: s.missing, icon: 'alert' as const, tone: 'warn' as const, rows: missing.items, total: missing.total, href: programmesTab(undefined, true) },
-    { title: s.drafts, icon: 'pencil' as const, tone: 'idle' as const, rows: draft.items, total: draft.total, href: programmesTab('draft') },
   ].filter((g) => g.total > 0);
   const dash = <span className="text-muted">—</span>;
   const facts: Array<[string, ReactNode]> = [
@@ -372,7 +368,7 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
     const token = (await getAccessToken())!;
     const [{ run }, existing, nec] = await Promise.all([latestEpanduanRun(token, code), listInstitutionProgrammes(token, institution.id), listNecFields(token)]);
     // Syarat Khas is read only for accepted programmes, so only catalogue codes are asked for.
-    const special = await listSpecialRequirements(token, existing.flatMap((p) => (p.programCode ? [p.programCode] : [])).slice(0, 200));
+    const special = await listSpecialRequirements(token, existing.flatMap((p) => (p.programCode ? [p.programCode] : [])));
     data = { run, existing, nec, special };
   } catch {
     return <LoadError text={t.errors.generic} />;
@@ -414,7 +410,7 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
 
 /**
  * How complete the institution's catalogue data is: every route of every programme with a requirement published,
- * waiting or missing, and whether its Syarat Khas has been read; the bulk fixes; and the programmes still to see to.
+ * a draft or missing, and whether its Syarat Khas has been read; the bulk fixes; and the programmes still to see to.
  */
 async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail }) {
   const t = dict.admin.institutions.data;
@@ -426,11 +422,10 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
   }
   const routes: Record<string, string> = dict.requirements.routes;
   const pendingSpecial = report.slots.filter((s) => s.special === 'pending').length;
-  const todo = report.slots.filter((s) => s.issues.length > 0 || s.state === 'draft' || s.state === 'in_review');
+  const todo = report.slots.filter((s) => s.issues.length > 0 || s.state === 'draft');
   const total = report.slots.length;
   const parts = [
     { label: t.states.published, value: report.states.published, tone: 'ok' as const },
-    { label: t.states.in_review, value: report.states.in_review, tone: 'info' as const },
     { label: t.states.draft, value: report.states.draft, tone: 'idle' as const },
     { label: t.states.missing, value: report.states.missing, tone: 'warn' as const },
   ];
@@ -446,7 +441,7 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
             {t.labels[x]}
           </Chip>
         ))}
-        {(s.state === 'draft' || s.state === 'in_review') && <Chip tone={s.state === 'draft' ? 'idle' : 'info'}>{t.labels[s.state]}</Chip>}
+        {s.state === 'draft' && <Chip tone="idle">{t.labels.draft}</Chip>}
       </span>
     </li>
   );

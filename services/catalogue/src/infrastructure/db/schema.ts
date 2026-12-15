@@ -142,7 +142,7 @@ export const programPathways = catalogue.table(
   (t) => [primaryKey({ columns: [t.fromProgramId, t.toProgramId] })],
 );
 
-/** The entry requirements of one programme for one entry route, as versions reviewed by another admin. */
+/** The entry requirements of one programme for one entry route, as versions an admin publishes. */
 export const requirements = catalogue.table('entry_requirement', {
   id: id(),
   programId: uuid('program_id').notNull().references(() => programs.id, { onDelete: 'cascade' }),
@@ -330,15 +330,18 @@ export const careerDrafts = catalogue.table(
 export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
 
 /**
- * English for text official sources write in BM only (programme names, requirement sentences), one row per distinct
- * text, so a sentence used by 800 requirements is translated once. The BM text stays the official one. `method`:
- * rules (reviewed glossary, shown at once), ai (local model, shown after an admin approves it) or admin.
+ * The other language for text official sources write in one language only (programme names, requirement sentences), one
+ * row per distinct text, so a sentence used by 800 requirements is translated once. Most sources are in BM and get
+ * English; a source in English gets BM. The source text stays the official one. `method`: rules (reviewed glossary),
+ * ai (local model, kept only when every number and grade survived) or admin (a correction, never replaced).
  */
 export const translations = catalogue.table('translation', {
   id: id(),
   kind: text('kind').$type<'programme_name' | 'requirement'>().notNull(),
   source: text('source_text').notNull().unique(),
-  english: text('text_en'),
+  sourceLanguage: text('source_language').$type<'ms' | 'en'>().notNull().default('ms'),
+  /** In the other language than `sourceLanguage` (the column is named for the usual case, BM to English). */
+  translated: text('text_en'),
   method: text('method').$type<'rules' | 'ai' | 'admin'>(),
   status: translationStatus('status').notNull(),
   decidedBy: uuid('decided_by'),

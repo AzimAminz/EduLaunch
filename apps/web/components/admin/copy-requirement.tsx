@@ -10,7 +10,7 @@ type T = Dictionary['admin']['requirement']['copy'];
 
 /**
  * "Use for other programmes": the requirement's Syarat Am (or every line) copied into other programmes of the same
- * institution, each as a new draft that another admin reviews. Programmes with an open draft for the route are left.
+ * institution, each as a new draft to check and publish. Programmes with an open draft for the route are left.
  */
 export function CopyRequirement({ locale, id, programmes, hasGeneral, t, errors }: { locale: Locale; id: string; programmes: Array<{ id: string; name: string }>; hasGeneral: boolean; t: T; errors: Dictionary['admin']['errors'] }) {
   const [state, onSubmit, pending] = useFormAction<CopyRequirementState>(copyRequirementToProgrammes, {});

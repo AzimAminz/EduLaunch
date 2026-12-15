@@ -4,7 +4,7 @@ import { checkLines, newLine, type EditorLine, type SavedRule } from './requirem
 /**
  * ePanduan requirement text (Syarat Am / Syarat Khas, kept as plain lines by the content service) read into blocks
  * a person can scan, and into editor lines with the rule each line most likely means. The lines are only a starting
- * point: the admin checks and corrects them, and another admin approves.
+ * point: the admin checks and corrects them, then publishes.
  */
 export type TextBlock =
   | { kind: 'heading'; text: string }

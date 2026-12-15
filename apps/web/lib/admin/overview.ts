@@ -1,31 +1,33 @@
 import 'server-only';
 import { listContactMessages, listResultReleases, ticketQueue } from '../engagement/api';
-import { ReviewStatus, getCareerDrafts, getDataGaps, getTasks, listAdminInstitutions, listProgrammes, listTranslations } from './api';
+import { ReviewStatus, getDataGaps, getUnpublished, listAdminInstitutions, listProgrammes } from './api';
 
 /** A figure that cannot be read is left out, so one service being down never hides the rest of the page. */
 const maybe = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
 
-/** What each part of "Data quality" still asks for. Null when it cannot be read. */
-export async function qualityCounts(token: string): Promise<{ careers: number | null; translations: number | null }> {
-  const [careers, translations] = await Promise.all([maybe(getCareerDrafts(token)), maybe(listTranslations(token, { page: 1, pageSize: 1 }))]);
-  return {
-    // Fields that still have no approved career but have proposals to decide.
-    careers: careers && careers.fields.filter((f) => f.drafts.some((d) => d.status === 'pending')).length,
-    translations: translations && translations.counts.pending + translations.counts.missing,
-  };
-}
-
-/** Everything the home page shows. Only the task list is required; it throws when that cannot be read. */
+/** Everything the home page shows. Only what waits to be published is required; it throws when that cannot be read. */
 export async function loadOverview(token: string) {
-  const [tasks, gaps, quality, questions, contact, releases, institutions, statuses] = await Promise.all([
-    getTasks(token),
+  const recent = { sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
+  const [unpublished, gaps, questions, contact, releases, institutions, drafts, changes, statuses] = await Promise.all([
+    getUnpublished(token),
     maybe(getDataGaps(token)),
-    qualityCounts(token),
     maybe(ticketQueue(token)),
     maybe(listContactMessages(token)),
     maybe(listResultReleases(token)),
     maybe(listAdminInstitutions(token)),
+    maybe(listProgrammes(token, { ...recent, status: 'draft' })),
+    maybe(listProgrammes(token, { ...recent, withChanges: true })),
     maybe(Promise.all(ReviewStatus.options.map(async (status) => [status, (await listProgrammes(token, { status, page: 1, pageSize: 1 })).total] as const))),
   ]);
-  return { tasks, gaps, quality, questions, contact, releases, institutions, statuses: statuses && (Object.fromEntries(statuses) as Record<ReviewStatus, number>) };
+  return {
+    unpublished,
+    gaps,
+    questions,
+    contact,
+    releases,
+    institutions,
+    /** What was worked on last and is not published yet, newest first. */
+    recent: [...(drafts?.items ?? []), ...(changes?.items ?? [])].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, 5),
+    statuses: statuses && (Object.fromEntries(statuses) as Record<ReviewStatus, number>),
+  };
 }

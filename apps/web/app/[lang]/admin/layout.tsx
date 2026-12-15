@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { AdminShell, type AdminNavItem } from '@/components/admin/shell';
-import { getTasks } from '@/lib/admin/api';
-import { groupTasks } from '@/lib/admin/task-groups';
 import { listContactMessages, ticketQueue } from '@/lib/engagement/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -28,11 +26,6 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
 
 /** A count for a badge; nothing when it cannot be read, so the menu always shows. */
 const count = (read: (token: string) => Promise<number>) => async (token: string | null) => (token ? read(token).catch(() => 0) : 0);
-/** What waits for this admin: to review, and sent back to fix. */
-const reviews = count(async (token) => {
-  const tasks = await getTasks(token);
-  return groupTasks([...tasks.toReview, ...tasks.returned]).length;
-});
 const questions = count(async (token) => (await ticketQueue(token)).length);
 const messages = count(async (token) => (await listContactMessages(token)).open.length);
 
@@ -40,15 +33,14 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const account = await requireRole(locale, 'admin');
   const token = await getAccessToken();
   const t = dict.admin;
-  const [waiting, asked, written] = await Promise.all([reviews(token), questions(token), messages(token)]);
+  const [asked, written] = await Promise.all([questions(token), messages(token)]);
   const base = `/${locale}/admin`;
   const groups: Array<{ title?: string; items: AdminNavItem[] }> = [
     {
       title: t.nav.groupWork,
       items: [
         { href: base, label: t.nav.home, icon: 'home', bar: true },
-        { href: `${base}/tugasan`, label: t.nav.tasks, icon: 'inbox', badge: waiting, bar: true },
-        { href: `${base}/sokongan`, label: t.nav.support, icon: 'message', badge: asked + written },
+        { href: `${base}/sokongan`, label: t.nav.support, icon: 'message', badge: asked + written, bar: true },
         { href: `${base}/pengumuman-keputusan`, label: t.nav.resultReleases, icon: 'bell' },
       ],
     },
@@ -74,7 +66,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         { href: `${base}/draf-kerjaya`, label: t.nav.careerDrafts, icon: 'briefcase' },
         { href: `${base}/terjemahan`, label: t.nav.translations, icon: 'languages' },
       ]}
-      account={{ name: account.name, email: account.email, tag: account.superAdmin ? t.superAdmin.tag : undefined }}
+      account={{ name: account.name, email: account.email, tag: t.superAdmin.tag }}
       t={{ nav: t.nav, find: t.find, consoleName: t.consoleName }}
       labels={{ toggle: dict.nav.toggleSidebar, signOut: dict.auth.signOut }}
       language={dict.language}

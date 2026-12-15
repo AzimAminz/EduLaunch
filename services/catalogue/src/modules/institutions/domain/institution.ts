@@ -18,21 +18,15 @@ interface InstitutionProps {
   websiteUrl: string | null;
   state: string | null;
   epanduanCode: string | null;
-  /** Set while a delete waits for a second admin. */
-  deletionRequestedBy: string | null;
-  deletionRequestedAt: Date | null;
 }
-
-export type DeletionOutcome = 'delete_now' | 'requested';
 
 /**
  * A university, polytechnic or college that offers programmes. Reference data: admins add and edit it directly.
- * Deleting removes everything under it, so the admin types its name to confirm; when students can see some of its
- * programmes, another admin must approve the delete as well.
+ * Deleting removes everything under it, so the admin types its name to confirm.
  */
 export class Institution extends AggregateRoot<string, InstitutionProps> {
   static create(id: string, details: InstitutionDetails): Institution {
-    return new Institution(id, { ...Institution.validated(details), deletionRequestedBy: null, deletionRequestedAt: null });
+    return new Institution(id, Institution.validated(details));
   }
 
   static restore(id: string, props: InstitutionProps): Institution {
@@ -59,34 +53,14 @@ export class Institution extends AggregateRoot<string, InstitutionProps> {
     };
   }
 
-  /**
-   * First step of a delete. Without published programmes it can happen at once; otherwise it waits for another
-   * admin (students would lose programmes they can see).
-   */
-  requestDeletion(by: string, typed: string, hasPublishedProgrammes: boolean, now = new Date()): DeletionOutcome {
+  /** Checks what the admin typed before everything under the institution is deleted. */
+  confirmDeletion(typed: string): void {
     if (typed.trim().toLocaleLowerCase() !== this.confirmationText.toLocaleLowerCase()) {
       throw new DomainError('confirmation_mismatch', `Type ${this.confirmationText} to confirm`);
     }
-    if (!hasPublishedProgrammes) return 'delete_now';
-    if (this.props.deletionRequestedBy) throw new DomainError('conflict', 'A delete is already waiting for approval');
-    this.props.deletionRequestedBy = by;
-    this.props.deletionRequestedAt = now;
-    return 'requested';
   }
 
-  /** Another admin agrees to a waiting delete (a super admin may approve their own request). */
-  approveDeletion(by: string, ownWork: 'allowed' | 'forbidden' = 'forbidden'): void {
-    if (!this.props.deletionRequestedBy) throw new DomainError('conflict', 'No delete is waiting for approval');
-    if (ownWork === 'forbidden' && by === this.props.deletionRequestedBy) throw new DomainError('forbidden', 'Another admin must approve this delete');
-  }
-
-  cancelDeletion(): void {
-    if (!this.props.deletionRequestedBy) throw new DomainError('conflict', 'No delete is waiting for approval');
-    this.props.deletionRequestedBy = null;
-    this.props.deletionRequestedAt = null;
-  }
-
-  private static validated(d: InstitutionDetails): Omit<InstitutionProps, 'deletionRequestedBy' | 'deletionRequestedAt'> {
+  private static validated(d: InstitutionDetails): InstitutionProps {
     const name = d.name.trim();
     if (name.length < 3 || name.length > 160) throw new DomainError('invalid_institution', 'Name must be 3 to 160 characters');
     const shortName = d.shortName?.trim() || null;

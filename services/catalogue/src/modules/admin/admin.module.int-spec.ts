@@ -44,6 +44,17 @@ describe('AdminQueries (integration)', () => {
     expect(rows.find((r) => r.id === withRules)?.programCode).toMatch(/^ZZ\d{7}$/);
   });
 
+  it('says what each programme still lacks, and counts what is not published yet', async () => {
+    const [row] = (await queries.programmes({ institutionId, query: 'Diploma Draf', page: 1, pageSize: 10 })).items;
+    expect(row).toMatchObject({ id: draft, missing: ['nec', 'duration', 'requirements'] });
+    const before = await queries.unpublished();
+    expect(before.drafts).toBeGreaterThanOrEqual(1);
+    expect((await queries.programmes({ institutionId, withChanges: true, page: 1, pageSize: 10 })).items).toEqual([]);
+    await db.update(schema.programs).set({ pendingStatus: 'draft' }).where(eq(schema.programs.id, withoutRules));
+    expect((await queries.programmes({ institutionId, withChanges: true, page: 1, pageSize: 10 })).items.map((p) => p.id)).toEqual([withoutRules]);
+    await db.update(schema.programs).set({ pendingStatus: null }).where(eq(schema.programs.id, withoutRules));
+  });
+
   it('lists published programmes that have no published requirement', async () => {
     const page = await queries.programmes({ institutionId, missingRequirements: true, page: 1, pageSize: 50 });
     expect(page.items.map((p) => p.id)).toEqual([withoutRules]);

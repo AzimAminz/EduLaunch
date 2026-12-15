@@ -31,7 +31,7 @@ interface ProgrammeFormProps {
   necFields: NecOption[];
   /**
    * new: a new programme. draft: a programme never published (institution and level may still change).
-   * change: a published programme; the saved values become a change another admin approves.
+   * change: a published programme; the saved values become a change that waits to be published.
    */
   mode: 'new' | 'draft' | 'change';
   /** The values to start from: the draft, or the pending change (else the published details). */
@@ -165,6 +165,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
     }
     onSubmit(e);
   };
+  const [publishing, setPublishing] = useState(false);
   /** Cancel asks first only when something was typed or chosen. */
   const cancel = () => {
     if (initial.current !== null && snapshot() !== initial.current) setLeaving(true);
@@ -639,11 +640,21 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           )}
           <span className="ml-auto hidden text-[13px] text-muted sm:inline">{f.required}</span>
           {last ? (
-            <button key="save" type="submit" disabled={pending} className={`${buttonClass('primary')} ml-auto sm:ml-0`}>
-              <IconText icon={mode === 'new' ? 'plus' : 'save'} busy={pending}>
+            <>
+            <button key="save" type="submit" disabled={pending} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
+              <IconText icon={mode === 'new' ? 'plus' : 'save'} busy={pending && !publishing}>
                 {mode === 'new' ? f.create : mode === 'change' ? f.saveChange : f.save}
               </IconText>
             </button>
+            {/* Correcting a live programme is one press: students see it as soon as it is saved. */}
+            {mode === 'change' && (
+              <button key="publish" type="submit" name="intent" value="publish" disabled={pending} onClick={() => setPublishing(true)} className={buttonClass('primary')}>
+                <IconText icon="checkCircle" busy={pending && publishing}>
+                  {f.savePublish}
+                </IconText>
+              </button>
+            )}
+            </>
           ) : (
             <button key="next" type="button" onClick={() => goTo(step + 1)} className={`${buttonClass('primary')} group ml-auto sm:ml-0`}>
               <span>{f.steps.next}</span>

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     # JPT ePanduan: read politely, one request every few seconds (Step 9).
     epanduan_base_url: str = "https://online.mohe.gov.my/epanduan"
     epanduan_delay_seconds: float = 4.0
+    # Readers working side by side, each waiting epanduan_delay_seconds between its own requests.
+    epanduan_readers: int = 3
     # Re-read every institution's ePanduan list once a week (off by default: turn on only where reading is allowed).
     epanduan_weekly_recheck: bool = False
     # Ask AI: published facts come from the catalogue; answers from free models running on this machine (llama.cpp's

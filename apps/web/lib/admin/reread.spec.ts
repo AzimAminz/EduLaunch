@@ -13,12 +13,10 @@ describe('rereadDecision', () => {
     expect(rereadDecision({ latest: { status: 'published', updatedAt: at(0) }, same: false, special: null })).toEqual({ kind: 'new_version' });
   });
 
-  it('refills a draft nobody edited, and never one a person edited or one in review', () => {
+  it('refills a draft nobody edited, and never one a person edited', () => {
     expect(rereadDecision({ latest: { status: 'draft', createdAt: at(0), updatedAt: at(7) }, same: false, special: 'done' })).toEqual({ kind: 'refill' });
     expect(rereadDecision({ latest: { status: 'draft', createdAt: at(0), updatedAt: at(600) }, same: false, special: 'done' })).toEqual({ kind: 'skip', reason: 'edited' });
     expect(rereadDecision({ latest: { status: 'draft', updatedAt: at(7) }, same: false, special: 'done' })).toEqual({ kind: 'skip', reason: 'edited' });
-    expect(rereadDecision({ latest: { status: 'returned', createdAt: at(0), updatedAt: at(1) }, same: false, special: 'done' })).toEqual({ kind: 'skip', reason: 'edited' });
-    expect(rereadDecision({ latest: { status: 'in_review', updatedAt: at(0) }, same: false, special: 'done' })).toEqual({ kind: 'skip', reason: 'in_review' });
   });
 
   it('waits while Syarat Khas is still being read or failed, so it is not dropped', () => {

@@ -23,41 +23,22 @@ describe('Requirement', () => {
     expect(() => Requirement.draft('x', { programId: 'p1', entryRoute: 'spm', versionNo: 1, preparedBy: 'aina', rules: [rule({ officialText: ' ' })] })).toThrow(DomainError);
   });
 
-  it('does not let the preparer approve their own draft', () => {
+  it('is published by the admin who prepared it, and raises an event', () => {
     const req = draft();
-    req.submitForReview('aina');
-    expect(() => req.approve('aina')).toThrow(/Another admin/);
-  });
-
-  it('lets a super admin approve their own draft', () => {
-    const req = draft();
-    req.submitForReview('aina');
-    req.approve('aina', 'allowed');
-    expect(req.status).toBe('published');
-  });
-
-  it('publishes when another admin approves, and raises an event', () => {
-    const req = draft();
-    req.submitForReview('aina');
-    req.approve('faiz');
-    expect(req.status).toBe('published');
+    req.publish('aina');
+    expect(req.toSnapshot()).toMatchObject({ status: 'published', approvedBy: 'aina' });
     expect(req.pullEvents().map((e) => e.name)).toEqual([Events.RequirementPublished]);
   });
 
-  it('needs a reason to return a draft, then allows editing again', () => {
+  it('needs at least one line before it is published', () => {
     const req = draft();
-    req.submitForReview('aina');
-    expect(() => req.returnToPreparer('faiz', '')).toThrow(DomainError);
-    req.returnToPreparer('faiz', 'Prospektus 2027 says B, not C');
-    expect(req.status).toBe('returned');
-    req.replaceRules([rule({ minGrade: 'C' })]);
-    expect(req.rules[0]?.minGrade).toBe('C');
+    req.replaceRules([]);
+    expect(() => req.publish('aina')).toThrow(/at least one rule/);
   });
 
   it('cannot be edited once published', () => {
     const req = draft();
-    req.submitForReview('aina');
-    req.approve('faiz');
+    req.publish('faiz');
     expect(() => req.replaceRules([rule()])).toThrow(/new version/);
   });
 
@@ -66,31 +47,14 @@ describe('Requirement', () => {
     expect(() => Requirement.draft('x', { programId: 'p1', entryRoute: 'svm', versionNo: 1, preparedBy: 'aina', rules: [] })).not.toThrow();
   });
 
-  it('needs a link to the official source before review', () => {
+  it('needs a link to the official source before it is published', () => {
     const req = Requirement.draft('x', { programId: 'p1', entryRoute: 'spm', versionNo: 1, preparedBy: 'aina', rules: [rule()] });
-    expect(() => req.submitForReview('aina')).toThrow(/link to the official source/);
+    expect(() => req.publish('aina')).toThrow(/link to the official source/);
     expect(() => req.edit('aina', { rules: [rule()], sourceUrl: 'prospektus.pdf' })).toThrow(/web link/);
     req.edit('aina', { rules: [rule()], sourceUrl: ' https://contoh.edu.my/a.pdf ' });
     expect(req.toSnapshot().sourceUrl).toBe('https://contoh.edu.my/a.pdf');
-    req.submitForReview('aina');
-    expect(req.status).toBe('in_review');
-  });
-
-  it('lets another admin carry on a draft, who then becomes its preparer and cannot approve it', () => {
-    const req = draft();
-    req.edit('faiz', { rules: [rule()], sourceUrl: 'https://contoh.edu.my/prospektus' });
-    expect(req.preparedBy).toBe('faiz');
-    req.submitForReview('faiz');
-    expect(() => req.approve('faiz')).toThrow(/Another admin/);
-    req.approve('aina');
+    req.publish('aina');
     expect(req.status).toBe('published');
-  });
-
-  it('makes whoever sends a draft its preparer', () => {
-    const req = draft();
-    req.submitForReview('faiz');
-    expect(req.preparedBy).toBe('faiz');
-    expect(() => req.approve('faiz')).toThrow(/Another admin/);
   });
 
   it('checks the value of CGPA, MUET and credit rules', () => {
@@ -104,8 +68,7 @@ describe('Requirement', () => {
 
   it('starts the next version from the published rules', () => {
     const req = draft();
-    req.submitForReview('aina');
-    req.approve('faiz');
+    req.publish('faiz');
     let n = 0;
     const next = Requirement.nextVersion('req2', req, 3, 'faiz', () => `new-${++n}`);
     expect(next.status).toBe('draft');

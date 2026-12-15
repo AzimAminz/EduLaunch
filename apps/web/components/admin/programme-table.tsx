@@ -1,6 +1,9 @@
 import type { ProgrammeRow, ProgrammeSort } from '@/lib/admin/api';
+import { hasUnpublished, type HoldReason } from '@/lib/admin/publishable';
 import { withFrom } from '@/lib/admin/trail';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
+import { PickPage, PickRow } from './publish-selection';
+import { AdminIcon } from './icons';
 import { Chip, EmptyState, RowLink, SortLink, StatusChip, listStyle, timeAgo } from './ui';
 
 export interface TableSort {
@@ -18,7 +21,7 @@ const SHOWN_ROUTES = 4;
  * can already check against as small tags, its average merit, status and when it last changed. On a phone each row
  * stacks. Every link carries `from`, so the programme's breadcrumb returns to this page, sort and filter.
  */
-export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstitution = true, empty }: {
+export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstitution = true, empty, holds }: {
   rows: ProgrammeRow[];
   locale: Locale;
   dict: Dictionary;
@@ -28,6 +31,8 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
   showInstitution?: boolean;
   /** What to say when no row is shown. */
   empty?: string;
+  /** Inside a PublishSelection: rows get a checkbox, and one that is not ready yet says why instead. */
+  holds?: Record<string, HoldReason[]>;
 }) {
   const t = dict.admin;
   const c = t.programmes.columns;
@@ -51,7 +56,10 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
   return (
     <div className={listStyle.shell}>
       <div className={`${listStyle.head} ${COLUMNS}`}>
-        {header('name', c.programme)}
+        <span className="flex items-center gap-3">
+          {holds && <PickPage label={t.programmes.publish.selectPage} />}
+          {header('name', c.programme)}
+        </span>
         {header('level', c.level)}
         <span>{c.requirements}</span>
         <span className="text-right">{c.merit}</span>
@@ -61,9 +69,18 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
       <ul>
         {rows.map((p) => (
           <li key={p.id} className={`${listStyle.row} ${COLUMNS}`}>
-            <div className="min-w-0 text-[15px] leading-snug lg:text-sm">
-              <RowLink href={withFrom(`/${locale}/admin/program/${p.id}`, from)}>{p.name}</RowLink>
-              {showInstitution && <p className={listStyle.sub}>{p.institutionName ?? t.programmes.noInstitution}</p>}
+            <div className="flex min-w-0 items-start gap-3">
+              {holds && <PickRow id={hasUnpublished(p) && !holds[p.id]?.length ? p.id : null} label={format(t.programmes.publish.selectRow, { name: p.name })} />}
+              <div className="min-w-0 text-[15px] leading-snug lg:text-sm">
+                <RowLink href={withFrom(`/${locale}/admin/program/${p.id}`, from)}>{p.name}</RowLink>
+                {showInstitution && <p className={listStyle.sub}>{p.institutionName ?? t.programmes.noInstitution}</p>}
+                {!!holds?.[p.id]?.length && (
+                  <p className="flex items-center gap-1.5 text-[13px] font-medium text-warn-ink">
+                    <AdminIcon name="alert" size={13} className="shrink-0" />
+                    {holds[p.id]!.map((r) => t.programmes.publish.reasons[r]).join(' · ')}
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 lg:contents">
             <span className="text-[13px] text-muted lg:text-navy">{dict.levels[p.studyLevel]}</span>
@@ -88,7 +105,7 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
             <span className="flex flex-wrap items-center gap-1 max-lg:order-first">
               <StatusChip status={p.status} t={t} />
               {p.pendingStatus && (
-                <Chip tone="warn" icon="pencil" title={t.status[p.pendingStatus]}>
+                <Chip tone="warn" icon="pencil" title={t.programmes.changeHint}>
                   {t.programmes.changeBadge}
                 </Chip>
               )}

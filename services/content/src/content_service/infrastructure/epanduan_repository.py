@@ -12,6 +12,8 @@ from ..domain.ports import EpanduanRuns
 # A run still "running" after this long was cut off (for example the service restarted) and no longer blocks.
 # Thirteen categories for a large university can take 15-20 minutes.
 STALE_MINUTES = 90
+# Panels asked for this recently are read after a restart; older ones are asked for again by an admin.
+RESUME_HOURS = 24
 # Older runs are removed; the newest few per institution are kept for comparison.
 KEEP_RUNS = 5
 
@@ -109,6 +111,33 @@ class PostgresEpanduanRuns(EpanduanRuns):
                 (institution_code, codes),
             )
             return [r["data"] for r in cur.fetchall()]
+
+    def last_found(self, institution_code: str) -> list[dict]:
+        with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """select f.data from import_program f
+                   where f.run_id = (select id from import_run where institution_code = %s and status = 'done'
+                                     order by started_at desc limit 1)
+                   order by f.code""",
+                (institution_code,),
+            )
+            return [r["data"] for r in cur.fetchall()]
+
+    def recover(self) -> list[tuple[str, str, str]]:
+        with self._pool.connection() as conn:
+            conn.execute(
+                """update import_run set status = 'failed', error = 'stopped: the service restarted', finished_at = now()
+                   where status = 'running'"""
+            )
+            conn.execute(
+                """update import_requirement set status = 'failed', error = 'stopped: the service restarted'
+                   where status = 'pending' and requested_at < now() - make_interval(hours => %s)""",
+                (RESUME_HOURS,),
+            )
+            rows = conn.execute(
+                "select jenprog, category, code from import_requirement where status = 'pending' order by jenprog desc, category, code"
+            ).fetchall()
+            return [(r[0], r[1], r[2]) for r in rows]
 
     def request_special(self, items: list[tuple[str, str, str]]) -> None:
         with self._pool.connection() as conn, conn.cursor() as cur:

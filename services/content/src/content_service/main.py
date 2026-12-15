@@ -30,10 +30,11 @@ async def lifespan(app: FastAPI):
     pool = ConnectionPool(settings.database_url, min_size=1, max_size=5, open=True)
     app.state.epanduan_runs = PostgresEpanduanRuns(pool)
     epanduan = HttpEpanduanSource(
-        settings.epanduan_base_url, settings.crawler_user_agent, settings.epanduan_delay_seconds
+        settings.epanduan_base_url, settings.crawler_user_agent, settings.epanduan_delay_seconds, readers=settings.epanduan_readers
     )
     app.state.find_programmes = FindInstitutionProgrammes(app.state.epanduan_runs, epanduan)
     app.state.read_requirements = ReadSpecialRequirements(app.state.epanduan_runs, epanduan)
+    resumed = asyncio.create_task(app.state.read_requirements.resume())
     app.state.slip_reader = SlipReader()
     catalogue = CatalogueClient(settings.catalogue_url, settings.internal_token)
     recheck = None
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI):
     app.state.prospectus_runs = PostgresProspectusRuns(pool)
     app.state.read_prospectus = ReadProspectus(app.state.prospectus_runs, models)
     yield
+    resumed.cancel()
     if recheck:
         recheck.cancel()
     pool.close()

@@ -209,8 +209,8 @@ ePanduan (`online.mohe.gov.my/epanduan`) is the public guide to public-universit
 **Institution first (owner's flow, 27 Oct 2026):**
 1. An admin adds an institution with its official sources: website, programme page, prospectus PDFs, and its ePanduan university code (the site filters by university).
 2. The system reads that institution's programmes: from ePanduan filtered by the university code, or from the institution's own programme page or prospectus.
-3. The admin sees **"Programmes found at <institution>"** (new, changed, missing) and accepts them, many at once, as drafts; another admin publishes.
-4. Every week the same sources are read again. New programmes are offered for review; a programme no longer listed is **flagged** for an admin, never archived automatically (the page may simply have failed).
+3. The admin sees **"Programmes found at <institution>"** (new, changed, missing) which become drafts by themselves; the admin checks and publishes them, many at once.
+4. The same sources can be read again at any time (weekly when `EPANDUAN_WEEKLY_RECHECK` is on). A programme no longer listed is **flagged**, never archived automatically, and a run that finds nothing at all changes nothing.
 5. Adding a programme by hand stays as a fallback.
 
 **Pipeline (in the content service):**
@@ -221,7 +221,7 @@ ePanduan (`online.mohe.gov.my/epanduan`) is the public guide to public-universit
 | 2. Parse | `selectolax` (Python, in the content service) reads each card **by its label text**, not by position or CSS classes | Staging rows (`content.import_run`, `content.import_program`), never the catalogue directly |
 | 3. Clean | Strip scripts, styles and tags; decode entities; Unicode NFC; one kind of space and dash; title case for names ("BACELOR … DENGAN KEPUJIAN" → "Bacelor … dengan Kepujian"); `99.43%` → `99.43`, `-`/`Tiada` → null; `07 Semester` → 7; `0311 Ekonomi` → code + name; programme codes must match `^[A-Z]{2}\d{7}$`; de-duplicate by (code, route, year) | Plain text only: scraped HTML is never shown again (no XSS) |
 | 4. Match and check | Institutions and subjects through alias lists ("BAHASA MELAYU / BAHASA MELAYU (KERTAS JULAI)" → Bahasa Melayu; "Kepujian" → C, "Lulus" → E for SPM); requirement text parsed by rules first, **Claude** only for lines rules cannot read; every value must carry an exact quote found in the cleaned text; grades must be valid for the subject; numbers in range | Lines that fail are quarantined and marked "needs review", never dropped silently |
-| 5. Hand over | Step 9: the admin sees found programmes as new / changed / same / missing on the institution's **Import ePanduan** tab and accepts the chosen ones; new ones become drafts and changed ones get only their changed details, prepared by that admin; another admin approves each. (Planned for requirements: drafts prepared by a "Pembantu JPT" account in the admin task inbox; an admin approves them on the Step 8 review screen; merit averages go to `ADMISSION_STAT` with year and source link | A report per run: found, matched, changed, needs review |
+| 5. Hand over | Step 9: the admin sees found programmes as new / changed / same / missing on the institution's **Import ePanduan** tab and accepts the chosen ones; new ones become drafts and changed ones get only their changed details, prepared by that admin, who then publishes them. (Planned for requirements: drafts prepared by a "Pembantu JPT" account in the admin task inbox; an admin approves them on the Step 8 review screen; merit averages go to `ADMISSION_STAT` with year and source link | A report per run: found, matched, changed, needs review |
 
 **Safety rules:**
 - The checksum is taken on the **cleaned** text, so cosmetic changes (CSRF tokens, `?v=` on stylesheets) do not count as changes.

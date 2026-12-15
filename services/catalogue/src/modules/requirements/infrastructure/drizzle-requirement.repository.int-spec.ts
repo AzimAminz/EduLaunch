@@ -26,8 +26,7 @@ async function newDraft(entryRoute: string, minGrade = 'B', sourceCategory: stri
 }
 
 async function publish(req: Requirement) {
-  req.submitForReview(req.toSnapshot().preparedBy);
-  req.approve(randomUUID());
+  req.publish(randomUUID());
   await repo.save(req);
 }
 

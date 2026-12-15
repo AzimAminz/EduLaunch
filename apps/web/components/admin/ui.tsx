@@ -28,8 +28,8 @@ export const TONE_SOFT: Record<Tone, string> = {
 export const TONE_MARK: Record<Tone, string> = { ok: 'bg-ok', info: 'bg-info', warn: 'bg-warn', bad: 'bg-bad', idle: 'bg-idle' };
 export const TONE_TEXT: Record<Tone, string> = { ok: 'text-ok', info: 'text-info', warn: 'text-warn', bad: 'text-bad', idle: 'text-idle' };
 
-export const STATUS_TONE: Record<ReviewStatus, Tone> = { draft: 'idle', in_review: 'info', returned: 'bad', published: 'ok', archived: 'idle' };
-export const STATUS_ICON: Record<ReviewStatus, AdminIconName> = { draft: 'pencil', in_review: 'clock', returned: 'undo', published: 'check', archived: 'archive' };
+export const STATUS_TONE: Record<ReviewStatus, Tone> = { draft: 'idle', published: 'ok', archived: 'idle' };
+export const STATUS_ICON: Record<ReviewStatus, AdminIconName> = { draft: 'pencil', published: 'check', archived: 'archive' };
 
 export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'dangerSolid' | 'ghost';
 

@@ -97,13 +97,13 @@ export class EditRequirementDraft implements UseCase<EditDraftInput, { status: s
 }
 
 @Injectable()
-export class DiscardRequirementDraft implements UseCase<{ id: string; adminId: string }, void> {
+export class DiscardRequirementDraft implements UseCase<{ id: string }, void> {
   constructor(private readonly requirements: RequirementRepository) {}
 
-  async execute({ id, adminId }: { id: string; adminId: string }) {
+  async execute({ id }: { id: string }) {
     const req = await this.requirements.findById(id);
     if (!req) throw new NotFoundError('Requirement', id);
-    req.assertDiscardable(adminId);
+    req.assertDiscardable();
     await this.requirements.delete(id);
   }
 }
@@ -126,8 +126,8 @@ export interface CopyResult {
 /**
  * "Use for other programmes": one requirement's lines (usually the Syarat Am, which a university sets per route) copied
  * into other programmes of the same institution, each as a new draft for the same route and candidate category. The
- * drafts go through review like any other, so another admin still checks every programme. A programme that already
- * has an open draft for that route is skipped, never overwritten.
+ * admin still publishes every one. A programme that already has an open draft for that route is skipped, never
+ * overwritten.
  */
 @Injectable()
 export class CopyRequirementToProgrammes implements UseCase<CopyInput, CopyResult> {
@@ -182,24 +182,18 @@ export class CopyRequirementToProgrammes implements UseCase<CopyInput, CopyResul
   }
 }
 
-export type ReviewAction = { action: 'submit' } | { action: 'approve' } | { action: 'return'; reason: string };
-
-/** One entry point for the review workflow so the rules stay in the aggregate. */
+/** Makes one draft the version students are checked against. Whole programmes are published by the publishing module. */
 @Injectable()
-export class ReviewRequirement implements UseCase<{ id: string; adminId: string; superAdmin?: boolean } & ReviewAction, { status: string }> {
+export class PublishRequirement implements UseCase<{ id: string; adminId: string }, { status: string }> {
   constructor(
     private readonly requirements: RequirementRepository,
     @Inject(EventBus) private readonly events: EventBus,
   ) {}
 
-  async execute(input: { id: string; adminId: string; superAdmin?: boolean } & ReviewAction) {
-    const req = await this.requirements.findById(input.id);
-    if (!req) throw new NotFoundError('Requirement', input.id);
-
-    if (input.action === 'submit') req.submitForReview(input.adminId);
-    else if (input.action === 'approve') req.approve(input.adminId, input.superAdmin ? 'allowed' : 'forbidden');
-    else req.returnToPreparer(input.adminId, input.reason);
-
+  async execute({ id, adminId }: { id: string; adminId: string }) {
+    const req = await this.requirements.findById(id);
+    if (!req) throw new NotFoundError('Requirement', id);
+    req.publish(adminId);
     await this.requirements.save(req);
     await this.events.publish(req.pullEvents());
     return { status: req.status };

@@ -8,7 +8,9 @@ export abstract class RequirementRepository {
   abstract nextVersionNo(programId: string, entryRoute: string, sourceCategory: string | null): Promise<number>;
   abstract save(requirement: Requirement): Promise<void>;
   abstract delete(id: string): Promise<void>;
-  /** A draft, returned or in-review version for this programme and route (at most one at a time). */
+  /** Every version of this programme that is not published yet, on any route. */
+  abstract findOpenOf(programId: string): Promise<Requirement[]>;
+  /** The version not published yet for this programme and route (at most one at a time). */
   abstract findOpen(programId: string, entryRoute: string, sourceCategory: string | null): Promise<Requirement | null>;
   abstract findLatestPublished(programId: string, entryRoute: string, sourceCategory: string | null): Promise<Requirement | null>;
   abstract programExists(programId: string): Promise<boolean>;

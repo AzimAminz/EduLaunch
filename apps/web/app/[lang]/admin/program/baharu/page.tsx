@@ -12,7 +12,7 @@ import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-/** "Add a new programme": saved as a draft that another admin approves. */
+/** "Add a new programme": saved as a draft, or published at once. */
 export default async function NewProgrammePage({ params, searchParams }: PageProps<'/[lang]/admin/program/baharu'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

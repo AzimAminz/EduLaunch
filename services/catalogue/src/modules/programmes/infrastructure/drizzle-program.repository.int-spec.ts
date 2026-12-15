@@ -69,22 +69,21 @@ describe('DrizzleProgramRepository (integration)', () => {
     expect(found.fieldIds).toEqual([fieldB]);
   });
 
-  it('keeps a pending change beside the published details, and applies it on approval', async () => {
-    const [maker, checker] = [randomUUID(), randomUUID()];
+  it('keeps a pending change beside the published details, and applies it when published', async () => {
+    const maker = randomUUID();
     const p = programme('Diploma Perakaunan');
     await repo.save(p);
     const editing = (await repo.findById(p.id))!;
     editing.edit(maker, { campuses: ['Kampus Induk'], fieldIds: [fieldB] });
-    editing.submitForReview(maker);
     await repo.save(editing);
 
     const waiting = (await repo.findById(p.id))!.toSnapshot();
     expect(waiting.campuses).toEqual([]);
     expect(waiting.fieldIds).toEqual([fieldA]);
-    expect(waiting.pending).toMatchObject({ status: 'in_review', preparedBy: maker, details: { campuses: ['Kampus Induk'], fieldIds: [fieldB] } });
+    expect(waiting.pending).toMatchObject({ status: 'draft', preparedBy: maker, details: { campuses: ['Kampus Induk'], fieldIds: [fieldB] } });
 
     const reviewing = (await repo.findById(p.id))!;
-    reviewing.approve(checker);
+    reviewing.publish(maker);
     await repo.save(reviewing);
     const approved = (await repo.findById(p.id))!.toSnapshot();
     expect(approved).toMatchObject({ campuses: ['Kampus Induk'], fieldIds: [fieldB], pending: null });

@@ -78,7 +78,7 @@ stream); `school_name`; `date_of_birth`; `riasec_scores` and `interest_test_at` 
 ### Programme catalogue (`catalogue`)
 
 **institution**: `institution_name`; `short_name`; `institution_type`; `state`; `website_url`; `epanduan_code` (two
-letters, UC); `deletion_requested_by` (another admin approves a deletion).
+letters, UC); `deletion_requested_by` (no longer used).
 
 **institution_source**: an official page of an institution. `institution_id`; `kind` (website, prospectus…); `url`;
 `label`.
@@ -90,7 +90,7 @@ letters, UC); `deletion_requested_by` (another admin approves a deletion).
 **program**: a programme (or a Form 4 stream). `program_code` (as on ePanduan, UC6522001); `program_name`;
 `institution_id`; `study_level`; `duration_semesters`; `study_mode`; `nec_code`; `campuses`; `careers`; `fees`;
 `note`; `is_stem`, `is_tvet`, `bumiputera_only`, `has_interview`, `joint_degree`, `feeder`; `source_url`;
-`publish_status`; `prepared_by` and `approved_by` (two admins); `pending_changes` (a change waiting for approval).
+`publish_status`; `prepared_by` and `approved_by` (who prepared and who published); `pending_changes` (a change not published yet).
 
 **program_field**: the fields a programme belongs to.
 

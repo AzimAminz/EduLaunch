@@ -19,7 +19,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | AI tempatan (untuk bahagian 6.6, 7.9 dan 7.10) | `pnpm ai:start`, kemudian `pnpm ai:index` sekali |
 
 **Akaun:**
-- Super admin: `superadmin@edulaunch.test` / `EduLaunch@2026`
+- Admin: `superadmin@edulaunch.test` / `EduLaunch@2026`
 - Pelajar: daftar akaun baharu untuk setiap tahap yang diuji (contohnya `ujian.spm@contoh.com`). Padam akaun ujian di Tetapan selepas selesai.
 
 **Petua:** gunakan http://localhost:3000 (bukan 127.0.0.1). Uji juga pada lebar telefon (DevTools, 390 px) untuk halaman pelajar.
@@ -98,22 +98,24 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 ## 7. Admin: katalog dan kandungan
 
-Log masuk sebagai super admin. Super admin boleh meluluskan kerja sendiri; admin biasa memerlukan admin lain.
+Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Semakan, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 7.1 | `/ms/admin` | Buka laman utama admin | Tajuk menyatakan kerja paling penting; kad tugasan, status katalog dan kualiti data | [ ] |
+| 7.1 | `/ms/admin` | Buka laman utama admin | Tajuk menyatakan kerja paling penting; kad draf untuk diterbitkan, status katalog dan kualiti data | [ ] |
 | 7.1a | Mana-mana halaman admin | Tekan Cari (atau Cmd/Ctrl + K), taip nama program | Hasil muncul; tekan untuk membukanya | [ ] |
 | 7.2 | `/ms/admin/institusi` | Tambah atau sunting institusi, tambah sumber rasmi | Disimpan; sumber dipaparkan di tab Tetapan | [ ] |
-| 7.3 | `/ms/admin/program/baharu` | Tambah program | Disimpan sebagai draf; muncul di Semakan, tab Draf saya | [ ] |
-| 7.4 | Halaman program (dari `/ms/admin/tugasan`) | Hantar untuk semakan, kemudian luluskan | Status menjadi Diterbitkan; program kelihatan di `/ms/teroka` | [ ] |
-| 7.4a | `/ms/admin/tugasan`, tab Draf saya | Tandakan dua program, tekan "Hantar 2", kemudian "Teruskan" | Kedua-duanya dihantar bersama syaratnya | [ ] |
-| 7.4b | Program yang sedang disemak | Tekan Pulangkan dan tulis sebab | Penyedia nampak sebabnya; program berada di tab Dipulangkan | [ ] |
-| 7.4c | Program yang sudah diterbitkan | Sunting satu maklumat dan simpan | Nilai lama dan baharu dibandingkan; pelajar masih nampak yang lama sehingga diluluskan | [ ] |
+| 7.3 | `/ms/admin/program/baharu` | Tambah program (kod program wajib diisi) | Disimpan sebagai draf; muncul dalam Program dengan status Draf | [ ] |
+| 7.4 | Halaman program draf | Tekan Terbitkan | Status menjadi Diterbitkan; program kelihatan di `/ms/teroka` | [ ] |
+| 7.4a | Institusi, tab Program, tapis Draf | Tekan "Pilih semua N", "Terbitkan N", kemudian "Ya, terbitkan" | Program lengkap diterbitkan bersama syaratnya; yang belum lengkap kekal draf dan disenaraikan dengan sebabnya. **Program ini terus dilihat pelajar** | [ ] |
+| 7.4b | Institusi, tab Program | Tandakan dua program sahaja dan terbitkan | Hanya dua program itu diterbitkan | [ ] |
+| 7.4c | Program yang sudah diterbitkan | Sunting satu maklumat dan simpan, kemudian terbitkan perubahan | Nilai lama dan baharu dibandingkan; pelajar nampak yang lama sehingga perubahan diterbitkan | [ ] |
 | 7.5 | Program, tab Syarat kemasukan | Pilih "Tambah laluan", isi setiap langkah dan terbitkan | Syarat dipaparkan di halaman program pelajar | [ ] |
-| 7.6 | Institusi, tab Import | Baca program dari ePanduan (institusi dengan kod) | Senarai "program ditemui"; terima sebagai draf | [ ] |
+| 7.6 | Institusi, tab Import | Tekan butang cari program (institusi dengan kod) | Bacaan bermula; selepas selesai, draf program dan syarat dibuat sendiri ("Menyediakan draf"), kemudian "Membaca Syarat Khas". Tekan "Semak & terbitkan" | [ ] |
+| 7.6a | Institusi, tab Import | Tekan "Semak semula" selepas siap | Program bertanda Sama; Syarat Khas yang dibaca dalam 30 hari lepas tidak dibaca semula | [ ] |
+| 7.6b | Institusi, tab Import, ketika ePanduan kosong | Tekan butang cari program | Mesej bahawa ePanduan tidak menyenaraikan program sekarang; data sedia ada tidak berubah | [ ] |
 | 7.7 | Kualiti data (`/ms/admin/data-belum-lengkap`) | Tekan setiap kad | Program dengan jurang data dan butang Betulkan | [ ] |
 | 7.8 | `/ms/admin/data-belum-lengkap` | "Baca semula" (syarat dari ePanduan) | Draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
 | 7.9 | Institusi, tab Import, bahagian **Prospektus PDF** (perlu `pnpm ai:start`) | Muat naik PDF prospektus rasmi (maksimum 20 MB) dengan pautan sumber | "Sedang dibaca", kemudian senarai program dengan petikan dan nombor halaman; program yang sudah ada bertanda "Sudah dalam katalog" | [ ] |
@@ -127,7 +129,7 @@ Menu: **Kerja** (Utama, Semakan, Sokongan, Notis keputusan) dan **Katalog** (Ins
 | 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
 | 7.19 | Kualiti data, tab Terjemahan (`/ms/admin/terjemahan`) | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
-| 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tekan "Minta cadangan AI" | Cadangan AI muncul di "Menunggu kelulusan"; pelajar tidak nampak sebelum diluluskan. Padam draf itu selepas ujian | [ ] |
+| 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tunggu sebentar, buka tab Terjemahan | Nama English dibuat sendiri (label AI); boleh diubah atau ditukar kepada teks asal. Padam draf itu selepas ujian | [ ] |
 
 ## 8. Admin: pelajar dan notis
 
@@ -161,5 +163,6 @@ Menu: **Kerja** (Utama, Semakan, Sokongan, Notis keputusan) dan **Katalog** (Ins
 ## Perkara yang belum diuji dalam pelayar oleh pembina
 
 - Muat naik prospektus sebenar universiti (hanya PDF ujian sintetik 3 halaman diuji). Prospektus besar mungkin mengambil beberapa minit kerana model membaca halaman satu demi satu.
+- Bacaan ePanduan baharu (tiga pembaca serentak) diuji dengan laman tiruan sahaja: pada 15 Dis 2026 laman sebenar tidak menyenaraikan apa-apa program.
 - Semakan semula mingguan ePanduan (`EPANDUAN_WEEKLY_RECHECK=true`) diuji dengan ujian unit sahaja; ia mati secara lalai.
 - Pemasangan PWA pada telefon sebenar.

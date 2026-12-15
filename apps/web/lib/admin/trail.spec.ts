@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFrom, trail, withFrom } from './trail';
 
-const labels = { home: 'Laman utama', tasks: 'Peti tugasan', institutions: 'Institusi', programmes: 'Program' };
+const labels = { home: 'Laman utama', institutions: 'Institusi', programmes: 'Program' };
 const utem = { id: 'i1', name: 'UTeM' };
 
 describe('trail', () => {
@@ -39,8 +39,7 @@ describe('trail', () => {
     expect(trail({ locale: 'ms', from: null, labels, institution: null })).toEqual([{ label: 'Program', href: '/ms/admin/program' }]);
   });
 
-  it('goes back to the inbox or home', () => {
-    expect(trail({ locale: 'ms', from: '/ms/admin/tugasan?tab=draf', labels, institution: utem })[0]).toEqual({ label: 'Peti tugasan', href: '/ms/admin/tugasan?tab=draf' });
+  it('goes back home', () => {
     expect(trail({ locale: 'ms', from: '/ms/admin', labels, institution: utem })[0]).toEqual({ label: 'Laman utama', href: '/ms/admin' });
   });
 });

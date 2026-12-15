@@ -28,8 +28,8 @@ export function withFrom(href: string, from: string | null | undefined): string 
 const pathOf = (href: string) => href.split('?')[0]!;
 
 /**
- * The breadcrumb above an object's title. The first crumb is the list the admin came from (the inbox, the
- * programme list, home); otherwise the catalogue's own order: institutions, then the institution.
+ * The breadcrumb above an object's title. The first crumb is the list the admin came from (the programme
+ * list, home); otherwise the catalogue's own order: institutions, then the institution.
  */
 export function trail({
   locale,
@@ -39,13 +39,12 @@ export function trail({
 }: {
   locale: string;
   from: string | null;
-  labels: { home: string; tasks: string; institutions: string; programmes: string };
+  labels: { home: string; institutions: string; programmes: string };
   institution?: { id: string; name: string } | null;
 }): Crumb[] {
   const admin = `/${locale}/admin`;
   const at = from ? pathOf(from) : null;
   if (from && at === admin) return [{ label: labels.home, href: from }];
-  if (from && at === `${admin}/tugasan`) return [{ label: labels.tasks, href: from }];
   if (from && at === `${admin}/program`) return [{ label: labels.programmes, href: from }];
   if (!institution) return [{ label: labels.programmes, href: `${admin}/program` }];
   const crumbs: Crumb[] = [{ label: labels.institutions, href: from && at === `${admin}/institusi` ? from : `${admin}/institusi` }];

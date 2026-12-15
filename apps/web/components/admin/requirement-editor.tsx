@@ -193,7 +193,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     const intent = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
-    if (intent === 'submit') {
+    if (intent === 'publish') {
       // Back to the step that needs fixing: a line with a problem, else the source link (on the Syarat Am step).
       const bad = checked.problems[0];
       if (bad || !isUrl(sourceUrl)) {
@@ -428,9 +428,9 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
           {step < 3 ? (
             stepButton('next', t.stepNext.short, 'arrowRight', step + 1, true)
           ) : (
-            <button key="submit" type="submit" form="requirement-form" name="intent" value="submit" disabled={pending} title={t.submitHint} className={`${buttonClass('primary')} max-sm:flex-1`}>
-              <IconText icon="send" busy={pending}>
-                {t.submit}
+            <button key="publish" type="submit" form="requirement-form" name="intent" value="publish" disabled={pending} className={`${buttonClass('primary')} max-sm:flex-1`}>
+              <IconText icon="checkCircle" busy={pending}>
+                {t.publish}
               </IconText>
             </button>
           )}

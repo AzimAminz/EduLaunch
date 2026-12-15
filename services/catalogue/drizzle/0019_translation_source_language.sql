@@ -1,0 +1,1 @@
+ALTER TABLE "catalogue"."translation" ADD COLUMN "source_language" text DEFAULT 'ms' NOT NULL;

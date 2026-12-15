@@ -37,6 +37,9 @@ class MemoryRequirements extends RequirementRepository {
     this.saved.push(r);
   }
   async delete() {}
+  async findOpenOf(programId: string) {
+    return this.all.filter((r) => r.programId === programId && r.status !== 'published');
+  }
   async findOpen(programId: string, entryRoute: string) {
     return this.all.find((r) => r.programId === programId && r.entryRoute === entryRoute && r.status !== 'published') ?? null;
   }
@@ -59,8 +62,7 @@ class MemoryRequirements extends RequirementRepository {
 
 const published = (id: string, programId: string, rules: RequirementRule[]) => {
   const r = Requirement.draft(id, { programId, entryRoute: 'stpm', versionNo: 1, sourceUrl: 'https://epanduan.example/ua', preparedBy: 'aina', rules });
-  r.submitForReview('aina');
-  r.approve('badrul');
+  r.publish('badrul');
   return r;
 };
 

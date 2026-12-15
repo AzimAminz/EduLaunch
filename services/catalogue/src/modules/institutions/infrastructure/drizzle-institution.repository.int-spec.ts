@@ -44,10 +44,6 @@ describe('DrizzleInstitutionRepository (integration)', () => {
     expect((await repo.findById(other))!.toSnapshot().epanduanCode).toBe('UC');
   });
 
-  it('counts published programmes only', async () => {
-    expect(await repo.countPublishedProgrammes(institutionId)).toBe(1);
-  });
-
   it('deletes the institution with its programmes, requirements, rules, figures, pathways and sources', async () => {
     expect((await repo.deleteWithProgrammes(institutionId)).sort()).toEqual([p1, p2].sort());
     expect(await db.select().from(schema.institutions).where(eq(schema.institutions.id, institutionId))).toEqual([]);

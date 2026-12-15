@@ -14,7 +14,7 @@ import { NewVersionButton } from './new-version-button';
 import { RemoveDraftModal } from './remove-draft-modal';
 import { EmptyState, IconText, STATUS_ICON, STATUS_TONE, TONE_SOFT, buttonClass, focusRing } from './ui';
 
-type Status = 'published' | 'draft' | 'in_review' | 'returned' | null;
+type Status = 'published' | 'draft' | null;
 
 /** One of the programme's routes: its requirements (if written) and the ePanduan text it is written from. */
 export interface RouteTab {
@@ -122,7 +122,7 @@ export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, e
                   <NewVersionButton locale={locale} programId={programId} entryRoute={tab.route} sourceCategory={tab.category} label={t.newVersion} errors={errors} />
                 )}
                 <Link href={tab.href} className={buttonClass(tab.status === 'published' ? 'secondary' : 'primary', 'sm')}>
-                  <IconText icon={tab.status === 'published' || tab.status === 'in_review' ? 'eye' : 'pencil'}>{tab.status === 'published' || tab.status === 'in_review' ? t.view : t.openDraft}</IconText>
+                  <IconText icon={tab.status === 'published' ? 'eye' : 'pencil'}>{tab.status === 'published' ? t.view : t.openDraft}</IconText>
                 </Link>
               </>
             ) : tab.ready ? (

@@ -54,7 +54,7 @@ export class DrizzleProgramRepository extends ProgramRepository {
     if (c.query) {
       // The English name finds a programme too.
       const t = schema.translations;
-      const english = this.db.select({ name: t.source }).from(t).where(and(eq(t.kind, 'programme_name'), eq(t.status, 'approved'), ilike(t.english, `%${c.query}%`)));
+      const english = this.db.select({ name: t.source }).from(t).where(and(eq(t.kind, 'programme_name'), eq(t.status, 'approved'), ilike(t.translated, `%${c.query}%`)));
       filters.push(or(ilike(programs.name, `%${c.query}%`), inArray(programs.name, english))!);
     }
     if (c.institutionId) filters.push(eq(programs.institutionId, c.institutionId));

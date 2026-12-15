@@ -11,7 +11,7 @@ import { IconText, IconTile, buttonClass } from './ui';
 /**
  * "Read requirements again from ePanduan": after the reader improves, requirements read by the old one are read
  * again into drafts (published ones get a new version; untouched drafts are refilled). Nothing is published; the
- * drafts go to the task inbox for another admin to approve.
+ * drafts wait in the programme list to be published.
  */
 export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: Dictionary['admin']['dataGaps']['reread']; errors: Dictionary['admin']['errors'] }) {
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(rereadFromEpanduan, {});
@@ -47,7 +47,7 @@ export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: D
             <span>{format(t.done, { programmes: r.programmes, created: r.created, refilled: r.refilled, same: r.same })}</span>
           </p>
           {(r.created > 0 || r.refilled > 0) && (
-            <Link href={`/${locale}/admin/tugasan`} className="self-start font-semibold underline">
+            <Link href={`/${locale}/admin/program?syarat=ubah`} className="self-start font-semibold underline">
               {t.toInbox}
             </Link>
           )}

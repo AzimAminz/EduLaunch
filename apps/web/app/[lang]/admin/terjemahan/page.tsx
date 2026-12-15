@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ProposeTranslations, TranslationItem } from '@/components/admin/translations';
+import { TranslationItem } from '@/components/admin/translations';
 import { QualityTabs } from '@/components/admin/quality-tabs';
 import { AdminHeading, EmptyState, Explain, FilterPills, ListToolbar, LoadError, Pagination } from '@/components/admin/ui';
 import { PageSkeleton } from '@/components/ui/skeleton';
@@ -9,11 +9,11 @@ import { getDictionary } from '@/lib/i18n/dictionaries';
 import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 
-const STATUSES: TranslationStatus[] = ['pending', 'missing', 'approved', 'rejected'];
-const TONE = { pending: 'warn', missing: 'idle', approved: 'ok', rejected: 'bad' } as const;
+const STATUSES: TranslationStatus[] = ['approved', 'missing', 'rejected'];
+const TONE: Partial<Record<TranslationStatus, 'idle' | 'ok' | 'bad'>> = { missing: 'idle', approved: 'ok', rejected: 'bad' };
 type Search = PageProps<'/[lang]/admin/terjemahan'>['searchParams'];
 
-/** "Terjemahan": the English of every BM programme name and requirement sentence, to check, correct or approve. */
+/** "Terjemahan": every programme name and requirement sentence in the other language, translated by the system; an admin may correct one. */
 export default async function TranslationsPage({ params, searchParams }: PageProps<'/[lang]/admin/terjemahan'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -62,11 +62,10 @@ async function List({ locale, dict, searchParams }: { locale: Locale; dict: Dict
             ...STATUSES.map((s) => ({ href: href({ status: s }), label: t.tabs[s], count: data.counts[s], current: s === status, tone: TONE[s] })),
           ]}
         />
-        {data.counts.missing > 0 && <ProposeTranslations locale={locale} t={t} />}
       </div>
       <ListToolbar action={base} query={query} placeholder={t.search} keep={status ? [['status', status]] : []} />
       {data.items.length === 0 ? (
-        <EmptyState done={status === 'pending' || status === 'missing'} text={t.empty} />
+        <EmptyState done={status !== 'approved'} text={t.empty} />
       ) : (
         <ul className="overflow-hidden rounded-[14px] border border-line bg-white">
           {data.items.map((row) => (

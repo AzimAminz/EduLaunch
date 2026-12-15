@@ -4,7 +4,7 @@ import { EntryRoutes, StudyLevel, StudyModes } from '@edulaunch/contracts';
 import { z } from 'zod';
 import { SearchProgrammes } from '../application/search-programmes.use-case.js';
 import { GetProgramme } from '../application/get-programme.use-case.js';
-import { CreateProgramme, DeleteProgramme, RecordAverageMerit, RemoveEntryRoute, ReviewProgramme, SetEntryRoutes, UpdateProgramme } from '../application/manage-programme.use-cases.js';
+import { CreateProgramme, DeleteProgramme, RecordAverageMerit, RemoveEntryRoute, ChangeProgrammeStatus, SetEntryRoutes, UpdateProgramme } from '../application/manage-programme.use-cases.js';
 
 const SearchQuery = z.object({
   q: z.string().trim().max(100).optional(),
@@ -40,10 +40,7 @@ const DetailsBody = z.object({
 const CreateBody = DetailsBody.extend({ institutionId: z.uuid().nullable(), studyLevel: StudyLevel });
 const UpdateBody = DetailsBody.extend({ institutionId: z.uuid().nullable().optional(), studyLevel: StudyLevel.optional() });
 
-const ReviewBody = z.discriminatedUnion('action', [
-  z.object({ action: z.enum(['submit', 'approve', 'withdraw', 'discard', 'archive', 'reopen', 'unpublish']) }),
-  z.object({ action: z.literal('return'), reason: z.string().min(5).max(1000) }),
-]);
+const StatusBody = z.object({ action: z.enum(['discard', 'archive', 'reopen', 'unpublish']) });
 
 const EntryRoutesBody = z.object({
   routes: z.array(z.object({ entryRoute: z.enum(EntryRoutes), sourceCategory: z.string().max(20).nullable() })).max(40),
@@ -58,7 +55,7 @@ export class ProgrammesController {
     private readonly getProgramme: GetProgramme,
     private readonly createProgramme: CreateProgramme,
     private readonly updateProgramme: UpdateProgramme,
-    private readonly reviewProgramme: ReviewProgramme,
+    private readonly changeStatus: ChangeProgrammeStatus,
     private readonly deleteProgramme: DeleteProgramme,
     private readonly recordAverageMerit: RecordAverageMerit,
     private readonly setEntryRoutes: SetEntryRoutes,
@@ -100,9 +97,9 @@ export class ProgrammesController {
   }
 
   @Roles('admin')
-  @Post(':id/review')
-  review(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(ReviewBody)) body: z.infer<typeof ReviewBody>, @CurrentCaller() caller: Caller) {
-    return this.reviewProgramme.execute({ id, adminId: caller.userId, superAdmin: caller.superAdmin, ...body });
+  @Post(':id/status')
+  status(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(StatusBody)) body: z.infer<typeof StatusBody>, @CurrentCaller() caller: Caller) {
+    return this.changeStatus.execute({ id, adminId: caller.userId, ...body });
   }
 
   /** The entry routes the programme takes candidates from, as the official source (ePanduan) lists them. */

@@ -70,7 +70,7 @@ export const NO_FACTS: ProgramFacts = {
 export type PendingStatus = 'draft' | 'in_review' | 'returned';
 
 /**
- * Changes to a published programme, kept beside it until another admin approves them. Students keep seeing the
+ * Changes to a published programme, kept beside it until an admin publishes them. Students keep seeing the
  * published details meanwhile (like a "changed" entry in a headless CMS). Holds the whole proposed version.
  */
 export interface PendingChange {
@@ -91,11 +91,10 @@ type ProgramProps = ProgramCore &
   };
 
 /**
- * A study option students can find. Maker-checker ("four eyes"): any admin may prepare a change, and an admin other
- * than the one who prepared it approves it.
- * - A new programme is a draft students cannot see: draft → in_review → published (or returned → draft).
- * - A published programme is changed through a pending change: students keep the published details until another
- *   admin approves the change.
+ * A study option students can find.
+ * - A new programme is a draft students cannot see until an admin publishes it.
+ * - A published programme is changed through a pending change: students keep the published details until the change is
+ *   published too.
  * - A published programme can be archived (hidden) and reopened as a draft.
  */
 export class Program extends AggregateRoot<string, ProgramProps> {
@@ -139,104 +138,67 @@ export class Program extends AggregateRoot<string, ProgramProps> {
   }
 
   /**
-   * Any admin may change a programme; whoever changes it becomes its preparer (and so cannot approve it).
-   * Before the first publication the institution and level can change too; afterwards they stay as published.
+   * Changes a draft at once; a published programme gets a pending change, so students keep the published details until
+   * it is published. Before the first publication the institution and level can change too; afterwards they stay.
    */
   edit(by: string, details: Partial<ProgramDetails>): void {
     const status = this.props.publishStatus;
     if (status === 'archived') throw new DomainError('conflict', 'Reopen this archived programme before editing it');
-    if (status === 'in_review') throw new DomainError('conflict', 'This programme is waiting for review; withdraw it first to edit');
     if (status === 'published') {
-      if (this.props.pending?.status === 'in_review') throw new DomainError('conflict', 'The changes are waiting for review; withdraw them first to edit');
       const base = this.props.pending?.details ?? this.liveDetails();
       const next = Program.validated({ ...base, ...given(details), institutionId: this.props.institutionId, studyLevel: this.props.studyLevel });
-      this.props.pending = { details: next, status: 'draft', preparedBy: by, returnReason: this.props.pending?.returnReason ?? null };
+      this.props.pending = { details: next, status: 'draft', preparedBy: by, returnReason: null };
       return;
     }
     this.props = { ...this.props, ...Program.validated({ ...this.liveDetails(), ...given(details) }), preparedBy: by };
   }
 
-  /** Sends the draft, or the pending change of a published programme, to another admin. */
-  submitForReview(by: string): void {
+  /** Something students do not see yet: the programme itself, or a change to its details. */
+  get hasUnpublished(): boolean {
+    return this.isDraft || !!this.props.pending;
+  }
+
+  /** Makes the draft, or the pending change of a published programme, what students see. */
+  publish(by: string): void {
     if (this.isDraft) {
-      this.props = { ...this.props, publishStatus: 'in_review', preparedBy: by, returnReason: null };
+      this.props = { ...this.props, publishStatus: 'published', approvedBy: by, returnReason: null };
       return;
     }
-    const pending = this.props.pending;
-    if (this.props.publishStatus === 'published' && pending && pending.status !== 'in_review') {
-      this.props.pending = { ...pending, status: 'in_review', preparedBy: by, returnReason: null };
-      return;
-    }
-    throw new DomainError('conflict', 'There is nothing to send for review');
-  }
-
-  /** Takes a draft (or pending change) back from review so it can be edited again. */
-  withdraw(): void {
-    if (this.props.publishStatus === 'in_review') {
-      this.props.publishStatus = 'draft';
-      return;
-    }
-    if (this.props.pending?.status === 'in_review') {
-      this.props.pending = { ...this.props.pending, status: 'draft' };
-      return;
-    }
-    throw new DomainError('conflict', 'Nothing is waiting for review');
-  }
-
-  /** `ownWork`: a super admin may approve what they prepared themselves; everyone else needs another admin. */
-  approve(by: string, ownWork: 'allowed' | 'forbidden' = 'forbidden'): void {
-    const target = this.reviewTarget(by, ownWork);
-    if (target === 'draft') {
-      this.props = { ...this.props, publishStatus: 'published', approvedBy: by };
-      return;
-    }
-    // The approved change becomes what students see.
-    this.props = { ...this.props, ...this.props.pending!.details, approvedBy: by, pending: null };
-  }
-
-  returnToPreparer(by: string, reason: string): void {
-    const target = this.reviewTarget(by);
-    if (reason.trim().length < 5) throw new DomainError('reason_required', 'Explain what needs to change');
-    if (target === 'draft') this.props = { ...this.props, publishStatus: 'returned', returnReason: reason.trim() };
-    else this.props.pending = { ...this.props.pending!, status: 'returned', returnReason: reason.trim() };
+    if (this.props.publishStatus !== 'published' || !this.props.pending) throw new DomainError('conflict', 'There is nothing to publish');
+    this.props = { ...this.props, ...this.props.pending.details, approvedBy: by, pending: null };
   }
 
   /** Drops the pending change of a published programme; the published details stay. */
   discardChanges(): void {
     if (!this.props.pending) throw new DomainError('conflict', 'There are no changes to discard');
-    if (this.props.pending.status === 'in_review') throw new DomainError('conflict', 'Withdraw the changes from review first');
     this.props.pending = null;
   }
 
   /** Hides a published programme from students (for example, no longer offered). */
   archive(): void {
     if (this.props.publishStatus !== 'published') throw new DomainError('conflict', 'Only a published programme can be archived');
-    if (this.props.pending?.status === 'in_review') throw new DomainError('conflict', 'Its changes are waiting for review; withdraw them first');
     this.props = { ...this.props, publishStatus: 'archived', pending: null };
   }
 
   /**
    * Checks the programme may be deleted (the repository removes it with its requirements). Students must never lose
-   * a programme they can see: a published one is archived first, and one in review is withdrawn first.
+   * a programme they can see: a published one is archived first.
    */
   assertDeletable(): void {
     if (this.props.publishStatus === 'published') throw new DomainError('conflict', 'Archive this programme before deleting it');
-    if (this.props.publishStatus === 'in_review') throw new DomainError('conflict', 'Withdraw this programme from review before deleting it');
   }
 
-  /** Brings an archived programme back as a draft, to be reviewed again before students see it. */
   /**
-   * A super admin takes a published programme back to a draft to rework it (students stop seeing it until it is
-   * approved again). A change being prepared becomes the draft, so no edit is lost.
+   * Takes a published programme back to a draft to rework it (students stop seeing it until it is published again).
+   * A change being prepared becomes the draft, so no edit is lost.
    */
-  unpublish(by: string, superAdmin: boolean): void {
-    if (!superAdmin) throw new DomainError('forbidden', 'Only a super admin can unpublish a programme');
+  unpublish(by: string): void {
     if (this.props.publishStatus !== 'published') throw new DomainError('conflict', 'Only a published programme can be unpublished');
-    if (this.props.pending?.status === 'in_review') throw new DomainError('conflict', 'Its changes are waiting for review; withdraw them first');
     const details = this.props.pending?.details;
     this.props = { ...this.props, ...(details ?? {}), publishStatus: 'draft', preparedBy: by, approvedBy: null, returnReason: null, pending: null };
   }
 
+  /** Brings an archived programme back as a draft, to be published again before students see it. */
   reopen(by: string): void {
     if (this.props.publishStatus !== 'archived') throw new DomainError('conflict', 'Only an archived programme can be reopened');
     this.props = { ...this.props, publishStatus: 'draft', preparedBy: by, approvedBy: null, returnReason: null };
@@ -247,21 +209,9 @@ export class Program extends AggregateRoot<string, ProgramProps> {
     return details;
   }
 
+  /** "In review" and "returned" are from when a second admin approved; such rows are drafts now. */
   private get isDraft(): boolean {
-    return this.props.publishStatus === 'draft' || this.props.publishStatus === 'returned';
-  }
-
-  /** What an approve or return acts on, after checking that someone other than its preparer is reviewing it. */
-  private reviewTarget(by: string, ownWork: 'allowed' | 'forbidden' = 'forbidden'): 'draft' | 'change' {
-    if (this.props.publishStatus === 'in_review') {
-      if (ownWork === 'forbidden' && by === this.props.preparedBy) throw new DomainError('forbidden', 'Another admin must review this programme');
-      return 'draft';
-    }
-    if (this.props.pending?.status === 'in_review') {
-      if (ownWork === 'forbidden' && by === this.props.pending.preparedBy) throw new DomainError('forbidden', 'Another admin must review these changes');
-      return 'change';
-    }
-    throw new DomainError('conflict', 'This programme is not waiting for review');
+    return ['draft', 'in_review', 'returned'].includes(this.props.publishStatus);
   }
 
   private static validated(d: ProgramCore & ProgramFacts): ProgramCore & ProgramFacts {

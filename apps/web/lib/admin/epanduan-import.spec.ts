@@ -89,12 +89,12 @@ describe('compareFound', () => {
 
   it('says why a row cannot be accepted now', () => {
     const rows = compareFound(
-      [found({ code: 'UC1111111', level: null }), found({ durationSemesters: 9 }), found({ code: 'UC2222222', durationSemesters: 9 })],
-      [existing({ pendingStatus: 'in_review' }), existing({ id: '00000000-0000-4000-8000-000000000004', programCode: 'UC2222222', status: 'archived' })],
+      [found({ code: 'UC1111111', level: null }), found({ code: 'UC2222222', durationSemesters: 9 })],
+      [existing({ id: '00000000-0000-4000-8000-000000000004', programCode: 'UC2222222', status: 'archived' })],
       NEC,
     ).rows;
-    expect(rows.map((r) => r.problem)).toEqual(['no_level', 'change_in_review', 'archived']);
-    expect(rows.map(acceptable)).toEqual([false, false, false]);
+    expect(rows.map((r) => r.problem)).toEqual(['no_level', 'archived']);
+    expect(rows.map(acceptable)).toEqual([false, false]);
   });
 });
 

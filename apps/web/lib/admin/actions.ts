@@ -11,6 +11,7 @@ import * as api from './api';
 import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
+import { holdReasons, hasUnpublished, type HoldReason } from './publishable';
 import { newestVersion, rereadDecision, type RereadSkip } from './reread';
 import { requirementSlots } from './requirement-slots';
 import { loadCatalogueData } from './catalogue-data';
@@ -27,7 +28,6 @@ export type AdminErrorKey =
   | 'invalid_source'
   | 'invalid_program'
   | 'invalid_institution'
-  | 'reason_required'
   | 'not_found'
   | 'confirmation_mismatch'
   | 'upu_code_taken'
@@ -35,7 +35,7 @@ export type AdminErrorKey =
   | 'service_unavailable'
   | 'noRules';
 
-const KNOWN: readonly string[] = ['forbidden', 'conflict', 'draft_exists', 'invalid_rule', 'missing_evidence', 'invalid_source', 'invalid_program', 'invalid_institution', 'reason_required', 'not_found', 'confirmation_mismatch', 'upu_code_taken', 'run_in_progress', 'service_unavailable'];
+const KNOWN: readonly string[] = ['forbidden', 'conflict', 'draft_exists', 'invalid_rule', 'missing_evidence', 'invalid_source', 'invalid_program', 'invalid_institution', 'not_found', 'confirmation_mismatch', 'upu_code_taken', 'run_in_progress', 'service_unavailable'];
 
 export interface AdminFormState {
   /** A new time on every successful save, to show "Saved". */
@@ -45,17 +45,23 @@ export interface AdminFormState {
   fieldErrors?: Record<string, string>;
   /** Requirement editor: problems by line and rule. */
   problems?: CheckedLines['problems'];
-  /** Institution delete: whether it was requested (waiting for another admin) or cancelled. */
-  status?: 'requested' | 'cancelled';
-  /** ePanduan import: how many found programmes became drafts or changes, and how many could not be saved. */
   /** Programmes accepted from ePanduan; any that could not be saved are named with the reason. */
   imported?: { created: number; updated: number; failed: number; failures?: Array<{ name: string; error: AdminErrorKey }> };
-  /** Requirements that went along with a programme sent for review or approved, and how many could not. */
-  alongside?: { action: 'submit' | 'approve'; done: number; failed: number };
-  /** Bulk send or approve from the task inbox: how many went through, and which did not and why. */
-  bulk?: { done: number; failed: Array<{ name: string; error: AdminErrorKey }>; requirementsFailed: number };
+  /** Programmes published (one or many): how many, what went along, what was held back or refused, and why. */
+  published?: PublishSummary;
   /** Reading requirements again from ePanduan: drafts made or refilled, slots already the same, and slots left alone. */
   reread?: RereadSummary;
+}
+
+/** What a publish did. */
+export interface PublishSummary {
+  done: number;
+  /** Requirement drafts published along, and those left as drafts (no lines, or no source link). */
+  requirements: number;
+  requirementsLeft: number;
+  /** Not complete yet, so a bulk publish leaves them as drafts. */
+  held: Array<{ id: string; name: string; reasons: HoldReason[] }>;
+  failed: Array<{ id: string; name: string; error: AdminErrorKey }>;
 }
 
 export interface RereadSummary {
@@ -75,15 +81,10 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim
 
 /** The signed-in admin's token. Anyone else goes to their own home (the proxy checks too). */
 async function adminToken(locale: Locale): Promise<string> {
-  return (await adminSession(locale)).token;
-}
-
-/** The signed-in admin's token and whether they are a super admin (who may approve their own work). */
-async function adminSession(locale: Locale): Promise<{ token: string; superAdmin: boolean }> {
   const account = await getAccount();
   const token = await getAccessToken();
   if (!account || !token || account.role !== 'admin') redirect(`/${locale}`);
-  return { token, superAdmin: account.superAdmin };
+  return token;
 }
 
 /** The list the admin came from, sent with the form (`dari`), when it is a safe admin address. */
@@ -91,10 +92,8 @@ function fromOf(form: FormData): string | null {
   return readFrom(text(form, 'dari'), localeOf(form));
 }
 
-function errorKey(err: unknown): AdminErrorKey {
-  if (err instanceof api.AdminApiError && KNOWN.includes(err.code)) return err.code as AdminErrorKey;
-  return 'generic';
-}
+const knownError = (code: string): AdminErrorKey => (KNOWN.includes(code) ? (code as AdminErrorKey) : 'generic');
+const errorKey = (err: unknown): AdminErrorKey => (err instanceof api.AdminApiError ? knownError(err.code) : 'generic');
 
 /** Admin pages and the student pages that show catalogue data load again with the change. */
 function refresh() {
@@ -134,25 +133,18 @@ export async function saveInstitution(_prev: AdminFormState, form: FormData): Pr
   return { savedAt: Date.now() };
 }
 
-/**
- * Deletes an institution and everything under it (`action=request` with the typed confirmation), or approves or
- * cancels a delete that waits for a second admin. A finished delete returns to the institution list.
- */
-export async function institutionDeletion(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+/** Deletes an institution and everything under it, once its name is typed exactly, and returns to the list. */
+export async function deleteInstitution(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
-  const action = text(form, 'action');
-  if (action !== 'request' && action !== 'approve' && action !== 'cancel') return { error: 'generic' };
   const token = await adminToken(locale);
-  let status: 'deleted' | 'requested' | 'cancelled';
   try {
-    ({ status } = await api.institutionDeletion(token, text(form, 'id'), action === 'request' ? { action, confirm: text(form, 'confirm') } : { action }));
+    await api.deleteInstitution(token, text(form, 'id'), text(form, 'confirm'));
   } catch (err) {
     return { error: errorKey(err) };
   }
   updateTag('catalogue-reference');
   refresh();
-  if (status === 'deleted') redirect(`/${locale}/admin/institusi`);
-  return { savedAt: Date.now(), status };
+  redirect(`/${locale}/admin/institusi`);
 }
 
 export async function addInstitutionSource(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
@@ -255,7 +247,7 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
 
 /**
  * Entry routes ("route|category" values) and the average merit from the programme form. They apply at once, as an
- * import does; the programme's own details go through review.
+ * import does; the programme's own details wait until it is published.
  */
 async function saveAdmission(token: string, id: string, form: FormData) {
   if (!form.has('admission')) return;
@@ -297,7 +289,7 @@ export async function lookupEpanduanProgramme(locale: string, code: string): Pro
   }
 }
 
-/** Saves the edit page and returns to the programme, which then shows what happens next. */
+/** Saves the edit page (and with `intent=publish` publishes it) and returns to the programme. */
 export async function updateProgramme(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
   const id = text(form, 'id');
@@ -313,6 +305,7 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   try {
     await api.updateProgramme(token, id, { ...details, ...placement });
     await saveAdmission(token, id, form);
+    if (text(form, 'intent') === 'publish') await api.publishProgrammes(token, [id]);
   } catch (err) {
     return { error: errorKey(err) };
   }
@@ -320,68 +313,102 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   redirect(withFrom(`/${locale}/admin/program/${id}`, fromOf(form)));
 }
 
-/** Send for review, approve, return with a reason, withdraw, discard a change, archive, reopen or delete a programme. */
+/** Publish, discard a change, archive, reopen, take back to a draft, or delete a programme. */
 export async function decideProgramme(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
   const action = text(form, 'action');
-  const reason = text(form, 'reason');
-  if (action === 'return' && reason.length < 5) return { error: 'reason_required' };
-  const simple = ['submit', 'approve', 'withdraw', 'discard', 'archive', 'reopen', 'unpublish'] as const;
-  const plain = simple.find((a) => a === action);
-  if (action !== 'return' && action !== 'delete' && action !== 'requirements' && !plain) return { error: 'generic' };
-  const { token, superAdmin } = await adminSession(locale);
-  if (action === 'requirements') {
-    // A published programme's requirement drafts: sent for review, and published at once by a super admin.
-    const along = superAdmin ? 'approve' : 'submit';
-    const result = await withRequirements(token, text(form, 'id'), along, superAdmin);
-    refresh();
-    return { savedAt: Date.now(), alongside: { action: along, ...result } };
-  }
-  if (action === 'delete') {
-    // A draft or archived programme goes with its requirements; the admin returns to where it was listed.
-    try {
-      await api.deleteProgramme(token, text(form, 'id'));
-    } catch (err) {
-      return { error: errorKey(err) };
-    }
-    refresh();
-    const back = text(form, 'back');
-    redirect(back.startsWith(`/${locale}/admin/`) ? back : `/${locale}/admin/program`);
-  }
   const id = text(form, 'id');
+  const token = await adminToken(locale);
   try {
-    await api.reviewProgramme(token, id, action === 'return' ? { action, reason } : { action: plain! });
+    if (action === 'publish') {
+      const { programCode } = await api.getProgrammeDetail(token, id);
+      await syncProgrammes(token, [{ id, programCode }]);
+      const published = await publishIds(token, [{ id, name: '' }]);
+      refresh();
+      if (published.failed[0]) return { error: published.failed[0].error };
+      return { savedAt: Date.now(), published };
+    }
+    if (action === 'delete') await api.deleteProgramme(token, id);
+    else if (action === 'discard' || action === 'archive' || action === 'reopen' || action === 'unpublish') await api.changeProgrammeStatus(token, id, action);
+    else return { error: 'generic' };
   } catch (err) {
     return { error: errorKey(err) };
   }
-  const alongside = plain === 'submit' || plain === 'approve' ? { action: plain, ...(await withRequirements(token, id, plain, superAdmin)) } : undefined;
   refresh();
-  return { savedAt: Date.now(), alongside };
+  if (action === 'delete') {
+    // It goes with its requirements; the admin returns to where it was listed.
+    const back = text(form, 'back');
+    redirect(back.startsWith(`/${locale}/admin/`) ? back : `/${locale}/admin/program`);
+  }
+  return { savedAt: Date.now() };
+}
+
+/** Programmes sent to the catalogue at a time (it takes 50 at most). */
+const PUBLISH_CHUNK = 25;
+
+async function publishIds(token: string, programmes: Array<{ id: string; name: string }>): Promise<PublishSummary> {
+  const out: PublishSummary = { done: 0, requirements: 0, requirementsLeft: 0, held: [], failed: [] };
+  const names = new Map(programmes.map((p) => [p.id, p.name]));
+  for (let i = 0; i < programmes.length; i += PUBLISH_CHUNK) {
+    const part = programmes.slice(i, i + PUBLISH_CHUNK);
+    try {
+      const r = await api.publishProgrammes(token, part.map((p) => p.id));
+      out.done += r.published.length;
+      out.requirements += r.requirements;
+      out.requirementsLeft += r.requirementsLeft;
+      out.failed.push(...r.failed.map((f) => ({ id: f.id, name: names.get(f.id) ?? f.id, error: knownError(f.code) })));
+    } catch (err) {
+      out.failed.push(...part.map((p) => ({ ...p, error: errorKey(err) })));
+    }
+  }
+  return out;
 }
 
 /**
- * A programme's requirements follow it: sending the programme for review sends its drafts too, and approving it
- * approves its requirements waiting for review, so a published programme does not stay "without requirements".
- * Each still goes through its own rules (lines and a source; another admin approves), so a refused one stays as it was.
+ * Publishes the ticked programmes, or (with `all`) every unpublished one under the list's filters. The system checks
+ * each first: one that is not complete (no field, no duration, no requirement, or Syarat Khas not read yet) stays a
+ * draft and is listed with the reason. It can still be published from its own page.
  */
-async function withRequirements(token: string, programmeId: string, action: 'submit' | 'approve', superAdmin: boolean): Promise<{ done: number; failed: number }> {
-  const result = { done: 0, failed: 0 };
-  const programme = await api.getProgrammeDetail(token, programmeId).catch(() => null);
-  for (const r of programme?.requirements ?? []) {
-    const draft = r.status === 'draft' || r.status === 'returned';
-    // Approving takes what waits for review; a super admin, who may approve their own work, publishes drafts too.
-    const steps: Array<'submit' | 'approve'> =
-      action === 'submit' ? (draft ? ['submit'] : []) : r.status === 'in_review' ? ['approve'] : draft && superAdmin ? ['submit', 'approve'] : [];
-    if (!steps.length) continue;
-    try {
-      for (const step of steps) await api.reviewRequirement(token, r.id, { action: step });
-      result.done += 1;
-    } catch {
-      result.failed += 1;
-    }
+export async function publishMany(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  const all = text(form, 'all') === '1';
+  const ids = new Set(form.getAll('ids').map(String).filter((x) => z.uuid().safeParse(x).success));
+  if (!all && ids.size === 0) return { error: 'generic' };
+  try {
+    // Ticked rows may come from several searches, so the filters only say what "all" means.
+    const filters: api.ProgrammeQuery = { query: (all && text(form, 'q')) || undefined, institutionId: z.uuid().safeParse(text(form, 'institutionId')).data };
+    const status = all ? api.ReviewStatus.safeParse(text(form, 'status')).data : undefined;
+    // What can be published at all: drafts, and published programmes with something newer.
+    const kinds: api.ProgrammeQuery[] = [...(status !== 'published' ? [{ status: 'draft' as const }] : []), ...(status !== 'draft' ? [{ withChanges: true }] : [])];
+    const choose = async () => {
+      const rows: api.ProgrammeRow[] = [];
+      for (const kind of status === 'archived' ? [] : kinds) {
+        for (let page = 1; ; page++) {
+          const r = await api.listProgrammes(token, { ...filters, ...kind, page, pageSize: 100 });
+          rows.push(...r.items);
+          if (r.items.length === 0 || page * r.pageSize >= r.total) break;
+        }
+      }
+      return rows.filter((r) => hasUnpublished(r) && (all || ids.has(r.id)));
+    };
+    let chosen = await choose();
+    // Drafts made before Syarat Khas was read take it in first, so nothing is published with half its requirements.
+    const synced = await syncProgrammes(token, chosen);
+    if (synced.created || synced.updated) chosen = await choose();
+    const special = await specialFor(token, chosen);
+    const held = chosen.map((r) => ({ id: r.id, name: r.name, reasons: holdReasons(r, special) })).filter((h) => h.reasons.length > 0);
+    const stay = new Set(held.map((h) => h.id));
+    const published = await publishIds(token, chosen.filter((r) => !stay.has(r.id)));
+    refresh();
+    return { savedAt: Date.now(), published: { ...published, held } };
+  } catch (err) {
+    return { error: errorKey(err) };
   }
-  return result;
 }
+
+/** What ePanduan's Syarat Khas reading says for these programmes. */
+const specialFor = (token: string, rows: Array<{ programCode: string | null }>) =>
+  api.listSpecialRequirements(token, [...new Set(rows.flatMap((r) => (r.programCode ? [r.programCode] : [])))]);
 
 /**
  * Starts a draft for a programme and route (from the published rules when there are any) and opens it.
@@ -406,7 +433,7 @@ export async function startRequirement(_prev: AdminFormState, form: FormData): P
     if (!existing) return { error: errorKey(err) };
     id = existing;
   }
-  // Copied from approved requirements of another programme: saved into the new draft at once, for the admin to check.
+  // Copied from published requirements of another programme: saved into the new draft at once, for the admin to check.
   const copyFrom = text(form, 'copyFrom');
   if (z.uuid().safeParse(copyFrom).success && (await copyInto(token, id, copyFrom))) {
     refresh();
@@ -435,7 +462,7 @@ async function copyInto(token: string, draftId: string, sourceId: string): Promi
   }
 }
 
-/** Saves the requirement editor; with `intent=submit` it also sends the draft for review. */
+/** Saves the requirement editor; with `intent=publish` it also publishes it. */
 export async function saveRequirement(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
   let state: EditorState;
@@ -444,42 +471,25 @@ export async function saveRequirement(_prev: AdminFormState, form: FormData): Pr
   } catch {
     return { error: 'generic' };
   }
-  const submit = text(form, 'intent') === 'submit';
+  const publish = text(form, 'intent') === 'publish';
   const { rules, problems } = checkLines(state.lines.map((l, i) => ({ ...l, key: String(i) })));
   if (problems.length) return { problems };
-  if (submit && rules.length === 0) return { error: 'noRules' };
+  if (publish && rules.length === 0) return { error: 'noRules' };
   const sourceUrl = state.sourceUrl.trim() || null;
   if (sourceUrl && !/^https?:\/\/\S+$/.test(sourceUrl)) return { error: 'invalid_source' };
-  if (submit && !sourceUrl) return { error: 'missing_evidence' };
+  if (publish && !sourceUrl) return { error: 'missing_evidence' };
 
   const id = text(form, 'id');
   const token = await adminToken(locale);
   try {
     await api.saveRequirementDraft(token, id, { sourceUrl, sourceCategory: state.sourceCategory, rules });
-    if (submit) await api.reviewRequirement(token, id, { action: 'submit' });
+    if (publish) await api.publishRequirement(token, id);
   } catch (err) {
     return { error: errorKey(err) };
   }
   refresh();
-  // Back to the programme's requirements, which say what was done ("draft saved" or "sent for review").
-  redirect(withFrom(`/${locale}/admin/program/${text(form, 'programId')}?tab=syarat&selesai=${submit ? 'hantar' : 'draf'}`, fromOf(form)));
-}
-
-/** The reviewing admin approves (publishes) or returns a requirement draft. */
-export async function decideRequirement(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
-  const locale = localeOf(form);
-  const action = text(form, 'action');
-  const reason = text(form, 'reason');
-  if (action === 'return' && reason.length < 5) return { error: 'reason_required' };
-  if (action !== 'approve' && action !== 'return') return { error: 'generic' };
-  const token = await adminToken(locale);
-  try {
-    await api.reviewRequirement(token, text(form, 'id'), action === 'return' ? { action, reason } : { action });
-  } catch (err) {
-    return { error: errorKey(err) };
-  }
-  refresh();
-  return { savedAt: Date.now() };
+  // Back to the programme's requirements, which say what was done ("draft saved" or "published").
+  redirect(withFrom(`/${locale}/admin/program/${text(form, 'programId')}?tab=syarat&selesai=${publish ? 'terbit' : 'draf'}`, fromOf(form)));
 }
 
 export async function discardRequirement(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
@@ -497,8 +507,7 @@ export async function discardRequirement(_prev: AdminFormState, form: FormData):
 /** Removes an entry route that has no requirements yet from a programme. */
 /**
  * Removes one route from a programme with everything written for it: the admin's own draft (`draftId`), then the
- * route itself, so its tab no longer shows. Published requirements are not removed this way (another admin approves
- * every change students see). Programmes accepted before routes were kept get theirs from ePanduan first.
+ * route itself, so its tab no longer shows. Published requirements are not removed this way. Programmes accepted before routes were kept get theirs from ePanduan first.
  */
 export async function removeEntryRoute(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
@@ -527,7 +536,7 @@ export async function removeEntryRoute(_prev: AdminFormState, form: FormData): P
 }
 
 /**
- * Turns ePanduan's requirement text into drafts, so the admin reviews and edits instead of writing from nothing: one
+ * Turns ePanduan's requirement text into drafts, so the admin checks and edits instead of writing from nothing: one
  * draft per requirement slot (route and group of categories with the same text) that has none yet, or only the slot
  * given (`slot`), which then opens in the editor. Lines that cannot be checked as read stay as notes to finish.
  */
@@ -557,23 +566,43 @@ export async function draftFromEpanduan(_prev: AdminFormState, form: FormData): 
  */
 export async function refreshEpanduanDrafts(locale: string, institutionId: string): Promise<{ created: number; updated: number }> {
   const token = await adminToken(isLocale(locale) ? locale : 'ms');
-  const totals = { created: 0, updated: 0 };
+  let totals = { created: 0, updated: 0 };
   try {
-    const [programmes, subjects] = await Promise.all([api.listInstitutionProgrammes(token, institutionId), subjectsForReading()]);
-    const withCode = programmes.filter((x) => x.programCode && x.status !== 'archived');
-    // ePanduan's readings for every programme at once, instead of two requests per programme.
-    const codes = withCode.map((x) => x.programCode!);
-    const [found, special] = await Promise.all([api.listFoundProgrammes(token, codes), api.listSpecialRequirements(token, codes)]);
-    const readings = { found: new Map(found.map((f) => [f.code, f])), special };
-    for (const p of withCode) {
-      const result = await syncEpanduanDrafts(token, p.id, subjects, undefined, readings).catch(() => null);
-      totals.created += result?.created.length ?? 0;
-      totals.updated += result?.updated ?? 0;
-    }
+    const programmes = await api.listInstitutionProgrammes(token, institutionId);
+    totals = await syncProgrammes(token, programmes.filter((x) => x.status !== 'archived'));
   } catch {
     return totals;
   }
   if (totals.created || totals.updated) refresh();
+  return totals;
+}
+
+/** Runs `work` on every item, a few at a time. */
+async function fewAtATime<T>(items: T[], work: (item: T) => Promise<void>): Promise<void> {
+  const waiting = [...items];
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let item = waiting.shift(); item !== undefined; item = waiting.shift()) await work(item);
+    }),
+  );
+}
+
+/** Brings the requirement drafts of these programmes up to date with ePanduan (see syncEpanduanDrafts). */
+async function syncProgrammes(token: string, programmes: Array<{ id: string; programCode: string | null }>): Promise<{ created: number; updated: number }> {
+  const totals = { created: 0, updated: 0 };
+  // ePanduan's readings for every programme at once, instead of two requests per programme.
+  const codes = programmes.flatMap((x) => (x.programCode ? [x.programCode] : []));
+  if (codes.length === 0) return totals;
+  const [found, special, subjects] = await Promise.all([api.listFoundProgrammes(token, codes), api.listSpecialRequirements(token, codes), subjectsForReading()]);
+  const readings = { found: new Map(found.map((f) => [f.code, f])), special };
+  await fewAtATime(
+    programmes.filter((p) => p.programCode && readings.found.has(p.programCode)),
+    async (p) => {
+      const result = await syncEpanduanDrafts(token, p.id, subjects, undefined, readings).catch(() => null);
+      totals.created += result?.created.length ?? 0;
+      totals.updated += result?.updated ?? 0;
+    },
+  );
   return totals;
 }
 
@@ -644,7 +673,7 @@ async function syncEpanduanDrafts(
 /**
  * Reads one programme's requirements again from its ePanduan text (after the reader improved): a published
  * requirement that now reads differently gets a new draft version, a draft nobody edited is refilled, and anything a
- * person edited or is reviewing is left alone. Nothing is published: another admin approves as usual.
+ * person edited is left alone. Nothing is published.
  */
 async function rereadProgramme(
   token: string,
@@ -725,53 +754,6 @@ export async function rereadFromEpanduan(_prev: AdminFormState, form: FormData):
   return { reread: summary, savedAt: Date.now() };
 }
 
-/**
- * Sends the chosen drafts for review, or approves the chosen items, from the task inbox. Each item goes through the
- * same rules as one at a time (another admin approves; requirements need lines and a source), so some may be
- * refused: those are listed with the reason and the rest go through. Institution deletions are never in a bulk.
- */
-export async function bulkReview(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
-  const locale = localeOf(form);
-  const { token, superAdmin } = await adminSession(locale);
-  const action = text(form, 'bulkAction');
-  if (action !== 'submit' && action !== 'approve') return { error: 'generic' };
-  const items = form
-    .getAll('items')
-    .map(String)
-    .map((v) => {
-      const [kind = '', id = ''] = v.split('|');
-      return { kind, id, name: text(form, `name-${id}`) || id };
-    })
-    .filter((x) => (x.kind === 'programme' || x.kind === 'requirement') && z.uuid().safeParse(x.id).success)
-    .slice(0, 500);
-  if (items.length === 0) return { error: 'generic' };
-  const failed: Array<{ name: string; error: AdminErrorKey }> = [];
-  let done = 0;
-  let requirementsFailed = 0;
-  // Requirements first, so a programme taking its own along never meets one already sent.
-  items.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'requirement' ? -1 : 1));
-  for (const item of items) {
-    try {
-      // A super admin "approving" a draft (from another admin's drafts) sends it first, then approves it.
-      const draft = ['draft', 'returned'].includes(text(form, `status-${item.id}`));
-      if (action === 'approve' && draft && superAdmin) {
-        if (item.kind === 'programme') await api.reviewProgramme(token, item.id, { action: 'submit' });
-        else await api.reviewRequirement(token, item.id, { action: 'submit' });
-      }
-      if (item.kind === 'programme') {
-        await api.reviewProgramme(token, item.id, { action });
-        // Its requirements not chosen on their own go along (chosen ones were handled first, below).
-        requirementsFailed += (await withRequirements(token, item.id, action, superAdmin)).failed;
-      } else await api.reviewRequirement(token, item.id, { action });
-      done += 1;
-    } catch (err) {
-      failed.push({ name: item.name, error: errorKey(err) });
-    }
-  }
-  refresh();
-  return { bulk: { done, failed, requirementsFailed }, savedAt: Date.now() };
-}
-
 /** Starts reading an institution's programmes on ePanduan; the import tab shows the progress and then the result. */
 export async function startEpanduanImport(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
@@ -781,7 +763,7 @@ export async function startEpanduanImport(_prev: AdminFormState, form: FormData)
   try {
     await api.startEpanduanRun(token, code);
   } catch (err) {
-    // Already being read (for example by another admin): the tab simply shows that run.
+    // Already being read (for example from another tab): the tab simply shows that run.
     if (!(err instanceof api.AdminApiError && err.code === 'run_in_progress')) return { error: errorKey(err) };
   }
   refresh();
@@ -810,15 +792,13 @@ const FACT_KEYS = [
 /**
  * Accepts the chosen found programmes: a new one becomes a draft of this institution (with its average merit), a
  * changed one gets only its changed details (a draft directly, a published programme as a change). Everything is
- * worked out again here from the stored run and the catalogue, so only rows that may be accepted are saved, and
- * another admin still approves each one before students see it.
+ * worked out again here from the stored run and the catalogue, so only rows that may be accepted are saved. Nothing
+ * reaches students before an admin publishes it. The import tab sends a few programmes at a time and shows how far it is.
  */
-export async function acceptFoundProgrammes(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
-  const locale = localeOf(form);
-  const institutionId = text(form, 'institutionId');
-  const chosen = new Set(form.getAll('codes').map(String));
+export async function acceptFoundProgrammes(locale: string, institutionId: string, codes: string[]): Promise<AdminFormState> {
+  const chosen = new Set(codes);
   if (!institutionId || chosen.size === 0) return { error: 'generic' };
-  const token = await adminToken(locale);
+  const token = await adminToken(isLocale(locale) ? locale : 'ms');
   let comparison;
   let necField: Map<string, string | null>;
   try {
@@ -837,11 +817,10 @@ export async function acceptFoundProgrammes(_prev: AdminFormState, form: FormDat
   }
 
   const imported = { created: 0, updated: 0, failed: 0, failures: [] as Array<{ name: string; error: AdminErrorKey }> };
-  const accepted: string[] = [];
   // Each programme's requirements become drafts as soon as it is saved, so a long accept cut short (a timeout, a
   // restart) still leaves every saved programme with its drafts; the import tab fills any gaps when opened.
   const reading = await subjectsForReading().catch(() => null);
-  for (const row of comparison.rows.filter((r) => chosen.has(r.found.code) && acceptable(r))) {
+  await fewAtATime(comparison.rows.filter((r) => chosen.has(r.found.code) && acceptable(r)), async (row) => {
     try {
       let id: string;
       if (row.status === 'new') {
@@ -866,23 +845,29 @@ export async function acceptFoundProgrammes(_prev: AdminFormState, form: FormDat
       if (row.found.merit !== null && row.found.year) await api.recordAverageMerit(token, id, { intakeYear: row.found.year, averageMerit: row.found.merit });
       const routes = entryRoutesFromFound(row.found);
       if (routes.length) await api.setEntryRoutes(token, id, routes);
-      accepted.push(row.found.code);
       if (reading) await syncEpanduanDrafts(token, id, reading).catch(() => null);
     } catch (err) {
       imported.failed += 1;
       imported.failures.push({ name: `${row.found.code} ${row.found.name}`, error: errorKey(err) });
       console.error(`ePanduan accept: ${row.found.code} not saved`, err);
     }
-  }
-  // Syarat Khas is read only for accepted programmes, in the background (a few seconds per category).
-  if (accepted.length) {
-    const institution = await api.getInstitutionDetail(token, institutionId).catch(() => null);
-    if (institution?.epanduanCode) await api.readSpecialRequirements(token, institution.epanduanCode, accepted).catch(() => null);
-    // The drafts were made from Syarat Am (and Syarat Khas where already read); the import tab fills in Syarat Khas
-    // when reading finishes (refreshEpanduanDrafts).
-  }
+  });
   refresh();
   return { savedAt: Date.now(), imported };
+}
+
+/**
+ * Starts reading Syarat Khas for the programmes about to be accepted, in the background, all in one go. Drafts made
+ * before it is read take it in when reading finishes, or at the latest when they are published.
+ */
+export async function readSpecialFor(locale: string, institutionId: string, codes: string[]): Promise<void> {
+  const token = await adminToken(isLocale(locale) ? locale : 'ms');
+  try {
+    const { epanduanCode } = await api.getInstitutionDetail(token, institutionId);
+    for (let i = 0; epanduanCode && i < codes.length; i += 100) await api.readSpecialRequirements(token, epanduanCode, codes.slice(i, i + 100));
+  } catch (err) {
+    console.error('ePanduan: Syarat Khas not requested', err);
+  }
 }
 
 export interface CopyRequirementState {
@@ -921,7 +906,7 @@ export interface CatalogueDataState {
  * - read_special: reads Syarat Khas again where it failed or was never read (in the background, politely);
  * - create_drafts: makes the missing requirement drafts from ePanduan (and gives untouched drafts their Syarat Khas);
  * - add_special: for requirements published with Syarat Am only, a new version draft with the Syarat Khas lines added
- *   to the published lines, for another admin to review. Published versions stay until the drafts are approved.
+ *   to the published lines. Published versions stay until the drafts are published.
  */
 export async function fixCatalogueData(_prev: CatalogueDataState, form: FormData): Promise<CatalogueDataState> {
   const locale = localeOf(form);

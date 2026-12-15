@@ -36,7 +36,7 @@ The first run found two faults:
 - Several SPM diplomas were published without their Syarat Khas.
 - The text reader kept only one subject of "A / B / C" and missed English names of matriculation subjects.
 
-Both are fixed in the reader. Corrected drafts were made with the admin "Baca semula" button. The published figure stays at 70.6% until an admin approves those drafts (maker-checker).
+Both are fixed in the reader. Corrected drafts were made with the admin "Baca semula" button. The published figure stays at 70.6% until an admin publishes those drafts.
 
 **Limits.** 11 programmes is a small sample. The cases test the rules as written. They cannot show whether universities apply them the same way.
 

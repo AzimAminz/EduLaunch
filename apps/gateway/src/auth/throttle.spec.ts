@@ -3,8 +3,8 @@ import type { ExecutionContext } from '@nestjs/common';
 import type { Caller } from '@edulaunch/nest-kit';
 import { LIMITS, callerOf, throttleOptions } from './throttle.js';
 
-const admin: Caller = { userId: 'a1', role: 'admin', superAdmin: false };
-const student: Caller = { userId: 's1', role: 'student', superAdmin: false };
+const admin: Caller = { userId: 'a1', role: 'admin' };
+const student: Caller = { userId: 's1', role: 'student' };
 const verify = vi.fn(async (token: string) => {
   if (token === 'admin') return admin;
   if (token === 'student') return student;

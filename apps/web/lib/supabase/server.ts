@@ -32,8 +32,6 @@ export interface Account {
   /** The profile picture's address in storage, or null for initials. */
   avatarUrl: string | null;
   role: Role;
-  /** An admin who may approve their own work (demos, one-person team); set only by the service key. */
-  superAdmin: boolean;
 }
 
 /** The signed-in user, checked with Supabase Auth, or null. */
@@ -49,7 +47,6 @@ export async function getAccount(): Promise<Account | null> {
     name: meta.full_name?.trim() || null,
     avatarUrl: meta.avatar_url || null,
     role: claims.app_metadata?.role === 'admin' ? 'admin' : 'student',
-    superAdmin: claims.app_metadata?.role === 'admin' && claims.app_metadata?.super_admin === true,
   };
 }
 

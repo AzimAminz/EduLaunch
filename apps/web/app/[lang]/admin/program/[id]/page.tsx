@@ -77,7 +77,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   const from = readFrom(sp.dari, locale);
   const tab: Tab = TABS.find((x) => x === sp.tab) ?? 'maklumat';
   // Set by the requirement editor after saving: what was just done.
-  const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'hantar' ? 'sent' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
+  const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'terbit' ? 'published' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
   const t = dict.admin;
 
   let programme: ProgrammeDetail;
@@ -97,20 +97,13 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   }
 
   const me = account.id;
-  const workflow = programmeWorkflow(programme, me, account.superAdmin);
-  const w = t.programme.workflow;
-  const message =
-    workflow.message === 'returned'
-      ? format(w.returned, { reason: programme.returnReason ?? '' })
-      : workflow.message === 'changeReturned'
-        ? format(w.changeReturned, { reason: programme.pendingReturnReason ?? '' })
-        : w[workflow.message];
+  const workflow = programmeWorkflow(programme);
   const live = liveDetails(programme);
   const base = `/${locale}/admin/program/${id}`;
   const crumbs = trail({
     locale,
     from,
-    labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+    labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
     institution: programme.institutionId ? { id: programme.institutionId, name: names.institutions.get(programme.institutionId) ?? programme.institutionName ?? '' } : null,
   });
   const items = readiness(programme);
@@ -118,7 +111,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   const requirementsHref = withFrom(`${base}?tab=syarat`, from);
   // The checklist is for a programme on its way to students; a live one is past it.
   const ready =
-    workflow.track === 'new'
+    workflow.message === 'draft'
       ? items.map((x) => ({
           label: x.key === 'requirements' ? format(t.programme.ready.requirements, { done: x.done!, total: x.total! }) : t.programme.ready[x.key],
           ok: x.ok,
@@ -148,11 +141,10 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         locale={locale}
         programmeId={programme.id}
         workflow={workflow}
-        message={message}
         editHref={editHref}
         ready={ready}
         requirementCount={programme.requirements.length}
-        draftRequirements={{ count: programme.requirements.filter((r) => r.status === 'draft' || r.status === 'returned').length, superAdmin: account.superAdmin }}
+        draftRequirements={programme.requirements.filter((r) => r.status === 'draft').length}
         backHref={crumbs[crumbs.length - 1]!.href}
         t={t}
       />
@@ -249,7 +241,7 @@ async function Requirements({ locale, dict, programme, me, from }: { locale: Loc
       groups: slot.group ? [slot.group] : [],
       ready: !!slot.group && slot.versions.length === 0,
       removable:
-        !published && (!open || (open.status !== 'in_review' && open.preparedBy === me))
+        !published
           ? { draftId: open?.id ?? null, programId: programme.id, entryRoute: slot.route, categories: slot.categories, name: detail ? `${name} (${detail})` : name }
           : null,
     };

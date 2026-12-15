@@ -141,8 +141,8 @@ Most admins are not IT staff, so the admin console is built to be learned withou
 - Big actions show who will be affected before anything is published, and changes can be undone.
 
 ### A new admin's first day
-- Aina logs in for the first time. A short tour shows her the home screen and the task inbox.
-- She switches on **Practice mode** and completes two missions: approving a simple draft and returning one with a reason.
+- Aina logs in for the first time. A short tour shows her the home screen, which says what is ready to publish.
+- She switches on **Practice mode** and completes two missions: publishing a simple draft and correcting one.
 - She switches practice mode off, opens a real draft from the home screen, and follows the on-screen steps. She never opens a manual.
 
 ### Scenario 9: The weekly content update
@@ -150,12 +150,12 @@ Most admins are not IT staff, so the admin console is built to be learned withou
 - Pages that have not changed are skipped.
 - For a changed page, AI prepares a **draft** of the new requirements, with the exact sentence each value came from.
 - Admin Aina opens the draft and sees the old version, the new version and the source quote side by side.
-- Aina **cannot approve her own draft**. A different admin reviews it and publishes it, or sends it back with a reason.
+- If it is right, Aina publishes it. She can also select many drafts and publish them together; incomplete ones stay as drafts with the reason.
 
 ### Scenario 10: A student reports wrong data
 - A student taps "Report wrong data" on a programme page.
 - A ticket opens, linked to that programme.
-- An admin checks the official source, fixes the record as a new draft, and another admin approves it.
+- An admin checks the official source, fixes the record as a new draft and publishes it.
 - The student is told when the ticket is closed.
 
 ### Scenario 11: Adding past admission data
@@ -187,7 +187,7 @@ It is an estimate, not a promise. The card always shows which years the estimate
 ## 8. Keeping information correct
 
 - Only **official sources** are used: university and agency websites and prospectuses.
-- AI can **draft**, but only **admins publish**, and a second admin must approve.
+- AI can **draft**, but only an **admin publishes**.
 - Every requirement keeps the **sentence it came from** as evidence.
 - Results read from slips are **always confirmed by the student**.
 
@@ -224,7 +224,7 @@ It is an estimate, not a promise. The card always shows which years the estimate
 | **Target grades** | The grades a Form 4–5 student aims for, used before real results exist |
 | **Stepping stone** | A lower-level programme that leads to the level the student wants |
 | **What-if** | "If this grade improves, these programmes open" |
-| **Draft / Publish** | AI or an admin prepares a draft; another admin approves and publishes it |
+| **Draft / Publish** | AI or an admin prepares a draft; an admin checks and publishes it |
 
 ---
 

@@ -6,7 +6,6 @@ import { FreshOnNavigate } from '@/components/admin/fresh';
 import { RequirementEditor } from '@/components/admin/requirement-editor';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { CopyRequirement } from '@/components/admin/copy-requirement';
-import { ReviewActions } from '@/components/admin/review-actions';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
@@ -22,8 +21,8 @@ import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
 /**
- * One requirement version. The admin preparing a draft edits it (wizard); another admin reviews it next to
- * the published version (before / after); everyone else sees it read only.
+ * One requirement version. A draft opens in the wizard, where it is checked and published; a published or old version
+ * is read only.
  */
 export default async function RequirementPage({ params, searchParams }: PageProps<'/[lang]/admin/syarat/[id]'>) {
   const lang = await rootLang();
@@ -59,11 +58,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
   const routes: Record<string, string> = dict.requirements.routes;
   const route = routes[req.entryRoute] ?? req.entryRoute;
   const me = account.id;
-  const isDraft = req.status === 'draft' || req.status === 'returned';
-  // Any admin may carry on a draft (they become its preparer when they save or send it), as with programmes.
-  const editing = isDraft;
-  // A super admin may also approve a draft they prepared.
-  const reviewing = req.status === 'in_review' && (req.preparedBy !== me || account.superAdmin);
+  const editing = req.status === 'draft';
   const meta = format(t.requirement.meta, { institution: req.institutionName ?? '—', route, version: req.versionNo });
   // Back up through the programme (on its requirements tab) to the list the admin started from.
   const from = readFrom(sp.dari, locale);
@@ -72,7 +67,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
     ...trail({
       locale,
       from,
-      labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+      labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
       institution: fromInstitution ? { id: fromInstitution, name: req.institutionName ?? '' } : null,
     }),
     { label: req.programmeName, href: withFrom(`/${locale}/admin/program/${req.programmeId}?tab=syarat`, from) },
@@ -92,12 +87,18 @@ async function Requirement({ locale, dict, params, searchParams }: {
     return (
       <>
         <AdminHeading crumbs={crumbs} current={route} title={req.programmeName} intro={heading} />
-        {req.status === 'returned' && req.returnReason && (
-          <Callout tone="bad" icon="undo">
-            {format(t.requirement.notes.returned, { reason: req.returnReason })}
-          </Callout>
+        {/* Checking a new version starts with what is different from the one students see. */}
+        {req.previous && req.rules.length > 0 && (
+          <details className="group rounded-[14px] border border-line bg-white">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[14px] px-4 text-[15px] font-semibold hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+              <AdminIcon name="chevronRight" size={15} className="transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none" />
+              {t.requirement.review.changed}
+            </summary>
+            <div className="border-t border-line">
+              <Comparison req={req} dict={dict} subjectNames={subjectNames} />
+            </div>
+          </details>
         )}
-        {req.preparedBy !== me && <Callout tone="idle">{t.requirement.notes.otherDraft}</Callout>}
         <FreshOnNavigate>
           <RequirementEditor
             // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
@@ -119,19 +120,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
     );
   }
 
-  const note = reviewing
-    ? req.preparedBy === me
-      ? t.superAdmin.selfApprove
-      : undefined
-    : req.status === 'in_review'
-      ? t.requirement.notes.waiting
-      : isDraft
-        ? t.requirement.notes.otherDraft
-        : req.status === 'published'
-          ? t.requirement.notes.published
-          : t.requirement.notes.archived;
-
-  const changes = req.status === 'in_review' || isDraft;
+  const note = req.status === 'published' ? t.requirement.notes.published : t.requirement.notes.archived;
   const lines = (
     <Card title={t.requirement.review.lines} icon="listChecks">
       <RequirementLinesView rules={req.rules} subjectNames={subjectNames} necName={necNameOf(reference.necFields)} t={t.requirement} />
@@ -152,8 +141,6 @@ async function Requirement({ locale, dict, params, searchParams }: {
       />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {/* A reviewer's first question is what is different; the full list follows. */}
-          {changes && <Comparison req={req} dict={dict} subjectNames={subjectNames} />}
           {lines}
           {req.status === 'published' && (
             <details className="group rounded-[14px] border border-line bg-white">
@@ -169,16 +156,8 @@ async function Requirement({ locale, dict, params, searchParams }: {
           )}
         </div>
         <aside className="flex min-w-0 flex-col gap-4 max-xl:order-first xl:sticky xl:top-6">
-          {reviewing ? (
-            <Card title={t.requirement.review.decide} icon="checkCircle">
-              {note && <p className="text-[13px] text-muted">{note}</p>}
-              <ReviewActions locale={locale} kind="requirement" id={req.id} allowed={['approve', 'return']} t={t} effect={format(t.requirement.review.effect, { route })} />
-            </Card>
-          ) : (
-            note && <Callout tone={req.status === 'published' ? 'ok' : req.status === 'in_review' ? 'info' : 'idle'}>{note}</Callout>
-          )}
+          <Callout tone={req.status === 'published' ? 'ok' : 'idle'}>{note}</Callout>
           <Card title={t.requirement.review.source} icon="external">
-            {reviewing && <p className="text-[13px] text-muted">{t.requirement.review.sourceBody}</p>}
             {req.sourceUrl ? (
               <a href={req.sourceUrl} target="_blank" rel="noreferrer" title={req.sourceUrl} className={`${buttonClass('secondary')} min-w-0`}>
                 <AdminIcon name="external" size={16} className="shrink-0" />

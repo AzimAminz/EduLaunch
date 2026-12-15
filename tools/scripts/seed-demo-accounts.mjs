@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Local development only: creates (or refreshes) the demo super admin, so a demo needs one account instead of two.
-// A super admin is an admin who may also approve their own work; the approval is still recorded as theirs.
+// Local development only: creates (or refreshes) the super admin, the one kind of admin EduLaunch has.
 // Runs as part of `pnpm db:seed`. Safe to run again: an existing account gets its role and password back.
 //   pnpm db:seed:demo
 // Change the login with DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD.
@@ -31,7 +30,7 @@ const account = {
   password,
   email_confirm: true,
   user_metadata: { full_name: 'Super Admin' },
-  app_metadata: { role: 'admin', super_admin: true },
+  app_metadata: { role: 'admin' },
 };
 
 const created = await fetch(`${api}/auth/v1/admin/users`, { method: 'POST', headers, body: JSON.stringify(account) });
@@ -53,4 +52,4 @@ if (!created.ok) {
     process.exit(1);
   }
 }
-console.log(`Demo super admin ready: ${email} / ${password}  (local only)`);
+console.log(`Super admin ready: ${email} / ${password}  (local only)`);

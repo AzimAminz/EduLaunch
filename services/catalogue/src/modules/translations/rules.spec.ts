@@ -1,4 +1,4 @@
-import { keepsFacts, translateProgrammeName, translateRequirement } from './rules.js';
+import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
 
 describe('programme names', () => {
   it.each([
@@ -53,4 +53,19 @@ describe('checks on the model', () => {
     'Obtain at least Grade B+ in TWO (2) papers of the Fitness Test in 2025.',
     '',
   ])('refuses %s', (en) => expect(keepsFacts(bm, en)).toBe(false));
+});
+
+describe('texts in English', () => {
+  it.each([
+    ['Bachelor of Accounting with Honours', 'en'],
+    ['Diploma in Nursing', 'en'],
+    ['At least Grade C in Mathematics at SPM level.', 'en'],
+    ['Sarjana Muda Teknologi Internet of Things (IoT) dengan Kepujian', 'ms'],
+    ['Diploma E-Commerce', 'ms'],
+  ] as const)('%s is %s', (text, language) => expect(languageOf(text)).toBe(language));
+
+  it('keeps numbers and grades in both directions', () => {
+    expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred C dalam Matematik.', 'en')).toBe(true);
+    expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred B dalam Matematik.', 'en')).toBe(false);
+  });
 });

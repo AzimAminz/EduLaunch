@@ -29,7 +29,7 @@ export const ComparedFields = [
 export type ComparedField = (typeof ComparedFields)[number];
 
 /** Why a found programme cannot be accepted now. */
-export type ImportProblem = 'no_level' | 'in_review' | 'change_in_review' | 'archived';
+export type ImportProblem = 'no_level' | 'archived';
 
 export interface ImportRow {
   found: FoundProgramme;
@@ -110,13 +110,9 @@ export function compareFound(found: FoundProgramme[], existing: InstitutionProgr
     const problem: ImportProblem | null =
       changes.length === 0
         ? null
-        : match.status === 'in_review'
-          ? 'in_review'
-          : match.pendingStatus === 'in_review'
-            ? 'change_in_review'
-            : match.status === 'archived'
-              ? 'archived'
-              : null;
+        : match.status === 'archived'
+          ? 'archived'
+          : null;
     return { found: f, existing: match, status: changes.length ? 'changed' : 'same', changes, problem };
   });
   const foundCodes = new Set(found.map((f) => f.code));

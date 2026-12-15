@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { acceptFoundProgrammes, refreshEpanduanDrafts, startEpanduanImport, type AdminFormState } from '@/lib/admin/actions';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { acceptFoundProgrammes, readSpecialFor, refreshEpanduanDrafts, startEpanduanImport, type AdminFormState } from '@/lib/admin/actions';
 import type { InstitutionProgramme, SpecialRequirement } from '@/lib/admin/api';
 import { acceptable, type ImportRow, type ImportStatus } from '@/lib/admin/epanduan-import';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -44,21 +44,60 @@ interface Props {
 
 type Filter = 'all' | ImportStatus | 'missing';
 const STEP = 25;
+/** Programmes saved per request, so the admin sees progress and a cut connection loses little. */
+const BATCH = 10;
+/** Remembers, on this device, that the read was started here and its programmes should become drafts by themselves. */
+const autoKey = (institutionId: string) => `edulaunch:epanduan-auto:${institutionId}`;
+/** Institutions whose programmes are being saved now (the tab may be opened again meanwhile). */
+const saving = new Set<string>();
 const TONE: Record<ImportStatus, Tone> = { new: 'info', changed: 'warn', same: 'idle' };
 
 /**
- * "Programmes from ePanduan" on an institution's profile: start a read, watch it run, then pick found programmes
- * and accept them as drafts. Another admin approves each draft before students see it.
+ * "Programmes from ePanduan" on an institution's profile: the admin starts a read, and what is found becomes drafts
+ * by itself, requirements and translation included, to check and publish on the Programmes tab. Only a code shared by
+ * many colleges needs the admin to pick; the list is also there to accept again by hand.
  */
 export function EpanduanImport({ locale, institutionId, code, shared, run, rows, special, missing, counts, t, levels }: Props) {
   const m = t.institutions.import;
   const router = useRouter();
   const [startState, onStart, starting] = useFormAction<AdminFormState>(startEpanduanImport, {});
-  const [acceptState, onAccept, accepting] = useFormAction<AdminFormState>(acceptFoundProgrammes, {});
-  // Nothing is ticked for a shared code (Politeknik, Kolej Komuniti): the admin picks this college's programmes.
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
+  const [acceptState, setAcceptState] = useState<AdminFormState>({});
   // Opens on what can be accepted, when that is of one kind.
   const [filter, setFilter] = useState<Filter>(counts.new && !counts.changed ? 'new' : counts.changed && !counts.new ? 'changed' : 'all');
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const accepting = progress !== null;
+  const accept = useCallback(
+    async (codes: string[]) => {
+      if (codes.length === 0 || saving.has(institutionId)) return;
+      saving.add(institutionId);
+      setAcceptState({});
+      setProgress({ done: 0, total: codes.length });
+      const imported: NonNullable<AdminFormState['imported']> = { created: 0, updated: 0, failed: 0, failures: [] };
+      let error: AdminFormState['error'];
+      try {
+        await readSpecialFor(locale, institutionId, codes);
+        for (let i = 0; i < codes.length && !error; i += BATCH) {
+          const result = await acceptFoundProgrammes(locale, institutionId, codes.slice(i, i + BATCH));
+          error = result.error;
+          imported.created += result.imported?.created ?? 0;
+          imported.updated += result.imported?.updated ?? 0;
+          imported.failed += result.imported?.failed ?? 0;
+          imported.failures!.push(...(result.imported?.failures ?? []));
+          setProgress({ done: Math.min(i + BATCH, codes.length), total: codes.length });
+        }
+      } catch {
+        error = 'generic';
+      }
+      saving.delete(institutionId);
+      setProgress(null);
+      setFilter('all');
+      setAcceptState({ error, imported: imported.created || imported.updated || imported.failed ? imported : undefined });
+      router.refresh();
+    },
+    [institutionId, locale, router],
+  );
+  // Nothing is ticked for a shared code (Politeknik, Kolej Komuniti): the admin picks this college's programmes.
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
   const [shown, setShown] = useState(STEP);
 
   // While a read (or Syarat Khas for accepted programmes) is running, ask the server again every few seconds.
@@ -69,6 +108,18 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     const timer = setInterval(() => router.refresh(), running ? 3000 : 5000);
     return () => clearInterval(timer);
   }, [running, readingSpecial, router]);
+  // A read started on this device goes on by itself: everything new or changed becomes drafts.
+  const done = run?.status === 'done';
+  useEffect(() => {
+    if (!done || shared || localStorage.getItem(autoKey(institutionId)) === null) return;
+    const codes = rows.filter(acceptable).map((r) => r.found.code);
+    // Started a moment later, so leaving at once (or React running effects twice in development) does not start it.
+    const timer = setTimeout(() => {
+      localStorage.removeItem(autoKey(institutionId));
+      void accept(codes);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [done, shared, institutionId, rows, accept]);
   // Accepted programmes always end up with their requirement drafts: when the tab opens (filling any left out by
   // an accept that was cut short), and when Syarat Khas has been read (untouched drafts take it in; edited drafts
   // are left alone).
@@ -78,7 +129,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   useEffect(() => {
     const finished = wasReading.current && !readingSpecial;
     wasReading.current = readingSpecial;
-    if (running || readingSpecial || (filledOnOpen.current && !finished)) return;
+    if (running || readingSpecial || accepting || (filledOnOpen.current && !finished)) return;
     filledOnOpen.current = true;
     refreshEpanduanDrafts(locale, institutionId)
       .then((r) => {
@@ -88,7 +139,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
         }
       })
       .catch(() => null);
-  }, [running, readingSpecial, locale, institutionId, router]);
+  }, [running, readingSpecial, accepting, locale, institutionId, router]);
+  const specialDone = special.filter((s) => s.status !== 'pending').length;
   const specialByCode = useMemo(() => {
     const map = new Map<string, SpecialRequirement[]>();
     for (const s of special) map.set(s.code, [...(map.get(s.code) ?? []), s]);
@@ -126,10 +178,15 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
             </h2>
             <p className={`text-sm ${run?.status === 'failed' ? 'text-bad-ink' : 'text-muted'}`}>{status}</p>
           </div>
-          <form onSubmit={onStart}>
+          <form
+            onSubmit={(event) => {
+              if (!shared) localStorage.setItem(autoKey(institutionId), '1');
+              onStart(event);
+            }}
+          >
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="code" value={code} />
-            <button type="submit" disabled={starting || running} className={buttonClass(run ? 'secondary' : 'primary')}>
+            <button type="submit" disabled={starting || running || accepting} className={buttonClass(run ? 'secondary' : 'primary')}>
               <IconText icon={run ? 'rotate' : 'search'} busy={starting || running}>
                 {run ? m.again : m.start}
               </IconText>
@@ -140,6 +197,18 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           <div className="flex flex-col gap-1.5">
             <Meter value={run.categoryIndex} max={run.categoryCount} label={m.running} />
             <p className="text-[13px] text-muted">{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: run.categoryIndex, total: run.categoryCount })}</p>
+          </div>
+        )}
+        {progress && (
+          <div className="flex flex-col gap-1.5" role="status">
+            <Meter value={progress.done} max={progress.total} label={m.title} />
+            <p className="text-[13px] text-muted">{format(m.preparing, progress)}</p>
+          </div>
+        )}
+        {!progress && readingSpecial && (
+          <div className="flex flex-col gap-1.5" role="status">
+            <Meter value={specialDone} max={special.length} label={m.title} />
+            <p className="text-[13px] text-muted">{format(m.readingSpecial, { done: specialDone, total: special.length })}</p>
           </div>
         )}
         {!starting && startState.error && (
@@ -156,7 +225,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           tone={acceptState.imported.failed ? 'warn' : 'ok'}
           role="status"
           action={
-            <Link href={`/${locale}/admin/tugasan?tab=myDrafts`} className={buttonClass('secondary', 'sm')}>
+            <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program&status=draft`} className={buttonClass('secondary', 'sm')}>
               {m.openReview}
             </Link>
           }
@@ -190,13 +259,13 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       {run?.status === 'done' && rows.length === 0 && <EmptyState icon="search" text={m.empty} />}
 
       {rows.length > 0 && (
-        <form onSubmit={onAccept} className="flex flex-col gap-3">
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="institutionId" value={institutionId} />
-          {chosen.map((r) => (
-            <input key={r.found.code} type="hidden" name="codes" value={r.found.code} />
-          ))}
-
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void accept(chosen.map((r) => r.found.code));
+          }}
+          className="flex flex-col gap-3"
+        >
           <div role="group" aria-label={m.columns.status} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {(['all', 'new', 'changed', 'same', 'missing'] as const).map((key) => {
               const n = key === 'all' ? rows.length : counts[key];
@@ -307,7 +376,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           {/* One bar for the choice and the action, kept in reach while scrolling the list. */}
           {pickable.length > 0 && (
             <div className="sticky bottom-[72px] z-10 flex items-center gap-2 rounded-[14px] bg-navy p-2.5 pl-4 text-white shadow-[0_8px_24px_rgba(20,39,71,0.22)] lg:bottom-4">
-              <span className="flex-1 text-sm font-semibold tabular-nums">{format(t.tasks.bulk.selected, { count: chosen.length })}</span>
+              <span className="flex-1 text-sm font-semibold tabular-nums">{format(t.programmes.publish.selected, { n: chosen.length })}</span>
               <button
                 type="button"
                 onClick={() => setPicked(new Set(chosen.length ? [] : pickable.map((r) => r.found.code)))}
@@ -334,6 +403,7 @@ function failureReason(error: string | null, reasons: Dictionary['admin']['insti
   const kind = error?.split(':')[0];
   if (kind === 'layout_changed') return reasons.layout;
   if (kind === 'unavailable') return reasons.unavailable;
+  if (kind === 'empty') return reasons.empty;
   if (kind === 'stopped') return reasons.stopped;
   return reasons.other;
 }

@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Get, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Post, Put, Query,
+  Body, Controller, Get, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Put, Query,
   type CallHandler, type ExecutionContext, type NestInterceptor, type OnApplicationBootstrap, type OnModuleDestroy,
 } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
@@ -10,23 +10,26 @@ import { tap } from 'rxjs';
 import { z } from 'zod';
 import { env } from '../../config.js';
 import * as schema from '../../infrastructure/db/schema.js';
-import { keepsFacts, translateProgrammeName, translateRequirement } from './rules.js';
+import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
 
 const { programs, requirementConditions, requirements, subjects, translations } = schema;
 type Kind = (typeof translations.$inferSelect)['kind'];
 
-/** Texts sent to the model per request; each takes a few seconds, so an admin presses again for more. */
-const PER_RUN = 10;
+/** When the model is not running, texts it should translate wait, and are tried again this often. */
+const RETRY_MS = 10 * 60_000;
 
-const PROMPT: Record<Kind, string> = {
-  programme_name: 'Translate this Malaysian university programme name from Malay to English, the way Malaysian universities write it.',
-  requirement: 'Translate this official university entry requirement from Malay to English.',
+const PROMPT: Record<Kind, (from: string, to: string) => string> = {
+  programme_name: (from, to) => `Translate this Malaysian university programme name from ${from} to ${to}, the way Malaysian universities write it.`,
+  requirement: (from, to) => `Translate this official university entry requirement from ${from} to ${to}.`,
 };
+const LANGUAGE = { ms: 'Malay', en: 'English' } as const;
+const other = (l: 'ms' | 'en') => (l === 'ms' ? 'en' : 'ms');
 
 /** The free model on this machine (llama.cpp's llama-server, OpenAI-compatible). Only public catalogue text is sent. */
 @Injectable()
 export class LocalTranslator {
-  async translate(kind: Kind, text: string): Promise<string> {
+  async translate(kind: Kind, text: string, from: 'ms' | 'en'): Promise<string> {
+    const to = LANGUAGE[other(from)];
     try {
       const res = await fetch(`${env.LLM_URL.replace(/\/$/, '')}/v1/chat/completions`, {
         method: 'POST',
@@ -35,7 +38,7 @@ export class LocalTranslator {
           temperature: 0,
           max_tokens: 700,
           messages: [
-            { role: 'system', content: `${PROMPT[kind]} Keep every number, grade, abbreviation and name in brackets exactly as written. Add nothing and leave nothing out. Answer with the English text only, on one line.` },
+            { role: 'system', content: `${PROMPT[kind](LANGUAGE[from], to)} Keep every number, grade, abbreviation and name in brackets exactly as written. Add nothing and leave nothing out. Answer with the ${to} text only, on one line.` },
             { role: 'user', content: text },
           ],
         }),
@@ -53,22 +56,23 @@ export class LocalTranslator {
 @Injectable()
 export class Translations {
   private readonly log = new Logger(Translations.name);
+  private translating = false;
 
   constructor(
     @Inject(DRIZZLE) private readonly db: Database<typeof schema>,
     private readonly model: LocalTranslator,
   ) {}
 
-  /** What students may see: approved English for published programmes and requirements only. */
+  /** What students may see: translations for published programmes and requirements only. */
   published() {
     const published = or(
       exists(this.db.select({ x: sql`1` }).from(programs).where(and(eq(programs.name, translations.source), eq(programs.publishStatus, 'published')))),
       inArray(translations.source, this.publishedSentences()),
     );
     return this.db
-      .select({ source: translations.source, english: translations.english })
+      .select({ source: translations.source, sourceLanguage: translations.sourceLanguage, translated: translations.translated })
       .from(translations)
-      .where(and(eq(translations.status, 'approved'), isNotNull(translations.english), published));
+      .where(and(eq(translations.status, 'approved'), isNotNull(translations.translated), published));
   }
 
   private publishedSentences() {
@@ -98,10 +102,12 @@ export class Translations {
     for (const [source, kind] of wanted) {
       const row = existing.get(source);
       if (row && row.method !== 'rules' && row.status !== 'missing') continue;
-      const english = kind === 'programme_name' ? translateProgrammeName(source) : translateRequirement(source, subjectNames);
-      const values = english ? ({ english, method: 'rules', status: 'approved' } as const) : ({ english: null, method: null, status: 'missing' } as const);
+      const sourceLanguage = languageOf(source);
+      // The glossary reads BM; a source in English goes to the model.
+      const translated = sourceLanguage === 'en' ? null : kind === 'programme_name' ? translateProgrammeName(source) : translateRequirement(source, subjectNames);
+      const values = translated ? ({ sourceLanguage, translated, method: 'rules', status: 'approved' } as const) : ({ sourceLanguage, translated: null, method: null, status: 'missing' } as const);
       if (!row) fresh.push({ kind, source, ...values });
-      else if (row.english !== values.english) {
+      else if (row.translated !== values.translated || row.sourceLanguage !== sourceLanguage) {
         await this.db.update(translations).set({ ...values, updatedAt: new Date() }).where(eq(translations.id, row.id));
         updated++;
       }
@@ -118,15 +124,15 @@ export class Translations {
     const filters: Array<SQL | undefined> = [
       q.status && eq(translations.status, q.status),
       q.kind && eq(translations.kind, q.kind),
-      q.q ? or(ilike(translations.source, `%${q.q}%`), ilike(translations.english, `%${q.q}%`)) : undefined,
+      q.q ? or(ilike(translations.source, `%${q.q}%`), ilike(translations.translated, `%${q.q}%`)) : undefined,
     ];
     const where = and(...filters);
     const [items, [total], counts] = await Promise.all([
       this.db
-        .select({ id: translations.id, kind: translations.kind, source: translations.source, english: translations.english, method: translations.method, status: translations.status })
+        .select({ id: translations.id, kind: translations.kind, source: translations.source, sourceLanguage: translations.sourceLanguage, translated: translations.translated, method: translations.method, status: translations.status })
         .from(translations)
         .where(where)
-        // Text waiting for an admin comes first.
+        // Text still without a translation comes first.
         .orderBy(sql`array_position(array['pending','missing','rejected','approved'], ${translations.status}::text)`, asc(translations.kind), asc(translations.source))
         .limit(q.pageSize)
         .offset((q.page - 1) * q.pageSize),
@@ -137,22 +143,35 @@ export class Translations {
     return { items, total: total?.value ?? 0, page: q.page, pageSize: q.pageSize, counts: { missing: of('missing'), pending: of('pending'), approved: of('approved'), rejected: of('rejected') } };
   }
 
-  /** Asks the model for the next texts the rules could not read. A translation that changed a number or grade is dropped. */
-  async propose() {
-    await this.sync();
-    const rows = await this.db.select().from(translations).where(eq(translations.status, 'missing')).orderBy(asc(translations.kind), asc(translations.source)).limit(PER_RUN);
-    let proposed = 0;
-    for (const row of rows) {
-      const english = await this.model.translate(row.kind, row.source);
-      const ok = keepsFacts(row.source, english);
-      await this.db
-        .update(translations)
-        .set(ok ? { english, method: 'ai', status: 'pending', updatedAt: new Date() } : { status: 'rejected', method: 'ai', updatedAt: new Date() })
-        .where(and(eq(translations.id, row.id), eq(translations.status, 'missing')));
-      if (ok) proposed++;
+  /**
+   * Translates what the rules could not, one text after another, with the model on this machine. A translation is kept
+   * only when every number, grade and acronym survived; otherwise the text stays as the source wrote it. Returns how many
+   * still wait (the model is not running).
+   */
+  async translateMissing(): Promise<number> {
+    if (this.translating) return 0;
+    this.translating = true;
+    try {
+      const rows = await this.db.select().from(translations).where(eq(translations.status, 'missing')).orderBy(asc(translations.kind), asc(translations.source));
+      for (const [i, row] of rows.entries()) {
+        let translated: string;
+        try {
+          translated = await this.model.translate(row.kind, row.source, row.sourceLanguage);
+        } catch (e) {
+          this.log.warn(`${rows.length - i} texts wait for a translation: ${e instanceof Error ? e.message : String(e)}`);
+          return rows.length - i;
+        }
+        const ok = keepsFacts(row.source, translated, row.sourceLanguage);
+        await this.db
+          .update(translations)
+          .set(ok ? { translated, method: 'ai', status: 'approved', updatedAt: new Date() } : { status: 'rejected', method: 'ai', updatedAt: new Date() })
+          .where(and(eq(translations.id, row.id), eq(translations.status, 'missing')));
+      }
+      if (rows.length) this.log.log(`Translations: ${rows.length} read by the local model`);
+      return 0;
+    } finally {
+      this.translating = false;
     }
-    const [left] = await this.db.select({ value: count() }).from(translations).where(eq(translations.status, 'missing'));
-    return { read: rows.length, proposed, left: left?.value ?? 0 };
   }
 
   async decide(caller: Caller, id: string, body: z.infer<typeof DecideBody>) {
@@ -160,18 +179,18 @@ export class Translations {
     if (!row) throw new DomainError('not_found', 'No such translation');
     if (body.action === 'reset') {
       // Back to what the rules say (or to "missing").
-      await this.db.update(translations).set({ english: null, method: null, status: 'missing', decidedBy: null, decidedAt: null, updatedAt: new Date() }).where(eq(translations.id, id));
+      await this.db.update(translations).set({ translated: null, method: null, status: 'missing', decidedBy: null, decidedAt: null, updatedAt: new Date() }).where(eq(translations.id, id));
       await this.sync();
       return { ok: true };
     }
-    if (body.action === 'approve' && !row.english) throw new DomainError('no_text', 'There is no English text to approve');
-    const change = body.action === 'edit' ? ({ english: body.english, method: 'admin', status: 'approved' } as const) : ({ status: body.action === 'approve' ? 'approved' : 'rejected', method: row.method === 'rules' ? 'admin' : row.method } as const);
+    if (body.action === 'approve' && !row.translated) throw new DomainError('no_text', 'There is no translation to show');
+    const change = body.action === 'edit' ? ({ translated: body.translated, method: 'admin', status: 'approved' } as const) : ({ status: body.action === 'approve' ? 'approved' : 'rejected', method: row.method === 'rules' ? 'admin' : row.method } as const);
     await this.db.update(translations).set({ ...change, decidedBy: caller.userId, decidedAt: new Date(), updatedAt: new Date() }).where(eq(translations.id, id));
     return { ok: true };
   }
 }
 
-/** Keeps the table up to date: at start-up, and shortly after any change to the catalogue (an import is many writes). */
+/** Keeps the table up to date, with nothing for an admin to press: at start-up, and shortly after any change to the catalogue (an import is many writes). */
 @Injectable()
 export class TranslationSync implements NestInterceptor, OnApplicationBootstrap, OnModuleDestroy {
   private readonly log = new Logger(TranslationSync.name);
@@ -195,9 +214,14 @@ export class TranslationSync implements NestInterceptor, OnApplicationBootstrap,
   private later(ms: number) {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      this.translations.sync().catch((e: unknown) => this.log.warn(`Translations were not updated: ${e instanceof Error ? e.message : String(e)}`));
+      this.refresh().catch((e: unknown) => this.log.warn(`Translations were not updated: ${e instanceof Error ? e.message : String(e)}`));
     }, ms);
     this.timer.unref();
+  }
+
+  private async refresh() {
+    await this.translations.sync();
+    if ((await this.translations.translateMissing()) > 0) this.later(RETRY_MS);
   }
 }
 
@@ -210,14 +234,14 @@ const ListQuery = z.object({
 });
 const DecideBody = z.discriminatedUnion('action', [
   z.object({ action: z.enum(['approve', 'reject', 'reset']) }),
-  z.object({ action: z.literal('edit'), english: z.string().trim().min(2).max(3000) }),
+  z.object({ action: z.literal('edit'), translated: z.string().trim().min(2).max(3000) }),
 ]);
 
 @Controller()
 export class TranslationsController {
   constructor(private readonly translations: Translations) {}
 
-  /** BM text → English, for readers of the English pages. */
+  /** Official text → the other language, for readers of that language. */
   @Public()
   @Get('translations')
   published() {
@@ -228,12 +252,6 @@ export class TranslationsController {
   @Get('admin/translations')
   list(@Query(new ZodPipe(ListQuery)) q: z.infer<typeof ListQuery>) {
     return this.translations.list(q);
-  }
-
-  @Roles('admin')
-  @Post('admin/translations/propose')
-  propose() {
-    return this.translations.propose();
   }
 
   @Roles('admin')

@@ -194,15 +194,27 @@ export function translateRequirement(text: string, names: SubjectNames = new Map
 const sorted = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).map((x) => x.replace(/^(gred|grade)\s+/i, '')).sort().join('|');
 
 /**
- * Whether a model's translation may be shown to an admin at all: every number, every grade and every acronym of the
- * official text must still be there. It says nothing about the wording; an admin reads that.
+ * Whether a model's translation may be shown at all: every number, every grade and every acronym of the
+ * official text must still be there. It says nothing about the wording, so the official
+ * text always stays in view beside a translation.
  */
-export function keepsFacts(source: string, english: string): boolean {
-  if (!english || english.includes('\n') || english.toLowerCase() === source.toLowerCase()) return false;
-  const ratio = english.length / source.length;
+export function keepsFacts(source: string, translated: string, from: 'ms' | 'en' = 'ms'): boolean {
+  if (!translated || translated.includes('\n') || translated.toLowerCase() === source.toLowerCase()) return false;
+  const ratio = translated.length / source.length;
   if (ratio < 0.4 || ratio > 2.5) return false;
-  if (sorted(source, /\d+(?:[.,]\d+)*/g) !== sorted(english, /\d+(?:[.,]\d+)*/g)) return false;
-  if (sorted(source, /\bgred\s+[A-G][+-]?/gi) !== sorted(english, /\bgrade\s+[A-G][+-]?/gi)) return false;
-  const acronyms = [...source.matchAll(/\(([A-Z][A-Za-z]*[A-Z])\)/g)].map((m) => m[1]!).filter((a) => a !== 'PNGK');
-  return acronyms.every((a) => english.includes(a));
+  if (sorted(source, /\d+(?:[.,]\d+)*/g) !== sorted(translated, /\d+(?:[.,]\d+)*/g)) return false;
+  const grades = { ms: /\bgred\s+[A-G][+-]?/gi, en: /\bgrade\s+[A-G][+-]?/gi };
+  if (sorted(source, grades[from]) !== sorted(translated, grades[from === 'ms' ? 'en' : 'ms'])) return false;
+  const acronyms = [...source.matchAll(/\(([A-Z][A-Za-z]*[A-Z])\)/g)].map((m) => m[1]!).filter((a) => a !== 'PNGK' && a !== 'CGPA');
+  return acronyms.every((a) => translated.includes(a));
+}
+
+const MALAY = /^(?:ijazah|sarjana|muda|asasi|sijil|aliran|dengan|kepujian|dan|atau|dalam|bagi|pada|di|yang|sains|kejuruteraan|pengajian|pengurusan|teknologi|pendidikan|gred|sekurang-kurangnya|mendapat|memiliki|mempunyai|lulus|calon|mata|pelajaran|matapelajaran|tidak)$/;
+const ENGLISH = /^(?:bachelor|master|foundation|certificate|stream|with|honours|hons|and|or|in|at|of|the|for|science|engineering|studies|management|technology|education|grade|least|obtain|have|pass|candidates?|subjects?|not)$/;
+
+/** The language a text is written in, from its common words. BM when unsure: nearly every official source is in BM. */
+export function languageOf(text: string): 'ms' | 'en' {
+  const words = text.toLowerCase().split(/[^a-z-]+/);
+  const count = (pattern: RegExp) => words.filter((w) => pattern.test(w)).length;
+  return count(ENGLISH) > count(MALAY) ? 'en' : 'ms';
 }

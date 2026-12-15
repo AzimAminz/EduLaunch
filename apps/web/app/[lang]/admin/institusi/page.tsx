@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { InstitutionForm } from '@/components/admin/institution-form';
 import { StackBar } from '@/components/admin/charts';
 import { FilterSelect } from '@/components/admin/filter-select';
-import { AdminHeading, Card, Chip, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
+import { AdminHeading, Card, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
 import { listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
 import { listParamEntries, pageOf, readListParams, type ListParams } from '@/lib/admin/list-params';
@@ -118,13 +118,6 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
                 </div>
               </div>
               <div className="mt-auto flex flex-col gap-2">
-                {row.deletionRequestedBy && (
-                  <span>
-                    <Chip tone="bad" icon="trash">
-                      {i.deletionPending}
-                    </Chip>
-                  </span>
-                )}
                 {row.programmes > 0 ? (
                   <>
                     <p className="flex items-baseline justify-between text-[13px] text-muted">

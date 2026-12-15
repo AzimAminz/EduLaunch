@@ -45,42 +45,20 @@ export class UpdateProgramme implements UseCase<UpdateProgrammeInput, { status: 
   }
 }
 
-export type ProgrammeAction = { action: 'submit' | 'approve' | 'withdraw' | 'discard' | 'archive' | 'reopen' | 'unpublish' } | { action: 'return'; reason: string };
+export type ProgrammeAction = { action: 'discard' | 'archive' | 'reopen' | 'unpublish' };
 
-/** Publishing workflow: one entry point so the rules stay in the aggregate. */
+/** Status changes other than publishing (see the publishing module): one entry point so the rules stay in the aggregate. */
 @Injectable()
-export class ReviewProgramme implements UseCase<{ id: string; adminId: string; superAdmin?: boolean } & ProgrammeAction, { status: string }> {
+export class ChangeProgrammeStatus implements UseCase<{ id: string; adminId: string } & ProgrammeAction, { status: string }> {
   constructor(private readonly programs: ProgramRepository) {}
 
-  async execute(input: { id: string; adminId: string; superAdmin?: boolean } & ProgrammeAction) {
+  async execute(input: { id: string; adminId: string } & ProgrammeAction) {
     const program = await this.programs.findById(input.id);
     if (!program) throw new NotFoundError('Programme', input.id);
-    switch (input.action) {
-      case 'submit':
-        program.submitForReview(input.adminId);
-        break;
-      case 'approve':
-        program.approve(input.adminId, input.superAdmin ? 'allowed' : 'forbidden');
-        break;
-      case 'return':
-        program.returnToPreparer(input.adminId, input.reason);
-        break;
-      case 'withdraw':
-        program.withdraw();
-        break;
-      case 'discard':
-        program.discardChanges();
-        break;
-      case 'archive':
-        program.archive();
-        break;
-      case 'reopen':
-        program.reopen(input.adminId);
-        break;
-      case 'unpublish':
-        program.unpublish(input.adminId, input.superAdmin === true);
-        break;
-    }
+    if (input.action === 'discard') program.discardChanges();
+    else if (input.action === 'archive') program.archive();
+    else if (input.action === 'reopen') program.reopen(input.adminId);
+    else program.unpublish(input.adminId);
     await this.programs.save(program);
     return { status: program.status };
   }
