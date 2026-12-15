@@ -119,6 +119,9 @@ Log masuk sebagai super admin. Super admin boleh meluluskan kerja sendiri; admin
 | 7.15 | Draf kerjaya | Luluskan beberapa yang sesuai, tolak yang tidak berkaitan | Status bertukar; bidang bertanda "Sudah ada kerjaya diluluskan" | [ ] |
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang diluluskan, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
 | 7.17 | `/ms/admin/data-belum-lengkap`, tab "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
+| 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
+| 7.19 | `/ms/admin/terjemahan` | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari semula" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
+| 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tekan "Minta cadangan AI" | Cadangan AI muncul di "Menunggu kelulusan"; pelajar tidak nampak sebelum diluluskan. Padam draf itu selepas ujian | [ ] |
 
 ## 8. Admin: pelajar dan notis
 

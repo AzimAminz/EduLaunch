@@ -140,7 +140,10 @@
       "more": "Lihat di eMASCO",
       "source": "Sumber: {source}, {edition}. Data diambil {date}. Gaji ialah panduan gaji permulaan, bukan jaminan.",
       "reviewed": "Tiada pekerjaan dipautkan terus kepada bidang ini dalam eMASCO. Admin EduLaunch memilih kerjaya ini daripada senarai MASCO 2020 bagi bidang yang paling hampir."
-    }
+    },
+    "officialName": "Nama rasmi",
+    "officialText": "Lihat teks rasmi (Bahasa Melayu)",
+    "translatedNote": "Teks ini diterjemah daripada Bahasa Melayu. Teks rasmi Bahasa Melayu yang terpakai jika ada perbezaan."
   },
   "requirements": {
     "atLeastGrade": "Sekurang-kurangnya gred {grade}",
@@ -338,7 +341,8 @@
       "support": "Sokongan",
       "dataGaps": "Data belum lengkap",
       "resultReleases": "Pengumuman keputusan",
-      "careerDrafts": "Draf kerjaya"
+      "careerDrafts": "Draf kerjaya",
+      "translations": "Terjemahan"
     },
     "status": {
       "draft": "Draf",
@@ -1610,6 +1614,44 @@
       "undo": "Buat semula",
       "decideError": "Tidak dapat disimpan. Cuba lagi.",
       "note": "Kesesuaian ialah skor model teks, bukan jaminan. Tolak pekerjaan yang tidak berkaitan; pelajar hanya melihat yang diluluskan, dengan nota bahawa ia dipilih oleh admin EduLaunch."
+    },
+    "translations": {
+      "title": "Terjemahan",
+      "intro": "Nama program dan ayat syarat daripada sumber rasmi (BM) dengan terjemahan English. Glosari menterjemah dahulu; model AI tempatan hanya mencadangkan untuk teks yang glosari tidak dapat baca, dan cadangannya dipaparkan selepas admin luluskan.",
+      "tabs": {
+        "all": "Semua",
+        "pending": "Menunggu kelulusan",
+        "missing": "Belum diterjemah",
+        "approved": "Dipaparkan",
+        "rejected": "Ditolak"
+      },
+      "search": "Cari teks BM atau English",
+      "empty": "Tiada teks dalam senarai ini.",
+      "kind": {
+        "programme_name": "Nama program",
+        "requirement": "Syarat"
+      },
+      "method": {
+        "rules": "Glosari",
+        "ai": "AI",
+        "admin": "Admin"
+      },
+      "none": "Tiada terjemahan. Pelajar nampak teks BM.",
+      "english": "Terjemahan English",
+      "approve": "Luluskan",
+      "reject": "Tolak",
+      "edit": "Ubah",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "reset": "Guna glosari semula",
+      "propose": "Minta cadangan AI",
+      "proposing": "Menterjemah… (sehingga seminit)",
+      "proposed": "{proposed} daripada {read} teks dicadangkan. {left} belum diterjemah.",
+      "delay": "Perubahan mengambil masa kira-kira dua minit untuk muncul pada halaman pelajar.",
+      "errors": {
+        "model": "Model AI tempatan tidak menjawab. Jalankan pnpm ai:start dan cuba lagi.",
+        "generic": "Tidak dapat disimpan. Cuba lagi."
+      }
     }
   },
   "footer": {

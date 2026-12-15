@@ -248,7 +248,7 @@ We build in small steps. Each step has unit tests first, then a manual check in 
 |---|---|---|---|
 | Project setup | Monorepo, five services + gateway, local Supabase in Docker, one-command bootstrap, unit tests | **Done** | — |
 | CI on GitHub | Build, type-check and tests on every pull request | **Done** | — |
-| Bahasa Melayu / English | Every screen and catalogue name in both languages, `/ms` and `/en` addresses, remembered choice | **Done** | Keep adding both languages for each new screen |
+| Bahasa Melayu / English | Every screen and catalogue name in both languages, `/ms` and `/en` addresses, remembered choice | **Done** (official text: 15 Dec 2026) | Programme names and requirement sentences from official sources are BM; a reviewed glossary gives their English, the local model proposes what it cannot read, and an admin approves that (`/admin/terjemahan`). Still BM only: fees, programme notes, ePanduan's own career list. Keep adding both languages for each new screen |
 | Data model | Tables from the ERD in each service's schema, migrations | **Done** | Slips are read in memory and not stored, so no slip bucket is needed |
 | Seed catalogue | 5 universities, 30–50 programmes, Form 4 streams, a few certificate and skills programmes; requirements entered by hand and checked | **In Progress** (1 Dec 2026: every UTeM, UTM and UPM requirement slot now has a published requirement or a draft with Syarat Khas, waiting for review) | Real data from official sources through the JPT import (Steps 9 and 11); seed script and 14 sample programmes are done |
 | Accounts | Sign up, log in, reset password, choose education level | **Done** | — |

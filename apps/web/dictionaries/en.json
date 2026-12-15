@@ -140,7 +140,10 @@
       "more": "View on eMASCO",
       "source": "Source: {source}, {edition}. Data retrieved {date}. Salaries are a starting-salary guide, not a promise.",
       "reviewed": "eMASCO links no occupation directly to this field. EduLaunch admins chose these careers from the MASCO 2020 list for the nearest field."
-    }
+    },
+    "officialName": "Official name",
+    "officialText": "Show the official text (Bahasa Melayu)",
+    "translatedNote": "Translated from Bahasa Melayu. The official Bahasa Melayu text applies if there is any difference."
   },
   "requirements": {
     "atLeastGrade": "At least grade {grade}",
@@ -338,7 +341,8 @@
       "support": "Support",
       "dataGaps": "Incomplete data",
       "resultReleases": "Result announcements",
-      "careerDrafts": "Career drafts"
+      "careerDrafts": "Career drafts",
+      "translations": "Translations"
     },
     "status": {
       "draft": "Draft",
@@ -1610,6 +1614,44 @@
       "undo": "Undo",
       "decideError": "Could not save. Try again.",
       "note": "Fit is the text model's score, not a guarantee. Reject unrelated occupations; students only see approved ones, with a note that EduLaunch admins chose them."
+    },
+    "translations": {
+      "title": "Translations",
+      "intro": "Programme names and requirement sentences from official sources (BM) with their English. The glossary translates first; the local AI model only proposes English for text the glossary cannot read, and its proposals are shown after an admin approves them.",
+      "tabs": {
+        "all": "All",
+        "pending": "Waiting for approval",
+        "missing": "Not translated",
+        "approved": "Shown",
+        "rejected": "Rejected"
+      },
+      "search": "Search BM or English text",
+      "empty": "No text in this list.",
+      "kind": {
+        "programme_name": "Programme name",
+        "requirement": "Requirement"
+      },
+      "method": {
+        "rules": "Glossary",
+        "ai": "AI",
+        "admin": "Admin"
+      },
+      "none": "No translation. Students see the BM text.",
+      "english": "English translation",
+      "approve": "Approve",
+      "reject": "Reject",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Use the glossary again",
+      "propose": "Ask AI for proposals",
+      "proposing": "Translating… (up to a minute)",
+      "proposed": "{proposed} of {read} texts proposed. {left} not translated yet.",
+      "delay": "Changes take about two minutes to appear on student pages.",
+      "errors": {
+        "model": "The local AI model did not answer. Run pnpm ai:start and try again.",
+        "generic": "Could not save. Try again."
+      }
     }
   },
   "footer": {

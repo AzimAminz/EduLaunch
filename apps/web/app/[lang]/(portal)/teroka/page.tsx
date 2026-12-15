@@ -61,7 +61,7 @@ async function Results({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   let requirements: Awaited<ReturnType<typeof getPublishedRequirements>>;
   let savedIds: Set<string> | null = null;
   try {
-    [page, reference] = await Promise.all([searchProgrammes(filters), getReferenceData()]);
+    [page, reference] = await Promise.all([searchProgrammes(filters, undefined, lang), getReferenceData()]);
     // Save buttons on the cards: only when the saved list can be read.
     const token = await getAccessToken();
     savedIds = token ? await listSavedProgrammes(token).then((l) => new Set(l.map((x) => x.programId))).catch(() => null) : null;

@@ -78,14 +78,41 @@ export async function getCareers(necCode: string) {
   return get(`/careers?nec=${encodeURIComponent(necCode)}`, CareersAnswer);
 }
 
-export async function searchProgrammes(filters: ProgrammeFilters, pageSize = 12) {
+const Translation = z.object({ source: z.string(), english: z.string() });
+
+/** English for the BM programme names and requirement sentences of published data (glossary or approved by an admin). */
+async function getTranslations() {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('catalogue-translations');
+  return get('/translations', z.array(Translation));
+}
+
+/**
+ * Turns official BM text into the reader's language. Text with no approved English stays in BM, and so does
+ * everything when the translations cannot be read: a page never fails over its wording.
+ */
+export async function getTranslator(locale: Locale): Promise<(text: string) => string> {
+  if (locale !== 'en') return (text) => text;
+  const english = new Map((await getTranslations().catch(() => [])).map((t) => [t.source, t.english]));
+  return (text) => english.get(text) ?? text;
+}
+
+/** Names come in the reader's language when one is given; without it, as the official source writes them. */
+export async function searchProgrammes(filters: ProgrammeFilters, pageSize = 12, locale: Locale = 'ms') {
   const query = filtersToQuery(filters);
+  const [page, tr] = await Promise.all([fetchProgrammes(query, pageSize), getTranslator(locale)]);
+  return { ...page, items: page.items.map((p) => ({ ...p, name: tr(p.name) })) };
+}
+
+function fetchProgrammes(query: string, pageSize: number) {
   return get(`/programmes?pageSize=${pageSize}${query ? `&${query}` : ''}`, z.object({ items: z.array(ProgramSummary), total: z.number(), page: z.number(), pageSize: z.number() }));
 }
 
 /** One programme with its approved details (code, faculty, campuses, careers, fees…), as students may see it. */
-export async function getProgramme(id: string) {
-  return get(`/programmes/${encodeURIComponent(id)}`, ProgramDetail);
+export async function getProgramme(id: string, locale: Locale = 'ms') {
+  const [programme, tr] = await Promise.all([get(`/programmes/${encodeURIComponent(id)}`, ProgramDetail), getTranslator(locale)]);
+  return { ...programme, name: tr(programme.name) };
 }
 
 export async function getPublishedRequirements(programIds: string[]) {

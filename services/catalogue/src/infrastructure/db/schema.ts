@@ -327,6 +327,25 @@ export const careerDrafts = catalogue.table(
   (t) => [primaryKey({ columns: [t.necCode, t.occupationCode] })],
 );
 
+export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
+
+/**
+ * English for text official sources write in BM only (programme names, requirement sentences), one row per distinct
+ * text, so a sentence used by 800 requirements is translated once. The BM text stays the official one. `method`:
+ * rules (reviewed glossary, shown at once), ai (local model, shown after an admin approves it) or admin.
+ */
+export const translations = catalogue.table('translation', {
+  id: id(),
+  kind: text('kind').$type<'programme_name' | 'requirement'>().notNull(),
+  source: text('source_text').notNull().unique(),
+  english: text('text_en'),
+  method: text('method').$type<'rules' | 'ai' | 'admin'>(),
+  status: translationStatus('status').notNull(),
+  decidedBy: uuid('decided_by'),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+  ...timestamps,
+});
+
 export const activities = catalogue.table('activity', {
   id: id(),
   fieldId: uuid('field_id').notNull().references(() => fields.id),

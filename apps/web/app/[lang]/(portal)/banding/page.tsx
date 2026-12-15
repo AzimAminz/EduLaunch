@@ -67,9 +67,9 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
 
   const { ids, tooMany } = pickCompared(sp.p, newest);
   const [programmes, reference, recs, merit] = await Promise.all([
-    Promise.all(newest.map((id) => getProgramme(id).catch(() => null))),
+    Promise.all(newest.map((id) => getProgramme(id, lang).catch(() => null))),
     getReferenceData().catch(() => null),
-    getRecommendations(token).catch(() => null),
+    getRecommendations(token, lang).catch(() => null),
     loadMeritInputs(token, lang).catch(() => null),
   ]);
   const byId = new Map(programmes.filter((p): p is ProgramDetail => p !== null).map((p) => [p.id, p]));

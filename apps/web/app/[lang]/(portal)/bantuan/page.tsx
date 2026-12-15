@@ -62,7 +62,7 @@ async function Ask({ lang, dict, searchParams }: { lang: Locale; dict: Dictionar
   const asked = typeof sp.program === 'string' && UUID.test(sp.program) ? sp.program : null;
   // Programmes to report on: the one the student came from, then their saved ones; names for their questions too.
   const ids = [...new Set([...(asked ? [asked] : []), ...saved.map((s) => s.programId), ...(tickets ?? []).flatMap((x) => (x.programId ? [x.programId] : []))])];
-  const named = (await Promise.all(ids.map((id) => getProgramme(id).then((p) => ({ id, name: p.name })).catch(() => null)))).filter((p): p is { id: string; name: string } => p !== null);
+  const named = (await Promise.all(ids.map((id) => getProgramme(id, lang).then((p) => ({ id, name: p.name })).catch(() => null)))).filter((p): p is { id: string; name: string } => p !== null);
   const names = new Map(named.map((p) => [p.id, p.name]));
   const programmes = named.filter((p) => p.id === asked || saved.some((s) => s.programId === p.id));
   const when = (d: Date | null | undefined) => (d ? d.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : null);

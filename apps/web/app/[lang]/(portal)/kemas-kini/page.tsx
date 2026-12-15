@@ -46,7 +46,7 @@ async function Updates({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   }
   const unread = notices.filter((n) => !n.readAt).length;
   const ids = [...new Set(notices.flatMap((n) => (n.programId ? [n.programId] : [])))];
-  const names = new Map((await Promise.all(ids.map((id) => getProgramme(id).then((p) => [id, p.name] as const).catch(() => null)))).filter((x): x is readonly [string, string] => x !== null));
+  const names = new Map((await Promise.all(ids.map((id) => getProgramme(id, lang).then((p) => [id, p.name] as const).catch(() => null)))).filter((x): x is readonly [string, string] => x !== null));
 
   // results_released carries the exam and its year; an unknown exam falls back to the stored text.
   const released = (n: Notification) => {

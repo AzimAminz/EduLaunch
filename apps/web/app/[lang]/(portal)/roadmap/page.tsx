@@ -48,7 +48,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   if (!token) notFound();
   const [me, recs, saved, plan, records, interest, reference] = await Promise.all([
     getMe(token).catch(() => null),
-    getRecommendations(token).catch(() => null),
+    getRecommendations(token, lang).catch(() => null),
     listSavedProgrammes(token).catch(() => []),
     getRoadmap(token).catch(() => null),
     listRecords(token).catch(() => []),
@@ -72,7 +72,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const planStep = steps.find((s) => s.type === 'programme') ?? null;
   const planCareer = steps.find((s) => s.type === 'career')?.label ?? null;
   const planRoute = steps.find((s) => s.type === 'route')?.label ?? null;
-  const planProgramme: ProgramDetail | null = planStep?.programId ? await getProgramme(planStep.programId).catch(() => null) : null;
+  const planProgramme: ProgramDetail | null = planStep?.programId ? await getProgramme(planStep.programId, lang).catch(() => null) : null;
 
   const diplomaHolder = isDiplomaHolder(level, me?.higherQualification ?? null);
   const diploma = diplomaHolder ? diplomaRecord(records) : null;
@@ -120,7 +120,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           : null;
   const planSteps = [
     { label: tt.steps.route, value: routeName },
-    { label: tt.steps.programme, value: planStep?.label ?? (routeName && !planStep && planCareer ? '—' : null) },
+    { label: tt.steps.programme, value: planProgramme?.name ?? planStep?.label ?? (routeName && !planStep && planCareer ? '—' : null) },
     { label: tt.steps.career, value: planCareer },
   ];
   const hint = planCareer ? tt.steps.hintDone : planStep ? tt.steps.hintCareer : tt.steps.hintRoute;

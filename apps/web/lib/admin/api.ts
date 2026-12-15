@@ -525,6 +525,34 @@ export const prepareCareerDrafts = (token: string) => call(token, '/admin/career
 export const decideCareerDraft = (token: string, nec: string, occupation: string, status: CareerDraftStatus) =>
   call(token, `/admin/career-drafts/${nec}/${occupation}`, z.object({ status: z.string() }), send({ status }, 'PUT'));
 
+const TranslationRow = z.object({
+  id: z.uuid(),
+  kind: z.enum(['programme_name', 'requirement']),
+  source: z.string(),
+  english: z.string().nullable(),
+  method: z.enum(['rules', 'ai', 'admin']).nullable(),
+  status: z.enum(['missing', 'pending', 'approved', 'rejected']),
+});
+export type TranslationRow = z.infer<typeof TranslationRow>;
+export type TranslationStatus = TranslationRow['status'];
+const TranslationsPage = z.object({
+  items: z.array(TranslationRow),
+  total: z.number(),
+  page: z.number(),
+  pageSize: z.number(),
+  counts: z.object({ missing: z.number(), pending: z.number(), approved: z.number(), rejected: z.number() }),
+});
+export type TranslationDecision = { action: 'approve' | 'reject' | 'reset' } | { action: 'edit'; english: string };
+
+/** English for BM programme names and requirement sentences, the ones waiting for an admin first. */
+export function listTranslations(token: string, q: { status?: TranslationStatus; query?: string; page: number; pageSize: number }) {
+  const params = new URLSearchParams({ page: String(q.page), pageSize: String(q.pageSize), ...(q.status && { status: q.status }), ...(q.query && { q: q.query }) });
+  return call(token, `/admin/translations?${params}`, TranslationsPage);
+}
+/** Asks the local model for the next texts the glossary could not read. */
+export const proposeTranslations = (token: string) => call(token, '/admin/translations/propose', z.object({ read: z.number(), proposed: z.number(), left: z.number() }), { method: 'POST' });
+export const decideTranslation = (token: string, id: string, decision: TranslationDecision) => call(token, `/admin/translations/${id}`, z.object({ ok: z.boolean() }), send(decision, 'PUT'));
+
 const ProspectusRun = z.object({
   id: z.uuid(),
   fileName: z.string(),

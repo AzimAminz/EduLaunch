@@ -66,7 +66,7 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
   let savedIds: Set<string> | null = null;
   try {
     [list, interest, merit, reference] = await Promise.all([
-      getRecommendations(token),
+      getRecommendations(token, lang),
       // The interest chip and prompt are extras: the page still works without them.
       getInterestTest(token).catch(() => null),
       loadMeritInputs(token, lang),

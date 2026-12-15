@@ -1,5 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
+import { getTranslator } from '../catalogue/api';
+import type { Locale } from '../i18n/locale';
 
 const GATEWAY_URL = process.env.GATEWAY_URL ?? 'http://127.0.0.1:4000';
 
@@ -88,13 +90,17 @@ export const PathwaysAnswer = z.discriminatedUnion('state', [
 export type PathwaysAnswer = z.infer<typeof PathwaysAnswer>;
 
 /** Other ways into a programme the student cannot enter yet (recommendation service, through the gateway). */
-export async function getPathways(token: string, programId: string): Promise<PathwaysAnswer> {
+export async function getPathways(token: string, programId: string, locale: Locale = 'ms'): Promise<PathwaysAnswer> {
   const res = await fetch(`${GATEWAY_URL}/api/recommendation/me/pathways/${encodeURIComponent(programId)}`, {
     headers: { accept: 'application/json', authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
   if (!res.ok) throw new Error(`Pathways request failed (${res.status})`);
-  return PathwaysAnswer.parse(await res.json());
+  const answer = PathwaysAnswer.parse(await res.json());
+  if (answer.state !== 'found') return answer;
+  const tr = await getTranslator(locale);
+  const named = (options: PathwayOption[]) => options.map((o) => ({ ...o, name: tr(o.name) }));
+  return { ...answer, steps: answer.steps.map((s) => ({ ...s, options: named(s.options) })), similar: named(answer.similar) };
 }
 
 const RiasecType = z.enum(['R', 'I', 'A', 'S', 'E', 'C']);
@@ -144,8 +150,9 @@ async function recommendations(token: string, path: '' | '/refresh', method: 'GE
 }
 
 /** The student's ranked programmes (worked out the first time they are asked for). */
-export async function getRecommendations(token: string): Promise<Recommendations> {
-  return recommendations(token, '', 'GET');
+export async function getRecommendations(token: string, locale: Locale = 'ms'): Promise<Recommendations> {
+  const [list, tr] = await Promise.all([recommendations(token, '', 'GET'), getTranslator(locale)]);
+  return { ...list, items: list.items.map((i) => ({ ...i, programName: tr(i.programName) })) };
 }
 
 /** Works the list out again now. */
