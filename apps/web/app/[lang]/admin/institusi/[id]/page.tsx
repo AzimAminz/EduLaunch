@@ -14,7 +14,8 @@ import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { FilterSelect } from '@/components/admin/filter-select';
 import { ProgrammeTable } from '@/components/admin/programme-table';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
-import { AdminHeading, AdminTabs, ButtonLink, Card, ListToolbar, LoadError, Pagination, timeAgo } from '@/components/admin/ui';
+import { PartsLegend, StackBar } from '@/components/admin/charts';
+import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, STATUS_TONE, timeAgo } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { compareFound } from '@/lib/admin/epanduan-import';
@@ -24,11 +25,13 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-const TABS = ['ringkasan', 'program', 'import', 'data', 'sumber', 'tetapan'] as const;
+const TABS = ['ringkasan', 'program', 'import', 'data', 'tetapan'] as const;
 type Tab = (typeof TABS)[number];
 type Props = PageProps<'/[lang]/admin/institusi/[id]'>;
 type Sort = (typeof ProgrammeSorts)[number];
-const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'search', data: 'checkCircle', sumber: 'link', tetapan: 'sliders' };
+/** Rows of "needs action" shown before the rest is unfolded. */
+const SHOWN_TODO = 10;
+const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'rotate', data: 'pulse', tetapan: 'sliders' };
 
 /**
  * An institution's profile, the home of its data: summary, programmes (added by hand now, found from its sources
@@ -52,7 +55,8 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   if (!z.uuid().safeParse(id).success) notFound();
   const account = await requireRole(locale, 'admin');
   const sp = await searchParams;
-  const tab: Tab = TABS.find((x) => x === sp.tab) ?? 'ringkasan';
+  // The sources now live in Settings; their old address still opens them.
+  const tab: Tab = sp.tab === 'sumber' ? 'tetapan' : (TABS.find((x) => x === sp.tab) ?? 'ringkasan');
   const list = readListParams<Sort>(sp, ProgrammeSorts, 'name');
   const query = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim().slice(0, 100) ?? '';
   const status = ReviewStatus.safeParse(Array.isArray(sp.status) ? sp.status[0] : sp.status).data;
@@ -74,8 +78,8 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   }
   const base = `/${locale}/admin/institusi/${id}`;
   const types: Record<string, string> = i.types;
-  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, data: i.tabs.data, sumber: i.tabs.sources, tetapan: i.tabs.settings };
-  const tabCount: Partial<Record<Tab, number>> = { program: institution.programmes, sumber: institution.sources.length };
+  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, data: i.tabs.data, tetapan: i.tabs.settings };
+  const tabCount: Partial<Record<Tab, number>> = { program: institution.programmes };
   /** A tab's address; `dari` stays so the breadcrumb still returns to the list the admin came from. */
   const tabHref = (key: Tab, extra: Array<[string, string]> = []) => {
     const qs = new URLSearchParams([...(key === 'ringkasan' ? [] : [['tab', key] as [string, string]]), ...extra, ...(from ? [['dari', from] as [string, string]] : [])]).toString();
@@ -97,8 +101,9 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
       <AdminHeading
         crumbs={crumbs}
         current={institution.shortName ?? institution.name}
+        lead={<Monogram size="lg" shortName={institution.shortName} name={institution.name} />}
         title={institution.name}
-        intro={[institution.shortName, types[institution.type] ?? institution.type, institution.state].filter(Boolean).join(' · ')}
+        intro={[types[institution.type] ?? institution.type, institution.state].filter(Boolean).join(' · ')}
         actions={
           <ButtonLink href={`/${locale}/admin/program/baharu?institusi=${id}`} primary icon="plus">
             {i.addHere}
@@ -106,11 +111,9 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         }
       />
       {institution.deletionRequestedBy && tab !== 'tetapan' && (
-        <Link href={tabHref('tetapan')} className="flex items-center gap-2 rounded-[8px] border border-[#f3c2bd] bg-[#ffedea] px-4 py-3 text-sm text-[#831c1e] hover:underline">
-          <AdminIcon name="alert" size={16} />
-          <span className="flex-1">{institution.deletionRequestedBy === account.id ? i.danger.requestedByYou : i.danger.requestedByOther}</span>
-          <AdminIcon name="arrowRight" size={16} />
-        </Link>
+        <Callout tone="bad" icon="trash" action={<ButtonLink size="sm" href={tabHref('tetapan')}>{i.danger.title}</ButtonLink>}>
+          {institution.deletionRequestedBy === account.id ? i.danger.requestedByYou : i.danger.requestedByOther}
+        </Callout>
       )}
 
       <AdminTabs label={institution.name} items={TABS.map((key) => ({ href: tabHref(key), label: tabLabel[key], icon: TAB_ICON[key], current: key === tab, count: tabCount[key] }))} />
@@ -141,7 +144,6 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
               now={new Date().getTime()}
               from={here}
               showInstitution={false}
-              offset={(programmes.page - 1) * programmes.pageSize}
               empty={query || status ? t.programmes.noMatches : i.noProgrammesYet}
               sort={{ sort: list.sort, direction: list.direction, href: (sort, direction) => programmeHref({ ...list, sort, direction, page: 1 }) }}
             />
@@ -151,25 +153,20 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
       )}
       {tab === 'import' && (
         <>
-          <ImportTab locale={locale} dict={dict} institution={institution} />
-          <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} />
+          <FilterPills
+            label={i.tabs.import}
+            items={[
+              { href: tabHref('import'), label: i.import.title, current: sp.jenis !== 'pdf' },
+              { href: tabHref('import', [['jenis', 'pdf']]), label: i.import.pdf, current: sp.jenis === 'pdf' },
+            ]}
+          />
+          {sp.jenis === 'pdf' ? <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} /> : <ImportTab locale={locale} dict={dict} institution={institution} />}
         </>
       )}
       {tab === 'data' && <DataTab locale={locale} dict={dict} institution={institution} />}
-      {tab === 'sumber' && (
-        <Card>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-base font-semibold">{i.sourcesTitle}</h2>
-            <p className="text-sm text-muted">{i.sourcesIntro}</p>
-          </div>
-          <InstitutionSources locale={locale} institution={institution} t={t} noMatches={dict.directory.noMatches} />
-          <p className="text-[13px] text-muted">{i.sourcesHint}</p>
-        </Card>
-      )}
       {tab === 'tetapan' && (
-        <>
-          <Card className="max-w-[760px]">
-            <h2 className="text-base font-semibold">{i.settingsTitle}</h2>
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <Card title={i.settingsTitle} icon="building">
             {/* Keyed on the stored values, so a change saved elsewhere shows when the tab opens again. */}
             <InstitutionForm
               key={JSON.stringify([institution.name, institution.shortName, institution.type, institution.state, institution.websiteUrl])}
@@ -179,10 +176,13 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
               values={institution}
             />
           </Card>
-          <div className="max-w-[760px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <Card title={i.sourcesTitle} icon="link">
+              <InstitutionSources locale={locale} institution={institution} t={t} noMatches={dict.directory.noMatches} />
+            </Card>
             <InstitutionDangerZone key={institution.deletionRequestedBy ?? 'none'} locale={locale} institution={institution} confirmationText={institution.shortName ?? institution.name} me={account.id} superAdmin={account.superAdmin} t={t} />
           </div>
-        </>
+        </div>
       )}
     </>
   );
@@ -201,89 +201,79 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
   const programmesTab = (status?: string, missing?: boolean) =>
     missing ? `/${locale}/admin/program?institusi=${institution.id}&syarat=tiada` : tabHref('program') + (status ? `&status=${status}` : '');
 
-  let waiting, returned, missing, run;
+  let waiting, returned, missing, draft, run;
   try {
     const token = (await getAccessToken())!;
     const few = { institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
-    [waiting, returned, missing, run] = await Promise.all([
+    [waiting, returned, missing, draft, run] = await Promise.all([
       listProgrammes(token, { ...few, status: 'in_review' }),
       listProgrammes(token, { ...few, status: 'returned' }),
       listProgrammes(token, { ...few, missingRequirements: true }),
+      listProgrammes(token, { ...few, status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
     ]);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
   const now = new Date().getTime();
-  const counts = [
-    { label: s.programmes, value: institution.programmes, href: tabHref('program') },
-    { label: s.published, value: institution.published, href: programmesTab('published') },
-    { label: s.open, value: institution.open, href: programmesTab('draft') },
-    { label: s.withoutRequirements, value: institution.withoutRequirements, href: programmesTab(undefined, true), warn: institution.withoutRequirements > 0 },
-    { label: s.archived, value: institution.archived, href: programmesTab('archived') },
+  // Everything not yet published that is neither with an admin nor sent back is a draft.
+  const drafts = Math.max(0, institution.open - waiting.total - returned.total);
+  const parts = [
+    { label: t.status.published, value: institution.published, tone: STATUS_TONE.published, href: programmesTab('published') },
+    ...(waiting.total ? [{ label: t.status.in_review, value: waiting.total, tone: STATUS_TONE.in_review, href: programmesTab('in_review') }] : []),
+    ...(returned.total ? [{ label: t.status.returned, value: returned.total, tone: STATUS_TONE.returned, href: programmesTab('returned') }] : []),
+    { label: t.status.draft, value: drafts, tone: STATUS_TONE.draft, href: programmesTab('draft') },
+    ...(institution.archived ? [{ label: t.status.archived, value: institution.archived, tone: STATUS_TONE.archived, href: programmesTab('archived') }] : []),
   ];
   const groups = [
-    { title: s.waiting, rows: waiting.items, total: waiting.total, href: programmesTab('in_review') },
-    { title: s.returned, rows: returned.items, total: returned.total, href: programmesTab('returned') },
-    { title: s.missing, rows: missing.items, total: missing.total, href: programmesTab(undefined, true) },
+    { title: s.waiting, icon: 'eye' as const, tone: 'info' as const, rows: waiting.items, total: waiting.total, href: programmesTab('in_review') },
+    { title: s.returned, icon: 'undo' as const, tone: 'bad' as const, rows: returned.items, total: returned.total, href: programmesTab('returned') },
+    { title: s.missing, icon: 'alert' as const, tone: 'warn' as const, rows: missing.items, total: missing.total, href: programmesTab(undefined, true) },
+    { title: s.drafts, icon: 'pencil' as const, tone: 'idle' as const, rows: draft.items, total: draft.total, href: programmesTab('draft') },
   ].filter((g) => g.total > 0);
+  const dash = <span className="text-muted">—</span>;
   const facts: Array<[string, ReactNode]> = [
     [i.type, types[institution.type] ?? institution.type],
-    [i.state, institution.state ?? <span className="text-muted">—</span>],
+    [i.state, institution.state ?? dash],
     [
       i.website,
       institution.websiteUrl ? (
-        <a href={institution.websiteUrl} target="_blank" rel="noreferrer" className="break-all text-navy underline-offset-2 hover:underline">
+        <a href={institution.websiteUrl} target="_blank" rel="noreferrer" className="break-all text-info hover:underline">
           {institution.websiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
         </a>
       ) : (
-        <span className="text-muted">—</span>
+        dash
       ),
     ],
-    [i.epanduanCode, institution.epanduanCode ?? <span className="text-muted">—</span>],
+    [i.epanduanCode, institution.epanduanCode ?? dash],
   ];
 
   return (
-    <>
-      {/* One strip, split by rules: each count opens the matching list. */}
-      <div className="grid grid-cols-2 overflow-hidden rounded-[8px] border border-line bg-white sm:grid-cols-5">
-        {counts.map((c, n) => (
-          <Link
-            key={c.label}
-            href={c.href}
-            className={`flex flex-col gap-1 px-4 py-3.5 transition-colors duration-150 hover:bg-[#fafbfc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/40 ${n > 0 ? 'sm:border-l sm:border-line' : ''} ${n > 1 ? 'border-t border-line sm:border-t-0' : n === 1 ? 'border-l border-line' : ''} ${n === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
-          >
-            <span className="text-[13px] text-muted">{c.label}</span>
-            <span className={`text-[22px] font-semibold tabular-nums leading-none ${c.warn ? 'text-[#b33a35]' : ''}`}>{c.value}</span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="flex flex-col rounded-[8px] border border-line bg-white">
-          <h2 className="px-5 pb-2 pt-4 text-base font-semibold">{s.todo}</h2>
-          {groups.length === 0 ? (
-            <p className="flex items-center gap-2 px-5 pb-5 text-sm text-muted">
-              <AdminIcon name="checkCircle" size={16} className="text-[#247b50]" />
-              {institution.programmes === 0 ? s.nothingYet : s.allDone}
-            </p>
-          ) : (
-            groups.map((g) => (
-              <div key={g.title} className="border-t border-[#f0f1f3] px-5 py-3">
-                <div className="mb-1 flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold">
-                    {g.title} <span className="font-normal text-muted">{g.total}</span>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-4">
+        {institution.programmes + institution.archived > 0 && (
+          <Card title={i.tabs.programmes} action={<span className="text-sm text-muted">{format(t.home.publishedOf, { published: institution.published, total: institution.programmes })}</span>}>
+            <StackBar thick label={i.tabs.programmes} parts={parts} />
+            <PartsLegend parts={parts} />
+          </Card>
+        )}
+        {groups.length === 0 ? (
+          <EmptyState done={institution.programmes > 0} icon={institution.programmes === 0 ? 'programme' : undefined} text={institution.programmes === 0 ? s.nothingYet : s.allDone} action={institution.programmes === 0 ? <ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink> : undefined} />
+        ) : (
+          <Card flush title={s.todo}>
+            {groups.map((g) => (
+              <div key={g.title} className="border-t border-[#edf0f5] px-4 py-3 sm:px-5">
+                <div className="flex items-center gap-2.5 pb-1">
+                  <IconTile icon={g.icon} tone={g.tone} size="sm" />
+                  <h3 className="flex-1 text-sm font-semibold">
+                    {g.title} <span className="font-normal tabular-nums text-muted">{g.total}</span>
                   </h3>
-                  {g.total > g.rows.length && (
-                    <Link href={g.href} className="text-[13px] text-muted hover:text-navy hover:underline">
-                      {format(s.viewAll, { count: g.total })}
-                    </Link>
-                  )}
+                  {g.total > g.rows.length && <MoreLink href={g.href}>{format(s.viewAll, { count: g.total })}</MoreLink>}
                 </div>
-                <ul>
+                <ul className="sm:pl-[42px]">
                   {g.rows.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-3 py-1.5 text-sm">
-                      <Link href={withFrom(`/${locale}/admin/program/${p.id}`, here)} className="min-w-0 truncate hover:underline">
+                    <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
+                      <Link href={withFrom(`/${locale}/admin/program/${p.id}`, here)} className="min-w-0 truncate py-1.5 hover:underline">
                         {p.name}
                       </Link>
                       <span className="flex-none text-[13px] tabular-nums text-muted">{timeAgo(p.updatedAt, now, t)}</span>
@@ -291,72 +281,52 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
                   ))}
                 </ul>
               </div>
-            ))
-          )}
-        </section>
-
-        <div className="flex flex-col gap-4">
-          <section className="rounded-[8px] border border-line bg-white px-5 py-4">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-semibold">{s.about}</h2>
-              <Link href={tabHref('tetapan')} className="text-[13px] text-muted hover:text-navy hover:underline">
-                {s.edit}
-              </Link>
-            </div>
-            <dl className="flex flex-col">
-              {facts.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
-                  <dt className="flex-none text-muted">{label}</dt>
-                  <dd className="min-w-0 text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="rounded-[8px] border border-line bg-white px-5 py-4">
-            <div className="mb-1 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-semibold">{s.lastImport}</h2>
-              <Link href={tabHref('import')} className="text-[13px] text-muted hover:text-navy hover:underline">
-                {s.openImport}
-              </Link>
-            </div>
-            <p className="text-sm text-muted">
-              {!institution.epanduanCode
-                ? s.noCode
-                : !run
-                  ? s.neverImported
-                  : run.status === 'running'
-                    ? s.importRunning
-                    : run.status === 'failed'
-                      ? format(s.importFailed, { when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })
-                      : format(s.importDone, { found: run.found, when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })}
-            </p>
-          </section>
-
-          <section className="rounded-[8px] border border-line bg-white px-5 py-4">
-            <div className="mb-1 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-semibold">{i.tabs.sources}</h2>
-              <Link href={tabHref('sumber')} className="text-[13px] text-muted hover:text-navy hover:underline">
-                {institution.sources.length ? s.manage : s.add}
-              </Link>
-            </div>
-            {institution.sources.length === 0 ? (
-              <p className="text-sm text-muted">{s.noSources}</p>
-            ) : (
-              <ul className="flex flex-col gap-1 text-sm">
-                {institution.sources.slice(0, 4).map((src) => (
-                  <li key={src.id} className="truncate">
-                    <a href={src.url} target="_blank" rel="noreferrer" className="hover:underline">
-                      {src.label ?? src.url.replace(/^https?:\/\//, '')}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+            ))}
+          </Card>
+        )}
       </div>
-    </>
+
+      <div className="flex min-w-0 flex-col gap-4">
+        <Card title={s.lastImport} icon="rotate" action={<MoreLink href={tabHref('import')}>{s.openImport}</MoreLink>}>
+          <p className="text-sm">
+            {!institution.epanduanCode
+              ? s.noCode
+              : !run
+                ? s.neverImported
+                : run.status === 'running'
+                  ? s.importRunning
+                  : run.status === 'failed'
+                    ? format(s.importFailed, { when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })
+                    : format(s.importDone, { found: run.found, when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })}
+          </p>
+        </Card>
+        <Card title={s.about} icon="building" action={<MoreLink href={tabHref('tetapan')}>{s.edit}</MoreLink>}>
+          <dl className="flex flex-col">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
+                <dt className="flex-none text-muted">{label}</dt>
+                <dd className="min-w-0 text-right font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+        <Card title={i.tabs.sources} icon="link" action={<MoreLink href={tabHref('tetapan')}>{institution.sources.length ? s.manage : s.add}</MoreLink>}>
+          {institution.sources.length === 0 ? (
+            <p className="text-sm text-muted">{s.noSources}</p>
+          ) : (
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {institution.sources.slice(0, 4).map((src) => (
+                <li key={src.id} className="truncate">
+                  <a href={src.url} target="_blank" rel="noreferrer" className="text-info hover:underline">
+                    {src.label ?? src.url.replace(/^https?:\/\//, '')}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
   );
 }
 
@@ -367,11 +337,7 @@ async function ProspectusCard({ locale, dict, institutionId }: { locale: Locale;
   const token = (await getAccessToken())!;
   const [run, programmes] = await Promise.all([latestProspectusRun(token, institutionId).catch(() => null), listProgrammes(token, { institutionId, pageSize: 100 }).catch(() => null)]);
   return (
-    <Card>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">{t.title}</h2>
-        <p className="text-sm text-muted">{t.intro}</p>
-      </div>
+    <Card title={t.title} icon="draft" action={<Explain label={dict.admin.institutions.import.how}>{t.intro}</Explain>}>
       <ProspectusPanel
         locale={locale}
         institutionId={institutionId}
@@ -390,15 +356,15 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
   const code = institution.epanduanCode;
   if (!code) {
     return (
-      <Card>
-        <p className="flex items-start gap-2 text-sm">
-          <AdminIcon name="info" size={18} />
-          {m.noCode}
-        </p>
-        <ButtonLink href={`/${locale}/admin/institusi/${institution.id}?tab=tetapan`} icon="sliders">
-          {m.setCode}
-        </ButtonLink>
-      </Card>
+      <EmptyState
+        icon="rotate"
+        text={m.noCode}
+        action={
+          <ButtonLink href={`/${locale}/admin/institusi/${institution.id}?tab=tetapan`} icon="sliders" primary>
+            {m.setCode}
+          </ButtonLink>
+        }
+      />
     );
   }
   let data;
@@ -462,30 +428,59 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
   const pendingSpecial = report.slots.filter((s) => s.special === 'pending').length;
   const todo = report.slots.filter((s) => s.issues.length > 0 || s.state === 'draft' || s.state === 'in_review');
   const total = report.slots.length;
-  const tiles: Array<[string, number, string]> = [
-    [t.states.published, report.states.published, 'bg-mint'],
-    [t.states.in_review, report.states.in_review, 'bg-blue'],
-    [t.states.draft, report.states.draft, 'bg-cream'],
-    [t.states.missing, report.states.missing, 'bg-red/10'],
+  const parts = [
+    { label: t.states.published, value: report.states.published, tone: 'ok' as const },
+    { label: t.states.in_review, value: report.states.in_review, tone: 'info' as const },
+    { label: t.states.draft, value: report.states.draft, tone: 'idle' as const },
+    { label: t.states.missing, value: report.states.missing, tone: 'warn' as const },
   ];
+  const row = (s: (typeof todo)[number]) => (
+    <li key={`${s.programId}|${s.route}|${s.category}`} className="flex flex-col gap-1.5 border-t border-[#edf0f5] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <Link href={`/${locale}/admin/program/${s.programId}?tab=syarat`} className="min-w-0 text-sm hover:underline">
+        <span className="font-semibold">{s.programmeName}</span>
+        <span className="text-muted"> · {routes[s.route] ?? s.route}</span>
+      </Link>
+      <span className="flex shrink-0 flex-wrap gap-1.5">
+        {s.issues.map((x) => (
+          <Chip key={x} tone={x === 'special_failed' ? 'bad' : 'warn'}>
+            {t.labels[x]}
+          </Chip>
+        ))}
+        {(s.state === 'draft' || s.state === 'in_review') && <Chip tone={s.state === 'draft' ? 'idle' : 'info'}>{t.labels[s.state]}</Chip>}
+      </span>
+    </li>
+  );
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <h2 className="text-lg font-semibold">{t.title}</h2>
-        <p className="text-sm text-muted">{format(t.intro, { total, published: report.states.published })}</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {tiles.map(([label, n, bg]) => (
-            <div key={label} className={`flex flex-col gap-1 rounded-[8px] px-4 py-3 ${bg}`}>
-              <span className="text-[24px] font-bold leading-none">{n}</span>
-              <span className="text-[13px]">{label}</span>
-            </div>
-          ))}
-        </div>
-        {report.withoutEpanduan > 0 && <p className="text-[13px] text-muted">{format(t.withoutEpanduan, { count: report.withoutEpanduan })}</p>}
-        {pendingSpecial > 0 && <p className="rounded-[8px] bg-cream px-3 py-2 text-[13px]">{format(t.reading, { count: pendingSpecial })}</p>}
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">{t.fixTitle}</h2>
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <Card title={t.title} action={<span className="text-sm text-muted">{format(t.intro, { total, published: report.states.published })}</span>}>
+          <StackBar thick label={t.title} parts={parts} />
+          <PartsLegend parts={parts} />
+          {pendingSpecial > 0 && (
+            <Callout tone="info" icon="spinner">
+              {format(t.reading, { count: pendingSpecial })}
+            </Callout>
+          )}
+          {report.withoutEpanduan > 0 && <p className="text-[13px] text-muted">{format(t.withoutEpanduan, { count: report.withoutEpanduan })}</p>}
+        </Card>
+        {todo.length === 0 ? (
+          <EmptyState done text={t.allDone} />
+        ) : (
+          <Card flush title={t.listTitle} action={<Count n={todo.length} alert />}>
+            <ul>{todo.slice(0, SHOWN_TODO).map(row)}</ul>
+            {todo.length > SHOWN_TODO && (
+              <details className="group">
+                <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 border-t border-[#edf0f5] text-[13px] font-semibold text-info hover:bg-bg group-open:hidden">
+                  {format(t.showAll, { n: todo.length - SHOWN_TODO })}
+                  <AdminIcon name="chevronDown" size={14} />
+                </summary>
+                <ul>{todo.slice(SHOWN_TODO).map(row)}</ul>
+              </details>
+            )}
+          </Card>
+        )}
+      </div>
+      <Card title={t.fixTitle} icon="listChecks">
         <CatalogueDataActions
           locale={locale}
           institutionId={institution.id}
@@ -493,31 +488,6 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
           t={t}
           errors={dict.admin.errors}
         />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">{format(t.listTitle, { count: todo.length })}</h2>
-        {todo.length === 0 ? (
-          <p className="text-sm text-muted">{t.allDone}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line">
-            {todo.slice(0, 300).map((s) => (
-              <li key={`${s.programId}|${s.route}|${s.category}`} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <Link href={`/${locale}/admin/program/${s.programId}?tab=syarat`} className="min-w-0 text-sm font-semibold text-[#2f5bd3] hover:underline">
-                  {s.programCode ? `${s.programCode} · ` : ''}
-                  {s.programmeName}
-                  <span className="font-normal text-muted"> · {routes[s.route] ?? s.route}</span>
-                </Link>
-                <span className="flex flex-wrap gap-1.5">
-                  {[...(s.issues.length ? s.issues : []), ...(s.state === 'draft' || s.state === 'in_review' ? [s.state] : [])].map((x) => (
-                    <span key={x} className="rounded-full bg-bg px-2 py-0.5 text-[11px] font-semibold">
-                      {t.labels[x as keyof typeof t.labels]}
-                    </span>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
       </Card>
     </div>
   );

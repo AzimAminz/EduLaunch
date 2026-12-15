@@ -6,7 +6,7 @@ import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { format } from '@/lib/i18n/locale';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon } from './icons';
-import { IconText, buttonClass } from './ui';
+import { IconText, IconTile, buttonClass } from './ui';
 
 /**
  * "Read requirements again from ePanduan": after the reader improves, requirements read by the old one are read
@@ -17,11 +17,14 @@ export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: D
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(rereadFromEpanduan, {});
   const r = state.reread;
   return (
-    <section className="flex flex-col gap-3 rounded-[8px] border border-line bg-white px-4 py-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex max-w-[60ch] flex-col gap-1">
-          <h2 className="text-sm font-semibold">{t.title}</h2>
-          <p className="text-[13px] text-muted">{t.intro}</p>
+    <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-white px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <IconTile icon="rotate" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="text-sm font-semibold">{t.title}</h2>
+            <p className="text-[13px] text-muted">{t.intro}</p>
+          </div>
         </div>
         <form onSubmit={onSubmit} className="shrink-0">
           <input type="hidden" name="locale" value={locale} />
@@ -33,12 +36,12 @@ export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: D
         </form>
       </div>
       {!pending && state.error && (
-        <p role="alert" className="text-[13px] text-red">
+        <p role="alert" className="text-[13px] text-bad-ink">
           {errors[state.error]}
         </p>
       )}
       {!pending && r && (
-        <div role="status" className="flex flex-col gap-2 rounded-[8px] bg-cream px-3 py-3 text-[13px]">
+        <div role="status" className="flex flex-col gap-2 rounded-[12px] bg-ok-soft px-4 py-3 text-[13px] text-ok-ink">
           <p className="flex items-start gap-2">
             <AdminIcon name="check" size={16} className="mt-0.5 shrink-0" />
             <span>{format(t.done, { programmes: r.programmes, created: r.created, refilled: r.refilled, same: r.same })}</span>

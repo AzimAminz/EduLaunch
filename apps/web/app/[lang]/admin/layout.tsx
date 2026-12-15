@@ -1,86 +1,83 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { Sidebar, type NavGroup } from '@/components/portal/sidebar';
+import { AdminShell, type AdminNavItem } from '@/components/admin/shell';
 import { getTasks } from '@/lib/admin/api';
-import { ticketQueue } from '@/lib/engagement/api';
+import { groupTasks } from '@/lib/admin/task-groups';
+import { listContactMessages, ticketQueue } from '@/lib/engagement/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 
-/** Admin console frame: the same sidebar as the student portal, with the admin menu (Figma "Admin v2 / Sidebar"). */
+/** Admin panel frame: the navy sidebar (a bottom bar on a phone), the quick search, and the page beside it. */
 export default async function AdminLayout({ children, params }: LayoutProps<'/[lang]/admin'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      {/* The account (cookies) and the task count are request-time data. */}
-      <Suspense fallback={<div className="hidden w-[272px] shrink-0 border-r border-line bg-white lg:block" />}>
-        <AdminSidebar locale={lang} dict={dict} />
+      {/* The account (cookies) and the counts are request-time data. */}
+      <Suspense fallback={<div aria-hidden className="h-14 bg-navy lg:h-dvh lg:w-[240px] lg:shrink-0" />}>
+        <Frame locale={lang} dict={dict} />
       </Suspense>
-      <main className="min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-10 lg:pt-9">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-[22px]">{children}</div>
+      <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-5">{children}</div>
       </main>
     </div>
   );
 }
 
-/** How many drafts wait for this admin's review, for the inbox badge; nothing if the count cannot be read. */
-async function reviewCount(): Promise<number> {
-  try {
-    const token = await getAccessToken();
-    return token ? (await getTasks(token)).toReview.length : 0;
-  } catch {
-    return 0;
-  }
-}
+/** A count for a badge; nothing when it cannot be read, so the menu always shows. */
+const count = (read: (token: string) => Promise<number>) => async (token: string | null) => (token ? read(token).catch(() => 0) : 0);
+/** What waits for this admin: to review, and sent back to fix. */
+const reviews = count(async (token) => {
+  const tasks = await getTasks(token);
+  return groupTasks([...tasks.toReview, ...tasks.returned]).length;
+});
+const questions = count(async (token) => (await ticketQueue(token)).length);
+const messages = count(async (token) => (await listContactMessages(token)).open.length);
 
-/** Students' questions still waiting for an answer, for the Support badge; nothing if they cannot be read. */
-async function openQuestionCount(): Promise<number> {
-  try {
-    const token = await getAccessToken();
-    return token ? (await ticketQueue(token)).filter((x) => x.status === 'open').length : 0;
-  } catch {
-    return 0;
-  }
-}
-
-async function AdminSidebar({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const account = await requireRole(locale, 'admin');
-  const t = dict.admin.nav;
-  const [waiting, questions] = await Promise.all([reviewCount(), openQuestionCount()]);
+  const token = await getAccessToken();
+  const t = dict.admin;
+  const [waiting, asked, written] = await Promise.all([reviews(token), questions(token), messages(token)]);
   const base = `/${locale}/admin`;
-  const groups: NavGroup[] = [
+  const groups: Array<{ title?: string; items: AdminNavItem[] }> = [
     {
-      title: t.groupWork,
+      title: t.nav.groupWork,
       items: [
-        { href: base, label: t.home, icon: 'home' },
-        { href: `${base}/tugasan`, label: t.tasks, icon: 'inbox', badge: waiting ? String(waiting) : undefined },
-        { href: `${base}/sokongan`, label: t.support, icon: 'message', badge: questions ? String(questions) : undefined },
-        { href: `${base}/pengumuman-keputusan`, label: t.resultReleases, icon: 'bell' },
+        { href: base, label: t.nav.home, icon: 'home', bar: true },
+        { href: `${base}/tugasan`, label: t.nav.tasks, icon: 'inbox', badge: waiting, bar: true },
+        { href: `${base}/sokongan`, label: t.nav.support, icon: 'message', badge: asked + written },
+        { href: `${base}/pengumuman-keputusan`, label: t.nav.resultReleases, icon: 'bell' },
       ],
     },
     {
-      title: t.groupProgramme,
-      // Data follows its hierarchy: an institution offers programmes; requirements live on each programme.
+      title: t.nav.groupProgramme,
       items: [
-        { href: `${base}/institusi`, label: t.institutions, icon: 'building' },
-        { href: `${base}/program`, label: t.programmes, icon: 'rules' },
-        { href: `${base}/data-belum-lengkap`, label: t.dataGaps, icon: 'puzzle' },
-        { href: `${base}/draf-kerjaya`, label: t.careerDrafts, icon: 'sparkle' },
-        { href: `${base}/terjemahan`, label: t.translations, icon: 'file' },
+        { href: `${base}/institusi`, label: t.nav.institutions, icon: 'building', bar: true },
+        // A requirement belongs to its programme.
+        { href: `${base}/program`, also: [`${base}/syarat`], label: t.nav.programmes, icon: 'programme', bar: true },
+        { href: `${base}/data-belum-lengkap`, also: [`${base}/draf-kerjaya`, `${base}/terjemahan`], label: t.nav.quality, icon: 'pulse' },
       ],
     },
   ];
   return (
-    <Sidebar
+    <AdminShell
       locale={locale}
+      home={base}
       groups={groups}
-      footer={[]}
-      homeHref={base}
-      labels={{ toggleSidebar: dict.nav.toggleSidebar, signOut: dict.auth.signOut, signedInAs: dict.auth.signedInAs }}
+      actions={[
+        { href: `${base}/program/baharu`, label: t.programmes.add, icon: 'plus' },
+        { href: `${base}/institusi?tambah=1`, label: t.find.addInstitution, icon: 'plus' },
+        { href: `${base}/pengumuman-keputusan?tambah=1`, label: t.find.addNotice, icon: 'plus' },
+        { href: `${base}/draf-kerjaya`, label: t.nav.careerDrafts, icon: 'briefcase' },
+        { href: `${base}/terjemahan`, label: t.nav.translations, icon: 'languages' },
+      ]}
+      account={{ name: account.name, email: account.email, tag: account.superAdmin ? t.superAdmin.tag : undefined }}
+      t={{ nav: t.nav, find: t.find, consoleName: t.consoleName }}
+      labels={{ toggle: dict.nav.toggleSidebar, signOut: dict.auth.signOut }}
       language={dict.language}
-      account={{ name: account.name, email: account.email, href: base, tag: account.superAdmin ? dict.admin.superAdmin.tag : undefined }}
     />
   );
 }

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { AdminIcon } from '@/components/admin/icons';
 import { ProgrammeTable } from '@/components/admin/programme-table';
 import { FilterSelect } from '@/components/admin/filter-select';
-import { AdminHeading, ButtonLink, ListToolbar, LoadError, Pagination } from '@/components/admin/ui';
+import { AdminHeading, ButtonLink, FilterPills, ListToolbar, LoadError, Pagination, STATUS_TONE, buttonClass } from '@/components/admin/ui';
 import { ProgrammeSorts, ReviewStatus, listAdminInstitutions, listProgrammes } from '@/lib/admin/api';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -46,16 +46,20 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
   const list = readListParams<Sort>(sp, ProgrammeSorts, 'name');
   const base = `/${locale}/admin/program`;
 
-  let page, institutions;
+  let page, institutions, counts;
   try {
     const token = (await getAccessToken())!;
-    [page, institutions] = await Promise.all([
+    const total = (q: { status?: ReviewStatus; missingRequirements?: boolean }) => listProgrammes(token, { query, institutionId, ...q, page: 1, pageSize: 1 }).then((r) => r.total);
+    [page, institutions, counts] = await Promise.all([
       listProgrammes(token, { query, status, institutionId, missingRequirements: missing, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }),
       listAdminInstitutions(token),
+      // How many each status would show with the current search and institution.
+      Promise.all([total({}), total({ missingRequirements: true }), ...ReviewStatus.options.map((s) => total({ status: s }))]),
     ]);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
+  const [everything = 0, withoutRequirements = 0, ...byStatus] = counts;
   const filters: Filters = { q: query || undefined, status, institusi: institutionId, syarat: missing ? 'tiada' : undefined };
 
   /** The current address with some filters or the sort changed; a new filter or sort goes back to page 1. */
@@ -69,7 +73,14 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
   if (list.page > last) redirect(href({}, { ...list, page: last }));
   const here = href({}, list);
   const filtered = !!(query || status || institutionId || missing);
-  const statusValue = missing ? 'tiada' : (status ?? '');
+  const pills = [
+    { label: t.programmes.all, count: everything, current: !status && !missing, href: href({ status: undefined, syarat: undefined }) },
+    // Empty statuses are left out, unless it is the one being looked at.
+    ...ReviewStatus.options
+      .map((s, n) => ({ label: t.status[s], count: byStatus[n] ?? 0, current: status === s && !missing, href: href({ status: s, syarat: undefined }), tone: STATUS_TONE[s] }))
+      .filter((p) => p.count > 0 || p.current),
+    ...(withoutRequirements > 0 || missing ? [{ label: t.programmes.missingRequirements, count: withoutRequirements, current: missing, href: href({ status: undefined, syarat: 'tiada' }), tone: 'warn' as const }] : []),
+  ];
 
   return (
     <>
@@ -82,37 +93,30 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
           </ButtonLink>
         }
       />
-
-      <ListToolbar
-        action={base}
-        query={query}
-        placeholder={t.programmes.search}
-        keep={[...Object.entries({ status, institusi: institutionId, syarat: missing ? 'tiada' : undefined }).filter((e): e is [string, string] => !!e[1]), ...listParamEntries({ ...list, page: 1 }, 'name')]}
-      >
-        <FilterSelect
-          label={t.programmes.columns.institution}
-          value={institutionId ?? ''}
-          options={[
-            { value: '', label: t.programmes.allInstitutions, href: href({ institusi: undefined }) },
-            ...institutions.map((i) => ({ value: i.id, label: i.shortName ? `${i.shortName} · ${i.name}` : i.name, href: href({ institusi: i.id }) })),
-          ]}
-        />
-        <FilterSelect
-          label={t.programmes.columns.status}
-          value={statusValue}
-          options={[
-            { value: '', label: t.programmes.allStatus, href: href({ status: undefined, syarat: undefined }) },
-            { value: 'tiada', label: t.programmes.missingRequirements, href: href({ status: undefined, syarat: 'tiada' }) },
-            ...ReviewStatus.options.map((s) => ({ value: s, label: t.status[s], href: href({ status: s, syarat: undefined }) })),
-          ]}
-        />
-        {filtered && (
-          <Link href={base} className="inline-flex h-9 items-center gap-1 rounded-[6px] px-2 text-[13px] text-muted hover:text-navy hover:underline">
-            <AdminIcon name="x" size={14} />
-            {t.programmes.clearFilters}
-          </Link>
-        )}
-      </ListToolbar>
+      <div className="flex flex-col gap-3">
+        <ListToolbar
+          action={base}
+          query={query}
+          placeholder={t.programmes.search}
+          keep={[...Object.entries({ status, institusi: institutionId, syarat: missing ? 'tiada' : undefined }).filter((e): e is [string, string] => !!e[1]), ...listParamEntries({ ...list, page: 1 }, 'name')]}
+        >
+          <FilterSelect
+            label={t.programmes.columns.institution}
+            value={institutionId ?? ''}
+            options={[
+              { value: '', label: t.programmes.allInstitutions, href: href({ institusi: undefined }) },
+              ...institutions.map((i) => ({ value: i.id, label: i.shortName ? `${i.shortName} · ${i.name}` : i.name, href: href({ institusi: i.id }) })),
+            ]}
+          />
+          {filtered && (
+            <Link href={base} className={buttonClass('ghost')}>
+              <AdminIcon name="x" size={15} />
+              {t.programmes.clearFilters}
+            </Link>
+          )}
+        </ListToolbar>
+        <FilterPills label={t.programmes.columns.status} items={pills} />
+      </div>
 
       <div className="flex flex-col gap-3">
         <ProgrammeTable
@@ -122,7 +126,6 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
           now={new Date().getTime()}
           from={here}
           showInstitution={!institutionId}
-          offset={(page.page - 1) * page.pageSize}
           empty={filtered ? t.programmes.noMatches : t.programmes.empty}
           sort={{ sort: list.sort, direction: list.direction, href: (sort, direction) => href({}, { ...list, sort, direction, page: 1 }) }}
         />

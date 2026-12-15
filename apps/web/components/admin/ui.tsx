@@ -1,39 +1,68 @@
-  import Link from 'next/link';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { ReviewStatus } from '@/lib/admin/api';
 import type { Crumb } from '@/lib/admin/trail';
 import { format, type Dictionary } from '@/lib/i18n/locale';
 import { AdminIcon, type AdminIconName } from './icons';
+import { RetryButton } from './retry-button';
+import { ScrollToCurrent } from './scroll-to-current';
 
 type AdminDict = Dictionary['admin'];
 
+/**
+ * The admin panel's design system: every admin page is built from the pieces in this file (and the charts in
+ * `charts.tsx`). One radius for surfaces (14px) and one for controls (10px), five status tones with one meaning each,
+ * and one filled button per screen.
+ */
+
+/** ok: live or complete. info: waiting for someone. warn: needs a look. bad: refused, failed or destructive. idle: not started. */
+export type Tone = 'ok' | 'info' | 'warn' | 'bad' | 'idle';
+
+export const TONE_SOFT: Record<Tone, string> = {
+  ok: 'bg-ok-soft text-ok-ink',
+  info: 'bg-info-soft text-info-ink',
+  warn: 'bg-warn-soft text-warn-ink',
+  bad: 'bg-bad-soft text-bad-ink',
+  idle: 'bg-idle-soft text-idle-ink',
+};
+export const TONE_MARK: Record<Tone, string> = { ok: 'bg-ok', info: 'bg-info', warn: 'bg-warn', bad: 'bg-bad', idle: 'bg-idle' };
+export const TONE_TEXT: Record<Tone, string> = { ok: 'text-ok', info: 'text-info', warn: 'text-warn', bad: 'text-bad', idle: 'text-idle' };
+
+export const STATUS_TONE: Record<ReviewStatus, Tone> = { draft: 'idle', in_review: 'info', returned: 'bad', published: 'ok', archived: 'idle' };
+export const STATUS_ICON: Record<ReviewStatus, AdminIconName> = { draft: 'pencil', in_review: 'clock', returned: 'undo', published: 'check', archived: 'archive' };
+
 export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'dangerSolid' | 'ghost';
 
-// One filled action per screen, in navy; yellow stays the brand's (logo, super admin tag). `accent` is kept as a
-// name for callers and looks like the primary.
+// One filled action per screen, in navy; yellow stays the brand's. `accent` is the same as the primary.
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-navy text-white hover:bg-navy/90',
   accent: 'bg-navy text-white hover:bg-navy/90',
   secondary: 'border border-line bg-white text-navy hover:border-navy/30 hover:bg-bg',
-  danger: 'border border-red/50 bg-white text-[#b33a35] hover:bg-red/10',
-  dangerSolid: 'bg-red text-white hover:bg-red/90',
-  ghost: 'text-navy hover:bg-bg',
+  danger: 'border border-bad/40 bg-white text-bad-ink hover:bg-bad-soft',
+  dangerSolid: 'bg-bad text-white hover:bg-bad/90',
+  ghost: 'text-navy hover:bg-navy/[0.06]',
 };
 
-/**
- * One look for every admin button and button-like link: clear hover, a visible keyboard focus ring, a small press
- * and a calm disabled state. Motion is skipped when the reader asks for reduced motion.
- */
+export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50';
+
+/** One look for every admin button and button-like link. Motion is skipped when the reader asks for reduced motion. */
 export function buttonClass(variant: ButtonVariant = 'secondary', size: 'md' | 'sm' = 'md'): string {
   return [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] font-semibold',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-semibold',
     'transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 focus-visible:ring-offset-2',
-    'disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100',
-    size === 'md' ? 'h-9 px-3.5 text-sm' : 'h-8 px-3 text-[13px]',
+    `${focusRing} focus-visible:ring-offset-2`,
+    'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
+    size === 'md' ? 'h-11 px-4 text-sm lg:h-10' : 'h-9 px-3 text-[13px] lg:h-8',
     VARIANT[variant],
   ].join(' ');
 }
+
+/** A button with only an icon; it always needs an `aria-label`. */
+export const iconButtonClass = `inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-navy transition-colors duration-150 hover:bg-navy/[0.06] disabled:opacity-30 lg:size-9 ${focusRing}`;
+
+/** The look of every text field, select and textarea written in the admin panel. */
+export const fieldClass =
+  'w-full min-w-0 rounded-[10px] border border-[#9aa3b2] bg-white px-3.5 py-2.5 text-[15px] font-normal text-navy outline-none transition-colors placeholder:text-muted/80 focus:border-navy focus:ring-2 focus:ring-navy/15 aria-invalid:border-bad';
 
 /** Icon and text inside a button; the icon turns into a spinner while the action runs. */
 export function IconText({ icon, children, busy }: { icon?: AdminIconName; children: ReactNode; busy?: boolean }) {
@@ -46,23 +75,43 @@ export function IconText({ icon, children, busy }: { icon?: AdminIconName; child
   );
 }
 
-// A pale tint with dark text of the same hue; the dot keeps the state readable without colour.
-const STATUS_STYLE: Record<ReviewStatus, { tone: string; dot: string }> = {
-  draft: { tone: 'bg-[#f1f2f4] text-[#3d4452]', dot: 'bg-[#8a93a3]' },
-  in_review: { tone: 'bg-[#e8effc] text-[#24467f]', dot: 'bg-[#3b6fd8]' },
-  returned: { tone: 'bg-[#ffedea] text-[#831c1e]', dot: 'bg-[#d24b45]' },
-  published: { tone: 'bg-[#dcfae5] text-[#0f4a26]', dot: 'bg-[#2f9e6a]' },
-  archived: { tone: 'bg-[#f1f2f4] text-[#5f6368]', dot: 'bg-[#b5bac4]' },
-};
-
-/** Status in everyday words, as one small pill per row. */
-export function StatusChip({ status, t, note }: { status: ReviewStatus; t: AdminDict; note?: string }) {
-  const s = STATUS_STYLE[status];
+/** A small label in one of the five tones. */
+export function Chip({ tone = 'idle', icon, children, title }: { tone?: Tone; icon?: AdminIconName; children: ReactNode; title?: string }) {
   return (
-    <span className={`inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-medium ${s.tone}`}>
-      <span aria-hidden className={`size-1.5 rounded-full ${s.dot}`} />
+    <span title={title} className={`inline-flex max-w-full flex-none items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-semibold ${TONE_SOFT[tone]}`}>
+      {icon && <AdminIcon name={icon} size={12} />}
+      {children}
+    </span>
+  );
+}
+
+/** Status in everyday words; the icon keeps it readable without colour. */
+export function StatusChip({ status, t, note }: { status: ReviewStatus; t: AdminDict; note?: string }) {
+  return (
+    <Chip tone={STATUS_TONE[status]} icon={STATUS_ICON[status]}>
       {t.status[status]}
-      {note && <span className="opacity-75">· {note}</span>}
+      {note && <span className="font-medium opacity-80">· {note}</span>}
+    </Chip>
+  );
+}
+
+/** An icon on a soft square: what kind of thing a row or a card is about. */
+export function IconTile({ icon, tone = 'idle', size = 'md' }: { icon: AdminIconName; tone?: Tone; size?: 'sm' | 'md' | 'lg' }) {
+  const box = size === 'lg' ? 'size-12 rounded-[14px]' : size === 'md' ? 'size-10 rounded-[12px]' : 'size-8 rounded-[10px]';
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center ${box} ${TONE_SOFT[tone]}`}>
+      <AdminIcon name={icon} size={size === 'lg' ? 22 : size === 'md' ? 18 : 15} />
+    </span>
+  );
+}
+
+/** An institution's short name on a navy tile. Letters only: official logos are not ours to show. */
+export function Monogram({ shortName, name, size = 'md' }: { shortName: string | null; name: string; size?: 'md' | 'lg' }) {
+  const letters = shortName ?? name.split(/\s+/).map((w) => w[0]).join('').slice(0, 4).toUpperCase();
+  const text = letters.length > 5 ? 'text-[10px]' : letters.length > 3 ? 'text-[12px]' : 'text-[14px]';
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center overflow-hidden bg-navy font-bold tracking-tight text-yellow ${size === 'lg' ? 'size-14 rounded-[16px]' : 'size-11 rounded-[12px]'} ${text}`}>
+      {letters.slice(0, 7)}
     </span>
   );
 }
@@ -71,17 +120,19 @@ export function StatusChip({ status, t, note }: { status: ReviewStatus; t: Admin
 export function Breadcrumbs({ crumbs, current }: { crumbs: Crumb[]; current?: string }) {
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted">
-        {crumbs.map((c) => (
-          <li key={c.href} className="flex min-w-0 items-center gap-1.5">
-            <Link href={c.href} className="truncate rounded-sm hover:text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40">
-              {c.label}
+      <ol className="flex items-center gap-1.5 overflow-hidden text-[13px] text-muted">
+        {crumbs.map((c, i) => (
+          // On a phone only the level just above is kept, as the way back.
+          <li key={c.href} className={`min-w-0 items-center gap-1.5 ${i === crumbs.length - 1 ? 'flex' : 'hidden sm:flex'}`}>
+            <Link href={c.href} className={`inline-flex min-w-0 items-center gap-1 rounded-sm hover:text-navy hover:underline ${focusRing}`}>
+              {i === crumbs.length - 1 && <AdminIcon name="arrowLeft" size={14} className="sm:hidden" />}
+              <span className="truncate">{c.label}</span>
             </Link>
-            <AdminIcon name="chevronRight" size={12} className="shrink-0 text-muted/70" />
+            {(current || i < crumbs.length - 1) && <AdminIcon name="chevronRight" size={12} className="hidden shrink-0 text-muted/70 sm:block" />}
           </li>
         ))}
         {current && (
-          <li aria-current="page" className="min-w-0 truncate text-navy">
+          <li aria-current="page" className="hidden min-w-0 flex-none text-navy sm:block">
             {current}
           </li>
         )}
@@ -90,34 +141,34 @@ export function Breadcrumbs({ crumbs, current }: { crumbs: Crumb[]; current?: st
   );
 }
 
-/**
- * Every admin page's header: where it sits (breadcrumb), its name as a 24px title, one quiet line about it, and
- * its actions on the right. `back` is the older single link, shown as a one-level breadcrumb.
- */
+/** Every admin page's header: the way back, what it is (with its mark), one quiet line, and its actions on the right. */
 export function AdminHeading({
   title,
   intro,
   actions,
-  back,
-  crumbs,
+  crumbs = [],
   current,
+  lead,
 }: {
   title: string;
   intro?: ReactNode;
   actions?: ReactNode;
-  back?: { href: string; label: string };
   crumbs?: Crumb[];
   /** The breadcrumb's last item, when it should be shorter than the title. */
   current?: string;
+  /** A monogram or icon tile in front of the title. */
+  lead?: ReactNode;
 }) {
-  const trail = crumbs ?? (back ? [{ href: back.href, label: back.label.replace(/^←\s*/, '') }] : []);
   return (
-    <header className="flex flex-col gap-2">
-      {trail.length > 0 && <Breadcrumbs crumbs={trail} current={current} />}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-[22px] font-bold leading-tight tracking-[-0.01em] lg:text-[24px]">{title}</h1>
-          {intro && <div className="text-sm text-muted">{intro}</div>}
+    <header className="flex flex-col gap-3">
+      {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} current={current} />}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 items-center gap-3.5">
+          {lead}
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-[22px] font-bold leading-tight tracking-[-0.01em] [text-wrap:balance] lg:text-[26px]">{title}</h1>
+            {intro && <div className="text-sm text-muted">{intro}</div>}
+          </div>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -125,19 +176,47 @@ export function AdminHeading({
   );
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+/** A white surface. With a title it gets a header row; `action` sits at its right. */
+export function Card({ children, className = '', title, icon, action, flush = false }: {
+  children: ReactNode;
+  className?: string;
+  title?: ReactNode;
+  icon?: AdminIconName;
+  action?: ReactNode;
+  /** No padding around the content (lists and tables that reach the edges). */
+  flush?: boolean;
+}) {
   return (
-    <section className={`flex flex-col gap-4 rounded-[8px] border border-line bg-white p-5 ${className}`}>
+    <section className={`flex min-w-0 flex-col rounded-[14px] border border-line bg-white ${flush ? '' : 'gap-4 p-4 sm:p-5'} ${className}`}>
+      {title && (
+        <div className={`flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2 ${flush ? 'px-4 pb-2 pt-4 sm:px-5' : ''}`}>
+          <h2 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold">
+            {icon && <AdminIcon name={icon} size={17} className="text-muted" />}
+            {title}
+          </h2>
+          {action}
+        </div>
+      )}
       {children}
     </section>
   );
 }
 
 /** A link styled as a button: `primary` is the page's one filled action. */
-export function ButtonLink({ href, children, primary, icon }: { href: string; children: ReactNode; primary?: boolean; icon?: AdminIconName }) {
+export function ButtonLink({ href, children, primary, icon, size }: { href: string; children: ReactNode; primary?: boolean; icon?: AdminIconName; size?: 'md' | 'sm' }) {
   return (
-    <Link href={href} className={buttonClass(primary ? 'accent' : 'secondary')}>
+    <Link href={href} className={buttonClass(primary ? 'primary' : 'secondary', size)}>
       <IconText icon={icon}>{children}</IconText>
+    </Link>
+  );
+}
+
+/** A quiet link to the rest of something ("View all"). */
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`inline-flex items-center gap-1 rounded-sm text-[13px] font-semibold text-info hover:underline ${focusRing}`}>
+      {children}
+      <AdminIcon name="chevronRight" size={13} />
     </Link>
   );
 }
@@ -145,71 +224,114 @@ export function ButtonLink({ href, children, primary, icon }: { href: string; ch
 export interface TabItem {
   href: string;
   label: string;
-  icon: AdminIconName;
+  icon?: AdminIconName;
   current: boolean;
   count?: number;
+  /** A count that asks for something stands out. */
+  alert?: boolean;
 }
 
-/** Tabs as links (each tab has its own address): underlined on one rule, with an optional count in grey. */
+/** Tabs as links (each tab has its own address), with an icon and an optional count. Scrolls sideways on a phone. */
 export function AdminTabs({ items, label }: { items: TabItem[]; label: string }) {
   return (
-    <nav aria-label={label} className="-mx-1 overflow-x-auto border-b border-line px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <ul className="flex gap-5">
+    <nav aria-label={label} className="-mx-4 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex gap-1">
         {items.map((tab) => (
           <li key={tab.href} className="flex-none">
             <Link
               href={tab.href}
               aria-current={tab.current ? 'page' : undefined}
-              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
+              className={`-mb-px inline-flex h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors duration-150 ${focusRing} ${
                 tab.current ? 'border-navy text-navy' : 'border-transparent text-muted hover:text-navy'
               }`}
             >
+              {tab.icon && <AdminIcon name={tab.icon} size={16} className="hidden sm:block" />}
               {tab.label}
-              {tab.count !== undefined && <span className="text-[13px] font-normal text-muted">{tab.count}</span>}
+              {tab.count !== undefined && <Count n={tab.count} alert={tab.alert} />}
             </Link>
           </li>
         ))}
       </ul>
+      <ScrollToCurrent current={items.find((x) => x.current)?.href} />
     </nav>
   );
 }
 
-/** An empty list that says so in one sentence, keeping its frame, with the next thing to do when there is one. */
-export function EmptyState({ text, action }: { icon?: AdminIconName; text: string; action?: ReactNode }) {
+/** A count beside a label: yellow when it asks for something, grey otherwise. */
+export function Count({ n, alert = false }: { n: number; alert?: boolean }) {
+  return <span className={`min-w-5 rounded-full px-1.5 text-center text-[12px] font-semibold leading-5 tabular-nums ${alert && n > 0 ? 'bg-yellow text-navy' : 'bg-idle-soft text-idle-ink'}`}>{n}</span>;
+}
+
+/** Filters as pills with counts (each is an address): the choices are visible without opening a list. */
+export function FilterPills({ items, label }: { items: Array<{ href: string; label: string; count?: number; current: boolean; tone?: Tone }>; label: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-dashed border-line bg-white px-4 py-3.5">
-      <p className="text-sm text-muted">{text}</p>
+    <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex gap-1.5">
+        {items.map((x) => (
+          <li key={x.href} className="flex-none">
+            <Link
+              href={x.href}
+              aria-current={x.current ? 'true' : undefined}
+              className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 ${focusRing} ${
+                x.current ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-navy/30'
+              }`}
+            >
+              {x.tone && <span aria-hidden className={`size-2 rounded-full ${TONE_MARK[x.tone]}`} />}
+              {x.label}
+              {x.count !== undefined && <span className={`tabular-nums ${x.current ? 'text-white/70' : 'text-muted'}`}>{x.count}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ScrollToCurrent current={items.find((x) => x.current)?.href} />
+    </nav>
+  );
+}
+
+/** Nothing here: a mark, one sentence, and the next thing to do when there is one. `done` is the good kind of empty. */
+export function EmptyState({ text, action, icon, done = false }: { icon?: AdminIconName; text: string; action?: ReactNode; done?: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-[14px] border border-dashed border-[#cfd6e2] bg-white px-6 py-10 text-center">
+      <IconTile icon={icon ?? (done ? 'check' : 'inbox')} tone={done ? 'ok' : 'idle'} size="lg" />
+      <p className="max-w-[44ch] text-sm font-medium text-navy">{text}</p>
       {action}
     </div>
   );
 }
 
-/** "How this works" box with numbered steps. */
-export function HowItWorks({ title, steps }: { title: string; steps: string[] }) {
+const CALLOUT_ICON: Record<Tone, AdminIconName> = { ok: 'checkCircle', info: 'info', warn: 'alert', bad: 'alert', idle: 'info' };
+
+/** A message inside the page (not a toast): one tone, one icon, one sentence, at most one action. */
+export function Callout({ tone = 'info', icon, children, action, role }: { tone?: Tone; icon?: AdminIconName; children: ReactNode; action?: ReactNode; role?: 'status' | 'alert' }) {
   return (
-    <section className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-5">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <AdminIcon name="info" size={18} />
-        {title}
-      </h2>
-      <ol className="flex flex-col gap-2.5">
-        {steps.map((step, i) => (
-          <li key={step} className="flex gap-3 text-sm">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold">{i + 1}</span>
-            <span className="pt-0.5">{step}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <div role={role} className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] px-4 py-3 text-sm ${TONE_SOFT[tone]}`}>
+      <AdminIcon name={icon ?? CALLOUT_ICON[tone]} size={18} className="self-start sm:self-center" />
+      <div className="min-w-0 flex-1 basis-[200px]">{children}</div>
+      {action}
+    </div>
+  );
+}
+
+/** Longer explanations stay one press away instead of filling the page. */
+export function Explain({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="group text-[13px] text-muted">
+      <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm font-semibold hover:text-navy ${focusRing} [&::-webkit-details-marker]:hidden`}>
+        <AdminIcon name="help" size={15} />
+        {label}
+      </summary>
+      <div className="mt-2 max-w-[70ch] rounded-[12px] bg-idle-soft px-4 py-3 leading-relaxed text-idle-ink">{children}</div>
+    </details>
   );
 }
 
 export function LoadError({ text }: { text: string }) {
   return (
-    <p role="alert" className="flex items-center gap-2 rounded-[8px] border border-line bg-white p-4 text-sm">
-      <AdminIcon name="alert" size={18} className="text-[#b33a35]" />
-      {text}
-    </p>
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-[14px] border border-line bg-white px-6 py-10 text-center">
+      <IconTile icon="alert" tone="bad" size="lg" />
+      <p className="max-w-[50ch] text-sm font-medium">{text}</p>
+      <RetryButton />
+    </div>
   );
 }
 
@@ -239,15 +361,14 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
-  const cell = 'inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] px-2 text-[13px] tabular-nums';
-  const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40';
-  const arrow = (to: number | null, icon: 'arrowLeft' | 'arrowRight', aria: string) =>
-    to === null ? (
+  const cell = 'inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-[13px] tabular-nums';
+  const arrow = (target: number | null, icon: 'arrowLeft' | 'arrowRight', aria: string) =>
+    target === null ? (
       <span aria-label={aria} aria-disabled="true" className={`${cell} cursor-not-allowed text-muted/40`}>
         <AdminIcon name={icon} size={15} />
       </span>
     ) : (
-      <Link href={href(to)} aria-label={aria} className={`${cell} text-navy hover:bg-[#f1f2f4] ${ring}`}>
+      <Link href={href(target)} aria-label={aria} className={`${cell} text-navy hover:bg-navy/[0.06] ${focusRing}`}>
         <AdminIcon name={icon} size={15} />
       </Link>
     );
@@ -256,14 +377,14 @@ export function Pagination({
       <p className="text-[13px] tabular-nums text-muted">{format(t.range, { from, to, total })}</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {sizeHref && total > sizes[0]! && (
-          <div className="flex items-center gap-1 text-[13px]">
+          <div className="hidden items-center gap-1 text-[13px] sm:flex">
             <span className="mr-1 text-muted">{t.perPage}</span>
             {sizes.map((size) => (
               <Link
                 key={size}
                 href={sizeHref(size)}
                 aria-current={size === pageSize ? 'true' : undefined}
-                className={`${cell} ${ring} ${size === pageSize ? 'bg-[#eeeff1] font-semibold text-navy' : 'text-muted hover:text-navy'}`}
+                className={`${cell} ${focusRing} ${size === pageSize ? 'bg-navy/[0.08] font-semibold text-navy' : 'text-muted hover:text-navy'}`}
               >
                 {size}
               </Link>
@@ -280,7 +401,7 @@ export function Pagination({
                   href={href(p)}
                   aria-label={format(t.page, { page: p })}
                   aria-current={p === page ? 'page' : undefined}
-                  className={`${cell} ${ring} ${p === page ? 'bg-navy font-semibold text-white' : 'text-navy hover:bg-[#f1f2f4]'}`}
+                  className={`${cell} ${focusRing} ${p === page ? 'bg-navy font-semibold text-white' : 'text-navy hover:bg-navy/[0.06]'}`}
                 >
                   {p}
                 </Link>
@@ -294,58 +415,41 @@ export function Pagination({
   );
 }
 
-/** Class names shared by every admin table, so lists look and behave alike. */
-export const tableStyle = {
-  shell: 'overflow-x-auto rounded-[8px] border border-line bg-white',
-  table: 'w-full text-left text-sm',
-  head: 'border-b border-line text-[12px] text-muted',
-  th: 'h-10 whitespace-nowrap px-4 font-normal',
-  row: 'group/row relative border-t border-[#f0f1f3] transition-[background-color,box-shadow] duration-150 first:border-t-0 hover:bg-[#f5f7fb] active:bg-[#eef2f8] hover:shadow-[inset_3px_0_0_#1b2a4a] has-[a:focus-visible]:bg-[#f5f7fb] has-[a:focus-visible]:shadow-[inset_3px_0_0_#1b2a4a] motion-reduce:transition-none',
-  /** The row number column. */
-  numTh: 'h-10 w-12 whitespace-nowrap pl-4 pr-0 text-right font-normal',
-  numTd: 'w-12 pl-4 pr-0 text-right align-middle text-[13px] tabular-nums text-muted transition-colors duration-150 group-hover/row:text-navy',
-  td: 'px-4 py-3 align-middle',
-  sub: 'mt-0.5 text-[13px] text-muted',
+/**
+ * Class names shared by every admin list. Rows are a grid on a wide screen and a small card on a phone, so nothing
+ * scrolls sideways; the whole row opens through its `RowLink`.
+ */
+export const listStyle = {
+  shell: 'overflow-hidden rounded-[14px] border border-line bg-white',
+  head: 'hidden border-b border-line bg-[#fafbfd] px-4 text-[12px] font-medium text-muted lg:grid lg:h-10 lg:items-center lg:gap-4',
+  row: 'group/row relative flex flex-col gap-2.5 border-t border-[#edf0f5] px-4 py-3.5 transition-colors duration-150 first:border-t-0 hover:bg-[#f7f9fd] has-[a:focus-visible]:bg-[#f7f9fd] motion-reduce:transition-none lg:grid lg:items-center lg:gap-4 lg:py-3',
+  sub: 'truncate text-[13px] text-muted',
 };
-
-/** The last cell of a clickable row: an arrow that slides in on hover, saying the row opens. */
-export function RowArrow() {
-  return (
-    <td aria-hidden className="w-10 pr-3 align-middle">
-      <AdminIcon
-        name="chevronRight"
-        size={16}
-        className="pointer-events-none -translate-x-1 text-navy opacity-0 transition-[opacity,transform] duration-150 group-hover/row:translate-x-0 group-hover/row:opacity-100 group-has-[a:focus-visible]/row:translate-x-0 group-has-[a:focus-visible]/row:opacity-100 motion-reduce:transition-none"
-      />
-    </td>
-  );
-}
 
 /** The row's name, as the link that opens it; the whole row is clickable through it. */
 export function RowLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="font-semibold text-navy underline-offset-2 after:absolute after:inset-0 after:content-[''] group-hover/row:underline focus-visible:outline-none">
+    <Link href={href} className="font-semibold text-navy underline-offset-2 after:absolute after:inset-0 after:content-[''] group-hover/row:underline focus-visible:outline-none focus-visible:after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-info/50">
       {children}
     </Link>
   );
 }
 
 /** A column heading that sorts the list; pressing it again flips the order. Only the sorted column shows its arrow. */
-export function SortHeader({ label, active, direction, href, className = '' }: { label: string; active: boolean; direction: 'asc' | 'desc'; href: string; className?: string }) {
+export function SortLink({ label, active, direction, href, right = false }: { label: string; active: boolean; direction: 'asc' | 'desc'; href: string; right?: boolean }) {
   return (
-    <th aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'} className={`${tableStyle.th} ${className}`}>
-      <Link
-        href={href}
-        className={`group inline-flex items-center gap-1 rounded-sm hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${active ? 'font-medium text-navy' : ''}`}
-      >
-        {label}
-        <AdminIcon
-          name={active && direction === 'desc' ? 'chevronDown' : 'chevronUp'}
-          size={12}
-          className={active ? '' : 'opacity-0 transition-opacity duration-150 group-hover:opacity-50 group-focus-visible:opacity-50'}
-        />
-      </Link>
-    </th>
+    <Link
+      href={href}
+      aria-current={active ? 'true' : undefined}
+      className={`group inline-flex items-center gap-1 rounded-sm hover:text-navy ${focusRing} ${right ? 'justify-self-end' : 'justify-self-start'} ${active ? 'font-semibold text-navy' : ''}`}
+    >
+      {label}
+      <AdminIcon
+        name={active && direction === 'desc' ? 'chevronDown' : 'chevronUp'}
+        size={12}
+        className={active ? '' : 'opacity-0 transition-opacity duration-150 group-hover:opacity-50 group-focus-visible:opacity-50'}
+      />
+    </Link>
   );
 }
 
@@ -376,10 +480,10 @@ export function ListToolbar({ action, query, placeholder, keep = [], children }:
         {keep.map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
-        <label className="flex h-9 items-center gap-2 rounded-[6px] border border-[#d1d5db] bg-white px-3 text-muted transition-colors focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15">
-          <AdminIcon name="search" size={15} />
+        <label className="flex h-11 items-center gap-2.5 rounded-[10px] border border-line bg-white px-3.5 text-muted transition-colors focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15 lg:h-10">
+          <AdminIcon name="search" size={16} />
           <span className="sr-only">{placeholder}</span>
-          <input type="search" name="q" defaultValue={query} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-[#6b6b6b]" />
+          <input type="search" name="q" defaultValue={query} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-muted" />
         </label>
         <button type="submit" className="sr-only">
           {placeholder}

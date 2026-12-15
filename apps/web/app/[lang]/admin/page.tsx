@@ -1,18 +1,20 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { taskHref } from '@/components/admin/task-list';
-import { AdminIcon } from '@/components/admin/icons';
-import { AdminHeading, HowItWorks, LoadError, timeAgo } from '@/components/admin/ui';
+import { PartsLegend, Ring, StackBar, percent } from '@/components/admin/charts';
+import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
+import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram, MoreLink, STATUS_TONE, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
+import { DataGaps, INFO_ONLY_GAPS, type ReviewStatus } from '@/lib/admin/api';
+import { GAP_TABS, rowsFor, type GapTab } from '@/lib/admin/data-gaps';
+import { loadOverview } from '@/lib/admin/overview';
+import { groupHref, groupTasks } from '@/lib/admin/task-groups';
 import { withFrom } from '@/lib/admin/trail';
-import { getDataGaps, getTasks, type AdminTasks } from '@/lib/admin/api';
-import { rowsFor } from '@/lib/admin/data-gaps';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-/** Admin home (Figma B1 "Laman utama · pilih tugas"): what to do today, then the admin's own pending work. */
+/** Admin home: what needs doing (each with its button), then the state of the catalogue and of its data. */
 export default async function AdminHomePage({ params }: PageProps<'/[lang]/admin'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -24,129 +26,219 @@ export default async function AdminHomePage({ params }: PageProps<'/[lang]/admin
   );
 }
 
+const SHOWN_INSTITUTIONS = 6;
+
 async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const account = await requireRole(locale, 'admin');
   const t = dict.admin;
-  let tasks: AdminTasks;
-  const token = (await getAccessToken())!;
-  // Programmes with data to fix; the home page still opens when the count cannot be read.
-  const gapsPromise = getDataGaps(token)
-    .then((g) => rowsFor(g.items, 'semua').length)
-    .catch(() => null);
+  const h = t.home;
+  let data;
   try {
-    tasks = await getTasks(token);
+    data = await loadOverview((await getAccessToken())!);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const dataGaps = await gapsPromise;
+  const { tasks, gaps, quality, questions, contact, releases, institutions, statuses } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
-  const h = t.home;
-  const inbox = (tab: string) => `${base}/tugasan?tab=${tab}`;
-  const counts = [
-    { label: h.counts.toReview, value: tasks.toReview.length, href: inbox('toReview'), lead: true },
-    { label: h.counts.returned, value: tasks.returned.length, href: inbox('returned'), warn: tasks.returned.length > 0 },
-    { label: h.counts.drafts, value: tasks.myDrafts.length, href: inbox('myDrafts') },
-    { label: h.counts.waiting, value: tasks.waiting.length, href: inbox('waiting') },
-    { label: h.counts.published, value: tasks.counts.published, href: `${base}/program?status=published` },
-    { label: h.counts.withoutRequirements, value: tasks.counts.withoutRequirements, href: `${base}/program?syarat=tiada`, warn: tasks.counts.withoutRequirements > 0 },
-    ...(dataGaps === null ? [] : [{ label: h.counts.dataGaps, value: dataGaps, href: `${base}/data-belum-lengkap`, warn: dataGaps > 0 }]),
-  ];
-  const groups = [
-    { title: h.toReview, rows: tasks.toReview, href: inbox('toReview'), tab: 'toReview' },
-    { title: h.returned, rows: tasks.returned, href: inbox('returned'), tab: 'returned' },
-    { title: h.drafts, rows: tasks.myDrafts, href: inbox('myDrafts'), tab: 'myDrafts' },
-    { title: h.othersDrafts, rows: tasks.othersDrafts, href: inbox('othersDrafts'), tab: 'othersDrafts' },
-  ].filter((g) => g.rows.length > 0);
-  // The finding first: what waits for this admin, in one sentence.
-  const finding = tasks.toReview.length
-    ? format(h.findingReview, { count: tasks.toReview.length })
-    : tasks.returned.length
-      ? format(h.findingReturned, { count: tasks.returned.length })
-      : tasks.othersDrafts.length
-        ? format(h.findingOthers, { count: tasks.othersDrafts.length })
-        : tasks.counts.withoutRequirements
-        ? format(h.findingRequirements, { count: tasks.counts.withoutRequirements })
-        : h.findingClear;
-  const routes: Record<string, string> = dict.requirements.routes;
-  const starts = [
-    { label: h.start.import, detail: h.start.importDetail, href: `${base}/institusi` },
-    { label: h.start.requirements, detail: h.start.requirementsDetail, href: `${base}/program?syarat=tiada` },
-    { label: h.start.programme, detail: h.start.programmeDetail, href: `${base}/program/baharu` },
-  ];
+  const groups = { toReview: groupTasks(tasks.toReview), returned: groupTasks(tasks.returned), myDrafts: groupTasks(tasks.myDrafts), othersDrafts: groupTasks(tasks.othersDrafts), waiting: groupTasks(tasks.waiting) };
+  const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
+  const drafts = groups.myDrafts.length + groups.othersDrafts.length;
+
+  // In the order they matter: people waiting first, then unfinished work, then data to complete.
+  const actions: Array<{ label: string; count: number; href: string; icon: AdminIconName; tone: Tone }> = [
+    { label: h.act.toReview, count: groups.toReview.length, href: `${base}/tugasan?tab=toReview`, icon: 'eye' as const, tone: 'info' as const },
+    { label: h.act.returned, count: groups.returned.length, href: `${base}/tugasan?tab=returned`, icon: 'undo' as const, tone: 'bad' as const },
+    { label: h.act.questions, count: questions?.length ?? 0, href: `${base}/sokongan`, icon: 'message' as const, tone: 'info' as const },
+    { label: h.act.contact, count: contact?.open.length ?? 0, href: `${base}/sokongan?tab=contact`, icon: 'mail' as const, tone: 'info' as const },
+    { label: h.act.myDrafts, count: groups.myDrafts.length, href: `${base}/tugasan?tab=myDrafts`, icon: 'pencil' as const, tone: 'idle' as const },
+    { label: h.act.othersDrafts, count: groups.othersDrafts.length, href: `${base}/tugasan?tab=othersDrafts`, icon: 'users' as const, tone: 'idle' as const },
+    { label: h.act.gaps, count: toFix, href: `${base}/data-belum-lengkap`, icon: 'pulse' as const, tone: 'warn' as const },
+    { label: h.act.careers, count: quality.careers ?? 0, href: `${base}/draf-kerjaya`, icon: 'briefcase' as const, tone: 'warn' as const },
+    { label: h.act.translations, count: quality.translations ?? 0, href: `${base}/terjemahan`, icon: 'languages' as const, tone: 'warn' as const },
+  ].filter((a) => a.count > 0);
+
+  const finding = groups.toReview.length
+    ? format(h.finding.toReview, { count: groups.toReview.length })
+    : groups.returned.length
+      ? format(h.finding.returned, { count: groups.returned.length })
+      : questions?.length
+        ? format(h.finding.questions, { count: questions.length })
+        : drafts
+          ? format(h.finding.drafts, { count: drafts })
+          : toFix
+            ? format(h.finding.gaps, { count: toFix })
+            : h.finding.clear;
+
+  const order: ReviewStatus[] = ['published', 'in_review', 'returned', 'draft', 'archived'];
+  const parts = statuses ? order.filter((s) => statuses[s] > 0 || s === 'published' || s === 'draft').map((s) => ({ label: t.status[s], value: statuses[s], tone: STATUS_TONE[s], href: `${base}/program?status=${s}` })) : [];
+  const total = parts.reduce((n, p) => n + p.value, 0);
+  const offering = [...(institutions ?? [])].filter((i) => i.programmes > 0).sort((a, b) => b.programmes - a.programmes || a.name.localeCompare(b.name, locale));
+  const largest = offering[0]?.programmes ?? 1;
+  const published = tasks.counts.published;
+  const healthy = Math.max(0, published - toFix);
+  const health = percent(healthy, published);
+  const gapTab = (gap: (typeof DataGaps)[number]) => (Object.keys(GAP_TABS) as GapTab[]).find((k) => GAP_TABS[k] === gap)!;
+
+  // What this admin was last working on, newest first.
+  const recent = groupTasks([...tasks.returned, ...tasks.myDrafts, ...tasks.othersDrafts].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())).slice(0, 5);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+  const next = (releases ?? []).filter((r) => !r.sentAt && r.releaseDate >= today).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
 
   return (
     <>
-      <AdminHeading title={format(h.greeting, { name: account.name ?? account.email })} intro={finding} />
+      <AdminHeading
+        title={finding}
+        intro={format(h.hello, { name: account.name ?? account.email })}
+        actions={
+          <>
+            <ButtonLink href={`${base}/institusi`} icon="rotate">
+              {h.importAction}
+            </ButtonLink>
+            <ButtonLink href={`${base}/program/baharu`} icon="plus" primary>
+              {t.programmes.add}
+            </ButtonLink>
+          </>
+        }
+      />
 
-      {/* One strip, split by rules: each count opens its list. */}
-      <div className="grid grid-cols-2 overflow-hidden rounded-[8px] border border-line bg-white sm:grid-cols-3 xl:grid-cols-7">
-        {counts.map((c) => (
-          <Link
-            key={c.label}
-            href={c.href}
-            className="-ml-px -mt-px flex flex-col gap-1 border-l border-t border-line px-4 py-3.5 transition-colors duration-150 hover:bg-[#f5f7fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/40"
-          >
-            <span className="text-[13px] text-muted">{c.label}</span>
-            <span className={`font-semibold tabular-nums leading-none ${c.lead ? 'text-[26px]' : 'text-[22px]'} ${c.warn ? 'text-[#b33a35]' : c.value === 0 ? 'text-muted' : ''}`}>{c.value}</span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="flex flex-col rounded-[8px] border border-line bg-white">
-          <h2 className="px-5 pb-2 pt-4 text-base font-semibold">{h.yourWork}</h2>
-          {groups.length === 0 ? (
-            <p className="flex items-center gap-2 px-5 pb-5 text-sm text-muted">
-              <AdminIcon name="checkCircle" size={16} className="text-[#247b50]" />
-              {h.empty}
-            </p>
-          ) : (
-            groups.map((g) => (
-              <div key={g.title} className="border-t border-[#f0f1f3] px-5 py-3">
-                <div className="mb-1 flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold">
-                    {g.title} <span className="font-normal text-muted">{g.rows.length}</span>
-                  </h3>
-                  {g.rows.length > 5 && (
-                    <Link href={g.href} className="text-[13px] text-muted hover:text-navy hover:underline">
-                      {format(t.institutions.summary.viewAll, { count: g.rows.length })}
-                    </Link>
-                  )}
-                </div>
-                <ul>
-                  {g.rows.slice(0, 5).map((task) => (
-                    <li key={`${task.kind}:${task.id}`} className="group flex items-center justify-between gap-3 rounded-[6px] py-1.5 text-sm">
-                      <Link href={withFrom(taskHref(task, locale), base)} className="min-w-0 truncate group-hover:underline">
-                        {task.programmeName}
-                        <span className="text-muted">
-                          {task.kind === 'requirement' && ` · ${routes[task.entryRoute ?? ''] ?? task.entryRoute ?? ''}`}
-                          {task.kind === 'programme' && task.isChange && ` · ${t.tasks.change}`}
-                        </span>
-                      </Link>
-                      <span className="flex-none text-[13px] tabular-nums text-muted">{timeAgo(task.updatedAt, now, t)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          )}
-        </section>
-
-        <div className="flex flex-col gap-4">
-          <section className="flex flex-col rounded-[8px] border border-line bg-white py-2">
-            <h2 className="px-5 pb-1 pt-2 text-base font-semibold">{h.startTitle}</h2>
-            {starts.map((x) => (
-              <Link key={x.href} href={x.href} className="group flex items-center gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-[#f5f7fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/40">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-semibold">{x.label}</span>
-                  <span className="text-[13px] text-muted">{x.detail}</span>
-                </span>
-                <AdminIcon name="chevronRight" size={16} className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy motion-reduce:transition-none" />
-              </Link>
+      {actions.length === 0 ? (
+        <Callout tone="ok">{h.clear}</Callout>
+      ) : (
+        <nav aria-label={h.todo}>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {actions.map((a) => (
+              <li key={a.href}>
+                <Link href={a.href} className={`group flex h-full flex-col gap-3 rounded-[14px] border border-line bg-white p-4 transition-colors duration-150 hover:border-navy/30 ${focusRing}`}>
+                  <span className="flex items-start justify-between">
+                    <span className="text-[30px] font-bold leading-none tracking-[-0.02em] tabular-nums">{a.count}</span>
+                    <IconTile icon={a.icon} tone={a.tone} size="sm" />
+                  </span>
+                  <span className="mt-auto flex items-center justify-between gap-2 text-sm font-semibold">
+                    {a.label}
+                    <AdminIcon name="arrowRight" size={15} className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy motion-reduce:transition-none" />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </section>
-          <HowItWorks title={h.how.title} steps={h.how.steps} />
+          </ul>
+        </nav>
+      )}
+      {groups.waiting.length > 0 && (
+        <Link href={`${base}/tugasan?tab=waiting`} className={`-mt-1 inline-flex items-center gap-2 self-start rounded-sm text-sm text-muted hover:text-navy hover:underline ${focusRing}`}>
+          <AdminIcon name="clock" size={15} />
+          {format(h.waiting, { count: groups.waiting.length })}
+        </Link>
+      )}
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {statuses && (
+            <Card title={h.catalogue} action={<span className="text-sm text-muted">{format(h.programmeCount, { count: total })}</span>}>
+              <StackBar thick label={h.catalogue} parts={parts} />
+              <PartsLegend parts={parts} />
+              {offering.length > 0 && (
+                <div className="flex flex-col gap-1 border-t border-line pt-4">
+                  <div className="flex items-center justify-between gap-3 pb-1">
+                    <h3 className="text-[13px] font-medium text-muted">{h.byInstitution}</h3>
+                    {offering.length > SHOWN_INSTITUTIONS && <MoreLink href={`${base}/institusi`}>{h.viewAll}</MoreLink>}
+                  </div>
+                  <ul className="-mx-2 flex flex-col">
+                    {offering.slice(0, SHOWN_INSTITUTIONS).map((i) => (
+                      <li key={i.id}>
+                        <Link
+                          href={`${base}/institusi/${i.id}`}
+                          title={i.name}
+                          aria-label={`${i.name}: ${format(h.publishedOf, { published: i.published, total: i.programmes })}`}
+                          className={`grid grid-cols-[72px_minmax(0,1fr)_64px] items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-bg ${focusRing}`}
+                        >
+                          <span className="truncate text-sm font-semibold">{i.shortName ?? i.name}</span>
+                          {/* The bar's length is the number of programmes; its filled part is what students see. */}
+                          <span className="block" style={{ width: `${Math.max(4, (i.programmes / largest) * 100)}%` }}>
+                            <StackBar
+                              label={i.name}
+                              parts={[
+                                { label: t.status.published, value: i.published, tone: 'ok' },
+                                { label: t.status.draft, value: Math.max(0, i.programmes - i.published), tone: 'idle' },
+                              ]}
+                            />
+                          </span>
+                          <span className="text-right text-[13px] tabular-nums text-muted">
+                            <span className="font-semibold text-navy">{i.published}</span>/{i.programmes}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </Card>
+          )}
+          {recent.length > 0 && (
+            <Card flush title={h.recent} action={<MoreLink href={`${base}/tugasan`}>{h.viewAll}</MoreLink>}>
+              <ul className="pb-2">
+                {recent.map((g) => (
+                  <li key={g.key}>
+                    <Link href={withFrom(groupHref(g, locale), base)} className={`flex items-center gap-3 px-4 py-2.5 hover:bg-[#f7f9fd] sm:px-5 ${focusRing} focus-visible:ring-inset`}>
+                      <Monogram size="md" shortName={institutions?.find((i) => i.id === g.institutionId)?.shortName ?? null} name={g.institutionName ?? g.name} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{g.name}</span>
+                        <span className="block truncate text-[13px] text-muted">
+                          {t.status[g.status]}
+                          {g.requirements.length > 0 && ` · ${format(t.tasks.requirements, { count: g.requirements.length })}`}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[13px] tabular-nums text-muted">{timeAgo(g.since, now, t)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          {gaps && (
+            <Card title={h.health}>
+              {published === 0 ? (
+                <p className="text-sm text-muted">{h.healthEmpty}</p>
+              ) : (
+                <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center xl:flex-col">
+                  <Ring value={healthy} total={published} tone={health === 100 ? 'ok' : health >= 80 ? 'ok' : 'warn'} label={format(h.healthLabel, { percent: health })}>
+                    <span className="text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums">{health}%</span>
+                    <span className="text-[12px] text-muted">{h.complete}</span>
+                  </Ring>
+                  <ul className="flex w-full min-w-0 flex-col">
+                    {DataGaps.map((gap) => {
+                      const n = gaps.counts[gap] ?? 0;
+                      const info = INFO_ONLY_GAPS.includes(gap);
+                      return (
+                        <li key={gap}>
+                          <Link href={`${base}/data-belum-lengkap?jenis=${gapTab(gap)}`} className={`flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-sm hover:bg-bg ${focusRing}`}>
+                            <AdminIcon name={n === 0 ? 'check' : info ? 'info' : 'alert'} size={15} className={n === 0 ? 'text-ok' : info ? 'text-muted' : 'text-warn'} />
+                            <span className={`min-w-0 flex-1 truncate ${n === 0 ? 'text-muted' : ''}`}>{t.dataGaps.gaps[gap]}</span>
+                            <span className={`tabular-nums ${n === 0 ? 'text-muted' : 'font-semibold'}`}>{n}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </Card>
+          )}
+          {next && (
+            <Link href={`${base}/pengumuman-keputusan`} className={`flex items-center gap-4 rounded-[14px] border border-line bg-white p-4 hover:border-navy/30 ${focusRing}`}>
+              <IconTile icon="calendar" tone="info" />
+              <span className="min-w-0">
+                <span className="block text-[13px] text-muted">{h.nextNotice}</span>
+                <span className="block text-sm font-semibold">
+                  {t.resultReleases.exams[next.exam]} {next.examYear} ·{' '}
+                  {new Date(`${next.releaseDate}T00:00:00+08:00`).toLocaleDateString(locale === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })}
+                </span>
+              </span>
+            </Link>
+          )}
         </div>
       </div>
     </>

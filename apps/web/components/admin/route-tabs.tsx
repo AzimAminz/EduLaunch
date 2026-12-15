@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { CategoryGroup } from '@/lib/admin/epanduan-text';
 import { draftFromEpanduan, type AdminFormState } from '@/lib/admin/actions';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { CategoryTabs } from './category-tabs';
-import { AdminIcon } from './icons';
-import { RemoveDraftModal } from './remove-draft-modal';
-import { NewVersionButton } from './new-version-button';
-import { IconText, buttonClass } from './ui';
 import { FromField } from './from-field';
+import { AdminIcon } from './icons';
+import { Menu, menuItemClass } from './menu';
+import { NewVersionButton } from './new-version-button';
+import { RemoveDraftModal } from './remove-draft-modal';
+import { EmptyState, IconText, STATUS_ICON, STATUS_TONE, TONE_SOFT, buttonClass, focusRing } from './ui';
 
 type Status = 'published' | 'draft' | 'in_review' | 'returned' | null;
 
@@ -25,176 +26,171 @@ export interface RouteTab {
   /** The candidate categories it is for ("STPM Sains"), shown when a route has more than one tab. */
   detail: string | null;
   status: Status;
-  /** Short, for the tab: "Draf · anda", "Diterbitkan · v1". */
+  /** Short: "Draf · anda", "Diterbitkan · v1". */
   statusText: string;
   /** The requirement to open, or null when none is written yet. */
   href: string | null;
+  /** The stored lines of that requirement, laid out to read. */
+  lines: ReactNode;
   /** ePanduan has text for it and nothing is written yet: a draft can be made from that text at once. */
   ready: boolean;
   /** Starts writing requirements for this route (step 1 with the route chosen). */
   startHref: string;
   /** ePanduan categories for this route (empty for a route written without ePanduan). */
   groups: CategoryGroup[];
-  /** What edit mode removes (null when it cannot be removed). */
+  /** What deleting the route removes (null when it cannot be deleted). */
   removable: { draftId: string | null; programId: string; entryRoute: string; categories: string[]; name: string } | null;
 }
 
-const TONE: Record<NonNullable<Status> | 'none', { dot: string; text: string }> = {
-  published: { dot: 'bg-[#2f9e6a]', text: 'text-[#1f6b47]' },
-  draft: { dot: 'bg-[#e0a800]', text: 'text-[#8a6300]' },
-  in_review: { dot: 'bg-[#3b6fd8]', text: 'text-[#2b55aa]' },
-  returned: { dot: 'bg-[#d24b45]', text: 'text-[#b33a35]' },
-  none: { dot: 'bg-[#c3c9d4]', text: 'text-muted' },
-};
-
 type Texts = Dictionary['admin']['programme']['requirements'];
 
+function Mark({ status }: { status: Status }) {
+  return (
+    <span aria-hidden className={`flex size-7 shrink-0 items-center justify-center rounded-full ${status ? TONE_SOFT[STATUS_TONE[status]] : 'border border-dashed border-idle text-muted'}`}>
+      <AdminIcon name={status ? STATUS_ICON[status] : 'plus'} size={13} />
+    </span>
+  );
+}
+
 /**
- * The programme's requirements by route: a tab per route (in route order) that names it and says where its
- * requirements stand, so no legend is needed. The tab shows the ePanduan text the route is written from (by
- * category when several), with "open" or "write requirements". The row ends with edit (delete a route with its
- * draft, after a confirm) and add requirements.
+ * The programme's requirements by route: the routes on the left with where each stands, and the chosen one on the
+ * right with its main action and its lines. A route's ePanduan text stays one press away once it is written.
  */
-export function RouteTabs({ locale, programId, tabs, addHref, t, m, errors }: {
+export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, errors }: {
   locale: Locale;
   programId: string;
   tabs: RouteTab[];
   addHref: string;
   t: Texts;
   m: Dictionary['admin']['institutions']['import'];
+  moreLabel: string;
   errors: Dictionary['admin']['errors'];
 }) {
   const [active, setActive] = useState(0);
-  const [editing, setEditing] = useState(false);
   // The route to remove stays set while the dialog closes, so its text does not vanish mid-animation.
   const [removing, setRemoving] = useState<RouteTab['removable']>(null);
   const [confirming, setConfirming] = useState(false);
   const tab = tabs[Math.min(active, tabs.length - 1)];
-  const tone = (s: Status) => TONE[s ?? 'none'];
+  const readyCount = tabs.filter((x) => x.ready).length;
+  const add = (
+    <Link href={addHref} className={buttonClass(readyCount > 0 || tabs.length ? 'secondary' : 'primary', 'sm')}>
+      <IconText icon="plus">{t.manage.add}</IconText>
+    </Link>
+  );
 
+  if (!tab) return <EmptyState icon="listChecks" text={t.writtenNone} action={add} />;
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        {/* Room above the tabs for the delete badges in edit mode. */}
-        <div role="tablist" aria-label={t.title} className="flex min-w-0 flex-wrap gap-2 pt-2">
-          {tabs.map((x, i) => {
-            const on = i === active;
-            return (
-              <span key={x.key} className="relative">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setActive(i)}
-                  className={`flex min-w-[150px] flex-col items-start gap-0.5 rounded-[8px] border px-3.5 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
-                    on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-navy/30 hover:bg-bg/60'
-                  } ${editing && x.removable ? 'ring-2 ring-red/30' : ''}`}
-                >
-                  <span className="text-[13px] font-semibold">{x.name}</span>
-                  {x.detail && <span className={`max-w-[220px] truncate text-[11px] ${on ? 'text-white/70' : 'text-muted'}`}>{x.detail}</span>}
-                  <span className={`inline-flex items-center gap-1.5 text-[12px] ${on ? 'text-white/80' : tone(x.status).text}`}>
-                    <span aria-hidden className={`size-1.5 rounded-full ${tone(x.status).dot}`} />
-                    {x.statusText}
-                  </span>
-                </button>
-                {editing && x.removable && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRemoving(x.removable);
-                      setConfirming(true);
-                    }}
-                    aria-label={`${t.manage.remove}: ${x.name}`}
-                    title={t.manage.remove}
-                    className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-red text-white shadow-md transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 motion-reduce:transition-none"
-                  >
-                    <AdminIcon name="trash" size={12} />
-                  </button>
-                )}
+    <div className="grid items-start gap-4 lg:grid-cols-[264px_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div role="tablist" aria-label={t.title} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col lg:overflow-visible lg:rounded-[14px] lg:border lg:border-line lg:bg-white lg:p-1.5 [&::-webkit-scrollbar]:hidden">
+          {tabs.map((x, i) => (
+            <button
+              key={x.key}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              onClick={() => setActive(i)}
+              className={`flex w-[190px] shrink-0 items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors duration-150 lg:w-full ${focusRing} ${
+                i === active ? 'border-navy/30 bg-info-soft/60 max-lg:bg-white max-lg:ring-1 max-lg:ring-navy/30' : 'border-line bg-white hover:bg-bg lg:border-transparent'
+              }`}
+            >
+              <Mark status={x.status} />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-[13px] font-semibold">{x.name}</span>
+                {x.detail && <span className="truncate text-[12px] text-muted">{x.detail}</span>}
+                <span className="truncate text-[12px] text-muted">{x.statusText}</span>
               </span>
-            );
-          })}
-        </div>
-        <div className="flex shrink-0 items-center gap-2 sm:pt-2">
-          {tabs.length > 0 && (
-            <button key="edit" type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={buttonClass(editing ? 'primary' : 'secondary', 'sm')}>
-              <IconText icon={editing ? 'check' : 'pencil'}>{editing ? t.manage.done : t.manage.edit}</IconText>
             </button>
-          )}
-          {tabs.some((x) => x.ready) ? (
-            <>
-              <Link href={addHref} className={buttonClass('secondary', 'sm')}>
-                <IconText icon="plus">{t.manage.add}</IconText>
-              </Link>
-              <DraftFromEpanduan locale={locale} programId={programId} label={format(t.draftAll, { count: tabs.filter((x) => x.ready).length })} errors={errors} />
-            </>
-          ) : (
-            <Link href={addHref} className={buttonClass('accent', 'sm')}>
-              <IconText icon="plus">{t.manage.add}</IconText>
-            </Link>
-          )}
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2 *:max-lg:flex-1">
+          {readyCount > 1 && <DraftFromEpanduan locale={locale} programId={programId} label={format(t.draftAll, { count: readyCount })} errors={errors} />}
+          {add}
         </div>
       </div>
 
-      {editing && (
-        <p role="status" className="flex items-center gap-2 rounded-[8px] bg-cream px-4 py-2.5 text-[13px]">
-          <AdminIcon name="info" size={16} className="shrink-0" />
-          {t.manage.editHint}
-        </p>
-      )}
-
-      {!tab ? (
-        <p className="rounded-[8px] bg-bg px-4 py-3 text-sm text-muted">{t.writtenNone}</p>
-      ) : (
-        <div role="tabpanel" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-bg/60 px-4 py-2.5">
-            <p className="text-sm font-semibold">{format(t.routeHeading, { route: tab.detail ? `${tab.name} (${tab.detail})` : tab.name })}</p>
+      <div role="tabpanel" aria-label={tab.name} className="flex min-w-0 flex-col gap-4 rounded-[14px] border border-line bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <h2 className="text-[15px] font-semibold">{tab.name}</h2>
+            <p className="text-[13px] text-muted">{[tab.detail, tab.statusText].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="flex items-start gap-2">
             {tab.href ? (
-              <div className="flex flex-wrap items-start gap-2">
-                <Link href={tab.href} className={buttonClass(tab.status === 'published' ? 'secondary' : 'primary', 'sm')}>
-                  <IconText icon={tab.status === 'published' ? 'eye' : 'pencil'}>{tab.status === 'published' ? t.view : t.openDraft}</IconText>
-                </Link>
+              <>
                 {tab.status === 'published' && (
-                  <NewVersionButton locale={locale} programId={programId} entryRoute={tab.route} sourceCategory={tab.category} label={t.newVersion} errors={errors} primary />
+                  <NewVersionButton locale={locale} programId={programId} entryRoute={tab.route} sourceCategory={tab.category} label={t.newVersion} errors={errors} />
                 )}
-              </div>
+                <Link href={tab.href} className={buttonClass(tab.status === 'published' ? 'secondary' : 'primary', 'sm')}>
+                  <IconText icon={tab.status === 'published' || tab.status === 'in_review' ? 'eye' : 'pencil'}>{tab.status === 'published' || tab.status === 'in_review' ? t.view : t.openDraft}</IconText>
+                </Link>
+              </>
             ) : tab.ready ? (
               <DraftFromEpanduan locale={locale} programId={programId} slot={tab.key} label={t.editFromEpanduan} errors={errors} />
             ) : (
-              <Link href={tab.startHref} className={buttonClass('accent', 'sm')}>
+              <Link href={tab.startHref} className={buttonClass('primary', 'sm')}>
                 <IconText icon="plus">{t.start}</IconText>
               </Link>
             )}
+            {tab.removable && (
+              <Menu label={moreLabel}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setRemoving(tab.removable);
+                    setConfirming(true);
+                  }}
+                  className={menuItemClass(true)}
+                >
+                  <IconText icon="trash">{t.manage.removeRoute}</IconText>
+                </button>
+              </Menu>
+            )}
           </div>
-          {tab.groups.length > 0 && <CategoryTabs groups={tab.groups} m={m} />}
         </div>
-      )}
+        {tab.lines}
+        {tab.groups.length > 0 &&
+          (tab.lines ? (
+            <details className="group border-t border-line pt-3">
+              <summary className={`inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm text-[13px] font-semibold text-info hover:underline ${focusRing} [&::-webkit-details-marker]:hidden`}>
+                <AdminIcon name="chevronRight" size={13} className="transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none" />
+                {t.epanduanText}
+              </summary>
+              <div className="mt-3">
+                <CategoryTabs key={tab.key} groups={tab.groups} m={m} />
+              </div>
+            </details>
+          ) : (
+            <CategoryTabs key={tab.key} groups={tab.groups} m={m} />
+          ))}
+        {!tab.lines && tab.groups.length === 0 && <p className="text-sm text-muted">{tab.statusText}</p>}
+      </div>
 
       <RemoveDraftModal locale={locale} open={confirming} target={removing} texts={t.removeModal} errors={errors} onClose={() => setConfirming(false)} />
     </div>
   );
 }
 
-/** Makes drafts from ePanduan's text (one tab's, or every tab without one) and opens the editor for a single tab. */
+/** Makes drafts from ePanduan's text (one route's, or every route without one) and opens the editor for a single one. */
 function DraftFromEpanduan({ locale, programId, slot, label, errors }: { locale: Locale; programId: string; slot?: string; label: string; errors: Dictionary['admin']['errors'] }) {
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(draftFromEpanduan, {});
   return (
-    <form onSubmit={onSubmit} className="flex flex-col items-end gap-1">
+    <form onSubmit={onSubmit} className="flex flex-col gap-1">
       <input type="hidden" name="locale" value={locale} />
       <FromField />
       <input type="hidden" name="programId" value={programId} />
       {slot && <input type="hidden" name="slot" value={slot} />}
-      <button type="submit" disabled={pending} className={buttonClass(slot ? 'primary' : 'accent', 'sm')}>
-        <IconText icon={slot ? 'pencil' : 'external'} busy={pending}>
+      <button type="submit" disabled={pending} className={buttonClass('primary', 'sm')}>
+        <IconText icon="sparkle" busy={pending}>
           {label}
         </IconText>
       </button>
       {!pending && state.error && (
-        <p role="alert" className="text-[12px] text-red">
+        <p role="alert" className="text-[12px] text-bad-ink">
           {errors[state.error]}
         </p>
       )}
     </form>
   );
 }
-

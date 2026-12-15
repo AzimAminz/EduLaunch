@@ -6,7 +6,8 @@ import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { FormAlert } from '@/components/auth/fields';
 import { useFormAction } from '@/components/ui/use-form-action';
 import type { AdminIconName } from './icons';
-import { IconText, buttonClass } from './ui';
+import { toast } from './toast';
+import { Callout, IconText, buttonClass, fieldClass } from './ui';
 
 type Action = 'submit' | 'approve' | 'return' | 'archive' | 'reopen';
 
@@ -28,7 +29,13 @@ interface ReviewActionsProps {
  * After an action the page reloads its data, so the buttons change with the new status.
  */
 export function ReviewActions({ locale, kind, id, allowed, t, effect }: ReviewActionsProps) {
-  const [state, onSubmit, pending] = useFormAction<AdminFormState>(kind === 'programme' ? decideProgramme : decideRequirement, {});
+  const [state, onSubmit, pending] = useFormAction<AdminFormState>(async (previous, form) => {
+    const result = await (kind === 'programme' ? decideProgramme : decideRequirement)(previous, form);
+    const done = t.programme.doneToast;
+    // The buttons go with the new status, so the confirmation is not theirs to show.
+    if (!result.error) toast(form.get('action') === 'approve' ? done.approve : done.return);
+    return result;
+  }, {});
   const [asking, setAsking] = useState<'return' | 'archive' | null>(null);
   const [pressed, setPressed] = useState<Action | null>(null);
   const a = t.programme.actions;
@@ -50,7 +57,7 @@ export function ReviewActions({ locale, kind, id, allowed, t, effect }: ReviewAc
       value={action}
       disabled={pending}
       onClick={() => (action === 'return' || action === 'archive' ? setAsking(action) : setPressed(action))}
-      className={buttonClass(primary ? 'accent' : action === 'archive' ? 'danger' : 'secondary')}
+      className={`${buttonClass(primary ? 'primary' : action === 'archive' ? 'danger' : 'secondary')} flex-1`}
     >
       <IconText icon={ICON[action]} busy={pending && pressed === action}>
         {label[action]}
@@ -65,7 +72,7 @@ export function ReviewActions({ locale, kind, id, allowed, t, effect }: ReviewAc
       {/* Approve, submit and reopen send their own value; the "Return" and "Archive" boxes send this one. */}
       {asking && <input type="hidden" name="action" value={asking} />}
       <FormAlert>{!pending && state.error ? t.errors[state.error] : undefined}</FormAlert>
-      {effect && <p className="rounded-[8px] bg-cream px-4 py-3 text-sm">{effect}</p>}
+      {effect && !asking && <Callout tone="warn">{effect}</Callout>}
 
       {asking === 'return' ? (
         <div className="flex flex-col gap-2">
@@ -80,7 +87,8 @@ export function ReviewActions({ locale, kind, id, allowed, t, effect }: ReviewAc
             maxLength={1000}
             rows={3}
             placeholder={kind === 'requirement' ? r.reasonPlaceholder : a.reasonPlaceholder}
-            className="rounded-[8px] border border-[#9aa3b2] bg-white px-4 py-3 text-[15px] outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+            autoFocus
+            className={fieldClass}
           />
           <div className="flex gap-2">
             <button type="submit" disabled={pending} className={buttonClass('primary')}>
@@ -94,10 +102,10 @@ export function ReviewActions({ locale, kind, id, allowed, t, effect }: ReviewAc
           </div>
         </div>
       ) : asking === 'archive' ? (
-        <div className="flex flex-col gap-2 rounded-[8px] border border-red/40 bg-red/10 p-4">
+        <div className="flex flex-col gap-2 rounded-[12px] bg-bad-soft p-4">
           <p className="text-sm">{a.archiveHint}</p>
           <div className="flex gap-2">
-            <button type="submit" disabled={pending} className={buttonClass('danger')}>
+            <button type="submit" disabled={pending} className={buttonClass('dangerSolid')}>
               <IconText icon="archive" busy={pending}>
                 {a.confirmArchive}
               </IconText>

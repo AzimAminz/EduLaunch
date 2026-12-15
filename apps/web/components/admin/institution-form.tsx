@@ -7,8 +7,8 @@ import { saveInstitution, type AdminFormState } from '@/lib/admin/actions';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { FormAlert, TextField } from '@/components/auth/fields';
 import { Dropdown } from '@/components/ui/dropdown';
-import { Notice } from '@/components/ui/notice';
 import { useFormAction } from '@/components/ui/use-form-action';
+import { toast } from './toast';
 import { IconText, buttonClass } from './ui';
 
 export interface InstitutionValues {
@@ -30,7 +30,12 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
   const [type, setType] = useState(values?.type ?? '');
   const [state, setState] = useState(values?.state ?? '');
   const [epanduanCode, setEpanduanCode] = useState(values?.epanduanCode ?? '');
-  const [result, onSubmit, pending] = useFormAction<AdminFormState>(saveInstitution, {});
+  const [result, onSubmit, pending] = useFormAction<AdminFormState>(async (prev, form) => {
+    const next = await saveInstitution(prev, form);
+    // Said here, not by the form: the saved values give the form a new key, so it starts again.
+    if (next?.savedAt) toast(i.saved);
+    return next;
+  }, {});
   const fieldError = (name: string) => {
     const key = result.fieldErrors?.[name] as keyof typeof i.errors | undefined;
     return key && !pending ? i.errors[key] : undefined;
@@ -59,7 +64,7 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
             searchable={false}
             invalid={!!fieldError('type')}
           />
-          {fieldError('type') && <p className="text-[13px] text-red">{fieldError('type')}</p>}
+          {fieldError('type') && <p className="text-[13px] text-bad-ink">{fieldError('type')}</p>}
         </div>
         <Dropdown label={i.state} value={state} onChange={setState} options={MalaysianStates.map((x) => ({ value: x, label: x }))} placeholder={i.statePlaceholder} noMatchesLabel={noMatches} />
       </div>
@@ -91,7 +96,6 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
             {i.cancel}
           </Link>
         )}
-        <Notice showKey={result.savedAt}>{i.saved}</Notice>
       </div>
     </form>
   );

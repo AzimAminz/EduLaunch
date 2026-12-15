@@ -4,18 +4,20 @@ import { useState, useTransition } from 'react';
 import { decideDraft, prepareDrafts } from '@/lib/admin/career-draft-actions';
 import { format, type Dictionary } from '@/lib/i18n/locale';
 import type { CareerDraftStatus } from '@/lib/admin/api';
+import { Meter } from './charts';
+import { AdminIcon } from './icons';
+import { Chip, IconText, buttonClass, iconButtonClass, type Tone } from './ui';
 
 type T = Dictionary['admin']['careerDrafts'];
 
-const BADGE: Record<CareerDraftStatus, string> = { pending: 'bg-bg text-muted', approved: 'bg-mint text-[#145c3b]', rejected: 'bg-red/10 text-[#9c302b]' };
-const button = 'inline-flex h-10 items-center rounded-[10px] px-3 text-sm font-semibold disabled:opacity-60';
+const TONE: Record<CareerDraftStatus, Tone> = { pending: 'warn', approved: 'ok', rejected: 'bad' };
 
 /** Asks the text model for proposals for every field without careers. */
 export function PrepareDrafts({ locale, t }: { locale: string; t: T }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
       <button
         type="button"
         disabled={pending}
@@ -25,12 +27,14 @@ export function PrepareDrafts({ locale, t }: { locale: string; t: T }) {
             setMessage(r.ok ? { ok: true, text: format(t.prepared, { fields: r.fields, proposed: r.proposed }) } : { ok: false, text: t.errors[r.error] });
           })
         }
-        className={`${button} h-11 bg-navy px-5 text-white hover:bg-navy/90`}
+        className={buttonClass('secondary')}
       >
-        {pending ? t.preparing : t.prepare}
+        <IconText icon="sparkle" busy={pending}>
+          {pending ? t.preparing : t.prepare}
+        </IconText>
       </button>
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`text-sm font-semibold ${message.ok ? 'text-[#145c3b]' : 'text-[#9c302b]'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`text-[13px] font-semibold ${message.ok ? 'text-ok-ink' : 'text-bad-ink'}`}>
           {message.text}
         </p>
       )}
@@ -48,37 +52,46 @@ export function CareerDraftRow({ locale, nec, draft, t }: { locale: string; nec:
       setFailed(!r.ok);
     });
   return (
-    <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${BADGE[draft.status]}`}>{t.status[draft.status]}</span>
-          <a href={`https://emasco.mohr.gov.my/masco/${draft.code.slice(0, 4)}`} target="_blank" rel="noreferrer" className="text-[15px] font-semibold hover:underline">
+    <li className="flex items-center gap-3 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <a href={`https://emasco.mohr.gov.my/masco/${draft.code.slice(0, 4)}`} target="_blank" rel="noreferrer" className={`text-sm font-semibold hover:underline ${draft.status === 'rejected' ? 'text-muted line-through' : ''}`}>
             {draft.title}
           </a>
+          <p className="truncate text-[12px] text-muted">
+            {draft.code} · {draft.unit}
+          </p>
         </div>
-        <p className="text-[12px] text-muted">
-          {draft.code} · {draft.unit} · {format(t.score, { score: draft.score.toFixed(2) })}
-        </p>
+        {/* How close the text model finds it to the field: a help to sort by, never a decision. */}
+        <div className="flex w-28 shrink-0 items-center gap-2" title={format(t.score, { score: draft.score.toFixed(2) })}>
+          <Meter value={Math.max(0, draft.score)} max={1} tone="info" label={format(t.score, { score: draft.score.toFixed(2) })} />
+          <span className="text-[12px] tabular-nums text-muted">{draft.score.toFixed(2)}</span>
+        </div>
         {failed && (
-          <p role="alert" className="text-[12px] font-semibold text-[#9c302b]">
+          <p role="alert" className="text-[12px] font-semibold text-bad-ink">
             {t.decideError}
           </p>
         )}
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 items-center gap-1.5">
         {draft.status === 'pending' ? (
           <>
-            <button type="button" disabled={pending} onClick={() => decide('approved')} className={`${button} bg-navy text-white hover:bg-navy/90`}>
-              {t.approve}
+            <button key="reject" type="button" disabled={pending} onClick={() => decide('rejected')} aria-label={`${t.reject}: ${draft.title}`} title={t.reject} className={`${iconButtonClass} border border-line text-bad-ink hover:bg-bad-soft`}>
+              <AdminIcon name="x" size={16} />
             </button>
-            <button type="button" disabled={pending} onClick={() => decide('rejected')} className={`${button} border border-line bg-white hover:bg-bg`}>
-              {t.reject}
+            <button key="approve" type="button" disabled={pending} onClick={() => decide('approved')} aria-label={`${t.approve}: ${draft.title}`} title={t.approve} className={`${iconButtonClass} bg-ok-soft text-ok-ink hover:bg-ok hover:text-white`}>
+              <AdminIcon name={pending ? 'spinner' : 'check'} size={16} />
             </button>
           </>
         ) : (
-          <button type="button" disabled={pending} onClick={() => decide('pending')} className={`${button} border border-line bg-white hover:bg-bg`}>
-            {t.undo}
-          </button>
+          <>
+            <Chip tone={TONE[draft.status]} icon={draft.status === 'approved' ? 'check' : 'x'}>
+              {t.status[draft.status]}
+            </Chip>
+            <button key="undo" type="button" disabled={pending} onClick={() => decide('pending')} aria-label={`${t.undo}: ${draft.title}`} title={t.undo} className={iconButtonClass}>
+              <AdminIcon name={pending ? 'spinner' : 'undo'} size={16} />
+            </button>
+          </>
         )}
       </div>
     </li>

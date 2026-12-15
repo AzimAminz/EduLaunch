@@ -332,17 +332,21 @@
   "admin": {
     "consoleName": "Ruang pentadbiran",
     "nav": {
-      "home": "Laman utama",
-      "tasks": "Peti tugasan",
-      "groupWork": "Kerja hari ini",
+      "home": "Utama",
+      "tasks": "Semakan",
+      "groupWork": "Kerja",
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
       "support": "Sokongan",
-      "dataGaps": "Data belum lengkap",
-      "resultReleases": "Pengumuman keputusan",
-      "careerDrafts": "Draf kerjaya",
-      "translations": "Terjemahan"
+      "dataGaps": "Data kurang",
+      "resultReleases": "Notis keputusan",
+      "careerDrafts": "Kerjaya",
+      "translations": "Terjemahan",
+      "quality": "Kualiti data",
+      "more": "Lagi",
+      "account": "Akaun",
+      "close": "Tutup"
     },
     "status": {
       "draft": "Draf",
@@ -360,133 +364,92 @@
       "hours": "{n} jam lalu",
       "days": "{n} hari lalu"
     },
-    "home": {
-      "greeting": "Selamat datang, {name}",
-      "findingReview": "{count} perkara menunggu semakan anda. Yang paling lama menunggu berada di atas.",
-      "findingReturned": "{count} draf anda dipulangkan untuk dibetulkan.",
-      "findingRequirements": "Tiada yang menunggu anda. {count} program diterbitkan masih belum ada syarat.",
-      "findingClear": "Tiada apa-apa yang menunggu anda hari ini.",
-      "counts": {
-        "toReview": "Untuk anda semak",
-        "returned": "Dipulangkan",
-        "drafts": "Draf anda",
-        "waiting": "Menunggu admin lain",
-        "published": "Program diterbitkan",
-        "withoutRequirements": "Tanpa syarat",
-        "dataGaps": "Data belum lengkap"
-      },
-      "yourWork": "Perlu tindakan anda",
-      "toReview": "Untuk anda semak",
-      "returned": "Dipulangkan kepada anda",
-      "drafts": "Draf anda",
-      "empty": "Tiada kerja tertunggak. Semuanya sudah beres.",
-      "startTitle": "Mula kerja",
-      "start": {
-        "import": "Import dari ePanduan",
-        "importDetail": "Pilih institusi, kemudian buka tab Import.",
-        "requirements": "Tulis syarat yang belum ada",
-        "requirementsDetail": "Program diterbitkan yang pelajar belum boleh semak.",
-        "programme": "Tambah program sendiri",
-        "programmeDetail": "Untuk program yang tiada dalam ePanduan."
-      },
-      "how": {
-        "title": "Cara ruang admin berfungsi",
-        "steps": [
-          "Anda sediakan draf. Pelajar belum melihat apa-apa.",
-          "Admin lain menyemak dan meluluskannya. Anda tidak boleh meluluskan kerja sendiri.",
-          "Selepas diluluskan, pelajar terus melihat versi baharu."
-        ]
-      },
-      "othersDrafts": "Draf admin lain",
-      "findingOthers": "{count} draf yang disediakan admin lain belum dihantar. Anda boleh menyambung atau menghantarnya."
-    },
     "tasks": {
-      "title": "Peti tugasan",
-      "intro": "Draf dan perubahan yang belum diterbitkan. Yang paling lama menunggu berada di atas.",
+      "title": "Semakan",
+      "intro": "Paling lama menunggu di atas.",
       "tabs": {
         "toReview": "Untuk saya",
         "returned": "Dipulangkan",
         "myDrafts": "Draf saya",
-        "waiting": "Menunggu admin lain",
+        "waiting": "Dengan admin lain",
         "othersDrafts": "Draf admin lain"
       },
-      "columns": {
-        "item": "Perkara",
-        "status": "Status",
-        "waiting": "Menunggu"
-      },
-      "programme": "Program baharu atau disunting",
-      "requirement": "Syarat {route} · versi {version}",
-      "review": "Semak",
-      "open": "Buka",
-      "reason": "Sebab dipulangkan: {reason}",
+      "programme": "Program baharu",
+      "requirement": "{route} · v{version}",
+      "reason": "{reason}",
       "empty": {
-        "toReview": "Tiada draf menunggu semakan anda.",
-        "returned": "Tiada draf dipulangkan kepada anda.",
-        "myDrafts": "Anda tiada draf yang belum dihantar.",
-        "waiting": "Tiada draf anda yang sedang menunggu.",
-        "othersDrafts": "Tiada draf admin lain yang belum dihantar."
+        "toReview": "Tiada yang perlu disemak.",
+        "returned": "Tiada yang dipulangkan.",
+        "myDrafts": "Anda tiada draf.",
+        "waiting": "Tiada draf anda sedang disemak.",
+        "othersDrafts": "Tiada draf admin lain."
       },
-      "institution": "Permintaan padam institusi (bersama semua programnya)",
-      "change": "Perubahan pada program diterbitkan",
+      "institution": "Padam institusi",
+      "change": "Perubahan program",
       "bulk": {
-        "selectAll": "Pilih semua di halaman ini",
-        "selected": "{count} daripada {total} dipilih",
-        "approve": "Luluskan yang dipilih ({count})",
-        "submit": "Hantar yang dipilih untuk semakan ({count})",
-        "approveTitle": "Luluskan {count} item?",
-        "approveBody": "Pelajar akan nampak program dan syarat ini (atau perubahannya). Luluskan hanya yang sudah anda semak.",
-        "submitTitle": "Hantar {count} draf untuk semakan?",
-        "submitBody": "Admin lain akan nampak draf ini dalam Peti tugasan mereka untuk disemak.",
-        "yes": "Ya, teruskan",
+        "selectAll": "Pilih semua",
+        "selected": "{count} dipilih",
+        "approve": "Luluskan {count}",
+        "submit": "Hantar {count}",
+        "approveTitle": "Luluskan {count} program?",
+        "approveBody": "Pelajar terus nampak program ini bersama syaratnya. Luluskan yang sudah disemak sahaja.",
+        "submitTitle": "Hantar {count} untuk semakan?",
+        "submitBody": "Syarat setiap program turut dihantar. Admin lain akan menyemaknya.",
+        "yes": "Teruskan",
         "cancel": "Batal",
-        "approved": "{count} item diluluskan.",
-        "sent": "{count} draf dihantar untuk semakan.",
-        "failed": "{count} tidak dapat diteruskan:"
-      }
+        "approved": "{count} diluluskan.",
+        "sent": "{count} dihantar untuk semakan.",
+        "failed": "{count} tidak dapat diteruskan",
+        "requirementsFailed": "{count} syarat tertinggal. Pastikan setiap satu ada baris syarat dan pautan sumber.",
+        "working": "Sedang diproses. Ini mungkin mengambil masa seminit."
+      },
+      "requirements": "{count} syarat",
+      "onlyRequirements": "Syarat sahaja"
     },
     "programmes": {
       "title": "Program",
-      "intro": "{total} program dalam katalog. Pelajar hanya melihat yang sudah diluluskan.",
+      "intro": "{total} program",
       "add": "Tambah program",
       "search": "Cari program atau institusi",
-      "searchButton": "Cari",
       "allStatus": "Semua status",
       "columns": {
         "programme": "Program",
         "institution": "Institusi",
         "level": "Peringkat",
-        "requirements": "Syarat diterbitkan",
+        "requirements": "Syarat",
         "status": "Status",
         "actions": "Tindakan",
         "updated": "Dikemas kini",
-        "merit": "Purata merit"
+        "merit": "Merit"
       },
-      "noRequirements": "Belum ada",
-      "openDrafts": "{count} draf",
+      "noRequirements": "Tiada syarat",
+      "openDrafts": "+{count} draf",
       "empty": "Tiada program sepadan.",
-      "how": {
-        "title": "Cara modul ini berfungsi",
-        "steps": [
-          "Pilih institusi, kemudian tambah atau sunting program sebagai draf.",
-          "Draf masuk ke Peti tugasan admin lain. Anda tidak meluluskan draf sendiri.",
-          "Selepas diluluskan, pelajar nampak program ini dalam direktori."
-        ]
-      },
-      "missingRequirements": "Belum ada syarat diterbitkan",
-      "institutionFilter": "Institusi: {name}",
-      "clearFilter": "Kosongkan",
+      "missingRequirements": "Tiada syarat",
       "allInstitutions": "Semua institusi",
       "changeBadge": "Ada perubahan",
       "clearFilters": "Kosongkan tapisan",
-      "noMatches": "Tiada program yang sepadan dengan carian atau penapis ini.",
-      "noInstitution": "Aliran sekolah (tiada institusi)",
+      "noMatches": "Tiada program yang sepadan.",
+      "noInstitution": "Aliran sekolah",
       "searchHere": "Cari program di institusi ini",
-      "routeCount": "{count} laluan"
+      "all": "Semua",
+      "routeShort": {
+        "form3": "T3",
+        "spm": "SPM",
+        "sijil": "Sijil",
+        "svm": "SVM",
+        "skm": "SKM",
+        "stpm": "STPM",
+        "a_level": "A-Level",
+        "matrikulasi": "Matrik",
+        "diploma": "Diploma",
+        "dvm": "DVM",
+        "dkm": "DKM"
+      }
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
-      "newIntro": "Program baharu disimpan sebagai draf. Pelajar tidak nampak sehingga admin lain meluluskannya.",
+      "newIntro": "Disimpan sebagai draf untuk disemak.",
       "institution": "Institusi",
       "institutionPlaceholder": "Pilih institusi",
       "noInstitution": "Institusi tiada dalam senarai? Tambah di halaman Institusi dahulu.",
@@ -498,7 +461,7 @@
       "durationHint": "Contoh: 6 semester untuk diploma 3 tahun.",
       "fields": "Bidang cadangan",
       "fieldsPlaceholder": "Cari bidang",
-      "fieldsHint": "Diisi daripada kod NEC dan boleh diubah. Digunakan untuk cadangan kepada pelajar.",
+      "fieldsHint": "Digunakan untuk cadangan kepada pelajar.",
       "create": "Simpan draf",
       "save": "Simpan perubahan",
       "saved": "Disimpan.",
@@ -520,14 +483,14 @@
       },
       "programCode": "Kod program (JPT / UPU)",
       "upuPlaceholder": "cth. UC6522001",
-      "upuHint": "Salin kod seperti yang tertulis dalam ePanduan atau prospektus, contohnya UC6522001.",
+      "upuHint": "Seperti dalam ePanduan atau prospektus.",
       "internalCode": "Kod universiti",
       "internalPlaceholder": "cth. BELG",
       "faculty": "Fakulti / pusat pengajian",
       "facultyPlaceholder": "cth. Fakulti Teknologi dan Kejuruteraan Elektrik",
       "nec": "Bidang NEC",
       "necPlaceholder": "Cari kod atau nama, cth. 0712",
-      "necHint": "Kod bidang pendidikan kebangsaan, seperti dalam ePanduan JPT. Bidang cadangan diisi sendiri daripada kod ini.",
+      "necHint": "Bidang cadangan diisi daripada kod ini.",
       "studyMode": "Mod pengajian",
       "studyModePlaceholder": "Pilih mod",
       "studyModes": {
@@ -542,12 +505,12 @@
       "flagsHint": "Ditunjukkan kepada pelajar bersama syarat program.",
       "sourceUrl": "Pautan sumber",
       "sourcePlaceholder": "https://… (ePanduan atau prospektus)",
-      "sourceHint": "Halaman atau dokumen rasmi tempat maklumat ini diambil.",
+      "sourceHint": "Halaman atau dokumen rasmi.",
       "editTitle": "Sunting program",
-      "editIntroDraft": "Perubahan disimpan terus pada draf ini. Pelajar belum nampak program ini.",
-      "editIntroPublished": "Pelajar nampak program ini. Perubahan anda disimpan sebagai cadangan dan hanya digunakan selepas admin lain meluluskannya.",
-      "locked": "Program ini tidak boleh disunting sekarang. Kembali ke halaman program untuk melihat sebabnya.",
-      "required": "Medan bertanda * wajib diisi.",
+      "editIntroDraft": "Draf. Pelajar belum melihatnya.",
+      "editIntroPublished": "Perubahan digunakan selepas admin lain meluluskannya.",
+      "locked": "Tidak boleh disunting sekarang.",
+      "required": "* wajib diisi",
       "saveChange": "Simpan sebagai perubahan",
       "cancel": "Batal",
       "yearsHint": "± {years} tahun",
@@ -563,8 +526,7 @@
       },
       "steps": {
         "next": "Seterusnya",
-        "back": "Kembali",
-        "of": "Langkah {n} daripada {total}"
+        "back": "Kembali"
       },
       "leave": {
         "message": "Maklumat yang anda isi belum disimpan dan akan hilang.",
@@ -574,12 +536,12 @@
       },
       "campuses": "Kampus",
       "campusesPlaceholder": "cth. UTM Johor Bahru, Johor",
-      "campusesHint": "Senaraikan setiap kampus yang menawarkan program ini, seperti di ePanduan. Tekan Enter untuk tambah.",
+      "campusesHint": "Tekan Enter untuk tambah.",
       "jointDegree": "Ijazah bersama dengan universiti lain",
       "feeder": "Program pengumpan (membawa ke ijazah tertentu)",
       "careers": "Kerjaya",
       "careersPlaceholder": "cth. Jurutera awam",
-      "careersHint": "Satu kerjaya bagi setiap item. Digunakan untuk memadankan program dengan minat kerjaya pelajar.",
+      "careersHint": "Satu kerjaya setiap item. Tekan Enter untuk tambah.",
       "fees": "Yuran",
       "feesPlaceholder": "cth. Yuran ditetapkan oleh universiti dan dinyatakan dalam surat tawaran.",
       "note": "Catatan",
@@ -589,37 +551,26 @@
       "fill": {
         "button": "Isi dari ePanduan",
         "needCode": "Taip kod program dahulu.",
-        "done": "Diisi dari ePanduan ({year}). Semak setiap langkah, kemudian simpan.",
-        "doneNoYear": "Diisi dari ePanduan. Semak setiap langkah, kemudian simpan.",
+        "done": "Diisi dari ePanduan {year}. Semak setiap langkah.",
+        "doneNoYear": "Diisi dari ePanduan. Semak setiap langkah.",
         "notFound": "Kod ini belum ada dalam data ePanduan yang dibaca. Buka tab Import pada institusinya dan tekan \"Semak semula\", atau isi sendiri.",
         "unavailable": "Data ePanduan tidak dapat dibuka sekarang. Cuba lagi sebentar, atau isi sendiri.",
         "institution": "Institusi dipilih daripada kod program.",
         "differs": "ePanduan:",
         "use": "Guna",
         "useAll": "Guna semua",
-        "summary": "{count} medan berbeza dengan ePanduan ({year}):",
-        "review": "Semak dan kemas kini"
+        "summary": "{count} medan berbeza dengan ePanduan {year}:",
+        "review": "Kemas kini"
       },
       "entryRoutes": "Laluan masuk",
-      "entryRoutesHint": "Laluan calon yang diterima program ini, seperti senarai kategori di ePanduan. Disimpan terus (tidak perlu semakan admin lain).",
+      "entryRoutesHint": "Disimpan terus, tanpa semakan.",
       "merit": "Purata markah merit",
       "meritYear": "Tahun data merit",
-      "meritHint": "Seperti di ePanduan, contohnya 83.29."
+      "meritHint": "Seperti di ePanduan, contohnya 83.29.",
+      "backToProgramme": "Kembali ke program"
     },
     "programme": {
-      "back": "← Semua program",
-      "details": "Maklumat program",
       "preparedBy": "Disediakan oleh {who}",
-      "approvedBy": "Diluluskan oleh {who}",
-      "notes": {
-        "ownDraft": "Anda sedang menyediakan draf ini. Hantar untuk semakan apabila siap. Admin lain perlu meluluskannya.",
-        "otherDraft": "Draf ini disediakan oleh admin lain. Hanya penyedia boleh mengubah atau menghantarnya.",
-        "ownReview": "Menunggu admin lain menyemak. Tidak boleh diubah sehingga diluluskan atau dipulangkan.",
-        "review": "Admin lain menghantar program ini untuk semakan. Semak maklumatnya, kemudian luluskan atau pulangkan.",
-        "returned": "Dipulangkan: {reason}",
-        "published": "Pelajar nampak program ini. Pembetulan kecil (nama, tempoh, bidang) disimpan terus.",
-        "archived": "Program ini disembunyikan daripada pelajar."
-      },
       "actions": {
         "submit": "Hantar untuk semakan",
         "approve": "Luluskan & terbitkan",
@@ -634,14 +585,13 @@
       },
       "requirements": {
         "title": "Syarat kemasukan",
-        "intro": "Syarat ikut laluan masuk, seperti di ePanduan JPT. Setiap laluan disemak dan diterbitkan sendiri.",
         "suggested": "Laluan biasa untuk peringkat ini",
         "other": "Laluan lain",
         "published": "Diterbitkan · versi {version}",
         "none": "Belum ada syarat",
         "add": "Tambah syarat",
         "update": "Kemas kini syarat",
-        "openDraft": "Buka draf",
+        "openDraft": "Sunting draf",
         "draftBy": "{status} · versi {version} · oleh {who}",
         "history": "Versi lama",
         "view": "Lihat",
@@ -652,10 +602,10 @@
         "empty": "Belum ada syarat. Pilih laluan di bawah untuk bermula.",
         "done": {
           "draft": "Draf syarat disimpan. Anda boleh sambung bila-bila masa dengan \"Buka draf\".",
-          "sent": "Syarat dihantar untuk semakan. Admin lain akan nampak dalam Peti tugasan mereka.",
+          "sent": "Syarat dihantar untuk semakan. Admin lain akan nampak dalam Semakan mereka.",
           "drafted": "Draf dibuat daripada teks ePanduan. Buka setiap tab untuk semak, sunting dan hantar untuk semakan."
         },
-        "start": "Mula syarat",
+        "start": "Tulis syarat",
         "fromCategory": "Ditulis daripada kategori ePanduan: {category}",
         "noLines": "Draf ini belum ada baris. Buka draf dan isi dari ePanduan.",
         "notStarted": "Laluan ini belum ada syarat. Tekan \"Mula syarat\" dan isi dari ePanduan.",
@@ -665,15 +615,11 @@
         "removeRouteConfirm": "Buang laluan ini daripada program? Pelajar dari laluan ini tidak lagi disemak untuk program ini.",
         "removeYes": "Ya, buang",
         "cancel": "Batal",
-        "introManual": "Program ini tiada data ePanduan. Pilih laluan di bawah untuk menulis syaratnya sendiri.",
-        "writtenNone": "Belum ada syarat. Tekan \"Tambah syarat\" untuk bermula.",
+        "writtenNone": "Belum ada syarat kemasukan.",
         "chipPublished": "Diterbitkan · v{version}",
         "manage": {
-          "edit": "Sunting",
-          "done": "Selesai",
-          "add": "Tambah syarat",
-          "remove": "Padam",
-          "editHint": "Tekan ikon padam pada tab untuk membuang laluan itu bersama drafnya. Hanya laluan yang belum diterbitkan, dan draf anda sendiri yang belum dihantar, boleh dipadam."
+          "add": "Tambah laluan",
+          "removeRoute": "Padam laluan"
         },
         "removeModal": {
           "title": "Padam {name}?",
@@ -681,52 +627,52 @@
           "yes": "Ya, padam",
           "cancel": "Batal"
         },
-        "routeHeading": "Syarat untuk {route}",
         "tabOpen": "{status} · {who}",
         "tabChange": "v{version} · perubahan {status}",
         "ownSlot": "Tulis sendiri",
         "draftAll": "Buat draf dari ePanduan ({count})",
-        "editFromEpanduan": "Sunting syarat",
-        "readyFromEpanduan": "Teks ePanduan sedia untuk disemak",
-        "newVersion": "Buat versi baharu"
+        "editFromEpanduan": "Guna teks ePanduan",
+        "readyFromEpanduan": "Teks ePanduan sedia",
+        "newVersion": "Versi baharu",
+        "epanduanText": "Teks asal ePanduan"
       },
       "workflow": {
-        "draftMine": "Pelajar belum melihat draf ini. Bila maklumatnya lengkap, hantar kepada admin lain untuk disemak.",
-        "draftOther": "Draf ini disediakan oleh admin lain. Anda boleh menyambungnya; bila anda menyunting, anda menjadi penyedianya.",
-        "returned": "Admin lain memulangkan program ini: {reason}",
-        "reviewMine": "Sudah dihantar. Admin lain akan menyemak dan meluluskannya. Perlu ubah sesuatu? Tarik balik dahulu.",
-        "reviewOther": "Admin lain menghantar program ini untuk disemak. Periksa maklumatnya, kemudian luluskan atau pulangkan dengan sebab.",
-        "published": "Pelajar boleh melihat program ini. Suntingan anda menjadi cadangan perubahan sehingga admin lain meluluskannya.",
-        "changeDraft": "Anda ada perubahan yang belum dihantar. Pelajar masih melihat versi semasa.",
-        "changeReturned": "Perubahan anda dipulangkan: {reason}. Pelajar masih melihat versi semasa.",
-        "changeReviewMine": "Perubahan sudah dihantar untuk disemak. Pelajar masih melihat versi semasa.",
-        "changeReviewOther": "Admin lain mencadangkan perubahan. Bandingkan di bawah, kemudian luluskan atau pulangkan.",
-        "archived": "Program ini disembunyikan daripada pelajar. Buka semula sebagai draf jika mahu menerbitkannya lagi.",
-        "reviewSuper": "Sudah dihantar. Sebagai super admin, anda boleh meluluskannya sendiri atau tunggu admin lain menyemaknya.",
-        "changeReviewSuper": "Perubahan sudah dihantar. Sebagai super admin, anda boleh meluluskannya sendiri."
+        "draftMine": "Pelajar belum melihatnya. Lengkapkan, kemudian hantar.",
+        "draftOther": "Draf admin lain. Anda boleh menyambungnya.",
+        "returned": "Perlu dibetulkan: {reason}",
+        "reviewMine": "Menunggu admin lain. Tarik balik jika perlu mengubahnya.",
+        "reviewOther": "Semak maklumat dan syarat, kemudian luluskan atau pulangkan.",
+        "published": "Pelajar melihat program ini. Suntingan perlu diluluskan dahulu.",
+        "changeDraft": "Perubahan belum dihantar. Pelajar masih melihat versi semasa.",
+        "changeReturned": "Perlu dibetulkan: {reason}",
+        "changeReviewMine": "Perubahan menunggu admin lain.",
+        "changeReviewOther": "Bandingkan perubahan di bawah, kemudian luluskan atau pulangkan.",
+        "archived": "Disembunyikan daripada pelajar.",
+        "reviewSuper": "Sudah dihantar. Anda boleh meluluskannya sendiri.",
+        "changeReviewSuper": "Perubahan sudah dihantar. Anda boleh meluluskannya sendiri."
       },
       "steps": {
         "new": [
           "Draf",
-          "Semakan admin lain",
+          "Semakan",
           "Diterbitkan"
         ],
         "change": [
           "Perubahan",
-          "Semakan admin lain",
+          "Semakan",
           "Digunakan"
         ]
       },
       "act": {
-        "edit": "Sunting",
+        "edit": "Sunting maklumat",
         "editChange": "Sunting perubahan",
         "submit": "Hantar untuk semakan",
-        "submitChange": "Hantar perubahan untuk semakan",
+        "submitChange": "Hantar perubahan",
         "resubmit": "Hantar semula",
         "withdraw": "Tarik balik",
         "approve": "Luluskan & terbitkan",
         "approveChange": "Luluskan perubahan",
-        "return": "Pulangkan dengan sebab",
+        "return": "Pulangkan",
         "discard": "Buang perubahan",
         "discardConfirm": "Buang perubahan ini? Versi semasa kekal.",
         "discardYes": "Ya, buang",
@@ -736,7 +682,7 @@
         "delete": "Padam program",
         "deleteConfirm": "Padam program ini bersama {count} versi syaratnya? Tindakan ini tidak boleh dibuat asal.",
         "deleteYes": "Ya, padam",
-        "unpublish": "Nyahterbit untuk disunting",
+        "unpublish": "Nyahterbit",
         "unpublishConfirm": "Program ini akan kembali menjadi draf dan pelajar tidak lagi melihatnya sehingga ia diluluskan semula. Syarat yang sudah diterbitkan kekal.",
         "unpublishYes": "Ya, nyahterbit"
       },
@@ -764,23 +710,41 @@
         "submit": "{n} syarat program ini turut dihantar untuk semakan.",
         "approve": "{n} syarat program ini turut diluluskan dan diterbitkan.",
         "failed": "{n} syarat belum dapat dihantar (contohnya tiada baris syarat atau sumber). Semak di tab Syarat kemasukan.",
-        "pending": "{n} syarat program ini masih draf, jadi pelajar belum melihatnya.",
-        "publish": "Terbitkan {n} syarat",
-        "send": "Hantar {n} syarat untuk semakan"
+        "pending": "{n} syarat masih draf. Pelajar belum melihatnya.",
+        "publish": "Terbitkan {n}",
+        "send": "Hantar {n}"
       },
       "merit": {
-        "label": "Purata merit (ePanduan)",
-        "detail": "Pengambilan {year} · purata calon {group} yang ditawarkan",
+        "label": "Purata merit",
+        "detail": "{year} · {group}",
         "groupSpm": "lepasan SPM",
         "groupPreu": "lepasan STPM, Matrikulasi atau Asasi",
         "groupUnknown": "program ini",
-        "none": "Tiada. ePanduan belum memaparkan purata merit untuk program ini.",
-        "noneForRoutes": "Tiada. ePanduan tidak memaparkan merit untuk lepasan Diploma, DKM atau DVM."
+        "none": "Belum dipaparkan ePanduan",
+        "noneForRoutes": "Tiada untuk laluan ini"
+      },
+      "notFilled": "Belum diisi:",
+      "moreItems": "{n} lagi",
+      "ready": {
+        "nec": "Bidang NEC",
+        "duration": "Tempoh",
+        "requirements": "Syarat {done}/{total} laluan"
+      },
+      "doneToast": {
+        "submit": "Dihantar untuk semakan.",
+        "withdraw": "Ditarik balik.",
+        "approve": "Diluluskan. Pelajar kini melihatnya.",
+        "return": "Dipulangkan kepada penyedia.",
+        "discard": "Perubahan dibuang.",
+        "archive": "Diarkibkan.",
+        "reopen": "Dibuka semula sebagai draf.",
+        "unpublish": "Kembali menjadi draf.",
+        "requirements": "Selesai."
       }
     },
     "institutions": {
       "title": "Institusi",
-      "intro": "Universiti, politeknik dan kolej yang menawarkan program. Perubahan di sini terus digunakan, tanpa semakan.",
+      "intro": "{count} institusi",
       "add": "Tambah institusi",
       "edit": "Sunting",
       "cancel": "Batal",
@@ -817,29 +781,10 @@
         "websiteInvalid": "Laman web mesti bermula dengan https://"
       },
       "delete": "Padam",
-      "deleteConfirm": "Padam {name}? Tindakan ini tidak boleh dibuat asal.",
-      "deleteYes": "Ya, padam",
-      "deleted": "Dipadam.",
-      "programmeCount": "{count} program",
       "noProgrammes": "Belum ada program",
       "open": "Buka",
-      "detailBack": "← Semua institusi",
       "sources": "Sumber rasmi",
-      "noWebsite": "Belum ada laman web. Tambah melalui Sunting di senarai institusi.",
-      "sourcesHint": "Tidak lama lagi, program institusi ini akan dibaca secara automatik daripada sumber di sini dan dipaparkan untuk anda semak sebelum diterbitkan.",
-      "programmesHere": "Program di institusi ini",
       "addHere": "Tambah program",
-      "how": {
-        "title": "Mula dari institusi",
-        "steps": [
-          "Tambah institusi dan laman web rasminya.",
-          "Buka institusi untuk melihat dan menambah programnya.",
-          "Dari setiap program, tulis syarat kemasukan ikut laluan."
-        ]
-      },
-      "countPublished": "{count} diterbitkan",
-      "countOpen": "{count} belum diterbitkan",
-      "countArchived": "{count} diarkib",
       "state": "Negeri",
       "statePlaceholder": "Pilih negeri",
       "tabs": {
@@ -847,37 +792,34 @@
         "programmes": "Program",
         "sources": "Sumber rasmi",
         "settings": "Tetapan",
-        "import": "Import ePanduan",
-        "data": "Kesempurnaan data"
+        "import": "Import",
+        "data": "Kualiti"
       },
       "summary": {
-        "programmes": "Program",
-        "published": "Diterbitkan",
-        "open": "Dalam proses",
-        "withoutRequirements": "Tanpa syarat diterbitkan",
-        "archived": "Diarkib",
         "todo": "Perlu tindakan",
         "waiting": "Menunggu semakan",
-        "returned": "Dipulangkan untuk dibetulkan",
-        "missing": "Diterbitkan, tetapi syaratnya belum",
-        "viewAll": "Lihat semua {count}",
-        "allDone": "Tiada apa-apa yang menunggu. Semua program di sini sudah lengkap.",
-        "nothingYet": "Belum ada program di sini. Import dari ePanduan atau tambah satu.",
+        "returned": "Dipulangkan",
+        "missing": "Diterbitkan tanpa syarat",
+        "viewAll": "Semua {count}",
+        "allDone": "Tiada yang menunggu.",
+        "nothingYet": "Belum ada program. Import dari ePanduan atau tambah sendiri.",
         "about": "Tentang institusi",
         "edit": "Sunting",
         "lastImport": "Import ePanduan",
         "openImport": "Buka",
-        "noCode": "Kod ePanduan belum ditetapkan, jadi program tidak boleh diimport.",
+        "noCode": "Kod ePanduan belum ditetapkan.",
         "neverImported": "Belum pernah diimport.",
         "importRunning": "Sedang membaca ePanduan sekarang.",
         "importFailed": "Bacaan terakhir gagal {when}.",
         "importDone": "{found} program dijumpai, {when}.",
         "manage": "Urus",
         "add": "Tambah",
-        "noSources": "Belum ada sumber rasmi. Tambah halaman program atau prospektus supaya data boleh disemak."
+        "noSources": "Belum ada sumber.",
+        "drafts": "Draf",
+        "noWebsite": "Laman web"
       },
       "sourcesTitle": "Sumber rasmi",
-      "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya. Admin menyemak data dengan sumber ini.",
+      "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya.",
       "kinds": {
         "programme_page": "Halaman senarai program",
         "prospectus": "Prospektus / PDF syarat",
@@ -899,24 +841,24 @@
       },
       "settingsTitle": "Maklumat institusi",
       "danger": {
-        "title": "Zon bahaya",
-        "body": "Memadam institusi turut memadam semua programnya, syarat, rekod merit, laluan dan sumber.",
-        "button": "Padam institusi…",
+        "title": "Padam institusi",
+        "body": "Semua program, syarat dan rekodnya turut dipadam.",
+        "button": "Padam…",
         "modalTitle": "Padam {name}?",
-        "willRemove": "Akan dipadam bersama institusi ini:",
+        "willRemove": "Turut dipadam:",
         "programmes": "{count} program ({published} diterbitkan)",
         "requirements": "{count} versi syarat",
         "admissionStats": "{count} rekod merit",
         "pathways": "{count} laluan antara program",
         "sources": "{count} sumber",
-        "irreversible": "Tindakan ini tidak boleh dibuat asal.",
-        "needsApproval": "Pelajar sedang nampak {count} program institusi ini, jadi admin lain perlu meluluskan padam ini dahulu.",
+        "irreversible": "Tidak boleh dibuat asal.",
+        "needsApproval": "{count} program sedang dilihat pelajar, jadi admin lain perlu meluluskannya dahulu.",
         "typePrompt": "Taip {text} untuk sahkan",
         "deleteNow": "Padam semua",
         "sendForApproval": "Hantar untuk kelulusan",
         "cancel": "Batal",
-        "requestedByYou": "Anda meminta institusi ini dipadam. Menunggu admin lain meluluskannya.",
-        "requestedByOther": "Admin lain meminta institusi ini dipadam bersama semua programnya. Semak kesannya di bawah sebelum meluluskan.",
+        "requestedByYou": "Permintaan padam anda menunggu kelulusan admin lain.",
+        "requestedByOther": "Admin lain meminta institusi ini dipadam.",
         "approve": "Luluskan & padam semua",
         "cancelRequest": "Batalkan permintaan",
         "requested": "Permintaan padam dihantar.",
@@ -926,26 +868,26 @@
       "empty": "Belum ada institusi. Tambah yang pertama.",
       "noResults": "Tiada institusi sepadan dengan \"{query}\".",
       "sorts": {
-        "name": "Nama",
-        "programmes": "Bilangan program",
+        "name": "Nama A–Z",
+        "programmes": "Paling banyak program",
         "state": "Negeri"
       },
       "epanduanCode": "Kod di ePanduan JPT",
       "epanduanNone": "Tiada (bukan IPTA dalam ePanduan)",
       "epanduanPlaceholder": "Pilih kod, contohnya UC · UTeM",
-      "epanduanHint": "Untuk mencari program institusi ini di ePanduan secara automatik (tab Import ePanduan).",
+      "epanduanHint": "Diperlukan untuk import dari ePanduan.",
       "import": {
-        "title": "Program dari ePanduan JPT",
+        "title": "ePanduan",
         "intro": "Sistem membaca senarai program institusi ini dari laman awam ePanduan, untuk 13 kategori calon (SPM, STPM, Matrikulasi / Asasi, STAM, Diploma, DKM dan DVM). Program yang dipilih menjadi draf, dan admin lain masih perlu meluluskannya sebelum pelajar nampak. Syarat Khas dibaca selepas program diterima.",
-        "noCode": "Institusi ini belum ada kod ePanduan. Tetapkan kod di tab Tetapan untuk mencari programnya secara automatik.",
-        "setCode": "Tetapkan kod ePanduan",
-        "shared": "Kod {code} dikongsi oleh semua kolej dalam kumpulan ini. Pilih hanya program yang ditawarkan oleh institusi ini (lihat nama dan kampus).",
-        "start": "Cari program sekarang",
+        "noCode": "Tetapkan kod ePanduan dahulu untuk mencari program institusi ini.",
+        "setCode": "Tetapkan kod",
+        "shared": "Kod {code} dikongsi beberapa kolej. Pilih program institusi ini sahaja.",
+        "start": "Cari program",
         "again": "Semak semula",
-        "running": "Sedang membaca ePanduan… {pages} halaman dibaca. Untuk universiti besar ini mengambil masa beberapa minit; halaman ini dikemas kini sendiri.",
+        "running": "Membaca ePanduan… {pages} halaman",
         "failed": "Bacaan terhenti: {reason}. Tiada data diubah. Cuba lagi sebentar nanti.",
-        "never": "Belum pernah dicari. Tekan butang di atas untuk mula.",
-        "lastRun": "Dibaca {when} · {pages} halaman · {found} program",
+        "never": "Belum pernah diimport",
+        "lastRun": "{found} program · {when}",
         "empty": "Tiada program dijumpai untuk kod ini. Semak kod di tab Tetapan.",
         "filters": {
           "all": "Semua",
@@ -958,16 +900,6 @@
           "new": "Baharu",
           "changed": "Berubah",
           "same": "Sama"
-        },
-        "columns": {
-          "pick": "Pilih",
-          "code": "Kod",
-          "name": "Program",
-          "level": "Peringkat",
-          "duration": "Tempoh",
-          "nec": "NEC",
-          "merit": "Purata merit",
-          "status": "Status"
         },
         "semesters": "{n} sem",
         "changes": "Berubah: {fields}",
@@ -995,13 +927,12 @@
           "change_in_review": "Ada perubahan sedang disemak",
           "archived": "Diarkib; buka semula dahulu"
         },
-        "selectAll": "Pilih semua yang boleh diterima",
-        "clear": "Kosongkan pilihan",
-        "accept": "Terima {n} sebagai draf",
-        "accepted": "{created} draf baharu dan {updated} perubahan disimpan. Hantar setiap satu untuk semakan admin lain.",
-        "acceptedFailed": "{failed} tidak dapat disimpan; sebabnya disenaraikan di bawah.",
-        "missingTitle": "Program dalam katalog yang tiada lagi di ePanduan",
-        "missingHint": "Hanya ditanda untuk disemak. Tiada program diarkibkan secara automatik, kerana halaman mungkin gagal dimuatkan.",
+        "selectAll": "Pilih semua",
+        "clear": "Kosongkan",
+        "accept": "Terima {n}",
+        "accepted": "{created} draf baharu, {updated} dikemas kini. Syaratnya turut dibuat sebagai draf.",
+        "acceptedFailed": "{failed} tidak dapat disimpan",
+        "missingHint": "Ada dalam katalog tetapi tiada lagi di ePanduan. Semak sendiri sebelum mengarkibkan.",
         "flags": {
           "stem": "STEM",
           "tvet": "TVET",
@@ -1009,15 +940,15 @@
           "feeder": "Perintis",
           "newProgramme": "Program baharu"
         },
-        "source": "Sumber: ePanduan, Jabatan Pendidikan Tinggi. Data digunakan untuk projek pendidikan bukan komersial dan disemak oleh admin.",
+        "source": "Sumber: ePanduan, Jabatan Pendidikan Tinggi.",
         "reasons": {
           "layout": "susun atur laman ePanduan sudah berubah, jadi pembaca perlu dikemas kini",
           "unavailable": "laman ePanduan tidak menjawab atau sedang sibuk",
           "stopped": "perkhidmatan dimulakan semula semasa membaca",
           "other": "ralat tidak dijangka"
         },
-        "runningCategory": "Kategori: {category} ({n} daripada {total})",
-        "details": "Butiran, syarat, yuran dan kerjaya",
+        "runningCategory": "{category} · {n} daripada {total}",
+        "details": "Butiran",
         "requirementsFor": "Syarat kemasukan: {category}",
         "general": "Syarat Am",
         "special": "Syarat Khas",
@@ -1061,39 +992,49 @@
         "referenceTitle": "Rujukan dari ePanduan",
         "referenceIntro": "Teks syarat seperti yang tertulis di ePanduan JPT bagi setiap kategori calon. Salin ayat yang berkaitan sebagai bukti semasa menulis syarat.",
         "noRequirementText": "ePanduan belum ada teks syarat untuk program ini. Buka tab Import pada institusinya dan tekan \"Semak semula\" untuk membacanya.",
-        "draftsMade": "Syarat setiap program terus menjadi draf; Syarat Khas ditambah sendiri sebaik dibaca.",
-        "draftsRefreshed": "Syarat Khas sudah dibaca: {updated} draf dikemas kini, {created} draf baharu. Semak dalam Peti tugasan (Draf saya)."
+        "draftsRefreshed": "Syarat Khas sudah dibaca: {updated} draf dikemas kini, {created} draf baharu. Semak dalam Semakan (Draf saya).",
+        "pdf": "Prospektus PDF",
+        "how": "Bagaimana ini berfungsi?",
+        "categoriesCount": "{count} kategori calon",
+        "meritShort": "merit {value}",
+        "showMore": "Tunjuk {n} lagi",
+        "openReview": "Buka Semakan",
+        "nothingMissing": "Semua program katalog masih ada di ePanduan.",
+        "columns": {
+          "pick": "Pilih",
+          "status": "Status"
+        }
       },
       "deletionPending": "Menunggu pemadaman",
       "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
       "data": {
-        "title": "Kesempurnaan data katalog",
-        "intro": "{total} slot syarat (satu bagi setiap laluan dan kumpulan kategori ePanduan yang sama teks). {published} sudah diterbitkan dan digunakan untuk semakan pelajar.",
+        "title": "Syarat kemasukan",
+        "intro": "{published} daripada {total} diterbitkan",
         "states": {
           "published": "Diterbitkan",
           "in_review": "Menunggu semakan",
           "draft": "Draf",
           "missing": "Tiada syarat"
         },
-        "withoutEpanduan": "{count} program tiada bacaan ePanduan (ditambah sendiri atau tiada dalam bacaan terkini); syaratnya ditulis secara manual.",
-        "reading": "Syarat Khas sedang dibaca untuk {count} slot. Muat semula halaman ini dalam beberapa minit.",
-        "fixTitle": "Betulkan secara pukal",
+        "withoutEpanduan": "{count} program tiada dalam bacaan ePanduan; syaratnya ditulis sendiri.",
+        "reading": "Syarat Khas sedang dibaca untuk {count} syarat.",
+        "fixTitle": "Betulkan sekali gus",
         "working": "Sedang dijalankan…",
         "actions": {
           "read_special": {
-            "title": "Baca Syarat Khas: {count} slot",
-            "body": "Syarat Khas yang gagal dibaca atau belum pernah dibaca dari ePanduan. Dibaca di latar belakang, beberapa saat setiap satu.",
-            "button": "Baca sekarang"
+            "title": "Baca Syarat Khas",
+            "body": "Gagal atau belum dibaca dari ePanduan.",
+            "button": "Baca"
           },
           "create_drafts": {
-            "title": "Cipta draf yang tiada: {count} slot",
-            "body": "Draf syarat dibuat daripada teks ePanduan. Draf yang belum disentuh juga mendapat Syarat Khas yang baru dibaca.",
-            "button": "Cipta draf"
+            "title": "Cipta draf syarat",
+            "body": "Daripada teks ePanduan.",
+            "button": "Cipta"
           },
           "add_special": {
-            "title": "Tambah Syarat Khas pada syarat yang diterbitkan: {count}",
-            "body": "Syarat ini diterbitkan dengan Syarat Am sahaja. Draf versi baharu dibuat dengan Syarat Khas ditambah; versi lama kekal sehingga admin lain meluluskannya.",
-            "button": "Cipta draf versi baharu"
+            "title": "Tambah Syarat Khas",
+            "body": "Diterbitkan dengan Syarat Am sahaja. Draf versi baharu dibuat.",
+            "button": "Cipta"
           }
         },
         "done": {
@@ -1101,8 +1042,8 @@
           "create_drafts": "{count} draf dicipta, {updated} draf dikemas kini.",
           "add_special": "{count} draf versi baharu dicipta untuk disemak. {failed} gagal."
         },
-        "listTitle": "Perlu tindakan ({count})",
-        "allDone": "Semua syarat institusi ini sudah lengkap dan diterbitkan.",
+        "listTitle": "Perlu tindakan",
+        "allDone": "Semua syarat lengkap dan diterbitkan.",
         "labels": {
           "missing": "Tiada syarat",
           "special_failed": "Syarat Khas gagal dibaca",
@@ -1110,28 +1051,28 @@
           "without_special": "Diterbitkan tanpa Syarat Khas",
           "draft": "Draf",
           "in_review": "Menunggu semakan"
-        }
+        },
+        "nothingToFix": "Tiada yang perlu dibetulkan.",
+        "showAll": "Tunjuk {n} lagi"
       },
       "prospectus": {
         "title": "Prospektus PDF",
-        "intro": "Muat naik prospektus rasmi institusi ini. Model AI tempatan membaca setiap halaman yang menyebut peringkat program dan mencadangkan program dengan petikan tepat dan nombor halaman. Cadangan yang petikannya tiada dalam PDF dibuang.",
+        "intro": "AI tempatan membaca PDF rasmi dan mencadangkan program, setiap satu dengan petikan dan nombor halaman. Cadangan tanpa petikan dalam PDF dibuang. Peringkat ditentukan daripada nama program, dan tempoh hanya diambil jika tertulis dalam petikan.",
         "file": "Fail PDF",
-        "fileHint": "Maksimum 20 MB. PDF imbasan (tiada teks) tidak dapat dibaca. Fail tidak disimpan.",
+        "fileHint": "Maks 20 MB, bukan imbasan",
         "sourceUrl": "Pautan rasmi PDF (pilihan)",
-        "sourceUrlHint": "Laman rasmi tempat PDF ini diterbitkan, untuk dirujuk sebagai sumber.",
+        "sourceUrlHint": "Laman rasmi tempat PDF ini diterbitkan.",
         "upload": "Baca prospektus",
         "uploading": "Memuat naik…",
-        "started": "Sedang dibaca. Senarai akan dikemas kini sendiri.",
         "source": "Sumber",
-        "running": "Sedang membaca: {read} halaman daripada {pages} halaman PDF disemak.",
-        "done": "{found} program ditemui daripada {read} halaman yang dibaca ({pages} halaman semuanya).",
+        "running": "Membaca… {read} halaman dibaca daripada PDF {pages} halaman",
+        "done": "{found} program ditemui · {read} halaman dibaca daripada {pages}",
         "failed": "Bacaan gagal. Cuba lagi.",
         "modelUnavailable": "Model AI tempatan tidak berjalan. Mulakan dengan pnpm ai:start, kemudian muat naik semula.",
         "semesters": "{n} semester",
         "page": "Halaman {n}",
         "inCatalogue": "Sudah dalam katalog",
-        "add": "Tambah sebagai draf",
-        "note": "Tahap program ditentukan daripada namanya, bukan oleh AI. Tempoh hanya diambil jika nombornya ada dalam petikan. Setiap program ditambah melalui borang biasa sebagai draf, dan admin lain meluluskannya.",
+        "add": "Tambah",
         "errors": {
           "file": "Pilih satu fail PDF.",
           "too_large": "Fail melebihi 20 MB.",
@@ -1142,15 +1083,13 @@
           "run_in_progress": "Satu prospektus sedang dibaca untuk institusi ini. Tunggu sehingga selesai.",
           "unreadable_pdf": "PDF ini tidak dapat dibaca.",
           "generic": "Tidak dapat memulakan bacaan. Cuba lagi."
-        }
-      }
+        },
+        "choose": "Pilih fail PDF"
+      },
+      "sortBy": "Susun ikut"
     },
     "requirement": {
-      "titleEdit": "Kemas kini syarat: {programme}",
-      "titleReview": "Semak draf: {programme}",
-      "titleView": "Syarat {route} · versi {version}",
       "meta": "{institution} · {route} · versi {version}",
-      "back": "← Kembali ke program",
       "steps": [
         "Laluan",
         "Syarat Am",
@@ -1158,18 +1097,12 @@
         "Semak & hantar"
       ],
       "source": {
-        "title": "Tunjukkan sumber",
-        "body": "Pautan ke halaman web atau PDF rasmi institusi tempat syarat ini ditulis.",
         "label": "Pautan sumber rasmi",
         "placeholder": "https://…/prospektus.pdf",
-        "open": "Buka sumber ↗",
+        "open": "Buka",
         "missing": "Tiada pautan sumber.",
         "required": "Tambah pautan sumber rasmi (halaman web atau PDF institusi) sebelum menghantar untuk semakan.",
         "invalid": "Pautan sumber mesti bermula dengan https://"
-      },
-      "write": {
-        "title": "Apa syarat yang pelajar perlu?",
-        "body": "Tulis setiap syarat seperti ayat biasa dan pilih daripada senarai. Satu baris yang ada beberapa pilihan bermaksud pelajar perlu salah satu daripadanya."
       },
       "sentence": {
         "needs": "Pelajar perlu",
@@ -1215,49 +1148,42 @@
       "problemsSummary": "Betulkan {count} perkara yang ditanda merah.",
       "preview": {
         "title": "Apa pelajar nampak",
-        "body": "Begini syarat ini dipaparkan di halaman program.",
         "empty": "Tambah syarat untuk melihat pratonton."
-      },
-      "why": {
-        "title": "Kenapa langkah ini penting?",
-        "body": "Syarat inilah yang menentukan sama ada pelajar nampak \"Layak\" atau \"Belum memenuhi syarat\". Anda tidak boleh merosakkan apa-apa, kerana admin lain akan menyemak sebelum pelajar nampak."
       },
       "summary": "{count} syarat ditulis",
       "save": "Simpan draf",
       "saved": "Draf disimpan.",
-      "unsaved": "Ada perubahan belum disimpan",
+      "unsaved": "Belum disimpan",
       "submit": "Hantar untuk semakan",
       "submitHint": "Simpan dahulu. Selepas dihantar, draf dikunci sehingga admin lain menyemaknya.",
       "discard": "Buang draf",
       "discardConfirm": "Buang draf ini? Versi yang sudah diterbitkan tidak berubah.",
       "discardYes": "Ya, buang",
       "notes": {
-        "waiting": "Menunggu admin lain menyemak. Anda tidak boleh meluluskan draf sendiri.",
-        "returned": "Dipulangkan oleh admin lain: {reason}",
-        "otherDraft": "Draf ini disediakan oleh admin lain. Anda boleh menyambungnya; bila anda simpan atau hantar, anda menjadi penyedianya.",
-        "published": "Versi ini sudah diterbitkan. Untuk menukarnya, buat versi baharu: pelajar terus melihat versi ini sehingga versi baharu diluluskan.",
-        "archived": "Versi lama, digantikan oleh versi yang lebih baharu."
+        "waiting": "Menunggu admin lain. Anda tidak boleh meluluskan draf sendiri.",
+        "returned": "Perlu dibetulkan: {reason}",
+        "otherDraft": "Draf admin lain. Anda menjadi penyedianya selepas menyimpan.",
+        "published": "Pelajar melihat versi ini. Untuk menukarnya, buat versi baharu.",
+        "archived": "Versi lama, sudah digantikan."
       },
       "review": {
-        "changed": "1. Apa yang berubah?",
-        "now": "Sekarang · pelajar nampak",
-        "next": "Draf baharu · selepas diluluskan",
-        "versionOf": "Versi {version}",
-        "nothingPublished": "Belum ada versi diterbitkan untuk laluan ini. Ini syarat pertama.",
+        "changed": "Apa yang berubah",
+        "nothingPublished": "Syarat pertama untuk laluan ini. Semak semuanya di bawah.",
         "added": "Baharu",
         "removed": "Dibuang",
-        "source": "2. Semak sumber",
-        "sourceBody": "Buka sumber dan pastikan setiap syarat sepadan dengan ayatnya.",
-        "quotes": "Ayat sumber yang dipetik",
-        "decide": "3. Keputusan anda",
-        "effect": "Jika anda luluskan, pelajar yang menyemak program ini melalui laluan {route} terus disemak dengan syarat baharu.",
+        "source": "Sumber rasmi",
+        "sourceBody": "Pastikan setiap syarat sepadan dengan sumber.",
+        "decide": "Keputusan anda",
+        "effect": "Pelajar {route} terus disemak dengan syarat ini.",
         "approve": "Luluskan & terbitkan",
-        "return": "Pulangkan dengan soalan",
+        "return": "Pulangkan",
         "reasonLabel": "Apa yang perlu dibetulkan atau ditanya?",
         "reasonPlaceholder": "cth. Prospektus 2027 menyebut gred B, bukan C, untuk Matematik.",
         "send": "Pulangkan",
         "cancel": "Batal",
-        "lines": "Syarat dalam versi ini"
+        "lines": "Semua syarat",
+        "noChange": "Tiada beza dengan versi diterbitkan.",
+        "unchanged": "{n} syarat lain tidak berubah."
       },
       "and": "DAN",
       "lineTitle": "Syarat {n}",
@@ -1269,7 +1195,6 @@
       },
       "suggest": {
         "title": "Sumber ePanduan",
-        "intro": "Syarat seperti yang tertulis di ePanduan bagi laluan ini. Tekan Tambah untuk menjadikan satu baris sebagai syarat, berserta ayat bukti dan pautan sumber. Semak setiap satu sebelum disimpan.",
         "add": "Tambah",
         "added": "Ditambah",
         "manual": "Tulis sendiri",
@@ -1279,8 +1204,8 @@
       "parts": {
         "general": "Syarat Am",
         "special": "Syarat Khas",
-        "generalHint": "Syarat umum universiti untuk laluan ini (contohnya SPM, STPM, MUET).",
-        "specialHint": "Syarat khusus program ini (subjek, gred, PNGK, temu duga).",
+        "generalHint": "Syarat umum universiti (SPM, STPM, MUET).",
+        "specialHint": "Syarat program ini sahaja (subjek, gred, PNGK).",
         "empty": "Belum ada baris. Isi dari ePanduan atau tambah baris.",
         "none": "Tiada."
       },
@@ -1289,8 +1214,8 @@
         "fromCategory": "Isi dari ePanduan: {category}",
         "replaceConfirm": "Gantikan {count} baris yang ada dengan syarat dari ePanduan?",
         "replaceYes": "Ya, gantikan",
-        "autoFilled": "{count} baris diisi dari ePanduan. Semak setiap baris, betulkan jika perlu, kemudian simpan.",
-        "copied": "{count} baris disalin daripada syarat yang sudah diluluskan. Semak setiap baris untuk program ini, kemudian hantar untuk semakan."
+        "autoFilled": "{count} baris diisi dari ePanduan. Semak, kemudian simpan.",
+        "copied": "{count} baris disalin. Semak untuk program ini."
       },
       "join": {
         "and": "DAN",
@@ -1344,18 +1269,13 @@
       },
       "stepBack": "Kembali",
       "stepNext": {
-        "special": "Seterusnya: Syarat Khas",
-        "finish": "Seterusnya: Semak"
-      },
-      "finish": {
-        "title": "Semak & hantar",
-        "intro": "Begini syarat ini disusun dan dibaca oleh sistem. Semak, kemudian hantar kepada admin lain untuk diluluskan."
+        "short": "Seterusnya"
       },
       "chooser": {
-        "title": "Tambah syarat kemasukan",
-        "intro": "Pilih laluan yang syaratnya hendak ditulis. Laluan dari ePanduan diisi terus dari teks rasmi untuk anda semak.",
-        "hasDraft": "Ada draf, akan disambung",
-        "hasPublished": "Sudah diterbitkan, versi baharu dibuat",
+        "title": "Tambah laluan",
+        "intro": "Pilih laluan yang syaratnya hendak ditulis.",
+        "hasDraft": "Sambung draf",
+        "hasPublished": "Versi baharu",
         "next": "Seterusnya",
         "required": "Pilih satu laluan dahulu.",
         "groupEpanduan": "Ada dalam ePanduan",
@@ -1364,7 +1284,7 @@
         "startTitle": "Mula dengan",
         "startEpanduan": "Teks ePanduan",
         "startCopy": "Salin syarat yang sudah diluluskan",
-        "startCopyDetail": "Daripada program lain institusi ini untuk laluan yang sama. Anda boleh menyuntingnya selepas itu.",
+        "startCopyDetail": "Daripada program lain di institusi ini.",
         "startEmpty": "Kosong, tulis sendiri",
         "copyLabel": "Salin daripada",
         "copyPlaceholder": "Pilih program",
@@ -1410,7 +1330,7 @@
       },
       "copy": {
         "title": "Guna untuk program lain",
-        "intro": "Salin syarat ini ke program lain di institusi yang sama. Setiap program mendapat draf baharu yang perlu disemak dan diluluskan oleh admin lain seperti biasa.",
+        "intro": "Setiap program mendapat draf baharu untuk disemak.",
         "what": "Apa yang disalin",
         "part": {
           "general": "Syarat Am sahaja",
@@ -1465,15 +1385,14 @@
     },
     "superAdmin": {
       "tag": "Super admin",
-      "selfApprove": "Anda super admin: anda boleh meluluskan draf ini sendiri."
+      "selfApprove": "Super admin boleh meluluskan draf sendiri."
     },
     "support": {
       "title": "Sokongan",
-      "intro": "Pertanyaan pelajar. Ambil satu supaya admin lain tahu ia sedang diuruskan, kemudian jawab; pelajar akan menerima notis.",
       "tabs": {
-        "open": "Belum dijawab",
-        "answered": "Dijawab (30 hari)",
-        "contact": "Mesej hubungan"
+        "open": "Pelajar",
+        "answered": "Dijawab",
+        "contact": "Borang hubungi"
       },
       "empty": {
         "open": "Tiada pertanyaan menunggu jawapan.",
@@ -1486,7 +1405,7 @@
       "take": "Ambil",
       "reply": "Jawapan kepada pelajar",
       "replyPlaceholder": "Apa yang telah dibuat atau jawapan kepada pertanyaan ini.",
-      "answer": "Hantar jawapan & tutup",
+      "answer": "Hantar jawapan",
       "sending": "Menghantar…",
       "otherAdmin": "Admin lain sedang menguruskan pertanyaan ini.",
       "errors": {
@@ -1495,27 +1414,26 @@
         "generic": "Tidak dapat disimpan. Cuba lagi."
       },
       "contact": {
-        "intro": "Mesej daripada borang Hubungi kami (tanpa akaun). Balas melalui e-mel, kemudian tandakan sudah dibalas. Mesej dipadam 90 hari selepas dibalas.",
         "replyByEmail": "Balas melalui e-mel",
         "markHandled": "Tanda sudah dibalas",
         "marking": "Menyimpan…",
         "handledBy": "Dibalas oleh {who}",
-        "handled": "Sudah dibalas (30 hari)",
+        "handled": "Dibalas (30 hari lepas)",
         "subject": "Balasan EduLaunch: pertanyaan anda",
-        "taken": "Admin lain sudah menandakan mesej ini."
-      }
+        "taken": "Admin lain sudah menandakan mesej ini.",
+        "marked": "Ditanda sudah dibalas."
+      },
+      "sent": "Jawapan dihantar. Pelajar dimaklumkan.",
+      "back": "Semua mesej"
     },
     "dataGaps": {
-      "title": "Data belum lengkap",
-      "intro": "{count} program diterbitkan kurang data yang pelajar perlukan. Betulkan satu demi satu; setiap perubahan disemak admin lain.",
-      "introClear": "Semua program diterbitkan mempunyai data yang pelajar perlukan.",
       "tabs": {
         "semua": "Perlu dibetulkan",
         "tiada-nec": "Tiada bidang NEC",
         "nec-umum": "NEC tiada kerjaya",
         "tiada-syarat": "Tiada syarat",
         "tiada-tempoh": "Tiada tempoh",
-        "merit": "Purata merit (maklumat)"
+        "merit": "Tiada merit"
       },
       "gaps": {
         "no_nec": "Tiada bidang NEC",
@@ -1525,23 +1443,22 @@
         "no_merit": "Tiada purata merit"
       },
       "why": {
-        "no_nec": "Tanpa bidang NEC, pelajar tidak nampak kerjaya dan gaji, dan carta Roadmap terhenti di program ini. Pilih kod NEC yang paling khusus.",
-        "nec_no_careers": "eMASCO tidak memautkan sebarang pekerjaan kepada kod NEC ini (selalunya kod 'not further defined'). Pilih kod NEC yang lebih khusus, atau luluskan kerjaya yang dicadangkan di halaman Draf kerjaya.",
-        "no_requirement": "Tanpa syarat yang diterbitkan, semakan 'Boleh ke saya masuk?' tidak dapat dibuat untuk program ini.",
+        "no_nec": "Pelajar tidak nampak kerjaya dan gaji. Pilih kod NEC yang paling khusus.",
+        "nec_no_careers": "eMASCO tiada pekerjaan untuk kod ini. Pilih kod lebih khusus, atau luluskan kerjaya di tab Kerjaya.",
+        "no_requirement": "Pelajar tidak dapat menyemak kelayakan untuk program ini.",
         "no_duration": "Tempoh pengajian tidak dipaparkan kepada pelajar.",
-        "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan purata merit untuk semua program, jadi peluang tawaran tidak dapat dianggar. Tiada tindakan diperlukan."
+        "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan merit program ini. Tiada tindakan diperlukan."
       },
       "fix": "Betulkan",
-      "notInSource": "Tiada dalam sumber rasmi",
       "empty": "Tiada program dengan masalah ini.",
       "emptyAll": "Tiada apa-apa untuk dibetulkan.",
       "reread": {
         "title": "Baca semula syarat dari ePanduan",
-        "intro": "Pembaca syarat telah diperbaiki. Ini membaca semula teks rasmi setiap program: syarat diterbitkan yang kini dibaca berbeza mendapat draf versi baharu, dan draf yang belum disunting diisi semula. Draf yang disunting orang tidak diganti. Tiada apa yang diterbitkan; draf perlu diluluskan admin lain.",
+        "intro": "Perubahan menjadi draf. Suntingan admin tidak diganti.",
         "button": "Baca semula",
         "running": "Sedang membaca semula…",
         "done": "{programmes} program disemak: {created} draf versi baharu, {refilled} draf diisi semula, {same} syarat sudah sama.",
-        "toInbox": "Buka peti tugasan untuk menyemak draf",
+        "toInbox": "Buka Semakan",
         "skipped": "{count} syarat dibiarkan",
         "reasons": {
           "in_review": "sedang disemak",
@@ -1552,10 +1469,9 @@
       }
     },
     "resultReleases": {
-      "title": "Pengumuman keputusan",
-      "intro": "Rekod tarikh rasmi keputusan SPM, STPM atau Matrikulasi diumumkan. Pada tarikh itu, pelajar yang belum memasukkan keputusan tersebut menerima notifikasi di Kemas kini.",
-      "newTitle": "Pengumuman baharu",
-      "listTitle": "Pengumuman",
+      "title": "Notis keputusan",
+      "intro": "Pelajar dimaklumkan pada hari keputusan rasmi diumumkan.",
+      "newTitle": "Notis baharu",
       "exam": "Peperiksaan",
       "exams": {
         "spm": "SPM",
@@ -1564,19 +1480,17 @@
       },
       "examYear": "Tahun peperiksaan",
       "releaseDate": "Tarikh keputusan diumumkan",
-      "releaseDateHint": "Tarikh seperti dalam pengumuman rasmi. Jika tarikh ini hari ini atau sudah lepas, notifikasi dihantar serta-merta.",
+      "releaseDateHint": "Jika hari ini atau sudah lepas, notis dihantar serta-merta.",
       "sourceUrl": "Pautan pengumuman rasmi",
-      "sourceUrlHint": "Halaman rasmi (https) yang menyatakan tarikh ini, contohnya kenyataan media kementerian atau majlis peperiksaan.",
-      "save": "Simpan pengumuman",
+      "save": "Simpan",
       "saving": "Menyimpan…",
-      "saved": "Pengumuman disimpan.",
+      "saved": "Notis disimpan.",
       "remove": "Buang",
       "removing": "Membuang…",
-      "empty": "Belum ada pengumuman.",
+      "empty": "Belum ada notis keputusan.",
       "itemTitle": "Keputusan {exam} {year}",
-      "itemDate": "Diumumkan pada {date}",
-      "sent": "Dihantar kepada {count} pelajar.",
-      "waiting": "Belum dihantar: akan dihantar pada tarikh ini.",
+      "sent": "Dihantar kepada {count} pelajar",
+      "waiting": "Menunggu tarikh",
       "errors": {
         "invalid": "Semak semula maklumat yang diisi.",
         "source_url": "Pautan sumber mesti alamat https yang sah.",
@@ -1585,24 +1499,23 @@
         "duplicate": "Peperiksaan dan tahun ini sudah ada pengumuman.",
         "already_sent": "Pengumuman ini sudah dihantar kepada pelajar dan tidak boleh dibuang.",
         "generic": "Tidak dapat disimpan. Cuba lagi."
-      }
+      },
+      "removed": "Notis dibuang.",
+      "removeHint": "Pelajar tidak akan menerima notis ini."
     },
     "careerDrafts": {
-      "title": "Draf kerjaya",
-      "intro": "Bagi bidang NEC yang eMASCO tidak pautkan kepada sebarang pekerjaan, model teks menyusun pekerjaan MASCO 2020 bidang yang paling hampir mengikut kesesuaian dengan nama program dan kerjaya yang disenaraikan di ePanduan. Hanya pekerjaan yang anda luluskan dipaparkan kepada pelajar.",
-      "prepare": "Sediakan draf",
-      "preparing": "Menyediakan… (model teks dimuatkan kali pertama)",
+      "intro": "Cadangan MASCO untuk bidang tanpa kerjaya di eMASCO. Pelajar hanya melihat yang anda luluskan.",
+      "prepare": "Cari cadangan",
+      "preparing": "Mencari…",
       "prepared": "{proposed} cadangan untuk {fields} bidang.",
       "errors": {
         "model": "Model teks tidak dapat dimuatkan. Semak sambungan internet untuk muat turun kali pertama.",
         "generic": "Tidak dapat menyediakan draf. Cuba lagi."
       },
       "empty": "Tiada bidang NEC tanpa kerjaya. Tiada apa-apa untuk disemak.",
-      "noDrafts": "Belum ada cadangan. Tekan Sediakan draf.",
-      "programmes": "Program: {list}",
+      "noDrafts": "Belum ada cadangan.",
       "more": "dan {n} lagi",
-      "solved": "Sudah ada kerjaya diluluskan",
-      "stillGap": "Belum ada kerjaya diluluskan",
+      "stillGap": "Tiada kerjaya",
       "score": "Kesesuaian {score}",
       "status": {
         "pending": "Menunggu",
@@ -1613,14 +1526,15 @@
       "reject": "Tolak",
       "undo": "Buat semula",
       "decideError": "Tidak dapat disimpan. Cuba lagi.",
-      "note": "Kesesuaian ialah skor model teks, bukan jaminan. Tolak pekerjaan yang tidak berkaitan; pelajar hanya melihat yang diluluskan, dengan nota bahawa ia dipilih oleh admin EduLaunch."
+      "waiting": "{n} menunggu",
+      "approvedCount": "{n} diluluskan"
     },
     "translations": {
       "title": "Terjemahan",
       "intro": "Nama program dan ayat syarat daripada sumber rasmi (BM) dengan terjemahan English. Glosari menterjemah dahulu; model AI tempatan hanya mencadangkan untuk teks yang glosari tidak dapat baca, dan cadangannya dipaparkan selepas admin luluskan.",
       "tabs": {
         "all": "Semua",
-        "pending": "Menunggu kelulusan",
+        "pending": "Menunggu",
         "missing": "Belum diterjemah",
         "approved": "Dipaparkan",
         "rejected": "Ditolak"
@@ -1643,7 +1557,7 @@
       "edit": "Ubah",
       "save": "Simpan",
       "cancel": "Batal",
-      "reset": "Guna glosari semula",
+      "reset": "Guna glosari",
       "propose": "Minta cadangan AI",
       "proposing": "Menterjemah… (sehingga seminit)",
       "proposed": "{proposed} daripada {read} teks dicadangkan. {left} belum diterjemah.",
@@ -1651,8 +1565,61 @@
       "errors": {
         "model": "Model AI tempatan tidak menjawab. Jalankan pnpm ai:start dan cuba lagi.",
         "generic": "Tidak dapat disimpan. Cuba lagi."
-      }
-    }
+      },
+      "how": "Bagaimana terjemahan dibuat"
+    },
+    "find": {
+      "open": "Cari",
+      "placeholder": "Cari program, institusi atau halaman",
+      "pages": "Pergi ke",
+      "actions": "Tindakan",
+      "programmes": "Program",
+      "institutions": "Institusi",
+      "none": "Tiada hasil untuk \"{query}\".",
+      "searching": "Mencari…",
+      "all": "Semua hasil untuk \"{query}\"",
+      "keys": "↑↓ pilih · Enter buka · Esc tutup",
+      "addInstitution": "Tambah institusi",
+      "addNotice": "Tambah notis keputusan"
+    },
+    "home": {
+      "hello": "Hai, {name}",
+      "finding": {
+        "toReview": "{count} menunggu semakan anda",
+        "returned": "{count} dipulangkan untuk dibetulkan",
+        "questions": "{count} pertanyaan belum dijawab",
+        "drafts": "{count} draf belum dihantar",
+        "gaps": "{count} program kurang data",
+        "clear": "Semuanya beres"
+      },
+      "act": {
+        "toReview": "Semak & luluskan",
+        "returned": "Betulkan",
+        "questions": "Jawab pelajar",
+        "contact": "Balas mesej",
+        "myDrafts": "Siapkan draf saya",
+        "othersDrafts": "Draf admin lain",
+        "gaps": "Lengkapkan data",
+        "careers": "Pilih kerjaya",
+        "translations": "Luluskan terjemahan"
+      },
+      "todo": "Perlu tindakan",
+      "clear": "Tiada kerja tertunggak.",
+      "waiting": "{count} draf anda sedang disemak admin lain",
+      "catalogue": "Katalog",
+      "programmeCount": "{count} program",
+      "byInstitution": "Diterbitkan ikut institusi",
+      "publishedOf": "{published} daripada {total} diterbitkan",
+      "health": "Kesihatan data",
+      "healthLabel": "{percent}% program diterbitkan lengkap",
+      "complete": "lengkap",
+      "healthEmpty": "Belum ada program diterbitkan.",
+      "recent": "Sambung kerja",
+      "nextNotice": "Notis keputusan seterusnya",
+      "viewAll": "Lihat semua",
+      "importAction": "Import ePanduan"
+    },
+    "moreActions": "Tindakan lain"
   },
   "footer": {
     "disclaimer": "Penafian: EduLaunch ialah platform bebas. Maklumat program dirujuk kepada sumber rasmi institusi dan agensi berkaitan; sila sahkan dengan pihak berkenaan sebelum membuat permohonan. EduLaunch tidak menjamin tawaran kemasukan.",

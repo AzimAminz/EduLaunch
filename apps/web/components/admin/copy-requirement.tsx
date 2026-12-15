@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { copyRequirementToProgrammes, type CopyRequirementState } from '@/lib/admin/actions';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { useFormAction } from '@/components/ui/use-form-action';
-import { buttonClass } from './ui';
+import { IconText, buttonClass } from './ui';
 
 type T = Dictionary['admin']['requirement']['copy'];
 
@@ -24,14 +24,14 @@ export function CopyRequirement({ locale, id, programmes, hasGeneral, t, errors 
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">{t.what}</legend>
         <label className="flex items-start gap-2 text-sm">
-          <input type="radio" name="part" value="general" defaultChecked={hasGeneral} disabled={!hasGeneral} className="mt-1" />
+          <input type="radio" name="part" value="general" defaultChecked={hasGeneral} disabled={!hasGeneral} className="mt-1 size-4 accent-navy" />
           <span>
             {t.part.general}
             <span className="block text-[12px] text-muted">{hasGeneral ? t.part.generalHint : t.part.noGeneral}</span>
           </span>
         </label>
         <label className="flex items-start gap-2 text-sm">
-          <input type="radio" name="part" value="all" defaultChecked={!hasGeneral} className="mt-1" />
+          <input type="radio" name="part" value="all" defaultChecked={!hasGeneral} className="mt-1 size-4 accent-navy" />
           <span>
             {t.part.all}
             <span className="block text-[12px] text-muted">{t.part.allHint}</span>
@@ -40,15 +40,16 @@ export function CopyRequirement({ locale, id, programmes, hasGeneral, t, errors 
       </fieldset>
       <fieldset className="flex min-w-0 flex-col gap-1.5">
         <legend className="mb-1 text-sm font-semibold">{format(t.programmes, { count: chosen.length })}</legend>
-        <ul className="flex max-h-[280px] flex-col gap-1 overflow-y-auto rounded-[8px] border border-line p-2">
+        <ul className="flex max-h-[280px] flex-col gap-1 overflow-y-auto rounded-[12px] border border-line p-1.5">
           {programmes.map((p) => (
             <li key={p.id}>
-              <label className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-bg">
+              <label className="flex items-center gap-2 min-h-10 cursor-pointer rounded-[8px] px-2 py-1.5 text-sm hover:bg-bg">
                 <input
                   type="checkbox"
                   name="programIds"
                   value={p.id}
                   checked={chosen.includes(p.id)}
+                  className="size-4 accent-navy"
                   onChange={(e) => setChosen((c) => (e.target.checked ? [...c, p.id] : c.filter((x) => x !== p.id)))}
                 />
                 <span className="min-w-0 flex-1">{p.name}</span>
@@ -58,12 +59,12 @@ export function CopyRequirement({ locale, id, programmes, hasGeneral, t, errors 
         </ul>
       </fieldset>
       {state.error && !pending && (
-        <p role="alert" className="rounded-[8px] bg-red/10 px-3 py-2 text-sm text-[#b33a35]">
+        <p role="alert" className="rounded-[12px] bg-bad-soft px-4 py-3 text-sm text-bad-ink">
           {errors[state.error as keyof typeof errors] ?? errors.generic}
         </p>
       )}
       {state.doneAt && !pending && (
-        <div role="status" className="flex flex-col gap-1 rounded-[8px] bg-mint px-3 py-2 text-sm">
+        <div role="status" className="flex flex-col gap-1 rounded-[12px] bg-ok-soft px-4 py-3 text-sm text-ok-ink">
           <p className="font-semibold">{format(t.done, { count: state.created ?? 0 })}</p>
           {state.skipped?.map((s) => (
             <p key={s.programId} className="text-[13px]">
@@ -73,7 +74,7 @@ export function CopyRequirement({ locale, id, programmes, hasGeneral, t, errors 
         </div>
       )}
       <button type="submit" disabled={pending || chosen.length === 0} className={`${buttonClass('primary')} self-start`}>
-        {pending ? t.copying : t.submit}
+        <IconText icon="plus" busy={pending}>{pending ? t.copying : t.submit}</IconText>
       </button>
     </form>
   );

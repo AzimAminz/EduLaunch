@@ -11,6 +11,23 @@
   --color-blue: #e3ecff;
   --color-mint: #ddf4e9;
   --color-red: #ee5d57;
+  /* Status colours of the admin panel, one meaning each, in chips, charts, bars and messages alike.
+     plain = marks and charts, -ink = text on white or on -soft, -soft = the pale ground. */
+  --color-ok: #2f9e6a;
+  --color-ok-ink: #145c3b;
+  --color-ok-soft: #ddf4e9;
+  --color-info: #3b6fd8;
+  --color-info-ink: #24467f;
+  --color-info-soft: #e6eeff;
+  --color-warn: #e0a800;
+  --color-warn-ink: #7a4f06;
+  --color-warn-soft: #fff4d1;
+  --color-bad: #d24b45;
+  --color-bad-ink: #8f2723;
+  --color-bad-soft: #ffedea;
+  --color-idle: #94a0b4;
+  --color-idle-ink: #4a5468;
+  --color-idle-soft: #eef1f5;
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --animate-notice-in: notice-in 220ms ease-out both;
   --animate-notice-out: notice-out 300ms ease-in both;
@@ -307,4 +324,17 @@ html.lenis body {
     height: 68px;
     flex-shrink: 0;
   }
+}
+
+/* Admin panel: messages slide up from the bottom, bars grow once when a page opens. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+.toast-in { animation: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bar-grow { transform-origin: left; animation: bar-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .toast-in, .bar-grow { animation: none; }
 }

@@ -100,36 +100,42 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Log masuk sebagai super admin. Super admin boleh meluluskan kerja sendiri; admin biasa memerlukan admin lain.
 
+Menu: **Kerja** (Utama, Semakan, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 7.1 | `/ms/admin` | Buka laman utama admin | Tugasan hari ini, kiraan menunggu | [ ] |
-| 7.2 | `/ms/admin/institusi` | Tambah atau sunting institusi, tambah sumber rasmi | Disimpan; sumber dipaparkan di tab Sumber | [ ] |
-| 7.3 | `/ms/admin/program/baharu` | Tambah program | Disimpan sebagai draf; muncul di Peti tugasan | [ ] |
-| 7.4 | `/ms/admin/tugasan` | Hantar untuk semakan, kemudian luluskan | Status menjadi Diterbitkan; program kelihatan di `/ms/teroka` | [ ] |
-| 7.5 | Program, tab Syarat | Tambah syarat ikut laluan (wizard) dan terbitkan | Syarat dipaparkan di halaman program pelajar | [ ] |
+| 7.1 | `/ms/admin` | Buka laman utama admin | Tajuk menyatakan kerja paling penting; kad tugasan, status katalog dan kualiti data | [ ] |
+| 7.1a | Mana-mana halaman admin | Tekan Cari (atau Cmd/Ctrl + K), taip nama program | Hasil muncul; tekan untuk membukanya | [ ] |
+| 7.2 | `/ms/admin/institusi` | Tambah atau sunting institusi, tambah sumber rasmi | Disimpan; sumber dipaparkan di tab Tetapan | [ ] |
+| 7.3 | `/ms/admin/program/baharu` | Tambah program | Disimpan sebagai draf; muncul di Semakan, tab Draf saya | [ ] |
+| 7.4 | Halaman program (dari `/ms/admin/tugasan`) | Hantar untuk semakan, kemudian luluskan | Status menjadi Diterbitkan; program kelihatan di `/ms/teroka` | [ ] |
+| 7.4a | `/ms/admin/tugasan`, tab Draf saya | Tandakan dua program, tekan "Hantar 2", kemudian "Teruskan" | Kedua-duanya dihantar bersama syaratnya | [ ] |
+| 7.4b | Program yang sedang disemak | Tekan Pulangkan dan tulis sebab | Penyedia nampak sebabnya; program berada di tab Dipulangkan | [ ] |
+| 7.4c | Program yang sudah diterbitkan | Sunting satu maklumat dan simpan | Nilai lama dan baharu dibandingkan; pelajar masih nampak yang lama sehingga diluluskan | [ ] |
+| 7.5 | Program, tab Syarat kemasukan | Pilih "Tambah laluan", isi setiap langkah dan terbitkan | Syarat dipaparkan di halaman program pelajar | [ ] |
 | 7.6 | Institusi, tab Import | Baca program dari ePanduan (institusi dengan kod) | Senarai "program ditemui"; terima sebagai draf | [ ] |
-| 7.7 | `/ms/admin/data-belum-lengkap` | Buka setiap tab | Program dengan jurang data dan butang Betulkan | [ ] |
+| 7.7 | Kualiti data (`/ms/admin/data-belum-lengkap`) | Tekan setiap kad | Program dengan jurang data dan butang Betulkan | [ ] |
 | 7.8 | `/ms/admin/data-belum-lengkap` | "Baca semula" (syarat dari ePanduan) | Draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
 | 7.9 | Institusi, tab Import, bahagian **Prospektus PDF** (perlu `pnpm ai:start`) | Muat naik PDF prospektus rasmi (maksimum 20 MB) dengan pautan sumber | "Sedang dibaca", kemudian senarai program dengan petikan dan nombor halaman; program yang sudah ada bertanda "Sudah dalam katalog" | [ ] |
 | 7.10 | Senarai prospektus | Tekan "Tambah sebagai draf" | Borang program dibuka dengan nama, tahap, tempoh dan sumber sudah diisi | [ ] |
 | 7.11 | Prospektus PDF | Muat naik fail yang sama sekali lagi | Mesej "Fail yang sama sudah dibaca" | [ ] |
 | 7.12 | Prospektus PDF | Muat naik PDF imbasan (tiada teks) atau fail bukan PDF | Mesej ralat yang jelas; tiada bacaan dimulakan | [ ] |
 | 7.13 | Prospektus PDF tanpa `pnpm ai:start` | Muat naik PDF baharu | Bacaan gagal dengan mesej "Model AI tempatan tidak berjalan" | [ ] |
-| 7.14 | `/ms/admin/draf-kerjaya` | Tekan Sediakan draf | Bidang NEC tanpa kerjaya (contoh 0320, 0510, 0730) masing-masing dengan cadangan pekerjaan MASCO dan skor kesesuaian | [ ] |
+| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Tekan "Cari cadangan" | Bidang NEC tanpa kerjaya (contoh 0320, 0510, 0730) masing-masing dengan cadangan pekerjaan MASCO dan skor kesesuaian | [ ] |
 | 7.15 | Draf kerjaya | Luluskan beberapa yang sesuai, tolak yang tidak berkaitan | Status bertukar; bidang bertanda "Sudah ada kerjaya diluluskan" | [ ] |
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang diluluskan, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
-| 7.17 | `/ms/admin/data-belum-lengkap`, tab "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
+| 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
-| 7.19 | `/ms/admin/terjemahan` | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari semula" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
+| 7.19 | Kualiti data, tab Terjemahan (`/ms/admin/terjemahan`) | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
 | 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tekan "Minta cadangan AI" | Cadangan AI muncul di "Menunggu kelulusan"; pelajar tidak nampak sebelum diluluskan. Padam draf itu selepas ujian | [ ] |
 
 ## 8. Admin: pelajar dan notis
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 8.1 | `/ms/admin/pengumuman-keputusan` | Rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
-| 8.2 | Pengumuman keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
-| 8.3 | `/ms/admin/sokongan` | Jawab soalan dari 6.1 | Pelajar menerima notis (6.2) | [ ] |
+| 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
+| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
+| 8.3 | `/ms/admin/sokongan` | Pilih soalan dari 6.1, tekan Ambil, kemudian hantar jawapan | Pelajar menerima notis (6.2) | [ ] |
 | 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
 
 ## 9. Keselamatan dan ralat

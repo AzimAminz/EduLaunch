@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ProposeTranslations, TranslationItem } from '@/components/admin/translations';
-import { AdminHeading, AdminTabs, EmptyState, ListToolbar, LoadError, Pagination } from '@/components/admin/ui';
+import { QualityTabs } from '@/components/admin/quality-tabs';
+import { AdminHeading, EmptyState, Explain, FilterPills, ListToolbar, LoadError, Pagination } from '@/components/admin/ui';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { listTranslations, type TranslationStatus } from '@/lib/admin/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -9,7 +10,7 @@ import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 
 const STATUSES: TranslationStatus[] = ['pending', 'missing', 'approved', 'rejected'];
-const ICON = { pending: 'clock', missing: 'alert', approved: 'check', rejected: 'x' } as const;
+const TONE = { pending: 'warn', missing: 'idle', approved: 'ok', rejected: 'bad' } as const;
 type Search = PageProps<'/[lang]/admin/terjemahan'>['searchParams'];
 
 /** "Terjemahan": the English of every BM programme name and requirement sentence, to check, correct or approve. */
@@ -19,8 +20,9 @@ export default async function TranslationsPage({ params, searchParams }: PagePro
   const dict = await getDictionary(lang);
   return (
     <>
-      <AdminHeading title={dict.admin.translations.title} intro={dict.admin.translations.intro} />
+      <AdminHeading title={dict.admin.nav.quality} />
       <Suspense fallback={<PageSkeleton label={dict.meta.loading} />}>
+        <QualityTabs locale={lang} dict={dict} current="translations" />
         <List locale={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
     </>
@@ -52,26 +54,30 @@ async function List({ locale, dict, searchParams }: { locale: Locale; dict: Dict
 
   return (
     <>
-      <AdminTabs
-        label={t.title}
-        items={[
-          { href: href({ status: undefined }), label: t.tabs.all, count: all, current: !status, icon: 'list' as const },
-          ...STATUSES.map((s) => ({ href: href({ status: s }), label: t.tabs[s], count: data.counts[s], current: s === status, icon: ICON[s] })),
-        ]}
-      />
-      {data.counts.missing > 0 && <ProposeTranslations locale={locale} t={t} />}
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <FilterPills
+          label={t.title}
+          items={[
+            { href: href({ status: undefined }), label: t.tabs.all, count: all, current: !status },
+            ...STATUSES.map((s) => ({ href: href({ status: s }), label: t.tabs[s], count: data.counts[s], current: s === status, tone: TONE[s] })),
+          ]}
+        />
+        {data.counts.missing > 0 && <ProposeTranslations locale={locale} t={t} />}
+      </div>
       <ListToolbar action={base} query={query} placeholder={t.search} keep={status ? [['status', status]] : []} />
-      <p className="text-[13px] text-muted">{t.delay}</p>
       {data.items.length === 0 ? (
-        <EmptyState text={t.empty} />
+        <EmptyState done={status === 'pending' || status === 'missing'} text={t.empty} />
       ) : (
-        <ul className="flex flex-col overflow-hidden rounded-[8px] border border-line bg-white">
+        <ul className="overflow-hidden rounded-[14px] border border-line bg-white">
           {data.items.map((row) => (
             <TranslationItem key={row.id} locale={locale} row={row} t={t} />
           ))}
         </ul>
       )}
       <Pagination page={data.page} pageSize={data.pageSize} total={data.total} href={(page) => href({ page })} sizeHref={(saiz) => href({ saiz })} t={dict.admin.pagination} />
+      <Explain label={t.how}>
+        {t.intro} {t.delay}
+      </Explain>
     </>
   );
 }

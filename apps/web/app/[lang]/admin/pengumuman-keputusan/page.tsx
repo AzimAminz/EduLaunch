@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { RemoveResultRelease, ResultReleaseForm } from '@/components/admin/result-release-form';
-import { AdminHeading, EmptyState, LoadError } from '@/components/admin/ui';
+import { AdminIcon } from '@/components/admin/icons';
+import { NewResultRelease, RemoveResultRelease } from '@/components/admin/result-release-form';
+import { AdminHeading, Chip, EmptyState, LoadError, listStyle } from '@/components/admin/ui';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { listResultReleases, type ResultRelease } from '@/lib/engagement/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -9,7 +10,7 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 
 /**
- * "Pengumuman keputusan": an admin records when SPM, STPM or matriculation results come out, from the official
+ * "Notis keputusan": an admin records when SPM, STPM or matriculation results come out, from the official
  * announcement. On that date, students who still have to enter those results get a notice in Kemas kini.
  */
 export default async function ResultReleasesPage({ params }: PageProps<'/[lang]/admin/pengumuman-keputusan'>) {
@@ -17,18 +18,18 @@ export default async function ResultReleasesPage({ params }: PageProps<'/[lang]/
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <>
-      <AdminHeading title={dict.admin.resultReleases.title} intro={dict.admin.resultReleases.intro} />
-      <Suspense fallback={<PageSkeleton label={dict.meta.loading} />}>
-        <Releases locale={lang} dict={dict} />
-      </Suspense>
-    </>
+    <Suspense fallback={<PageSkeleton label={dict.meta.loading} />}>
+      <Releases locale={lang} dict={dict} />
+    </Suspense>
   );
 }
+
+const ZONE = 'Asia/Kuala_Lumpur';
 
 async function Releases({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   await requireRole(locale, 'admin');
   const t = dict.admin.resultReleases;
+  const cancel = dict.admin.programme.actions.cancel;
   const token = (await getAccessToken())!;
   let releases: ResultRelease[];
   try {
@@ -36,39 +37,43 @@ async function Releases({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   } catch {
     return <LoadError text={dict.admin.errors.generic} />;
   }
-  const date = (iso: string) => new Date(`${iso}T00:00:00+08:00`).toLocaleDateString(locale === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
-  const thisYear = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).slice(0, 4));
+  const part = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00:00+08:00`).toLocaleDateString(locale === 'ms' ? 'ms-MY' : 'en-MY', { ...options, timeZone: ZONE });
+  const thisYear = Number(new Date().toLocaleDateString('en-CA', { timeZone: ZONE }).slice(0, 4));
+  const create = <NewResultRelease t={t} cancel={cancel} defaultYear={thisYear - 1} />;
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-bold">{t.newTitle}</h2>
-        <ResultReleaseForm t={t} defaultYear={thisYear - 1} />
-      </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-bold">{t.listTitle}</h2>
-        {releases.length === 0 ? (
-          <EmptyState text={t.empty} />
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {releases.map((r) => (
-              <li key={r.id} className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <p className="font-semibold">{format(t.itemTitle, { exam: t.exams[r.exam], year: r.examYear })}</p>
-                  <p className="text-sm text-muted">{format(t.itemDate, { date: date(r.releaseDate) })}</p>
-                  <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="truncate text-[13px] text-[#2f5bd3] underline underline-offset-2">
-                    {r.sourceUrl}
-                  </a>
-                  <p className={`text-[13px] font-medium ${r.sentAt ? 'text-[#1f6b47]' : 'text-muted'}`}>
-                    {r.sentAt ? format(t.sent, { count: r.recipients ?? 0 }) : t.waiting}
-                  </p>
+    <>
+      <AdminHeading title={t.title} intro={t.intro} actions={releases.length > 0 && create} />
+      {releases.length === 0 ? (
+        <EmptyState icon="bell" text={t.empty} action={create} />
+      ) : (
+        <ul className={listStyle.shell}>
+          {releases.map((r) => {
+            const name = format(t.itemTitle, { exam: t.exams[r.exam], year: r.examYear });
+            return (
+              <li key={r.id} className="flex items-center gap-4 border-t border-[#edf0f5] px-4 py-3.5 first:border-t-0">
+                <time dateTime={r.releaseDate} className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-[12px] ${r.sentAt ? 'bg-idle-soft text-idle-ink' : 'bg-info-soft text-info-ink'}`}>
+                  <span className="text-[19px] font-bold leading-none">{part(r.releaseDate, { day: 'numeric' })}</span>
+                  <span className="text-[12px] font-semibold">{part(r.releaseDate, { month: 'short', year: '2-digit' })}</span>
+                </time>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  <p className="font-semibold">{name}</p>
+                  <div className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1">
+                    <Chip tone={r.sentAt ? 'ok' : 'info'} icon={r.sentAt ? 'check' : 'clock'}>
+                      {r.sentAt ? format(t.sent, { count: r.recipients ?? 0 }) : t.waiting}
+                    </Chip>
+                    <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" title={r.sourceUrl} className="inline-flex min-w-0 items-center gap-1 text-[13px] font-medium text-info hover:underline">
+                      <AdminIcon name="external" size={13} className="shrink-0" />
+                      <span className="truncate">{r.sourceUrl.replace(/^https?:\/\//, '').split('/')[0]}</span>
+                    </a>
+                  </div>
                 </div>
-                {!r.sentAt && <RemoveResultRelease id={r.id} t={t} />}
+                {!r.sentAt && <RemoveResultRelease id={r.id} name={name} cancel={cancel} t={t} />}
               </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }

@@ -654,3 +654,14 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Editor:** kad sumber (pautan, butang "Isi dari ePanduan"), kemudian dua kad bahagian (Syarat Am, Syarat Khas). Setiap baris: ayat rasmi, cip ringkasan (biru = disemak, kelabu = nota / perakuan), ikon sunting, naik, turun, padam. Pill DAN / ATAU di antara baris boleh ditekan. Panel tepi: tab "Sumber ePanduan" (satu lajur) dan "Apa pelajar nampak".
 - **Pelajar:** kotak kuning "Perlu disahkan sendiri" untuk perakuan (temu duga, warganegara, kesihatan) dalam kad "Boleh ke saya masuk?".
 - Figma belum dikemas kini untuk skrin ini.
+
+## 28. Reka bentuk semula panel admin (15 Dis 2026)
+- **Prinsip:** lihat dahulu, baca kemudian. Satu tindakan utama bagi setiap skrin; tindakan jarang atau berisiko dalam menu "⋯" dengan pengesahan. Teks diringkaskan dalam BM dan English.
+- **Navigasi:** dua kumpulan, Kerja (Utama, Semakan, Sokongan, Notis keputusan) dan Katalog (Institusi, Program, Kualiti data). Bar sisi boleh dikecilkan; pada telefon, bar bawah dengan "Lagi". Carian pantas dengan Cmd/Ctrl + K.
+- **Utama:** tajuk ialah perkara paling penting sekarang; kad tugasan hanya muncul jika ada kerja; bar status katalog, program diterbitkan ikut institusi, cincin kualiti data, dan sambung kerja.
+- **Semakan** (dahulu Peti tugasan): satu baris bagi setiap program bersama syaratnya; hantar atau luluskan beberapa sekali gus.
+- **Program:** panel status dengan langkah Draf, Semakan, Diterbitkan dan cip kesediaan; perubahan dipaparkan sebagai nilai lama dan baharu. Tab syarat: senarai laluan di kiri, butiran di kanan.
+- **Kualiti data:** data belum lengkap, kerjaya dan terjemahan kini tiga tab dalam satu tempat.
+- **Sokongan:** senarai dan jawapan sebelah-menyebelah; pada telefon, satu demi satu.
+- **Sistem komponen:** `components/admin/ui.tsx` (kad, butang, lencana, jubin ikon, keadaan kosong), `charts.tsx`, `menu.tsx`, `stepper.tsx`, `toast.tsx`. Hijau = diterbitkan atau selesai, kuning = perlu perhatian, merah = ralat atau padam, biru = maklumat, kelabu = draf. Warna sentiasa disertai ikon atau teks.
+- Tiada fungsi, peraturan kelulusan atau kebenaran yang dibuang. Figma belum dikemas kini untuk skrin ini.

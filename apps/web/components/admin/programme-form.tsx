@@ -14,7 +14,8 @@ import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
 import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon } from './icons';
-import { IconText, buttonClass } from './ui';
+import { Stepper } from './stepper';
+import { Callout, IconText, buttonClass, fieldClass } from './ui';
 import { FromField } from './from-field';
 
 /** An NEC field as a dropdown option, with the broad EduLaunch field it suggests. */
@@ -361,71 +362,15 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           <input type="hidden" name="meritYear" value={meritYear} />
         </>
       )}
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        {steps.map((label, i) => (
-          <li key={label} className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => goTo(i)}
-              aria-current={i === step ? 'step' : undefined}
-              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${i === step ? 'bg-navy text-white' : 'hover:bg-bg'}`}
-            >
-              <span className={`flex size-7 items-center justify-center rounded-full text-xs ${i === step ? 'bg-white text-navy' : i < step ? 'bg-[#1f6b47] text-white' : 'bg-bg text-muted'}`}>
-                {i < step ? <AdminIcon name="check" size={14} /> : i + 1}
-              </span>
-              <span className={i === step || i < step ? '' : 'text-muted'}>{label}</span>
-            </button>
-            {i < steps.length - 1 && <span aria-hidden className="h-px w-6 bg-line" />}
-          </li>
-        ))}
-      </ol>
-      <p className="text-[13px] text-muted">{f.required}</p>
+      <div className="border-b border-line pb-4">
+        <Stepper labels={steps} step={step} onStep={goTo} />
+      </div>
       <FormAlert>{!pending && state.error ? t.errors[state.error] : undefined}</FormAlert>
 
       {/* Every step stays in the page (hidden), so the whole form is sent at the end. */}
       <Section hidden={step !== 0}>
-        {canPlace ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Dropdown
-                label={required(f.level)}
-                value={level}
-                onChange={setLevel}
-                options={STUDY_LEVEL_OPTIONS.concat('stpm').map((l) => ({ value: l, label: levels[l] }))}
-                placeholder={f.levelPlaceholder}
-                noMatchesLabel={noMatches}
-                searchable={false}
-                invalid={!!fieldError('studyLevel')}
-              />
-              {fieldError('studyLevel') && <p className="text-[13px] text-red">{fieldError('studyLevel')}</p>}
-            </div>
-            {!isStream && (
-              <div className="flex flex-col gap-2">
-                <Dropdown
-                  label={required(f.institution)}
-                  value={institutionId}
-                  onChange={setInstitutionId}
-                  options={institutions}
-                  placeholder={f.institutionPlaceholder}
-                  noMatchesLabel={noMatches}
-                  invalid={!!fieldError('institutionId')}
-                />
-                {fieldError('institutionId') ? (
-                  <p className="text-[13px] text-red">{fieldError('institutionId')}</p>
-                ) : (
-                  !institutionId && <p className="text-[13px] text-muted">{f.noInstitution}</p>
-                )}
-              </div>
-            )}
-          </div>
-        ) : (
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <Fact label={f.institution} value={institutions.find((i) => i.value === values?.institutionId)?.label ?? '—'} />
-            <Fact label={f.level} value={values ? levels[values.studyLevel] : '—'} />
-          </dl>
-        )}
         {!isStream && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3 rounded-[14px] bg-info-soft/60 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
               <div className="min-w-0 flex-1">
                 <TextField
@@ -443,32 +388,73 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
                   error={upuError}
                 />
               </div>
-              <button type="button" onClick={fill} disabled={filling} className={`${buttonClass('accent')} sm:mt-[30px]`}>
-                <IconText icon="external" busy={filling}>
+              <button type="button" onClick={fill} disabled={filling} className={`${buttonClass('primary')} sm:mt-[28px] sm:h-[52px] lg:h-[52px]`}>
+                <IconText icon="sparkle" busy={filling}>
                   {f.fill.button}
                 </IconText>
               </button>
             </div>
             {fillNote && (
-              <p role="status" className={`flex items-start gap-2 rounded-[8px] px-4 py-3 text-sm ${fillNote.tone === 'ok' ? 'bg-mint text-[#1f6b47]' : 'bg-cream'}`}>
-                <AdminIcon name={fillNote.tone === 'ok' ? 'checkCircle' : 'info'} size={18} className="mt-0.5 shrink-0" />
+              <Callout tone={fillNote.tone} role="status">
                 {fillNote.text}
-              </p>
+              </Callout>
             )}
             {!fillNote && differs.size > 0 && (
-              <div role="status" className="flex flex-wrap items-center gap-3 rounded-[8px] border border-[#e0a800]/50 bg-cream px-4 py-3 text-sm">
-                <AdminIcon name="info" size={18} className="shrink-0" />
-                <span className="flex-1">
-                  {format(f.fill.summary, { count: differs.size, year: epanduan?.year ?? '' })} <span className="font-semibold">{[...differs].map((k) => fieldName[k]).join(', ')}</span>
-                </span>
-                <button type="button" onClick={fill} disabled={filling} className={buttonClass('secondary', 'sm')}>
-                  <IconText icon="external" busy={filling}>
-                    {f.fill.useAll}
-                  </IconText>
-                </button>
+              <Callout
+                tone="warn"
+                role="status"
+                action={
+                  <button type="button" onClick={fill} disabled={filling} className={buttonClass('secondary', 'sm')}>
+                    <IconText icon="sparkle" busy={filling}>
+                      {f.fill.useAll}
+                    </IconText>
+                  </button>
+                }
+              >
+                {format(f.fill.summary, { count: differs.size, year: epanduan?.year ?? '' })} <span className="font-semibold">{[...differs].map((k) => fieldName[k]).join(', ')}</span>
+              </Callout>
+            )}
+          </div>
+        )}
+        {canPlace ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <Dropdown
+                label={required(f.level)}
+                value={level}
+                onChange={setLevel}
+                options={STUDY_LEVEL_OPTIONS.concat('stpm').map((l) => ({ value: l, label: levels[l] }))}
+                placeholder={f.levelPlaceholder}
+                noMatchesLabel={noMatches}
+                searchable={false}
+                invalid={!!fieldError('studyLevel')}
+              />
+              {fieldError('studyLevel') && <p className="text-[13px] text-bad-ink">{fieldError('studyLevel')}</p>}
+            </div>
+            {!isStream && (
+              <div className="flex flex-col gap-2">
+                <Dropdown
+                  label={required(f.institution)}
+                  value={institutionId}
+                  onChange={setInstitutionId}
+                  options={institutions}
+                  placeholder={f.institutionPlaceholder}
+                  noMatchesLabel={noMatches}
+                  invalid={!!fieldError('institutionId')}
+                />
+                {fieldError('institutionId') ? (
+                  <p className="text-[13px] text-bad-ink">{fieldError('institutionId')}</p>
+                ) : (
+                  !institutionId && <p className="text-[13px] text-muted">{f.noInstitution}</p>
+                )}
               </div>
             )}
           </div>
+        ) : (
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <Fact label={f.institution} value={institutions.find((i) => i.value === values?.institutionId)?.label ?? '—'} />
+            <Fact label={f.level} value={values ? levels[values.studyLevel] : '—'} />
+          </dl>
         )}
         <div className="flex flex-col gap-1.5">
           <TextField name="name" label={required(f.name)} placeholder={f.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} error={fieldError('name')} />
@@ -543,9 +529,9 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           {fieldIds.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {fieldIds.map((id) => (
-                <li key={id} className="flex items-center gap-1 rounded-full bg-blue py-1 pl-3 pr-1 text-sm font-medium">
+                <li key={id} className="flex items-center gap-1 rounded-full bg-info-soft py-1 pl-3 pr-1 text-info-ink text-sm font-medium">
                   {fieldLabel(id)}
-                  <button type="button" onClick={() => setFieldIds(fieldIds.filter((x) => x !== id))} aria-label={format(f.removeItem, { item: fieldLabel(id) })} className="rounded-full px-1.5 hover:bg-white">
+                  <button type="button" onClick={() => setFieldIds(fieldIds.filter((x) => x !== id))} aria-label={format(f.removeItem, { item: fieldLabel(id) })} className="flex size-7 items-center justify-center rounded-full hover:bg-white">
                     ×
                   </button>
                 </li>
@@ -585,7 +571,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
                     type="button"
                     aria-pressed={on}
                     onClick={() => setRouteRows((rows) => (on ? rows.filter((r) => r.entryRoute !== route) : [...rows, { entryRoute: route, sourceCategory: null }]))}
-                    className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
+                    className={`min-h-9 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                       on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:bg-bg'
                     }`}
                   >
@@ -639,7 +625,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       )}
 
       {/* One bar on every step: going back on the left, going forward on the right, so nothing moves under the pointer. */}
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 rounded-b-[18px] border-t border-line bg-white/95 px-5 py-4 backdrop-blur lg:-mx-6 lg:-mb-6 lg:px-6">
+      <div className="sticky bottom-[64px] z-10 -mx-4 -mb-4 rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5 lg:bottom-0">
         <div className="flex items-center gap-3">
           {/* Each button has its own key, so a click on "Next" can never land on the "Save" button that replaces it. */}
           {step === 0 ? (
@@ -651,7 +637,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
               <IconText icon="arrowLeft">{f.steps.back}</IconText>
             </button>
           )}
-          <span className="ml-auto hidden text-[13px] text-muted sm:inline">{format(f.steps.of, { n: step + 1, total: steps.length })}</span>
+          <span className="ml-auto hidden text-[13px] text-muted sm:inline">{f.required}</span>
           {last ? (
             <button key="save" type="submit" disabled={pending} className={`${buttonClass('primary')} ml-auto sm:ml-0`}>
               <IconText icon={mode === 'new' ? 'plus' : 'save'} busy={pending}>
@@ -709,7 +695,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 py-3 text-sm font-medium transition-colors duration-150 ${checked ? 'border-navy/40 bg-navy/[0.05]' : 'border-transparent bg-bg'}`}>
+    <label className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 ${checked ? 'border-navy/40 bg-info-soft' : 'border-line bg-white hover:border-navy/30'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-navy" />
       {label}
     </label>
@@ -727,7 +713,7 @@ function Area({ name, label, placeholder, value, onChange, max }: { name: string
         rows={3}
         maxLength={max}
         placeholder={placeholder}
-        className="rounded-[8px] border border-[#9aa3b2] bg-white px-4 py-3 text-[15px] font-normal outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+        className={fieldClass}
       />
     </label>
   );
@@ -773,7 +759,7 @@ function ListInput({ id, label, placeholder, hint, items, onChange, most, max, a
           placeholder={placeholder}
           maxLength={max}
           disabled={items.length >= most}
-          className="min-w-0 flex-1 rounded-[8px] border border-[#9aa3b2] bg-white px-4 py-3 text-[15px] outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+          className={fieldClass}
         />
         <button type="button" onClick={push} disabled={!draft.trim()} className={buttonClass('secondary')}>
           <IconText icon="plus">{add}</IconText>
@@ -782,9 +768,9 @@ function ListInput({ id, label, placeholder, hint, items, onChange, most, max, a
       {items.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {items.map((item) => (
-            <li key={item} className="flex items-center gap-1 rounded-full bg-blue py-1 pl-3 pr-1 text-sm font-medium">
+            <li key={item} className="flex items-center gap-1 rounded-full bg-info-soft py-1 pl-3 pr-1 text-info-ink text-sm font-medium">
               {item}
-              <button type="button" onClick={() => onChange(items.filter((x) => x !== item))} aria-label={format(remove, { item })} className="rounded-full px-1.5 hover:bg-white">
+              <button type="button" onClick={() => onChange(items.filter((x) => x !== item))} aria-label={format(remove, { item })} className="flex size-7 items-center justify-center rounded-full hover:bg-white">
                 ×
               </button>
             </li>
@@ -799,10 +785,10 @@ function ListInput({ id, label, placeholder, hint, items, onChange, most, max, a
 /** "ePanduan: <value>  [Use]" under a field whose value differs from ePanduan's. */
 function EpanduanHint({ label, value, use, onUse }: { label: string; value: string; use: string; onUse: () => void }) {
   return (
-    <p className="flex flex-wrap items-start gap-2 rounded-[8px] bg-cream/70 px-3 py-2 text-[13px]">
+    <p className="flex flex-wrap items-start gap-2 rounded-[10px] bg-warn-soft px-3 py-2 text-[13px] text-warn-ink">
       <span className="font-semibold">{label}</span>
       <span className="min-w-0 flex-1 break-words">{value.length > 220 ? `${value.slice(0, 220)}…` : value}</span>
-      <button type="button" onClick={onUse} className="shrink-0 rounded-md px-2 py-0.5 font-semibold text-navy underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40">
+      <button type="button" onClick={onUse} className="shrink-0 rounded-md px-2 py-0.5 font-semibold text-navy underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50">
         {use}
       </button>
     </p>

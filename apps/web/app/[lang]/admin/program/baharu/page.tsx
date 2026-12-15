@@ -63,7 +63,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             : [{ label: t.nav.programmes, href: `/${locale}/admin/program` }]
         }
       />
-      <Card className="max-w-[760px]">
+      <Card className="max-w-[820px]">
         <FreshOnNavigate>
           <ProgrammeForm
             locale={locale}

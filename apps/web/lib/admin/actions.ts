@@ -53,7 +53,7 @@ export interface AdminFormState {
   /** Requirements that went along with a programme sent for review or approved, and how many could not. */
   alongside?: { action: 'submit' | 'approve'; done: number; failed: number };
   /** Bulk send or approve from the task inbox: how many went through, and which did not and why. */
-  bulk?: { done: number; failed: Array<{ name: string; error: AdminErrorKey }> };
+  bulk?: { done: number; failed: Array<{ name: string; error: AdminErrorKey }>; requirementsFailed: number };
   /** Reading requirements again from ePanduan: drafts made or refilled, slots already the same, and slots left alone. */
   reread?: RereadSummary;
 }
@@ -743,10 +743,11 @@ export async function bulkReview(_prev: AdminFormState, form: FormData): Promise
       return { kind, id, name: text(form, `name-${id}`) || id };
     })
     .filter((x) => (x.kind === 'programme' || x.kind === 'requirement') && z.uuid().safeParse(x.id).success)
-    .slice(0, 100);
+    .slice(0, 500);
   if (items.length === 0) return { error: 'generic' };
   const failed: Array<{ name: string; error: AdminErrorKey }> = [];
   let done = 0;
+  let requirementsFailed = 0;
   // Requirements first, so a programme taking its own along never meets one already sent.
   items.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'requirement' ? -1 : 1));
   for (const item of items) {
@@ -760,7 +761,7 @@ export async function bulkReview(_prev: AdminFormState, form: FormData): Promise
       if (item.kind === 'programme') {
         await api.reviewProgramme(token, item.id, { action });
         // Its requirements not chosen on their own go along (chosen ones were handled first, below).
-        await withRequirements(token, item.id, action, superAdmin);
+        requirementsFailed += (await withRequirements(token, item.id, action, superAdmin)).failed;
       } else await api.reviewRequirement(token, item.id, { action });
       done += 1;
     } catch (err) {
@@ -768,7 +769,7 @@ export async function bulkReview(_prev: AdminFormState, form: FormData): Promise
     }
   }
   refresh();
-  return { bulk: { done, failed }, savedAt: Date.now() };
+  return { bulk: { done, failed, requirementsFailed }, savedAt: Date.now() };
 }
 
 /** Starts reading an institution's programmes on ePanduan; the import tab shows the progress and then the result. */

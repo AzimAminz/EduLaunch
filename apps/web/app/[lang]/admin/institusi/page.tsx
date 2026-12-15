@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { InstitutionForm } from '@/components/admin/institution-form';
-import { AdminHeading, Card, EmptyState, IconText, ListToolbar, LoadError, Pagination, RowArrow, RowLink, SortHeader, buttonClass, tableStyle as ts } from '@/components/admin/ui';
+import { StackBar } from '@/components/admin/charts';
+import { FilterSelect } from '@/components/admin/filter-select';
+import { AdminHeading, Card, Chip, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
 import { listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
 import { listParamEntries, pageOf, readListParams, type ListParams } from '@/lib/admin/list-params';
@@ -14,7 +16,7 @@ import { PageSkeleton } from '@/components/ui/skeleton';
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const SORTS = ['name', 'programmes', 'state'] as const;
 type Sort = (typeof SORTS)[number];
-const DEFAULT_SIZE = 10;
+const DEFAULT_SIZE = 12;
 
 /** Institutions: reference data that admins add and correct directly (no review step). */
 export default async function InstitutionsPage({ params, searchParams }: PageProps<'/[lang]/admin/institusi'>) {
@@ -68,23 +70,18 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
   const here = href(list);
   const adding = first(sp.tambah) === '1';
   const types: Record<string, string> = i.types;
-  // Pressing the current column flips it; a new column starts with its natural order (most programmes first).
-  const header = (key: Sort, label: string, className = '') => (
-    <SortHeader
-      label={label}
-      active={list.sort === key}
-      direction={list.direction}
-      className={className}
-      href={href({ ...list, sort: key, direction: list.sort === key ? (list.direction === 'asc' ? 'desc' : 'asc') : key === 'programmes' ? 'desc' : 'asc', page: 1 })}
-    />
-  );
-  const num = `${ts.td} text-right tabular-nums`;
+  const order = `${list.sort}:${list.direction}`;
+  const orders: Array<[string, Sort, 'asc' | 'desc', string]> = [
+    ['name:asc', 'name', 'asc', i.sorts.name],
+    ['programmes:desc', 'programmes', 'desc', i.sorts.programmes],
+    ['state:asc', 'state', 'asc', i.sorts.state],
+  ];
 
   return (
     <>
       <AdminHeading
         title={i.title}
-        intro={i.intro}
+        intro={format(i.intro, { count: found.length })}
         actions={
           !adding && (
             <Link href={href(list, [['tambah', '1']])} className={buttonClass('primary')}>
@@ -94,63 +91,62 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
         }
       />
       {adding && (
-        <Card>
-          <h2 className="text-base font-semibold">{i.add}</h2>
+        <Card title={i.add} icon="building">
           <InstitutionForm locale={locale} t={t} noMatches={dict.directory.noMatches} cancelHref={here} />
         </Card>
       )}
 
-      <ListToolbar action={base} query={query} placeholder={i.search} keep={listParamEntries({ ...list, page: 1 }, 'name', DEFAULT_SIZE)} />
-
-      <div className="flex flex-col gap-3">
-        {shown.items.length === 0 ? (
-          <EmptyState text={query ? format(i.noResults, { query }) : i.empty} />
-        ) : (
-          <div className={ts.shell}>
-            <table className={`${ts.table} min-w-[640px]`}>
-              <thead className={ts.head}>
-                <tr>
-                  <th className={ts.numTh}>#</th>
-                  {header('name', i.columns.name, 'w-[46%]')}
-                  {header('state', i.columns.state)}
-                  {header('programmes', i.columns.programmes, 'text-right [&>a]:flex-row-reverse')}
-                  <th className={`${ts.th} text-right`}>{i.columns.published}</th>
-                  <th className={`${ts.th} text-right`}>{i.columns.open}</th>
-                  <th aria-hidden className="w-10" />
-                </tr>
-              </thead>
-              <tbody>
-                {shown.items.map((row, n) => (
-                  <tr key={row.id} className={ts.row}>
-                    <td className={ts.numTd}>{(shown.page - 1) * list.pageSize + n + 1}</td>
-                    <td className={ts.td}>
-                      <RowLink href={withFrom(`${base}/${row.id}`, here)}>{row.name}</RowLink>
-                      <p className={ts.sub}>
-                        {[row.shortName, types[row.type] ?? row.type].filter(Boolean).join(' · ')}
-                        {row.deletionRequestedBy && <span className="ml-2 font-medium text-[#831c1e]">{i.deletionPending}</span>}
-                      </p>
-                    </td>
-                    <td className={`${ts.td} text-[13px]`}>{row.state ?? <span className="text-muted">—</span>}</td>
-                    <td className={`${num} ${row.programmes ? "font-medium" : "text-muted"}`}>{row.programmes}</td>
-                    <td className={`${num} ${row.published ? '' : 'text-muted'}`}>{row.published}</td>
-                    <td className={`${num} ${row.open ? '' : 'text-muted'}`}>{row.open}</td>
-                    <RowArrow />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <Pagination
-          page={shown.page}
-          pageSize={list.pageSize}
-          total={found.length}
-          href={(page) => href({ ...list, page })}
-          sizeHref={(pageSize) => href({ ...list, pageSize, page: 1 })}
-          sizes={[10, 20, 50]}
-          t={t.pagination}
+      <ListToolbar action={base} query={query} placeholder={i.search} keep={listParamEntries({ ...list, page: 1 }, 'name', DEFAULT_SIZE)}>
+        <FilterSelect
+          label={i.sortBy}
+          value={order}
+          options={orders.map(([value, sort, direction, label]) => ({ value, label, href: href({ ...list, sort, direction, page: 1 }) }))}
         />
-      </div>
+      </ListToolbar>
+
+      {shown.items.length === 0 ? (
+        <EmptyState icon="building" text={query ? format(i.noResults, { query }) : i.empty} />
+      ) : (
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {shown.items.map((row) => (
+            <li key={row.id} className="group/row relative flex flex-col gap-4 rounded-[14px] border border-line bg-white p-4 transition-colors duration-150 hover:border-navy/30">
+              <div className="flex items-start gap-3">
+                <Monogram shortName={row.shortName} name={row.name} />
+                <div className="min-w-0 flex-1 text-[15px] leading-snug">
+                  <RowLink href={withFrom(`${base}/${row.id}`, here)}>{row.name}</RowLink>
+                  <p className="truncate text-[13px] text-muted">{[types[row.type] ?? row.type, row.state].filter(Boolean).join(' · ')}</p>
+                </div>
+              </div>
+              <div className="mt-auto flex flex-col gap-2">
+                {row.deletionRequestedBy && (
+                  <span>
+                    <Chip tone="bad" icon="trash">
+                      {i.deletionPending}
+                    </Chip>
+                  </span>
+                )}
+                {row.programmes > 0 ? (
+                  <>
+                    <p className="flex items-baseline justify-between text-[13px] text-muted">
+                      <span>{format(t.home.publishedOf, { published: row.published, total: row.programmes })}</span>
+                    </p>
+                    <StackBar
+                      label={row.name}
+                      parts={[
+                        { label: t.status.published, value: row.published, tone: 'ok' },
+                        { label: i.columns.open, value: Math.max(0, row.programmes - row.published), tone: 'idle' },
+                      ]}
+                    />
+                  </>
+                ) : (
+                  <p className="text-[13px] text-muted">{i.noProgrammes}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Pagination page={shown.page} pageSize={list.pageSize} total={found.length} href={(page) => href({ ...list, page })} sizeHref={(pageSize) => href({ ...list, pageSize, page: 1 })} sizes={[12, 24, 48]} t={t.pagination} />
     </>
   );
 }
