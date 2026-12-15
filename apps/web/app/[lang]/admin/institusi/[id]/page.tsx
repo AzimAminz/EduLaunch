@@ -374,7 +374,7 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
     return <LoadError text={t.errors.generic} />;
   }
   const { run, existing, nec, special } = data;
-  const comparison = compareFound(run?.status === 'done' ? run.programmes : [], existing, new Set(nec.map((n) => n.code)));
+  const comparison = compareFound(run && run.status !== 'running' ? run.programmes : [], existing, new Set(nec.map((n) => n.code)));
   const now = new Date().getTime();
   return (
     <EpanduanImport

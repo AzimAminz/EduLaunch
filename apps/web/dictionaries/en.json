@@ -1445,7 +1445,23 @@
       "errors": {
         "model": "The text model could not be loaded. Check the internet connection for the first download.",
         "generic": "Could not check. Try again."
-      }
+      },
+      "late": "The weekly check has not succeeded yet and will be tried again by itself.",
+      "choose": "Choose",
+      "unsaved": "Not saved",
+      "search": "Search field, programme or career",
+      "filter": "Filter fields",
+      "filters": {
+        "all": "All",
+        "waiting": "To choose",
+        "chosen": "Chosen",
+        "nearest": "Nearest field"
+      },
+      "noMatch": "No field matches.",
+      "nearestAll": "Use the nearest field for all {n}",
+      "nearestAllTitle": "Use the nearest field for {n} fields?",
+      "nearestAllBody": "Students keep seeing the careers of the nearest field, labelled as such. You can change any field later.",
+      "nearestAllDone": "{n} fields use the careers of the nearest field."
     },
     "translations": {
       "title": "Translations",
@@ -1527,7 +1543,16 @@
       "recent": "Continue",
       "nextNotice": "Next result notice",
       "viewAll": "View all",
-      "importAction": "Import from ePanduan"
+      "importAction": "Import from ePanduan",
+      "epanduan": {
+        "title": "Updates on ePanduan",
+        "checked": "Read {when}",
+        "fresh": "New programmes: {n}",
+        "changed": "Changed: {n}",
+        "missing": "No longer listed: {n}",
+        "hide": "Hide",
+        "hidden": "Hidden. Later updates will show here."
+      }
     },
     "moreActions": "More actions"
   },

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
+import { DismissUpdates } from '@/components/admin/dismiss-updates';
 import { PartsLegend, Ring, StackBar, percent } from '@/components/admin/charts';
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram, MoreLink, STATUS_TONE, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
@@ -37,7 +38,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses, careerFields } = data;
+  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses, careerFields, epanduan } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
@@ -52,6 +53,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
     { label: h.act.careers, count: careerFields, href: `${base}/draf-kerjaya`, icon: 'briefcase' as const, tone: 'info' as const },
   ].filter((a) => a.count > 0);
 
+  const updates = epanduan?.institutions ?? [];
   const finding = questions?.length
     ? format(h.finding.questions, { count: questions.length })
     : unpublished.drafts
@@ -62,7 +64,12 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           ? format(h.finding.gaps, { count: toFix })
           : careerFields
             ? format(h.finding.careers, { count: careerFields })
-          : h.finding.clear;
+            : updates.length
+              ? h.epanduan.title
+              : h.finding.clear;
+
+  const updateText = (u: (typeof updates)[number]) =>
+    [u.fresh && format(h.epanduan.fresh, { n: u.fresh }), u.changed && format(h.epanduan.changed, { n: u.changed }), u.missing && format(h.epanduan.missing, { n: u.missing })].filter(Boolean).join(' · ');
 
   const order: ReviewStatus[] = ['published', 'draft', 'archived'];
   const parts = statuses ? order.filter((s) => statuses[s] > 0 || s === 'published' || s === 'draft').map((s) => ({ label: t.status[s], value: statuses[s], tone: STATUS_TONE[s], href: `${base}/program?status=${s}` })) : [];
@@ -95,7 +102,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       />
 
       {actions.length === 0 ? (
-        <Callout tone="ok">{h.clear}</Callout>
+        updates.length === 0 && <Callout tone="ok">{h.clear}</Callout>
       ) : (
         <nav aria-label={h.todo}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -118,6 +125,25 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       )}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
+          {updates.length > 0 && (
+            <Card flush title={h.epanduan.title} icon="rotate" action={<span className="text-[13px] text-muted">{epanduan?.checkedAt ? format(h.epanduan.checked, { when: timeAgo(epanduan.checkedAt, now, t) }) : null}</span>}>
+              <ul className="pb-2">
+                {updates.map((u) => (
+                  <li key={u.id} className="flex items-center gap-1 pr-2 hover:bg-[#f7f9fd] sm:pr-3">
+                    <Link href={`${base}/institusi/${u.id}?tab=import`} className={`flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 sm:pl-5 ${focusRing} focus-visible:ring-inset`}>
+                      <Monogram shortName={u.shortName} name={u.name} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{u.name}</span>
+                        <span className="block text-[13px] text-muted">{updateText(u)}</span>
+                      </span>
+                      <AdminIcon name="chevronRight" size={16} className="text-muted" />
+                    </Link>
+                    <DismissUpdates locale={locale} institutionId={u.id} label={`${h.epanduan.hide}: ${u.shortName ?? u.name}`} done={h.epanduan.hidden} error={t.errors.generic} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {statuses && (
             <Card title={h.catalogue} action={<span className="text-sm text-muted">{format(h.programmeCount, { count: total })}</span>}>
               <StackBar thick label={h.catalogue} parts={parts} />

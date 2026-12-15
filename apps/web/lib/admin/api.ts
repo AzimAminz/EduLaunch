@@ -446,6 +446,7 @@ const EpanduanRun = z.object({
   error: z.string().nullable(),
   startedAt: z.coerce.date(),
   finishedAt: z.coerce.date().nullable(),
+  /** What the newest finished read found (a later failed read does not empty it). */
   programmes: z.array(FoundProgramme),
 });
 export type EpanduanRun = z.infer<typeof EpanduanRun>;
@@ -455,6 +456,11 @@ export const startEpanduanRun = (token: string, institutionCode: string) =>
   callService('content', token, '/epanduan/runs', z.object({ id: z.uuid(), status: z.string() }), send({ institutionCode }));
 export const latestEpanduanRun = (token: string, institutionCode: string) =>
   callService('content', token, `/epanduan/runs/latest?institutionCode=${encodeURIComponent(institutionCode)}`, z.object({ run: EpanduanRun.nullable() }));
+
+/** Updates already seen on the home page, by institution code (see epanduan-updates). */
+export const getSeenUpdates = (token: string) => callService('content', token, '/epanduan/seen', z.record(z.string(), z.array(z.string())));
+export const markUpdatesSeen = (token: string, institutionCode: string, keys: string[]) =>
+  callService('content', token, '/epanduan/seen', z.undefined(), send({ institutionCode, keys }, 'PUT'));
 
 /** Syarat Khas read from ePanduan for a programme in one category (pending while being read). */
 const SpecialRequirement = z.object({

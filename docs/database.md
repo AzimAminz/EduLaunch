@@ -169,6 +169,13 @@ stored only as their category); `source_keys`; `grounded`; `latency_ms`. No acco
 **import_requirement**: Syarat Khas of a programme in one category. `code`; `jenprog` (the ePanduan list, spm or
 stpm, kept under its ePanduan name); `category`; `status`; `special_text`; `read_at`.
 
+**import_seen**: the updates an admin has hidden from the home page. `institution_code`; `keys` (programme code and kind
+of change); `seen_at`.
+
+### Weekly jobs (`catalogue`)
+
+**job_run**: when a weekly job last finished. `name`; `finished_at`.
+
 ### Notifications and support (`engagement`)
 
 **notification**: `account_id`; `program_id`; `notification_type`; `message`; `read_at`.

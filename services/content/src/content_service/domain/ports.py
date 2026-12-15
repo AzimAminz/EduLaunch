@@ -58,6 +58,13 @@ class EpanduanRuns(ABC):
         """Every programme of the newest finished run."""
 
     @abstractmethod
+    def seen(self) -> dict[str, list[str]]:
+        """The updates the admin has already seen, by institution code."""
+
+    @abstractmethod
+    def mark_seen(self, institution_code: str, keys: list[str]) -> None: ...
+
+    @abstractmethod
     def recover(self) -> list[tuple[str, str, str]]:
         """After a restart: ends the runs that were cut off, and returns the panels still waiting to be read (recent
         requests only; older ones are marked failed)."""

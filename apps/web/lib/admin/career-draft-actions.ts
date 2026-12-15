@@ -51,3 +51,13 @@ export async function saveCareers(locale: string, input: { nec: string; chosen: 
     return { ok: false };
   }
 }
+
+/** Keeps the nearest field's careers for every field given; each can still be changed later. */
+export async function keepNearestForAll(locale: string, necs: string[]): Promise<{ ok: boolean }> {
+  const parsed = z.array(Choice.shape.nec).max(200).safeParse(necs);
+  if (!parsed.success) return { ok: false };
+  const t = await token(locale);
+  const results = await Promise.allSettled(parsed.data.map((nec) => chooseCareers(t, nec, [])));
+  refresh();
+  return { ok: results.every((r) => r.status === 'fulfilled') };
+}

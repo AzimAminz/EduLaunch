@@ -19,6 +19,7 @@ def runs():
     yield PostgresEpanduanRuns(pool)
     with pool.connection() as conn:
         conn.execute("delete from import_run where institution_code = %s", (CODE,))
+        conn.execute("delete from import_seen where institution_code = %s", (CODE,))
         conn.execute("delete from import_requirement where code like %s", (CODE + "%",))
     pool.close()
 
@@ -37,7 +38,17 @@ def test_a_run_keeps_what_it_found_and_one_run_at_a_time(runs):
     assert latest["programmes"][0]["routes"] == ["spm"]
     assert latest["programmes"][0]["categories"][0]["generalRequirements"] == "• 5 kredit"
     assert [f["code"] for f in runs.found(CODE, ["ZZ1234567", "ZZ0000000"])] == ["ZZ1234567"]
-    assert runs.start(CODE, None) is not None  # free again
+    later = runs.start(CODE, None)
+    assert later is not None  # free again
+    runs.fail(later, "empty: nothing listed", 13)
+    after = runs.latest(CODE)
+    assert (after["status"], [p["code"] for p in after["programmes"]]) == ("failed", ["ZZ1234567"])  # still known
+
+
+def test_seen_updates_are_replaced_each_time(runs):
+    runs.mark_seen(CODE, ["a", "b"])
+    runs.mark_seen(CODE, ["c"])
+    assert runs.seen()[CODE] == ["c"]
 
 
 def test_special_requirements_wait_then_keep_their_text_or_why_they_failed(runs):

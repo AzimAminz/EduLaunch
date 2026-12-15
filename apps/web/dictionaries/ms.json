@@ -1445,7 +1445,23 @@
       "errors": {
         "model": "Model teks tidak dapat dimuatkan. Semak sambungan internet untuk muat turun kali pertama.",
         "generic": "Tidak dapat menyemak. Cuba lagi."
-      }
+      },
+      "late": "Semakan mingguan belum berjaya dan akan dicuba lagi sendiri.",
+      "choose": "Pilih",
+      "unsaved": "Belum disimpan",
+      "search": "Cari bidang, program atau kerjaya",
+      "filter": "Tapis bidang",
+      "filters": {
+        "all": "Semua",
+        "waiting": "Perlu dipilih",
+        "chosen": "Sudah dipilih",
+        "nearest": "Bidang terdekat"
+      },
+      "noMatch": "Tiada bidang yang sepadan.",
+      "nearestAll": "Guna bidang terdekat untuk semua {n}",
+      "nearestAllTitle": "Guna bidang terdekat untuk {n} bidang?",
+      "nearestAllBody": "Pelajar terus nampak kerjaya bidang terdekat, dilabel begitu. Anda boleh mengubah mana-mana bidang kemudian.",
+      "nearestAllDone": "{n} bidang menggunakan kerjaya bidang terdekat."
     },
     "translations": {
       "title": "Terjemahan",
@@ -1527,7 +1543,16 @@
       "recent": "Sambung kerja",
       "nextNotice": "Notis keputusan seterusnya",
       "viewAll": "Lihat semua",
-      "importAction": "Import ePanduan"
+      "importAction": "Import ePanduan",
+      "epanduan": {
+        "title": "Kemas kini di ePanduan",
+        "checked": "Dibaca {when}",
+        "fresh": "{n} program baharu",
+        "changed": "{n} berubah",
+        "missing": "{n} tidak lagi disenaraikan",
+        "hide": "Sembunyikan",
+        "hidden": "Disembunyikan. Kemas kini seterusnya akan dipaparkan."
+      }
     },
     "moreActions": "Tindakan lain"
   },

@@ -52,6 +52,12 @@ class FakeRuns(EpanduanRuns):
     def last_found(self, institution_code):
         return self.found_rows
 
+    def seen(self):
+        return {}
+
+    def mark_seen(self, institution_code, keys):
+        pass
+
     def recover(self):
         return [("stpm", "S", "UC6522001")]
 

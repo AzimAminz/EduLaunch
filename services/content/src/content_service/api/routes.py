@@ -70,6 +70,22 @@ def latest_epanduan_run(
     return {"run": request.app.state.epanduan_runs.latest(institution_code.upper())}
 
 
+@router.get("/epanduan/seen", dependencies=[Depends(require_admin)])
+def seen_updates(request: Request) -> dict[str, list[str]]:
+    """ePanduan updates the admin has already seen on the home page, by institution code."""
+    return request.app.state.epanduan_runs.seen()
+
+
+class SeenRequest(BaseModel):
+    institution_code: str = Field(alias="institutionCode", pattern="^[A-Z]{2}$")
+    keys: list[Annotated[str, Field(max_length=80)]] = Field(max_length=2000)
+
+
+@router.put("/epanduan/seen", status_code=204, dependencies=[Depends(require_admin)])
+def mark_updates_seen(body: SeenRequest, request: Request) -> None:
+    request.app.state.epanduan_runs.mark_seen(body.institution_code, body.keys)
+
+
 class SpecialRequirementsRequest(BaseModel):
     institution_code: str = Field(alias="institutionCode", min_length=2, max_length=2)
     codes: list[str] = Field(min_length=1, max_length=200)

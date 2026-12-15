@@ -126,6 +126,9 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 | 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
 | 7.15 | Tab Kerjaya | Tekan Ubah pada satu bidang, tanda atau buang tanda beberapa kerjaya, tekan "Simpan N kerjaya" | Pengesahan muncul; "Pelajar nampak" berubah | [ ] |
 | 7.15a | `/ms/admin` | Selepas import program dalam bidang yang tiada kerjaya di eMASCO, tunggu semakan mingguan atau tekan "Semak sekarang" | Kad "Pilih kerjaya" muncul di Utama; hilang selepas anda memilih atau menekan "Guna bidang terdekat" | [ ] |
+| 7.15b | Tab Kerjaya dengan beberapa bidang baharu | Tanda kerjaya pada bidang yang terbuka, kemudian cari atau tapis sebelum menyimpan; padam carian; simpan | Tanda tidak hilang; selepas simpan, bidang seterusnya terbuka sendiri dan bilangan pada tapisan berubah (carian dan tapisan muncul apabila ada enam bidang atau lebih) | [ ] |
+| 7.15c | Tab Kerjaya, lebih daripada satu bidang menunggu | Tekan "Guna bidang terdekat untuk semua N", sahkan | Semua bidang itu menunjukkan "Kerjaya bidang terdekat"; bidang yang sudah dipilih tidak berubah; mana-mana boleh diubah semula | [ ] |
+| 7.15d | `/ms/admin`, kad "Kemas kini di ePanduan" (perlu `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env`) | Tekan satu institusi; kembali dan tekan butang sembunyi | Tab Import dibuka dengan program baharu atau berubah; selepas disembunyikan, institusi itu hilang dari kad dan hanya muncul semula apabila ada kemas kini lain | [ ] |
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
 | 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
@@ -165,5 +168,5 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 
 - Muat naik prospektus sebenar universiti (hanya PDF ujian sintetik 3 halaman diuji). Prospektus besar mungkin mengambil beberapa minit kerana model membaca halaman satu demi satu.
 - Bacaan ePanduan baharu (tiga pembaca serentak) diuji dengan laman tiruan sahaja: pada 15 Dis 2026 laman sebenar tidak menyenaraikan apa-apa program.
-- Semakan semula mingguan ePanduan (`EPANDUAN_WEEKLY_RECHECK=true`) diuji dengan ujian unit sahaja; ia mati secara lalai.
+- Semakan semula mingguan ePanduan mati secara lalai; hidupkan dengan `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env` pada **satu** komputer sahaja, supaya laman itu tidak dibaca berulang kali oleh setiap ahli pasukan.
 - Pemasangan PWA pada telefon sebenar.

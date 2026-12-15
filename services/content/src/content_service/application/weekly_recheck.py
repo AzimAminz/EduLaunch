@@ -1,8 +1,8 @@
 """Weekly re-check of every institution on ePanduan (off unless EPANDUAN_WEEKLY_RECHECK=true).
 
 Runs one institution at a time, with the same polite delay as a run an admin starts. It only refreshes the
-"programmes found" list: new programmes show for an admin to accept, missing ones are flagged, nothing is published
-or archived by itself.
+"programmes found" list: what is new or changed shows on the admin home page, and nothing is accepted, published or
+archived by itself.
 """
 
 from __future__ import annotations
@@ -16,17 +16,23 @@ from ..domain.errors import DomainError
 log = logging.getLogger(__name__)
 
 RECHECK_AFTER = timedelta(days=7)
+# A reading that failed (the site was down, or listed nothing) is tried again sooner.
+RETRY_AFTER = timedelta(days=1)
 CHECK_EVERY_SECONDS = 6 * 3600
+# The first look waits, so restarting the service several times does not start readings that are cut off.
+FIRST_CHECK_SECONDS = 120
+# Codes shared by many colleges: an admin picks each college's programmes by hand, so reading them weekly helps nobody.
+SHARED_CODES = {"FB", "FC", "OP"}
 
 
 def due(latest: dict | None, now: datetime) -> bool:
-    """Never read, or the last reading started a week ago or more and is not still running."""
+    """Never read, or last read a week ago (a day ago when that failed), and not being read now."""
     if latest is None:
         return True
     if latest.get("status") == "running":
         return False
     started = datetime.fromisoformat(latest["startedAt"])
-    return now - started >= RECHECK_AFTER
+    return now - started >= (RETRY_AFTER if latest.get("status") == "failed" else RECHECK_AFTER)
 
 
 class WeeklyRecheck:
@@ -41,7 +47,7 @@ class WeeklyRecheck:
         codes = await asyncio.to_thread(self._catalogue.epanduan_codes)
         done: list[str] = []
         for code in codes:
-            if not due(self._runs.latest(code), now):
+            if code in SHARED_CODES or not due(self._runs.latest(code), now):
                 continue
             try:
                 run_id = self._find.start(code, None)
@@ -52,6 +58,7 @@ class WeeklyRecheck:
         return done
 
     async def forever(self) -> None:
+        await asyncio.sleep(FIRST_CHECK_SECONDS)
         while True:
             try:
                 read = await self.once()

@@ -16,12 +16,13 @@ def test_due_after_a_week_and_never_while_running():
     assert due(run(NOW - timedelta(days=7)), NOW)
     assert not due(run(NOW - timedelta(days=6)), NOW)
     assert not due(run(NOW - timedelta(days=30), "running"), NOW)
-    assert due(run(NOW - timedelta(days=8), "failed"), NOW)
+    assert due(run(NOW - timedelta(days=1), "failed"), NOW)  # tried again the next day
+    assert not due(run(NOW - timedelta(hours=20), "failed"), NOW)
 
 
 class Catalogue:
     def epanduan_codes(self):
-        return ["UK", "UM", "UT"]
+        return ["FB", "UK", "UM", "UT"]  # FB is shared by every polytechnic: never read weekly
 
 
 class Runs:

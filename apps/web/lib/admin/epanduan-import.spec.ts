@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FoundProgramme, InstitutionProgramme } from './api';
-import { acceptable, careerList, compareFound, differencesFromEpanduan, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
+import { acceptable, careerList, compareFound, differencesFromEpanduan, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound, updateKeys } from './epanduan-import';
 
 const found = (over: Partial<FoundProgramme> = {}): FoundProgramme => ({
   code: 'UC6522001',
@@ -173,3 +173,16 @@ describe('differencesFromEpanduan', () => {
   });
 });
 
+describe('updateKeys', () => {
+  const keys = (f: FoundProgramme[], e: InstitutionProgramme[]) => updateKeys(compareFound(f, e, new Set(['0712'])));
+  it('names new, changed and missing programmes, and nothing when they are the same', () => {
+    expect(keys([found()], [])).toEqual(['UC6522001:new']);
+    expect(keys([], [existing()])).toEqual(['UC6522001:missing']);
+    expect(keys([found({ durationSemesters: 7 })], [existing()])).toHaveLength(1);
+  });
+  it('gives another name when a value changes again', () => {
+    const first = keys([found({ durationSemesters: 7 })], [existing()]);
+    expect(keys([found({ durationSemesters: 7 })], [existing()])).toEqual(first);
+    expect(keys([found({ durationSemesters: 6 })], [existing()])).not.toEqual(first);
+  });
+});

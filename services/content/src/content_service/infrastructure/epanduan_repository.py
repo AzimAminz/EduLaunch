@@ -84,8 +84,6 @@ class PostgresEpanduanRuns(EpanduanRuns):
             run = cur.fetchone()
             if not run:
                 return None
-            cur.execute("select data from import_program where run_id = %s order by code", (run["id"],))
-            programmes = [r["data"] for r in cur.fetchall()]
         return {
             "id": str(run["id"]),
             "institutionCode": run["institution_code"],
@@ -96,7 +94,8 @@ class PostgresEpanduanRuns(EpanduanRuns):
             "error": run["error"],
             "startedAt": run["started_at"].isoformat(),
             "finishedAt": run["finished_at"].isoformat() if run["finished_at"] else None,
-            "programmes": programmes,
+            # From the newest finished run: a later one that failed does not hide what is known.
+            "programmes": self.last_found(institution_code),
         }
 
     def found(self, institution_code: str, codes: list[str]) -> list[dict]:
@@ -122,6 +121,18 @@ class PostgresEpanduanRuns(EpanduanRuns):
                 (institution_code,),
             )
             return [r["data"] for r in cur.fetchall()]
+
+    def seen(self) -> dict[str, list[str]]:
+        with self._pool.connection() as conn:
+            return {r[0]: r[1] for r in conn.execute("select institution_code, keys from import_seen").fetchall()}
+
+    def mark_seen(self, institution_code: str, keys: list[str]) -> None:
+        with self._pool.connection() as conn:
+            conn.execute(
+                """insert into import_seen (institution_code, keys) values (%s, %s)
+                   on conflict (institution_code) do update set keys = excluded.keys, seen_at = now()""",
+                (institution_code, Jsonb(keys)),
+            )
 
     def recover(self) -> list[tuple[str, str, str]]:
         with self._pool.connection() as conn:

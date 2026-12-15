@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awaitsChoice } from './careers';
+import { awaitsChoice, careerView, searchIsLate, type CareerFieldView } from './careers';
 
 const draft = (status: 'pending' | 'approved' | 'rejected') => ({ occupationCode: '2511-04', title: 'x', titleEn: null, unitTitle: 'y', score: 0.8, status, decidedAt: null });
 
@@ -11,4 +11,29 @@ describe('awaitsChoice', () => {
     expect(awaitsChoice({ isGap: true, drafts: [] })).toBe(false);
     expect(awaitsChoice({ isGap: false, drafts: [draft('pending')] })).toBe(false);
   });
+});
+
+describe('careerView', () => {
+  const field = (name: string, over: Partial<CareerFieldView> = {}): CareerFieldView => ({ nec: '0000', name, programmes: [], options: [], waiting: false, ...over });
+  const option = (title: string, chosen: boolean) => ({ code: title, title, unit: '', chosen });
+  const fields = [field('Biologi', { options: [option('Juruteknik', true), option('Guru', false)] }), field('Seni'), field('Undang-undang', { waiting: true, programmes: ['Diploma Syariah'] })];
+  const names = (...a: Parameters<typeof careerView>) => careerView(...a).map((f) => f.name);
+
+  it('puts undecided fields first and filters by what was decided', () => {
+    expect(names(fields, 'all', '')).toEqual(['Undang-undang', 'Biologi', 'Seni']);
+    expect(names(fields, 'chosen', '')).toEqual(['Biologi']);
+    expect(names(fields, 'nearest', '')).toEqual(['Seni']);
+  });
+  it('searches fields, programmes and chosen careers, not mere proposals', () => {
+    expect(names(fields, 'all', 'syariah')).toEqual(['Undang-undang']);
+    expect(names(fields, 'all', 'juruteknik')).toEqual(['Biologi']);
+    expect(names(fields, 'all', 'guru')).toEqual([]);
+  });
+});
+
+it('a missed weekly search is late', () => {
+  const now = Date.parse('2026-12-15T00:00:00Z');
+  expect(searchIsLate(null, now)).toBe(true);
+  expect(searchIsLate(new Date('2026-12-06T00:00:00Z'), now)).toBe(true);
+  expect(searchIsLate(new Date('2026-12-08T00:00:00Z'), now)).toBe(false);
 });

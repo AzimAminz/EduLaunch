@@ -58,6 +58,7 @@ These replace the two-admin rule described in older entries below.
 | **Faster reading** | Three readers side by side (each still waits 4 seconds), the institution filter set once per session, Syarat Khas in groups, texts read in the last 30 days not read again, unfinished reading resumed after a restart |
 | **Safer reading** | A run that finds nothing changes nothing; a list closed between intakes keeps its last reading |
 | **Careers looked for weekly** | The catalogue service looks once a week for MASCO careers for fields eMASCO links to none (`catalogue.job_run` keeps when); the home page shows a card only for fields nobody has decided |
+| **ePanduan looked at weekly** | With `EPANDUAN_WEEKLY_RECHECK=true` the content service reads each institution again when its last read is a week old (a failed read is tried again the next day). The home page shows how many programmes are new, changed or no longer listed, until they are accepted or hidden (`content.import_seen`); something new brings the card back |
 | Checked | Unit and integration tests, and the whole flow in a browser against a stand-in for ePanduan. Not yet checked against the real site: on 15 Dec 2026 it listed no programmes at all |
 
 ### Changes since v3 (what-if, 7 Dec 2026)
@@ -153,7 +154,6 @@ These replace the two-admin rule described in older entries below.
 | The parser is in Python (`selectolax`) in the content service, not `cheerio` | The content service is the Python service; same rule: read by label text |
 | An institution gets an **ePanduan code** (UC for UTeM). Politeknik, Kolej Komuniti and MARA share one code each, so their found programmes are picked by college name or campus | ePanduan has no code per polytechnic |
 | Accepted programmes are prepared by the admin who accepts them (not a "Pembantu JPT" account) | Same two-admin rule, with a person named as preparer |
-| Not yet: the weekly automatic re-check (an admin presses "Semak semula") | Needs a scheduler and the list of institutions with codes; planned with the content pipeline schedule |
 
 ### Changes since v3 (institution-first programme import, 27 Oct 2026)
 

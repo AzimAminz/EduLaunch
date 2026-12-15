@@ -677,3 +677,11 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Sistem mencari cadangan kerjaya sendiri setiap minggu. Kad **Pilih kerjaya** muncul di Utama hanya apabila ada bidang baharu yang belum diputuskan; bidang yang sudah diputuskan tidak muncul semula.
 - Halaman Kerjaya: satu kad status di atas (apa perlu dibuat, bila terakhir disemak, "Semak sekarang"). Setiap bidang menunjukkan "Pelajar nampak" sebagai cip hijau dengan butang Ubah. Bidang baharu dibingkai kuning dan terus terbuka: satu soalan, enam kotak pilihan, satu butang simpan, atau "Guna bidang terdekat". Skor model, butang pangkah/tanda bagi setiap baris dan kod NEC dibuang.
 - Figma belum dikemas kini untuk skrin ini.
+
+## 31. Kerjaya apabila bidangnya banyak, dan kemas kini ePanduan di Utama (15 Dis 2026)
+- **Kerjaya:** hanya satu bidang terbuka pada satu masa, bermula dengan yang pertama belum diputuskan; selepas simpan, bidang seterusnya terbuka sendiri. Bidang lain menjadi baris ringkas (paling banyak lima cip, kemudian "+N").
+- Dengan enam bidang atau lebih, muncul carian (bidang, program, kerjaya) dan tapisan Semua / Perlu dipilih / Sudah dipilih / Bidang terdekat dengan bilangan. Senarai pendek kekal tanpa kawalan ini.
+- Apabila lebih daripada satu bidang menunggu: butang "Guna bidang terdekat untuk semua N" dengan dialog pengesahan.
+- Tanda yang belum disimpan kekal apabila menapis atau membuka bidang lain, dan ditanda "Belum disimpan". Semakan mingguan yang terlepas dinyatakan dalam kad status.
+- **Utama:** kad "Kemas kini di ePanduan", satu baris bagi setiap institusi (bilangan baharu, berubah, tiada lagi), pautan ke tab Import dan butang sembunyi. Kad hilang apabila tiada kemas kini.
+- Figma belum dikemas kini untuk skrin ini.

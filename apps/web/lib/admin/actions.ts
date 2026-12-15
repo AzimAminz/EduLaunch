@@ -9,6 +9,7 @@ import { isLocale, type Locale } from '../i18n/locale';
 import { getAccount, getAccessToken } from '../supabase/server';
 import * as api from './api';
 import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
+import { markInstitutionSeen } from './epanduan-updates';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
 import { holdReasons, hasUnpublished, type HoldReason } from './publishable';
@@ -809,7 +810,7 @@ export async function acceptFoundProgrammes(locale: string, institutionId: strin
       api.listInstitutionProgrammes(token, institutionId),
       api.listNecFields(token),
     ]);
-    if (!run || run.status !== 'done') return { error: 'conflict' };
+    if (!run || run.status === 'running') return { error: 'conflict' };
     necField = new Map(nec.map((n) => [n.code, n.fieldId]));
     comparison = compareFound(run.programmes, existing, new Set(necField.keys()));
   } catch (err) {
@@ -854,6 +855,18 @@ export async function acceptFoundProgrammes(locale: string, institutionId: strin
   });
   refresh();
   return { savedAt: Date.now(), imported };
+}
+
+/** Hides an institution's present ePanduan updates from the home page; later ones show again. */
+export async function dismissEpanduanUpdates(locale: string, institutionId: string): Promise<{ ok: boolean }> {
+  const token = await adminToken(isLocale(locale) ? locale : 'ms');
+  try {
+    await markInstitutionSeen(token, institutionId);
+  } catch {
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true };
 }
 
 /**
