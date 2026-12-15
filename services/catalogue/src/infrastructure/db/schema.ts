@@ -327,6 +327,12 @@ export const careerDrafts = catalogue.table(
   (t) => [primaryKey({ columns: [t.necCode, t.occupationCode] })],
 );
 
+/** When a job the service runs by itself last finished (for example the weekly search for careers). */
+export const jobRuns = catalogue.table('job_run', {
+  name: text('name').primaryKey(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
+});
+
 export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
 
 /**

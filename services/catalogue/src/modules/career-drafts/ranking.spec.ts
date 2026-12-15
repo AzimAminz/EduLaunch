@@ -1,4 +1,4 @@
-import { candidateText, fieldQuery, rank } from './ranking.js';
+import { candidateText, fieldQuery, rank, weeklyDue } from './ranking.js';
 
 describe('career draft ranking', () => {
   it('describes a field by its name, programmes and listed careers, without repeats', () => {
@@ -21,5 +21,14 @@ describe('career draft ranking', () => {
       { code: '2', title: 'b', titleEn: null },
     ];
     expect(rank(c, [0.5, 0.9, 0.5], 2).map((x) => x.code)).toEqual(['1', '2']);
+  });
+});
+
+describe('weeklyDue', () => {
+  const now = new Date('2026-12-15T00:00:00Z');
+  it('runs when it never ran, or a week after the last time', () => {
+    expect(weeklyDue(null, now)).toBe(true);
+    expect(weeklyDue(new Date('2026-12-08T00:00:00Z'), now)).toBe(true);
+    expect(weeklyDue(new Date('2026-12-08T00:00:01Z'), now)).toBe(false);
   });
 });

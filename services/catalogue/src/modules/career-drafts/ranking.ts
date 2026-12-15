@@ -24,3 +24,9 @@ export function rank(candidates: Candidate[], scores: number[], max = MAX_DRAFTS
     .sort((a, b) => b.score - a.score || a.code.localeCompare(b.code))
     .slice(0, max);
 }
+
+/** The search for careers runs by itself this often. */
+const WEEK_MS = 7 * 24 * 60 * 60_000;
+
+/** Never run, or last finished a week ago or more. */
+export const weeklyDue = (last: Date | null, now: Date) => last === null || now.getTime() - last.getTime() >= WEEK_MS;

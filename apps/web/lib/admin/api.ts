@@ -497,6 +497,8 @@ const CareerDraft = z.object({
   decidedAt: z.coerce.date().nullable(),
 });
 const CareerDraftsAnswer = z.object({
+  /** When the weekly search last finished. */
+  checkedAt: z.coerce.date().nullable(),
   fields: z.array(
     z.object({
       necCode: z.string(),
@@ -508,14 +510,13 @@ const CareerDraftsAnswer = z.object({
   ),
 });
 export type CareerDraftsAnswer = z.infer<typeof CareerDraftsAnswer>;
-export type CareerDraftStatus = z.infer<typeof CareerDraft>['status'];
 
 /** NEC fields eMASCO links no careers to, with the careers the text model proposed and what admins decided. */
 export const getCareerDrafts = (token: string) => call(token, '/admin/career-drafts', CareerDraftsAnswer);
-/** Asks the text model for new proposals (pending ones are replaced; decided ones are kept). */
+/** Runs the weekly search now, for every field nobody has decided yet. */
 export const prepareCareerDrafts = (token: string) => call(token, '/admin/career-drafts/prepare', z.object({ fields: z.number(), proposed: z.number() }), { method: 'POST' });
-export const decideCareerDraft = (token: string, nec: string, occupation: string, status: CareerDraftStatus) =>
-  call(token, `/admin/career-drafts/${nec}/${occupation}`, z.object({ status: z.string() }), send({ status }, 'PUT'));
+/** The careers students see for a field; none keeps the nearest field's. */
+export const chooseCareers = (token: string, nec: string, chosen: string[]) => call(token, `/admin/career-drafts/${nec}`, z.object({ chosen: z.number() }), send({ chosen }, 'PUT'));
 
 const TranslationRow = z.object({
   id: z.uuid(),

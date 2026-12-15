@@ -1418,30 +1418,34 @@
       "removeHint": "Students will not get this notice."
     },
     "careerDrafts": {
-      "intro": "Nothing to do here: for these fields students see the eMASCO careers of the nearest field, labelled as such. Pick careers here only if you want closer ones.",
-      "prepare": "Find proposals",
-      "preparing": "Finding…",
-      "prepared": "{proposed} proposals for {fields} fields.",
+      "waiting": "{n} fields have new career proposals",
+      "clear": "Nothing to do here",
+      "weekly": "The system checks by itself every week.",
+      "lastChecked": "Last time: {when}.",
+      "checkNow": "Check now",
+      "checking": "Checking…",
+      "found": "Proposals are ready for {fields} fields.",
+      "foundNone": "No new field needs careers.",
+      "programmes": "Programmes ({n})",
+      "studentsSee": "Students see:",
+      "nearest": "Careers of the nearest field",
+      "change": "Change",
+      "question": "Which careers suit graduates of this field?",
+      "more": "Show {n} more",
+      "keepNearest": "Use the nearest field",
+      "cancel": "Cancel",
+      "save": "Save {n} careers",
+      "saveNone": "Save",
+      "saved": "{n} careers now show for {field}.",
+      "savedNearest": "{field}: students see the careers of the nearest field.",
+      "saveError": "Could not save. Try again.",
+      "empty": "Every field has careers on eMASCO.",
+      "how": "Where do these proposals come from?",
+      "intro": "eMASCO, Malaysia's official list of occupations, links no occupation to these fields. The system looks for the closest eMASCO occupations. Students see only the ones you choose; when none is chosen they see the careers of the nearest field, labelled as such.",
       "errors": {
         "model": "The text model could not be loaded. Check the internet connection for the first download.",
-        "generic": "Could not prepare drafts. Try again."
-      },
-      "empty": "Every field has careers on eMASCO.",
-      "noDrafts": "No proposals yet.",
-      "more": "and {n} more",
-      "stillGap": "Uses the nearest field",
-      "score": "Fit {score}",
-      "status": {
-        "pending": "Proposed",
-        "approved": "Chosen",
-        "rejected": "Rejected"
-      },
-      "approve": "Choose",
-      "reject": "Reject",
-      "undo": "Undo",
-      "decideError": "Could not save. Try again.",
-      "waiting": "{n} proposed",
-      "approvedCount": "{n} chosen"
+        "generic": "Could not check. Try again."
+      }
     },
     "translations": {
       "title": "Translations",
@@ -1499,14 +1503,16 @@
         "drafts": "{count} programmes to check and publish",
         "changes": "{count} programmes have unpublished changes",
         "gaps": "{count} programmes lack data",
-        "clear": "All done"
+        "clear": "All done",
+        "careers": "{count} fields have new career proposals"
       },
       "act": {
         "questions": "Answer students",
         "contact": "Answer messages",
         "drafts": "Check & publish",
         "changes": "Publish changes",
-        "gaps": "Complete data"
+        "gaps": "Complete data",
+        "careers": "Choose careers"
       },
       "todo": "Needs action",
       "clear": "Nothing outstanding.",

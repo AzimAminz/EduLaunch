@@ -672,3 +672,8 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Senarai program** (Program, dan tab Program institusi): kotak pilih pada setiap baris, bar "N belum diterbitkan" dengan "Pilih semua N". Selepas dipilih, bar menjadi navy dengan butang kuning "Terbitkan N" dan dialog pengesahan. Program belum lengkap tiada kotak, menunjukkan sebabnya dengan ikon amaran, dan disenaraikan dalam kotak kuning selepas terbit.
 - **Import ePanduan:** satu butang. Bar kemajuan bertukar daripada kategori yang dibaca, kepada "Menyediakan draf", kepada "Membaca Syarat Khas".
 - Figma belum dikemas kini untuk skrin ini.
+
+## 30. Kerjaya: semakan mingguan (15 Dis 2026)
+- Sistem mencari cadangan kerjaya sendiri setiap minggu. Kad **Pilih kerjaya** muncul di Utama hanya apabila ada bidang baharu yang belum diputuskan; bidang yang sudah diputuskan tidak muncul semula.
+- Halaman Kerjaya: satu kad status di atas (apa perlu dibuat, bila terakhir disemak, "Semak sekarang"). Setiap bidang menunjukkan "Pelajar nampak" sebagai cip hijau dengan butang Ubah. Bidang baharu dibingkai kuning dan terus terbuka: satu soalan, enam kotak pilihan, satu butang simpan, atau "Guna bidang terdekat". Skor model, butang pangkah/tanda bagi setiap baris dan kod NEC dibuang.
+- Figma belum dikemas kini untuk skrin ini.

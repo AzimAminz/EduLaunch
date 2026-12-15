@@ -37,7 +37,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses } = data;
+  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses, careerFields } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
@@ -49,6 +49,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
     { label: h.act.drafts, count: unpublished.drafts, href: `${base}/program?status=draft`, icon: 'checkCircle' as const, tone: 'ok' as const },
     { label: h.act.changes, count: unpublished.changes, href: `${base}/program?syarat=ubah`, icon: 'eyeOff' as const, tone: 'warn' as const },
     { label: h.act.gaps, count: toFix, href: `${base}/data-belum-lengkap`, icon: 'pulse' as const, tone: 'warn' as const },
+    { label: h.act.careers, count: careerFields, href: `${base}/draf-kerjaya`, icon: 'briefcase' as const, tone: 'info' as const },
   ].filter((a) => a.count > 0);
 
   const finding = questions?.length
@@ -59,6 +60,8 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
         ? format(h.finding.changes, { count: unpublished.changes })
         : toFix
           ? format(h.finding.gaps, { count: toFix })
+          : careerFields
+            ? format(h.finding.careers, { count: careerFields })
           : h.finding.clear;
 
   const order: ReviewStatus[] = ['published', 'draft', 'archived'];

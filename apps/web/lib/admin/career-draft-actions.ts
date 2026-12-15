@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { isLocale } from '../i18n/locale';
 import { getAccessToken, getAccount } from '../supabase/server';
-import { AdminApiError, decideCareerDraft, prepareCareerDrafts, type CareerDraftStatus } from './api';
+import { AdminApiError, chooseCareers, prepareCareerDrafts } from './api';
 
 export type PrepareResult = { ok: true; fields: number; proposed: number } | { ok: false; error: 'model' | 'generic' };
 
@@ -21,9 +21,10 @@ function refresh() {
   updateTag('catalogue-reference');
   revalidatePath('/[lang]/admin/draf-kerjaya', 'page');
   revalidatePath('/[lang]/admin/data-belum-lengkap', 'page');
+  revalidatePath('/[lang]/admin', 'page');
 }
 
-/** Runs the text model over every NEC field with no careers. */
+/** Runs the weekly search for careers now. */
 export async function prepareDrafts(locale: string): Promise<PrepareResult> {
   const t = await token(locale);
   try {
@@ -35,15 +36,15 @@ export async function prepareDrafts(locale: string): Promise<PrepareResult> {
   }
 }
 
-const Decision = z.object({ nec: z.string().regex(/^\d{4}$/), occupation: z.string().regex(/^\d{4}-\d{2}$/), status: z.enum(['approved', 'rejected', 'pending']) });
+const Choice = z.object({ nec: z.string().regex(/^\d{4}$/), chosen: z.array(z.string().regex(/^\d{4}-\d{2}$/)).max(50) });
 
-/** Approves, rejects or reopens one proposed career. Approved careers show to students at once. */
-export async function decideDraft(locale: string, input: { nec: string; occupation: string; status: CareerDraftStatus }): Promise<{ ok: boolean }> {
-  const parsed = Decision.safeParse(input);
+/** Saves the careers students see for one field, at once. */
+export async function saveCareers(locale: string, input: { nec: string; chosen: string[] }): Promise<{ ok: boolean }> {
+  const parsed = Choice.safeParse(input);
   if (!parsed.success) return { ok: false };
   const t = await token(locale);
   try {
-    await decideCareerDraft(t, parsed.data.nec, parsed.data.occupation, parsed.data.status);
+    await chooseCareers(t, parsed.data.nec, parsed.data.chosen);
     refresh();
     return { ok: true };
   } catch {

@@ -1418,30 +1418,34 @@
       "removeHint": "Pelajar tidak akan menerima notis ini."
     },
     "careerDrafts": {
-      "intro": "Tiada tindakan diperlukan: untuk bidang ini, pelajar nampak kerjaya eMASCO bagi bidang terdekat, dilabel begitu. Pilih kerjaya di sini hanya jika anda mahu yang lebih tepat.",
-      "prepare": "Cari cadangan",
-      "preparing": "Mencari…",
-      "prepared": "{proposed} cadangan untuk {fields} bidang.",
+      "waiting": "{n} bidang ada cadangan kerjaya baharu",
+      "clear": "Tiada apa-apa perlu dibuat",
+      "weekly": "Sistem menyemak sendiri setiap minggu.",
+      "lastChecked": "Kali terakhir: {when}.",
+      "checkNow": "Semak sekarang",
+      "checking": "Menyemak…",
+      "found": "Cadangan disediakan untuk {fields} bidang.",
+      "foundNone": "Tiada bidang baharu yang perlukan kerjaya.",
+      "programmes": "{n} program",
+      "studentsSee": "Pelajar nampak:",
+      "nearest": "Kerjaya bidang terdekat",
+      "change": "Ubah",
+      "question": "Kerjaya mana yang sesuai untuk lulusan bidang ini?",
+      "more": "Lihat {n} lagi",
+      "keepNearest": "Guna bidang terdekat",
+      "cancel": "Batal",
+      "save": "Simpan {n} kerjaya",
+      "saveNone": "Simpan",
+      "saved": "{n} kerjaya kini dipaparkan untuk {field}.",
+      "savedNearest": "{field}: pelajar nampak kerjaya bidang terdekat.",
+      "saveError": "Tidak dapat disimpan. Cuba lagi.",
+      "empty": "Semua bidang ada kerjaya di eMASCO.",
+      "how": "Dari mana cadangan ini datang?",
+      "intro": "eMASCO, senarai pekerjaan rasmi Malaysia, tidak mengaitkan bidang ini dengan mana-mana pekerjaan. Sistem mencari pekerjaan eMASCO yang paling hampir. Pelajar hanya nampak yang anda pilih; jika tiada dipilih, mereka nampak kerjaya bidang terdekat, dilabel begitu.",
       "errors": {
         "model": "Model teks tidak dapat dimuatkan. Semak sambungan internet untuk muat turun kali pertama.",
-        "generic": "Tidak dapat menyediakan draf. Cuba lagi."
-      },
-      "empty": "Semua bidang ada kerjaya di eMASCO.",
-      "noDrafts": "Belum ada cadangan.",
-      "more": "dan {n} lagi",
-      "stillGap": "Guna bidang terdekat",
-      "score": "Kesesuaian {score}",
-      "status": {
-        "pending": "Cadangan",
-        "approved": "Dipilih",
-        "rejected": "Ditolak"
-      },
-      "approve": "Pilih",
-      "reject": "Tolak",
-      "undo": "Buat semula",
-      "decideError": "Tidak dapat disimpan. Cuba lagi.",
-      "waiting": "{n} cadangan",
-      "approvedCount": "{n} dipilih"
+        "generic": "Tidak dapat menyemak. Cuba lagi."
+      }
     },
     "translations": {
       "title": "Terjemahan",
@@ -1499,14 +1503,16 @@
         "drafts": "{count} program sedia untuk disemak dan diterbitkan",
         "changes": "{count} program ada perubahan belum diterbitkan",
         "gaps": "{count} program kurang data",
-        "clear": "Semuanya beres"
+        "clear": "Semuanya beres",
+        "careers": "{count} bidang ada cadangan kerjaya baharu"
       },
       "act": {
         "questions": "Jawab pelajar",
         "contact": "Balas mesej",
         "drafts": "Semak & terbitkan",
         "changes": "Terbitkan perubahan",
-        "gaps": "Lengkapkan data"
+        "gaps": "Lengkapkan data",
+        "careers": "Pilih kerjaya"
       },
       "todo": "Perlu tindakan",
       "clear": "Tiada kerja tertunggak.",

@@ -57,6 +57,7 @@ These replace the two-admin rule described in older entries below.
 | **Publish many** | Select all on an institution's Programmes tab or the programme list. The system holds back incomplete programmes and says why |
 | **Faster reading** | Three readers side by side (each still waits 4 seconds), the institution filter set once per session, Syarat Khas in groups, texts read in the last 30 days not read again, unfinished reading resumed after a restart |
 | **Safer reading** | A run that finds nothing changes nothing; a list closed between intakes keeps its last reading |
+| **Careers looked for weekly** | The catalogue service looks once a week for MASCO careers for fields eMASCO links to none (`catalogue.job_run` keeps when); the home page shows a card only for fields nobody has decided |
 | Checked | Unit and integration tests, and the whole flow in a browser against a stand-in for ePanduan. Not yet checked against the real site: on 15 Dec 2026 it listed no programmes at all |
 
 ### Changes since v3 (what-if, 7 Dec 2026)

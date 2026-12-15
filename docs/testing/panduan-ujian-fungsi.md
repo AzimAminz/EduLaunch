@@ -123,9 +123,10 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 | 7.11 | Prospektus PDF | Muat naik fail yang sama sekali lagi | Mesej "Fail yang sama sudah dibaca" | [ ] |
 | 7.12 | Prospektus PDF | Muat naik PDF imbasan (tiada teks) atau fail bukan PDF | Mesej ralat yang jelas; tiada bacaan dimulakan | [ ] |
 | 7.13 | Prospektus PDF tanpa `pnpm ai:start` | Muat naik PDF baharu | Bacaan gagal dengan mesej "Model AI tempatan tidak berjalan" | [ ] |
-| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Tekan "Cari cadangan" | Bidang NEC tanpa kerjaya (contoh 0320, 0510, 0730) masing-masing dengan cadangan pekerjaan MASCO dan skor kesesuaian | [ ] |
-| 7.15 | Draf kerjaya | Luluskan beberapa yang sesuai, tolak yang tidak berkaitan | Status bertukar; bidang bertanda "Sudah ada kerjaya diluluskan" | [ ] |
-| 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang diluluskan, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
+| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
+| 7.15 | Tab Kerjaya | Tekan Ubah pada satu bidang, tanda atau buang tanda beberapa kerjaya, tekan "Simpan N kerjaya" | Pengesahan muncul; "Pelajar nampak" berubah | [ ] |
+| 7.15a | `/ms/admin` | Selepas import program dalam bidang yang tiada kerjaya di eMASCO, tunggu semakan mingguan atau tekan "Semak sekarang" | Kad "Pilih kerjaya" muncul di Utama; hilang selepas anda memilih atau menekan "Guna bidang terdekat" | [ ] |
+| 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
 | 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
 | 7.19 | Kualiti data, tab Terjemahan (`/ms/admin/terjemahan`) | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
