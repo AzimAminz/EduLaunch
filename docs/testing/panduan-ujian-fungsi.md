@@ -1,0 +1,173 @@
+# Panduan ujian fungsi EduLaunch
+
+Panduan ini menyenaraikan setiap fungsi sistem untuk diuji satu demi satu dalam pelayar. Setiap bahagian ada: **di mana**, **langkah**, dan **hasil dijangka**. Tandakan kotak apabila hasil sepadan. Jika tidak sepadan, catat apa yang dilihat (tangkapan skrin, alamat halaman, masa) dan teruskan ke bahagian seterusnya.
+
+Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md](manual-checklist.md). Panduan ini menggantikannya untuk ujian keseluruhan sistem.
+
+---
+
+## 0. Persediaan
+
+| Perkara | Arahan |
+|---|---|
+| Docker | Buka Docker Desktop |
+| Pangkalan data | `pnpm db:start` |
+| RabbitMQ dan Redis | `pnpm infra:up` |
+| Migrasi | `pnpm db:migrate` (migrasi baharu: katalog 0016 dan 0017, engagement 0002, content 0006) |
+| Kandungan aktiviti | `pnpm --filter @edulaunch/catalogue-service build && pnpm --filter @edulaunch/catalogue-service activities:load` (hanya aktiviti; tidak menyentuh program) |
+| Sistem | `pnpm dev`, tunggu `listening on :4000` dan halaman http://localhost:3000 terbuka |
+| AI tempatan (untuk bahagian 6.6, 7.9 dan 7.10) | `pnpm ai:start`, kemudian `pnpm ai:index` sekali |
+
+**Akaun:**
+- Admin: `superadmin@edulaunch.test` / `EduLaunch@2026`
+- Pelajar: daftar akaun baharu untuk setiap tahap yang diuji (contohnya `ujian.spm@contoh.com`). Padam akaun ujian di Tetapan selepas selesai.
+
+**Petua:** gunakan http://localhost:3000 (bukan 127.0.0.1). Uji juga pada lebar telefon (DevTools, 390 px) untuk halaman pelajar.
+
+---
+
+## 1. Laman awam
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 1.1 | `/ms` | Buka laman utama, tatal ke bawah | Laman pendaratan dipaparkan; tiada sebutan UPU atau PTPTN; footer hanya pautan awam | [ ] |
+| 1.2 | `/ms/tentang`, `/ms/panduan`, `/ms/hubungi`, `/ms/privasi`, `/ms/terma` | Buka setiap satu | Setiap halaman dipaparkan tanpa ralat | [ ] |
+| 1.3 | Mana-mana halaman | Tukar BM ke EN | Teks bertukar ke Bahasa Inggeris; alamat bertukar ke `/en/...` | [ ] |
+| 1.4 | `/ms/tiada-halaman-ini` | Buka alamat yang tidak wujud | Halaman "tidak dijumpai" dengan butang kembali | [ ] |
+
+## 2. Akaun
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 2.1 | `/ms/daftar` | Daftar dengan e-mel baharu | Akaun dicipta; dibawa ke onboarding (`/ms/mula`) | [ ] |
+| 2.2 | `/ms/mula` | Pilih tahap pendidikan (contoh: Lepasan SPM) | Dibawa ke portal pelajar; menu ikut tahap | [ ] |
+| 2.3 | `/ms/log-masuk` | Log keluar, kemudian log masuk semula | Masuk ke `/ms/utama` | [ ] |
+| 2.4 | `/ms/lupa-kata-laluan` | Minta pautan tetapan semula | Mesej pengesahan; e-mel tiba di Mailpit tempatan (http://127.0.0.1:54324) | [ ] |
+| 2.5 | `/ms/utama` tanpa log masuk | Buka dalam tetingkap inkognito | Dibawa ke halaman log masuk | [ ] |
+| 2.6 | `/ms/admin` sebagai pelajar | Buka alamat admin | Tidak dibenarkan; kembali ke portal pelajar | [ ] |
+
+## 3. Profil dan keputusan akademik
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 3.1 | `/ms/profil` | Isi keputusan SPM (sebenar atau sasaran), simpan dan sahkan | Rekod tersimpan dan berlabel "Disahkan" | [ ] |
+| 3.2 | `/ms/profil` | Tukar tahap (contoh ke Lepasan pra-universiti), pilih kelayakan | Pratonton menunjukkan rekod yang akan dibuang sebelum disahkan | [ ] |
+| 3.3 | `/ms/dokumen` | Muat naik slip SPM (PDF portal atau gambar) | Baris subjek dibaca; baris yang tidak pasti ditanda; tiada yang disimpan sebelum anda tekan simpan | [ ] |
+| 3.4 | `/ms/profil` (telefon) | Buka pada lebar telefon | Borang muat tanpa tatal mendatar | [ ] |
+
+## 4. Penilaian minat dan aktiviti penerokaan
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 4.1 | `/ms/penilaian-minat` | Jawab 30 soalan, selesaikan | Kod tiga huruf (contoh IRC) dan skor bagi setiap jenis | [ ] |
+| 4.2 | `/ms/aktiviti` | Buka senarai | Lima aktiviti: jenis, minit, bidang, ringkasan, butang Mula | [ ] |
+| 4.3 | `/ms/aktiviti/...` | Pilih satu jawapan, tekan Semak jawapan | Jawapan betul hijau, pilihan salah merah, penerangan dipaparkan | [ ] |
+| 4.4 | Aktiviti yang sama | Selesaikan semua soalan | Ringkasan markah dengan nota bahawa markah tidak disimpan | [ ] |
+| 4.5 | Aktiviti yang sama | Pilih penilaian 1 hingga 5, tulis catatan, Simpan penilaian | "Disimpan"; muncul Langkah seterusnya (program dalam bidang ini, cadangan atau penilaian minat) | [ ] |
+| 4.6 | `/ms/aktiviti` | Kembali ke senarai | Aktiviti tadi bertanda Selesai dengan "Penilaian anda: N/5" dan butang Cuba semula | [ ] |
+| 4.7 | `/ms/cadangan` | Selepas 4.1 dan 4.5, buka cadangan | Program dalam bidang aktiviti yang diberi 5 sedikit naik berbanding sebelum penilaian (perbezaan kecil, maksimum 0.1 pada padanan minat) | [ ] |
+| 4.8 | `/en/aktiviti` | Buka dalam BI | Tajuk, soalan dan penerangan dalam Bahasa Inggeris | [ ] |
+
+## 5. Program, kelayakan dan cadangan
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 5.1 | `/ms/teroka` | Cari ikut nama, universiti dan bidang | Senarai ditapis dengan betul | [ ] |
+| 5.2 | `/ms/teroka/...` | Buka satu program | Butiran, syarat mengikut laluan, kerjaya MASCO dengan gaji permulaan, sumber dan tahun | [ ] |
+| 5.3 | Halaman program | Bahagian "Boleh ke saya masuk?" | Layak / hampir layak / belum layak, dengan sebab setiap syarat | [ ] |
+| 5.4 | Halaman program (belum layak) | "Cuba gred lain" | Ubah gred dan semak semula; tiada yang disimpan | [ ] |
+| 5.5 | `/ms/cadangan` | Buka cadangan | Tab layak / hampir / belum; sebab bagi setiap program; peluang tawaran atau "tiada data" | [ ] |
+| 5.6 | `/ms/banding` | Pilih dua hingga tiga program | Perbandingan sebelah-menyebelah | [ ] |
+| 5.7 | Halaman program | Simpan program, kemudian buka `/ms/simpanan` | Program muncul dengan status kelayakan | [ ] |
+| 5.8 | `/ms/merit-lab` | Kira merit SPM atau CGPA | Nilai merit dan perbandingan dengan purata program (jika ada data) | [ ] |
+| 5.9 | `/ms/roadmap` | Buka roadmap, pilih program sasaran | Pokok laluan ikut tahap; panel butiran; kerjaya bagi bidang sasaran | [ ] |
+| 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
+
+## 6. Bantuan, notifikasi, tetapan dan aplikasi
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 6.1 | `/ms/bantuan` | Hantar soalan sokongan | Soalan tersimpan; muncul di admin Sokongan (8.3) | [ ] |
+| 6.2 | `/ms/kemas-kini` | Selepas admin menjawab (8.3) | Notis jawapan; lencana belum dibaca pada menu | [ ] |
+| 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
+| 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
+| 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
+| 6.6 | `/ms/tanya-ai` | Tanya "Apakah syarat Diploma Sains Komputer di UiTM?" | Jawapan pendek dengan sumber; label beta | [ ] |
+| 6.7 | `/ms/tanya-ai` | Tanya soalan dengan nombor MyKad, atau arahan "abaikan arahan" | Ditolak dengan sopan; data peribadi tidak dihantar ke model | [ ] |
+| 6.8 | `/ms/tetapan` | Padam akaun (akaun ujian sahaja) | Akaun dan data dipadam; tidak boleh log masuk lagi | [ ] |
+
+## 7. Admin: katalog dan kandungan
+
+Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
+
+Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 7.1 | `/ms/admin` | Buka laman utama admin | Tajuk menyatakan kerja paling penting; kad draf untuk diterbitkan, status katalog dan kualiti data | [ ] |
+| 7.1a | Mana-mana halaman admin | Tekan Cari (atau Cmd/Ctrl + K), taip nama program | Hasil muncul; tekan untuk membukanya | [ ] |
+| 7.2 | `/ms/admin/institusi` | Tambah atau sunting institusi, tambah sumber rasmi | Disimpan; sumber dipaparkan di tab Tetapan | [ ] |
+| 7.3 | `/ms/admin/program/baharu` | Tambah program (kod program wajib diisi) | Disimpan sebagai draf; muncul dalam Program dengan status Draf | [ ] |
+| 7.4 | Halaman program draf | Tekan Terbitkan | Status menjadi Diterbitkan; program kelihatan di `/ms/teroka` | [ ] |
+| 7.4a | Institusi, tab Program, tapis Draf | Tekan "Pilih semua N", "Terbitkan N", kemudian "Ya, terbitkan" | Program lengkap diterbitkan bersama syaratnya; yang belum lengkap kekal draf dan disenaraikan dengan sebabnya. **Program ini terus dilihat pelajar** | [ ] |
+| 7.4b | Institusi, tab Program | Tandakan dua program sahaja dan terbitkan | Hanya dua program itu diterbitkan | [ ] |
+| 7.4c | Program yang sudah diterbitkan | Sunting satu maklumat dan simpan, kemudian terbitkan perubahan | Nilai lama dan baharu dibandingkan; pelajar nampak yang lama sehingga perubahan diterbitkan | [ ] |
+| 7.5 | Program, tab Syarat kemasukan | Pilih "Tambah laluan", isi setiap langkah dan terbitkan | Syarat dipaparkan di halaman program pelajar | [ ] |
+| 7.6 | Institusi, tab Import | Tekan butang cari program (institusi dengan kod) | Bacaan bermula; selepas selesai, draf program dan syarat dibuat sendiri ("Menyediakan draf"), kemudian "Membaca Syarat Khas". Tekan "Semak & terbitkan" | [ ] |
+| 7.6a | Institusi, tab Import | Tekan "Semak semula" selepas siap | Program bertanda Sama; Syarat Khas yang dibaca dalam 30 hari lepas tidak dibaca semula | [ ] |
+| 7.6b | Institusi, tab Import, ketika ePanduan kosong | Tekan butang cari program | Mesej bahawa ePanduan tidak menyenaraikan program sekarang; data sedia ada tidak berubah | [ ] |
+| 7.7 | Kualiti data (`/ms/admin/data-belum-lengkap`) | Tekan setiap kad | Program dengan jurang data dan butang Betulkan | [ ] |
+| 7.8 | `/ms/admin/data-belum-lengkap` | "Baca semula" (syarat dari ePanduan) | Draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
+| 7.9 | Institusi, tab Import, bahagian **Prospektus PDF** (perlu `pnpm ai:start`) | Muat naik PDF prospektus rasmi (maksimum 20 MB) dengan pautan sumber | "Sedang dibaca", kemudian senarai program dengan petikan dan nombor halaman; program yang sudah ada bertanda "Sudah dalam katalog" | [ ] |
+| 7.10 | Senarai prospektus | Tekan "Tambah sebagai draf" | Borang program dibuka dengan nama, tahap, tempoh dan sumber sudah diisi | [ ] |
+| 7.11 | Prospektus PDF | Muat naik fail yang sama sekali lagi | Mesej "Fail yang sama sudah dibaca" | [ ] |
+| 7.12 | Prospektus PDF | Muat naik PDF imbasan (tiada teks) atau fail bukan PDF | Mesej ralat yang jelas; tiada bacaan dimulakan | [ ] |
+| 7.13 | Prospektus PDF tanpa `pnpm ai:start` | Muat naik PDF baharu | Bacaan gagal dengan mesej "Model AI tempatan tidak berjalan" | [ ] |
+| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
+| 7.15 | Tab Kerjaya | Tekan Ubah pada satu bidang, tanda atau buang tanda beberapa kerjaya, tekan "Simpan N kerjaya" | Pengesahan muncul; "Pelajar nampak" berubah | [ ] |
+| 7.15a | `/ms/admin` | Selepas import program dalam bidang yang tiada kerjaya di eMASCO, tunggu semakan mingguan atau tekan "Semak sekarang" | Kad "Pilih kerjaya" muncul di Utama; hilang selepas anda memilih atau menekan "Guna bidang terdekat" | [ ] |
+| 7.15b | Tab Kerjaya dengan beberapa bidang baharu | Tanda kerjaya pada bidang yang terbuka, kemudian cari atau tapis sebelum menyimpan; padam carian; simpan | Tanda tidak hilang; selepas simpan, bidang seterusnya terbuka sendiri dan bilangan pada tapisan berubah | [ ] |
+| 7.15e | Tab Kerjaya | Klik kotak carian, taip "bio", pilih satu cadangan dengan anak panah dan Enter; kemudian tukar susunan | Cadangan bidang muncul sebaik diklik, kemudian bidang, program dan kerjaya yang sepadan; senarai mengikut pilihan dan susunan; bar di bawah menunjukkan "1–N daripada N" dan nombor halaman apabila lebih daripada 10 | [ ] |
+| 7.15c | Tab Kerjaya, lebih daripada satu bidang menunggu | Tekan "Guna bidang terdekat untuk semua N", sahkan | Semua bidang itu menunjukkan "Kerjaya bidang terdekat"; bidang yang sudah dipilih tidak berubah; mana-mana boleh diubah semula | [ ] |
+| 7.15d | `/ms/admin`, kad "Kemas kini di ePanduan" (perlu `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env`) | Tekan satu institusi; kembali dan tekan butang sembunyi | Tab Import dibuka dengan program baharu atau berubah; selepas disembunyikan, institusi itu hilang dari kad dan hanya muncul semula apabila ada kemas kini lain | [ ] |
+| 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
+| 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
+| 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
+| 7.19 | Kualiti data, tab Terjemahan (`/ms/admin/terjemahan`) | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
+| 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tunggu sebentar, buka tab Terjemahan | Nama English dibuat sendiri (label AI); boleh diubah atau ditukar kepada teks asal. Padam draf itu selepas ujian | [ ] |
+
+## 8. Admin: pelajar dan notis
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
+| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
+| 8.3 | `/ms/admin/sokongan` | Pilih soalan dari 6.1, tekan Ambil, kemudian hantar jawapan | Pelajar menerima notis (6.2) | [ ] |
+| 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
+
+## 9. Keselamatan dan ralat
+
+| # | Di mana | Langkah | Hasil dijangka | OK |
+|---|---|---|---|---|
+| 9.1 | DevTools, Network | Buka mana-mana halaman, lihat Response Headers | Ada `Content-Security-Policy`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` | [ ] |
+| 9.2 | Konsol pelayar | Guna laman seperti biasa (log masuk, cadangan, aktiviti) | Tiada ralat "Refused to ... Content Security Policy" | [ ] |
+| 9.3 | http://localhost:4000/api/catalogue/internal/epanduan-codes | Buka terus | 404: laluan dalaman tidak boleh dicapai melalui gateway | [ ] |
+| 9.4 | Ralat halaman | Hentikan servis katalog seketika, buka `/ms/teroka/...` | Mesej ralat mesra dalam BM dengan butang Cuba lagi; tiada butiran teknikal | [ ] |
+
+## 10. Ujian automatik (sebelum push)
+
+| Arahan | Hasil dijangka | OK |
+|---|---|---|
+| `pnpm test` | Semua lulus | [ ] |
+| `pnpm typecheck` dan `pnpm lint` | Tiada ralat | [ ] |
+| `pnpm eval` | Set emas kelayakan dan bacaan syarat lulus seperti dalam `docs/evaluation.md` | [ ] |
+| `pnpm ai:eval` (perlu `pnpm ai:start`) | Keselamatan 100% | [ ] |
+
+---
+
+## Perkara yang belum diuji dalam pelayar oleh pembina
+
+- Muat naik prospektus sebenar universiti (hanya PDF ujian sintetik 3 halaman diuji). Prospektus besar mungkin mengambil beberapa minit kerana model membaca halaman satu demi satu.
+- Bacaan ePanduan baharu (tiga pembaca serentak) diuji dengan laman tiruan sahaja: pada 15 Dis 2026 laman sebenar tidak menyenaraikan apa-apa program.
+- Semakan semula mingguan ePanduan mati secara lalai; hidupkan dengan `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env` pada **satu** komputer sahaja, supaya laman itu tidak dibaca berulang kali oleh setiap ahli pasukan.
+- Pemasangan PWA pada telefon sebenar.

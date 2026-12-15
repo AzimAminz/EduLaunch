@@ -1,21 +1,20 @@
-import Link from 'next/link';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { EntryRoutes } from '@edulaunch/contracts';
-import { FoundDetailsBody } from '@/components/admin/epanduan-details';
 import { ProgrammeChanges, ProgrammeDetails, type DetailNames } from '@/components/admin/programme-details';
 import { ProgrammeWorkflowPanel } from '@/components/admin/programme-workflow-panel';
 import { RouteTabs, type RouteTab } from '@/components/admin/route-tabs';
-import { AdminIcon } from '@/components/admin/icons';
-import { AdminHeading, AdminTabs, Card, IconText, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
+import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
+import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, LoadError, StatusChip, who } from '@/components/admin/ui';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, getProgrammeDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail } from '@/lib/admin/api';
 import { differencesFromEpanduan, draftFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
-import { fieldName, getReferenceData } from '@/lib/catalogue/api';
+import { readiness } from '@/lib/admin/readiness';
+import { fieldName, getReferenceData, localName } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
@@ -78,7 +77,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   const from = readFrom(sp.dari, locale);
   const tab: Tab = TABS.find((x) => x === sp.tab) ?? 'maklumat';
   // Set by the requirement editor after saving: what was just done.
-  const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'hantar' ? 'sent' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
+  const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'terbit' ? 'published' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
   const t = dict.admin;
 
   let programme: ProgrammeDetail;
@@ -98,23 +97,28 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   }
 
   const me = account.id;
-  const workflow = programmeWorkflow(programme, me, account.superAdmin);
-  const w = t.programme.workflow;
-  const message =
-    workflow.message === 'returned'
-      ? format(w.returned, { reason: programme.returnReason ?? '' })
-      : workflow.message === 'changeReturned'
-        ? format(w.changeReturned, { reason: programme.pendingReturnReason ?? '' })
-        : w[workflow.message];
+  const workflow = programmeWorkflow(programme);
   const live = liveDetails(programme);
   const base = `/${locale}/admin/program/${id}`;
   const crumbs = trail({
     locale,
     from,
-    labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+    labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
     institution: programme.institutionId ? { id: programme.institutionId, name: names.institutions.get(programme.institutionId) ?? programme.institutionName ?? '' } : null,
   });
-  const routeCount = new Set(programme.requirements.map((r) => r.entryRoute)).size;
+  const items = readiness(programme);
+  const editHref = withFrom(`${base}/sunting`, from);
+  const requirementsHref = withFrom(`${base}?tab=syarat`, from);
+  // The checklist is for a programme on its way to students; a live one is past it.
+  const ready =
+    workflow.message === 'draft'
+      ? items.map((x) => ({
+          label: x.key === 'requirements' ? format(t.programme.ready.requirements, { done: x.done!, total: x.total! }) : t.programme.ready[x.key],
+          ok: x.ok,
+          href: x.key === 'requirements' ? requirementsHref : workflow.canEdit ? editHref : null,
+        }))
+      : [];
+  const routesDone = items.find((x) => x.key === 'requirements')!;
 
   return (
     <>
@@ -124,42 +128,37 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         current={programme.programCode ?? undefined}
         title={programme.name}
         intro={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <StatusChip status={programme.status} t={t} />
+            {programme.pendingStatus && <Chip tone="warn">{t.programmes.changeBadge}</Chip>}
             <span>{[programme.institutionName, dict.levels[programme.studyLevel], programme.programCode].filter(Boolean).join(' · ')}</span>
-            <StatusChip status={programme.status} t={t} note={programme.pendingStatus ? t.programmes.changeBadge : undefined} />
-            {programme.entryRoutes.length > 0 && (
-              <span className="w-full text-[13px]">
-                {t.programme.entryRoutes}: {programme.entryRoutes.map((r) => (dict.requirements.routes as Record<string, string>)[r] ?? r).join(', ')}
-              </span>
-            )}
+            {programme.preparedBy && programme.status !== 'published' && <span>· {format(t.programme.preparedBy, { who: who(programme.preparedBy, me, t) })}</span>}
           </span>
         }
       />
 
       <ProgrammeWorkflowPanel
-        // A new status starts the panel afresh (no question box left open from before).
-        key={`${programme.status}:${programme.pendingStatus ?? ''}`}
         locale={locale}
         programmeId={programme.id}
         workflow={workflow}
-        message={message}
+        editHref={editHref}
+        ready={ready}
         requirementCount={programme.requirements.length}
-        draftRequirements={{ count: programme.requirements.filter((r) => r.status === 'draft' || r.status === 'returned').length, superAdmin: account.superAdmin }}
+        draftRequirements={programme.requirements.filter((r) => r.status === 'draft').length}
         backHref={crumbs[crumbs.length - 1]!.href}
         t={t}
       />
 
       {done && tab === 'syarat' && (
-        <p role="status" className="flex items-center gap-2 rounded-[8px] border border-[#bfe8cd] bg-[#dcfae5] px-4 py-3 text-sm font-medium text-[#0f4a26]">
-          <AdminIcon name="checkCircle" size={18} />
+        <Callout tone="ok" role="status">
           {t.programme.requirements.done[done]}
-        </p>
+        </Callout>
       )}
       <AdminTabs
         label={programme.name}
         items={[
           { href: withFrom(base, from), label: t.programme.tabs.details, icon: 'info', current: tab === 'maklumat' },
-          { href: withFrom(`${base}?tab=syarat`, from), label: t.programme.tabs.requirements, icon: 'listChecks', current: tab === 'syarat', count: routeCount },
+          { href: requirementsHref, label: t.programme.tabs.requirements, icon: 'listChecks', current: tab === 'syarat', count: routesDone.done },
         ]}
       />
 
@@ -170,21 +169,10 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
           )}
           {workflow.canEdit && programme.programCode && (
             <Suspense fallback={null}>
-              <EpanduanDifferences locale={locale} dict={dict} programme={programme} details={programme.pendingChanges ?? live} />
+              <EpanduanDifferences dict={dict} programme={programme} details={programme.pendingChanges ?? live} editHref={editHref} />
             </Suspense>
           )}
           <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold">{t.programme.details}</h2>
-              <div className="flex flex-wrap items-center gap-3">
-                {programme.preparedBy && <span className="text-[13px] text-muted">{format(t.programme.preparedBy, { who: who(programme.preparedBy, me, t) })}</span>}
-                {workflow.actions.includes('edit') && (
-                  <Link href={withFrom(`/${locale}/admin/program/${programme.id}/sunting`, from)} className={buttonClass('secondary', 'sm')}>
-                    <IconText icon="pencil">{workflow.track === 'change' ? t.programme.act.editChange : t.programme.act.edit}</IconText>
-                  </Link>
-                )}
-              </div>
-            </div>
             <ProgrammeDetails details={live} dict={dict} names={names} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
           </Card>
         </>
@@ -196,13 +184,8 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
 }
 
 /**
- * Entry requirements by route, laid out like the ePanduan reference: a tab per route (the routes the programme
- * takes from its source, and any with requirements), then for the chosen route its status, the next action, and
- * the lines as Syarat Am and Syarat Khas.
- */
-/**
- * The requirements tab in one card: the programme's facts from ePanduan, then a tab per route with where its
- * requirements stand and the ePanduan text it is written from (see RouteTabs).
+ * Entry requirements by route (the routes the programme takes from its source, and any with requirements): where
+ * each stands, its stored lines, and the ePanduan text it is written from (see RouteTabs).
  */
 async function Requirements({ locale, dict, programme, me, from }: { locale: Locale; dict: Dictionary; programme: ProgrammeDetail; me: string; from: string | null }) {
   const t = dict.admin;
@@ -226,10 +209,11 @@ async function Requirements({ locale, dict, programme, me, from }: { locale: Loc
   const labels = m.categories as Record<string, string>;
   // A tab per requirement: per route (in route order), one per group of ePanduan categories with the same text.
   const slots = requirementSlots(EntryRoutes, categories, special, programme.requirements);
+  const lines = await storedLines(slots.map((slot) => targetOf(slot.versions)?.id).filter((x): x is string => !!x), dict, locale);
   const tabs: RouteTab[] = slots.map((slot) => {
     const published = slot.versions.find((v) => v.status === 'published');
     const open = slot.versions.find((v) => OPEN.has(v.status));
-    const target = open ?? published;
+    const target = targetOf(slot.versions);
     const name = routes[slot.route] ?? slot.route;
     const several = slots.filter((x) => x.route === slot.route).length > 1;
     const detail = !several ? null : slot.categories.length ? slot.categories.map((c) => labels[c] ?? c).join(' · ') : r.ownSlot;
@@ -252,38 +236,38 @@ async function Requirements({ locale, dict, programme, me, from }: { locale: Loc
                 ? r.readyFromEpanduan
                 : r.none,
       href: target ? withFrom(`/${locale}/admin/syarat/${target.id}`, from) : null,
+      lines: (target && lines.get(target.id)) ?? null,
       startHref: withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat?laluan=${slot.route}${slot.category ? `&kategori=${encodeURIComponent(slot.category)}` : ''}`, from),
       groups: slot.group ? [slot.group] : [],
       ready: !!slot.group && slot.versions.length === 0,
       removable:
-        !published && (!open || (open.status !== 'in_review' && open.preparedBy === me))
+        !published
           ? { draftId: open?.id ?? null, programId: programme.id, entryRoute: slot.route, categories: slot.categories, name: detail ? `${name} (${detail})` : name }
           : null,
     };
   });
-  const byRoute = (
-    <RouteTabs locale={locale} programId={programme.id} tabs={tabs} addHref={withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat`, from)} t={r} m={m} errors={t.errors} />
-  );
+  return <RouteTabs locale={locale} programId={programme.id} tabs={tabs} addHref={withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat`, from)} t={r} m={m} moreLabel={t.moreActions} errors={t.errors} />;
+}
 
-  return (
-    <Card>
-      <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <AdminIcon name="listChecks" size={20} />
-          {r.title}
-        </h2>
-        <p className="text-sm text-muted">{found ? r.intro : r.introManual}</p>
-      </div>
-      {found ? <FoundDetailsBody programme={found} special={special} m={m} requirements={byRoute} /> : byRoute}
-    </Card>
-  );
+/** The version a route opens: the one in progress, else the published one. */
+const targetOf = (versions: ProgrammeDetail['requirements']) => versions.find((v) => OPEN.has(v.status)) ?? versions.find((v) => v.status === 'published');
+
+/** The stored lines of each requirement, ready to show. One that cannot be read is left out (its ePanduan text shows instead). */
+async function storedLines(ids: string[], dict: Dictionary, locale: Locale): Promise<Map<string, ReactNode>> {
+  if (ids.length === 0) return new Map();
+  const token = (await getAccessToken())!;
+  const [reference, ...details] = await Promise.all([getReferenceData(), ...ids.map((id) => getRequirementDetail(token, id).catch(() => null))]);
+  const subjects = new Map(reference.subjects.map((x) => [x.id, localName(x, locale)]));
+  const nec = new Map(reference.necFields.map((x) => [x.code, x.name]));
+  const necName = (code: string) => (nec.has(code) ? `${code} ${nec.get(code)}` : code);
+  return new Map(details.flatMap((d) => (d?.rules.length ? [[d.id, <RequirementLinesView key={d.id} rules={d.rules} subjectNames={subjects} necName={necName} t={dict.admin.requirement} />] as const] : [])));
 }
 
 /**
  * Where the catalogue's details differ from the last ePanduan reading (careers, fees, campuses…), with the way to
  * take ePanduan's values: the edit form shows each difference by its field.
  */
-async function EpanduanDifferences({ locale, dict, programme, details }: { locale: Locale; dict: Dictionary; programme: ProgrammeDetail; details: PendingDetails }) {
+async function EpanduanDifferences({ dict, programme, details, editHref }: { dict: Dictionary; programme: ProgrammeDetail; details: PendingDetails; editHref: string }) {
   let found;
   let nec;
   try {
@@ -314,15 +298,16 @@ async function EpanduanDifferences({ locale, dict, programme, details }: { local
     note: f.note,
   };
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-[8px] border border-[#e0a800]/50 bg-cream px-4 py-3 text-sm">
-      <AdminIcon name="info" size={18} className="shrink-0" />
-      <span className="flex-1">
-        {format(f.fill.summary, { count: fields.length, year: found.year ?? '' })} <span className="font-semibold">{fields.map((k) => label[k]).join(', ')}</span>
-      </span>
-      <Link href={`/${locale}/admin/program/${programme.id}/sunting`} className={buttonClass('secondary', 'sm')}>
-        <IconText icon="pencil">{f.fill.review}</IconText>
-      </Link>
-    </div>
+    <Callout
+      tone="warn"
+      role="status"
+      action={
+        <ButtonLink href={editHref} size="sm" icon="pencil">
+          {f.fill.review}
+        </ButtonLink>
+      }
+    >
+      {format(f.fill.summary, { count: fields.length, year: found.year ?? '' })} <span className="font-semibold">{fields.map((k) => label[k]).join(', ')}</span>
+    </Callout>
   );
 }
-

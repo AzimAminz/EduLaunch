@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="description" content="Default site description">
+ <meta name="theme-color" content="#E0EAFF">
+ <meta name="csrf-token" content="rPaD0vUVzHh5b5shAMHCBdiDPidfxmHY9UZdCWn1">
+ <link href="https://emasco.mohr.gov.my/favicon-16x16.png" rel="shortcut icon" type="image/vnd.microsoft.icon">
+ <link rel="stylesheet" href="https://emasco.mohr.gov.my/css/publication.css">
+ <title>eMASCO</title>
+ <link href="https://fonts.googleapis.com/css2?family=Asap:wght@100..900&display=swap" rel="stylesheet" />
+ <link rel="preload" as="style" href="https://emasco.mohr.gov.my/build/assets/app-Cbjp_BJM.css" /><link rel="modulepreload" href="https://emasco.mohr.gov.my/build/assets/app-BUT4DtxC.js" /><link rel="stylesheet" href="https://emasco.mohr.gov.my/build/assets/app-Cbjp_BJM.css" />
+</head>
+<body id="layoutBody"
+ class="flex flex-col bg-[#E0EAFF] min-h-screen font-[Asap] text-gray-800">
+ <div class="bg"></div>
+ <div class="bg bg2"></div>
+ <div class="bg bg3"></div>
+ <div class="-z-10 fixed inset-1 overflow-hidden pointer-events-none">
+ <div
+ class="top-[10%] left-[10%] absolute bg-purple-400 opacity-40 blur-3xl rounded-full w-[300px] h-[300px] animate-float">
+ </div>
+ <div
+ class="top-[60%] right-[15%] absolute bg-blue-300 opacity-40 blur-3xl rounded-full w-[250px] h-[250px] animate-float-delay-1">
+ </div>
+ <div
+ class="bottom-[15%] left-[20%] absolute bg-pink-200 opacity-40 blur-3xl rounded-full w-[200px] h-[200px] animate-float-delay-2">
+ </div>
+ </div>
+ <div class="flex flex-col flex-grow [@media(min-width:1440px)]:mx-auto w-full">
+ <div
+ class="relative flex md:flex-row justify-between items-center bg-[#0d202d] shadow-lg px-4 py-1">
+ <button id="openAnnouncementBtn" class="flex flex-row justify-start text-left text-white text-sm hover:underline cursor-pointer">
+ Portal versi baharu ini sedang dalam proses penambahbaikan oleh Kementerian Sumber Manusia (KESUMA) 
+ </button>
+ <a href="https://prod-emasco.mohr.gov.my" target="_blank"
+ class="flex justify-center items-center gap-1 text-center bg-gray-500 hover:bg-gray-600 my-1 px-3 py-1 rounded-xl text-[8pt] text-white uppercase">
+ Versi Lama
+ </a>
+ </div>
+<div x-data="{ open: false }" class="flex flex-col pt-3">
+ <div x-data="{ fixed: false }" x-init="window.addEventListener('scroll', () => {
+ fixed = window.scrollY > 160;
+ })"
+ :class="fixed ? 'fixed left-0 top-0 right-0 py-4 shadow-lg bg-[#DBD9FC] z-1000' : 'relative'"
+ class="mx-auto px-6 w-full transition-all duration-300">
+ <nav class="flex justify-between items-center mx-auto max-w-[1440px]">
+ <div class="flex items-center space-x-4">
+ <a href="https://emasco.mohr.gov.my" class="font-extrabold text-black text-2xl">
+ <img src="https://emasco.mohr.gov.my/assets/title.png" alt="e-MASCO Logo" class="h-8 " />
+ </a>
+ </div>
+ <div class="md:hidden">
+ <button @click="open = !open" class="focus:outline-none text-yellow-600">
+ </button>
+ </div>
+ <div class="hidden md:flex items-center gap-6 uppercase" x-cloak>
+ <div x-data="{ dropdown: false }" @mouseenter="dropdown = true" @mouseleave="dropdown = false"
+ class="relative flex items-center gap-1">
+ <div>
+ <a href="https://emasco.mohr.gov.my/intro" class="text-black hover:underline">
+ Pengenalan
+ </a>
+ </div>
+ <div class="cursor-pointer">
+ </div>
+ <div x-show="dropdown" x-cloak x-transition:enter="transition ease-out duration-200"
+ x-transition:enter-start="opacity-0 translate-y-1"
+ x-transition:enter-end="opacity-100 translate-y-0"
+ x-transition:leave="transition ease-in duration-150"
+ x-transition:leave-start="opacity-100 translate-y-0"
+ x-transition:leave-end="opacity-0 translate-y-1"
+ class="top-full left-0 z-50 absolute bg-white shadow mt-2 border border-gray-200 rounded-xl w-64">
+ <a href="https://emasco.mohr.gov.my/intro?title=pengenalan"
+ class="block hover:bg-blue-100 px-6 py-2 text-black text-sm capitalize
+ rounded-t-xl ">
+ Pengenalan MASCO
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=strukutur-penjelasan"
+ class="block hover:bg-blue-100 px-6 py-2 text-black text-sm capitalize
+ ">
+ Struktur Pengelasan
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=dasar-gaji-progresif"
+ class="block hover:bg-blue-100 px-6 py-2 text-black text-sm capitalize
+ ">
+ Panduan Gaji Permulaan
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=tahap-pendidikan-dan-kemahiran"
+ class="block hover:bg-blue-100 px-6 py-2 text-black text-sm capitalize
+ rounded-b-xl ">
+ Tahap Pendidikan dan Kemahiran
+ </a>
+ </div>
+ </div>
+ <a href="/index" class="text-black hover:underline nav-link">Indeks</a>
+ <a href="/directory" class="text-black hover:underline nav-link">Direktori Pekerjaan</a>
+ <a href="/publication" class="text-black hover:underline nav-link">Penerbitan</a>
+ <div x-data="{ dropdown: false }" @mouseenter="dropdown = true" @mouseleave="dropdown = false"
+ class="relative flex items-center gap-1 cursor-pointer">
+ <div>
+ <div class="text-black hover:underline">
+ Statistik
+ </div>
+ </div>
+ <div class="cursor-pointer">
+ </div>
+ <div x-show="dropdown" x-cloak x-transition:enter="transition ease-out duration-200"
+ x-transition:enter-start="opacity-0 translate-y-1"
+ x-transition:enter-end="opacity-100 translate-y-0"
+ x-transition:leave="transition ease-in duration-150"
+ x-transition:leave-start="opacity-100 translate-y-0"
+ x-transition:leave-end="opacity-0 translate-y-1"
+ class="top-full left-0 z-50 absolute bg-white shadow mt-2 border border-gray-200 rounded-xl w-52">
+ <a href="https://emasco.mohr.gov.my/statistic/class"
+ class="block hover:bg-blue-100 px-6 py-2 rounded-t-xl text-black text-sm capitalize">
+ Pengelasan Jawatan MASCO
+ </a>
+ <a href="https://emasco.mohr.gov.my/statistic/jobs"
+ class="block hover:bg-blue-100 px-6 py-2 text-black text-sm capitalize">
+ Statistik Pekerjaan
+ </a>
+ <a href="https://emasco.mohr.gov.my/statistic/chart" <a href="#"
+ class="block hover:bg-blue-100 px-6 py-2 rounded-b-xl text-black text-sm capitalize">
+ Carta Bilangan Kod Pekerjaan MASCO
+ </a>
+ </div>
+ </div>
+ <a href="/auth" class="flex items-center text-black hover:underline nav-link">
+ Log Masuk Agensi
+ </a>
+ <div class="inline-flex shadow-sm rounded-md">
+ <a href="http://emasco.mohr.gov.my/masco/2113?lang=bm"
+ class="focus:z-10 bg-[#16aa7e] text-white w-full px-2 py-1 rounded-l-md font-medium text-xs" id="bmBtn">
+ BM
+ </a>
+ <a href="http://emasco.mohr.gov.my/masco/2113?lang=en"
+ class="bg-white text-gray-900 hover:bg-gray-100 w-full px-2 py-1 rounded-r-md font-medium text-xs" id="enBtn">
+ EN
+ </a>
+ </div>
+ </nav>
+ <div x-show="open" x-cloak x-transition class="flex flex-col space-y-4 bg-white shadow-md mt-6 p-5">
+ <div x-data="{ submenu: false }">
+ <button @click="submenu = !submenu"
+ class="flex justify-between items-center w-full text-black text-left hover:underline">
+ Pengenalan
+ </button>
+ <div x-show="submenu" x-cloak class="space-y-2 mt-2 ml-4">
+ <a href="https://emasco.mohr.gov.my/intro?title=pengenalan"
+ class="block text-black text-sm hover:underline">
+ Pengenalan MASCO
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=strukutur-penjelasan"
+ class="block text-black text-sm hover:underline">
+ Struktur Pengelasan
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=dasar-gaji-progresif"
+ class="block text-black text-sm hover:underline">
+ Panduan Gaji Permulaan
+ </a>
+ <a href="https://emasco.mohr.gov.my/intro?title=tahap-pendidikan-dan-kemahiran"
+ class="block text-black text-sm hover:underline">
+ Tahap Pendidikan dan Kemahiran
+ </a>
+ </div>
+ </div>
+ <a href="/index" class="text-black hover:underline nav-link">Indeks</a>
+ <a href="/directory" class="text-black hover:underline nav-link">Direktori Pekerjaan</a>
+ <a href="/publication" class="text-black hover:underline nav-link">Penerbitan</a>
+ <div x-data="{ dropdown: false }" class="w-full">
+ <button @click="dropdown = !dropdown"
+ class="flex justify-between items-center focus:outline-none w-full text-black text-left hover:underline"
+ :aria-expanded="dropdown" aria-controls="statistic-submenu">
+ <span>Statistik</span>
+ </button>
+ <div x-show="dropdown" x-cloak x-transition:enter="transition ease-out duration-200"
+ x-transition:enter-start="opacity-0 max-h-0" x-transition:enter-end="opacity-100 max-h-screen"
+ x-transition:leave="transition ease-in duration-150"
+ x-transition:leave-start="opacity-100 max-h-screen" x-transition:leave-end="opacity-0 max-h-0"
+ id="statistic-submenu" class="space-y-2 mt-2 ml-6 overflow-hidden">
+ <a href="https://emasco.mohr.gov.my/statistic/class" class="block text-black text-sm hover:underline">
+ Pengelasan Jawatan MASCO
+ </a>
+ <a href="https://emasco.mohr.gov.my/statistic/jobs" class="block text-black text-sm hover:underline">
+ Statistik Pekerjaan
+ </a>
+ <a href="https://emasco.mohr.gov.my/statistic/chart" class="block text-black text-sm hover:underline">
+ Carta Bilangan Kod Pekerjaan MASCO
+ </a>
+ </div>
+ </div>
+ <a href="/auth" class="flex items-center text-black hover:underline">
+ Log Masuk Agensi
+ </a>
+ <div class="flex justify-center items-center shadow-sm rounded-md">
+ <a href="http://emasco.mohr.gov.my/masco/2113?lang=bm"
+ class="focus:z-10 bg-[#16aa7e] text-white w-full px-2 py-1 rounded-l-md font-medium text-xs" id="bmBtn">
+ BM
+ </a>
+ <a href="http://emasco.mohr.gov.my/masco/2113?lang=en"
+ class="bg-white text-gray-900 hover:bg-gray-100 w-full px-2 py-1 rounded-r-md font-medium text-xs" id="enBtn">
+ EN
+ </a>
+ </div>
+ </div>
+ </div>
+</div>
+ <main
+ class="flex-grow [@media(min-width:1440px)]:mx-auto p-4 md:p-8 lg:p-10 pb-4 w-full max-w-[1440px] transition-all duration-300 ease-in-out">
+ <div class="space-y-4">
+ <div class="flex justify-center mb-8 w-full align-center">
+ <div class="flex justify-center items-center w-full lg:w-2/3"><div x-data="searchBox({
+ action: 'https:\/\/emasco.mohr.gov.my\/search',
+ autocompleteUrl: 'https:\/\/emasco.mohr.gov.my\/api\/autocomplete',
+ filtersEndpoint: 'https:\/\/emasco.mohr.gov.my\/filters',
+ initQuery: '',
+ limit: 10,
+ withFilters: true,
+ historyLimit: 5,
+ locale: 'bm',
+ filterStorage: 'local',
+ translations: JSON.parse('{\u0022category\u0022:{\u0022SEMUA\u0022:\u0022Semua\u0022,\u0022stem\u0022:\u0022search.category.stem\u0022,\u0022tvet\u0022:\u0022search.category.tvet\u0022,\u0022green\u0022:\u0022search.category.green\u0022,\u0022gig\u0022:\u0022search.category.gig\u0022},\u0022salary\u0022:{\u0022SEMUA\u0022:\u0022Semua\u0022,\u00221k\u0022:\u0022search.salary.1k\u0022,\u00222k\u0022:\u0022search.salary.2k\u0022,\u00223k\u0022:\u0022search.salary.3k\u0022,\u00224k\u0022:\u0022search.salary.4k\u0022},\u0022skill\u0022:{\u0022SEMUA\u0022:\u0022Semua\u0022,\u0022skilled\u0022:\u0022search.skill.skilled\u0022,\u0022semi\u0022:\u0022search.skill.semi\u0022,\u0022low\u0022:\u0022search.skill.low\u0022},\u0022sector\u0022:{\u0022SEMUA\u0022:\u0022Semua\u0022,\u0022private\u0022:\u0022search.sector.private\u0022,\u0022public\u0022:\u0022search.sector.public\u0022},\u0022structure\u0022:{\u0022SEMUA\u0022:\u0022Semua\u0022,\u00221\u0022:\u0022search.structure.1\u0022,\u00222\u0022:\u0022search.structure.2\u0022,\u00223\u0022:\u0022search.structure.3\u0022,\u00224\u0022:\u0022search.structure.4\u0022,\u00226\u0022:\u0022search.structure.6\u0022}}'),
+})" x-init="init()" class="max-w-[800px]">
+ <div class="relative">
+ <div class="flex items-center bg-white shadow-lg border border-gray-300 rounded-full w-full overflow-hidden">
+ <input x-model="q" x-on:input="onInput" x-on:keydown.arrow-down.prevent="move(1)"
+ x-on:keydown.arrow-up.prevent="move(-1)" x-on:keydown.enter.prevent="submit()"
+ x-on:keydown.escape="close()" type="text" :placeholder="'Carian kod atau tajuk pekerjaan'"
+ class="flex-1 px-3 py-2 sm:px-4 sm:py-2.5 md:px-6 md:py-3 border-none rounded-l-full focus:outline-none text-sm sm:text-base" autocomplete="off" />
+ <button type="button" @click="submit()"
+ class="flex justify-center items-center bg-[#FF7070] hover:bg-[#FF707090] mr-1.5 sm:mr-2 p-1.5 sm:p-2 rounded-full text-white transition">
+ </button>
+ </div>
+ <template x-if="open && suggestions.length">
+ <ul x-cloak @click.outside="close()"
+ class="z-50 absolute bg-white shadow-md mt-1 border border-gray-200 rounded-xl w-full overflow-hidden"
+ role="listbox">
+ <template x-for="(item, idx) in suggestions" :key="item.value + '-' + idx">
+ <li :id="'opt-' + idx" :aria-selected="idx === hi" @mouseenter="hi = idx" @mouseleave="hi = -1"
+ @mousedown.prevent.stop="choose(idx, $event)" @click.prevent.stop="choose(idx, $event)"
+ class="flex justify-between items-center px-4 py-2 cursor-pointer"
+ :class="idx === hi ? 'bg-gray-100' : ''">
+ <span class="truncate" x-text="item.label"></span>
+ <span class="ml-2 text-gray-500 text-xs" x-text="item.value"></span>
+ </li>
+ </template>
+ <li x-show="loading" class="px-4 py-2 text-gray-500 text-sm">Loading…</li>
+ <li x-show="!loading && suggestions.length === 0" class="px-4 py-2 text-gray-500 text-sm">Tiada hasil
+ </li>
+ </ul>
+ </template>
+ </div>
+ <div class="flex flex-wrap sm:flex-nowrap justify-between gap-y-2 mt-2 sm:mt-3" x-show="history.terms.length" x-cloak>
+ <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+ <div class="shrink-0 font-semibold text-xs sm:text-sm">Carian Terkini</div>
+ <div class="flex flex-wrap gap-1.5 sm:gap-2">
+ <template x-for="term in history.terms" :key="term">
+ <button type="button"
+ class="hover:bg-gray-50 px-2 sm:px-2.5 py-0.5 sm:py-1 border rounded-full text-xs cursor-pointer truncate max-w-[120px] sm:max-w-none"
+ @click="q = term; submit()" x-text="term">
+ </button>
+ </template>
+ </div>
+ </div>
+ <button type="button"
+ class="shrink-0 hover:bg-gray-50 px-2 py-1 border border-red-500 rounded-md text-red-600 text-xs cursor-pointer self-start"
+ @click="history.clear(); q=''">
+ Padam
+ </button>
+ </div>
+ <template x-if="withFilters">
+ <div class="mt-4">
+ <div class="flex justify-center">
+ <div class="flex items-center space-x-2 sm:space-x-3 max-w-[95vw] sm:max-w-[90vw] xl:overflow-visible overflow-x-auto whitespace-nowrap scroll-smooth no-scrollbar"
+ @click.away="closeFilters()">
+ <template x-for="(filter, index) in filters" :key="filter.name">
+ <div class="relative">
+ <button type="button" @click.stop.prevent="toggleFilter(index)"
+ class="flex items-center gap-1.5 sm:gap-2 bg-white/30 hover:bg-white/50 px-3 sm:px-4 py-0.5 sm:py-1 border rounded-3xl text-xs sm:text-sm transition cursor-pointer"
+ :class="isActive(filter) ? 'border-blue-600 bg-blue-50 text-blue-500' :
+ 'border-gray-400 text-gray-600 hover:text-black'">
+ <span class="font-medium sm:text-sm md:text-base">
+ <template x-if="activeCount(filter) === 0">
+ <span x-text="filter.label"></span>
+ </template>
+ <template x-if="activeCount(filter) > 0">
+ <span class="ml-1 text-gray-500">
+ <span x-text="filter.label"></span>
+ <span x-show="activeCount(filter) > 1">
+ +<span x-text="activeCount(filter)-1"></span>
+ </span>
+ </span>
+ </template>
+ </span>
+ <span x-show="activeCount(filter) > 0"
+ class="inline-flex justify-center items-center px-1.5 border rounded-full min-w-[1.25rem] h-5 font-semibold text-[11px]"
+ :class="isActive(filter) ? 'bg-blue-600 text-white border-blue-600' :
+ 'bg-gray-200 text-gray-700 border-gray-200'"
+ x-text="activeCount(filter)">
+ </span>
+ <template x-if="openIndex !== index">
+ </template>
+ <template x-if="openIndex === index">
+ </template>
+ </button>
+ <div class="hidden md:block">
+ <div x-show="openIndex === index" x-cloak
+ class="z-40 absolute bg-white shadow-md mt-2 border border-gray-300 rounded-md w-56 md:w-62 lg:w-64"
+ @click.stop>
+ <form @submit.prevent="applyFilter()" class="flex flex-col">
+ <div class="top-0 sticky bg-white p-2 rounded-xl">
+ <div class="flex justify-between items-center">
+ <div class="text-gray-500 text-xs">
+ <span x-text="activeCount(filter)"></span>
+ Dipilih
+ </div>
+ <div class="space-x-2">
+ <button type="button"
+ class="hover:bg-gray-50 px-2 py-1 border border-gray-300 rounded-full text-xs"
+ @click="clearFilter(index)">
+ Padam
+ </button>
+ <button type="submit"
+ class="bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded-full text-white text-xs">
+ Pilih
+ </button>
+ </div>
+ </div>
+ </div>
+ <div class="mx-2 border border-gray-100"></div>
+ <ul class="py-1 max-h-64 overflow-y-auto">
+ <template x-if="hasSemua(index)">
+ <li class="flex items-center gap-2 hover:bg-gray-50 px-3 py-2 font-xs cursor-pointer"
+ :class="isOptionSelected(index, 'SEMUA') ? 'bg-blue-50' : ''"
+ @click="toggleOption(index, 'SEMUA')" role="option"
+ :aria-selected="isOptionSelected(index, 'SEMUA')">
+ <span class="font-semibold text-[10pt]">Semua</span>
+ </li>
+ </template>
+ <template x-for="opt in filter.options.filter(o => o.key !== 'all')"
+ :key="opt.key">
+ <li class="flex items-center gap-2 hover:bg-gray-50 px-3 py-2 font-xs cursor-pointer"
+ :class="isOptionSelected(index, opt.key) ? 'bg-blue-50' : ''"
+ @click="toggleOption(index, opt.key)" role="option"
+ :aria-selected="isOptionSelected(index, opt.key)">
+ <span class="text-[10pt] truncate" x-text="opt.label"></span>
+ </li>
+ </template>
+ <li x-show="filter.options.length === 0"
+ class="px-3 py-2 text-gray-500 text-sm">
+ Loading…
+ </li>
+ </ul>
+ <input type="hidden" name="q" :value="q">
+ </form>
+ </div>
+ </div>
+ <div class="md:hidden block">
+ <div x-show="openIndex === index" x-cloak
+ class="top-36 xs:top-40 sm:top-44 z-50 fixed inset-x-0 bg-white shadow-lg mx-3 sm:mx-6 p-3 sm:p-4 border border-gray-300 rounded-xl max-h-[60vh] overflow-y-auto"
+ @click.stop>
+ <form @submit.prevent="applyFilter()" class="flex flex-col gap-4">
+ <div class="flex justify-between items-center">
+ <div class="text-gray-500 text-xs">
+ <span x-text="activeCount(filter)"></span>
+ Dipilih
+ </div>
+ <div class="space-x-2">
+ <button type="button"
+ class="hover:bg-gray-50 px-3 py-1 border border-gray-300 rounded-full text-xs"
+ @click="clearFilter(index)">
+ Pilih
+ </button>
+ <button type="submit"
+ class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-full text-white text-xs">
+ Apply
+ </button>
+ </div>
+ </div>
+ <ul class="py-1 max-h-64 overflow-y-auto">
+ <template x-if="hasSemua(index)">
+ <li class="flex items-center gap-2 hover:bg-gray-50 px-3 py-2 font-xs cursor-pointer"
+ :class="isOptionSelected(index, 'SEMUA') ? 'bg-blue-50' : ''"
+ @click="toggleOption(index, 'SEMUA')" role="option"
+ :aria-selected="isOptionSelected(index, 'SEMUA')">
+ <span class="font-semibold text-[10pt]">Semua</span>
+ </li>
+ </template>
+ <template x-for="opt in filter.options.filter(o => o.key !== 'all')"
+ :key="opt.key">
+ <li class="flex items-center gap-2 hover:bg-gray-50 px-3 py-2 font-xs cursor-pointer"
+ :class="isOptionSelected(index, opt.key) ? 'bg-blue-50' : ''"
+ @click="toggleOption(index, opt.key)" role="option"
+ :aria-selected="isOptionSelected(index, opt.key)">
+ <span class="text-[10pt] truncate" x-text="opt.label"></span>
+ </li>
+ </template>
+ <li x-show="filter.options.length === 0"
+ class="px-3 py-2 text-gray-500 text-sm">
+ Loading…
+ </li>
+ </ul>
+ <input type="hidden" name="q" :value="q">
+ </form>
+ </div>
+ </div>
+ </div>
+ </template>
+ </div>
+ </div>
+ <div x-show="hasAnyActive()" class="flex flex-wrap items-center gap-2 mt-3 w-full">
+ <template x-for="filter in filters" :key="filter.name + '-chips'">
+ <template x-for="val in activeValues(filter)" :key="val">
+ <span
+ class="inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 border border-blue-200 rounded-full text-blue-800 text-xs">
+ <span x-text="(filter.options.find(o => o.key === val) || {}).label || val"></span>
+ <button type="button" class="hover:bg-blue-100 ml-1 px-1 rounded"
+ @click="removeValue(filter.name, val)" aria-label="Remove">×</button>
+ </span>
+ </template>
+ </template>
+ <button type="button" class="ml-1 text-gray-600 hover:text-black text-xs underline"
+ @click="resetAll()">
+ Reset semua
+ </button>
+ </div>
+ </div>
+ </template>
+</div>
+</div>
+ </div>
+ <div class="grid grid-cols-1 lg:grid-cols-[23%_2%_23%_2%_24%_2%_24%] text-center">
+ <div class="relative w-full min-w-[220px] cursor-pointer"
+ x-data="{ showList: false }" @mouseenter="showList = true" @mouseleave="showList = false">
+ <div class="flex flex-row py-2 rounded-t-lg w-full font-bold break-words">
+ Kumpulan Utama
+ </div>
+ <a href="/masco/2" class="flex flex-col hover:bg-blue-50 p-1 text-sm">
+ <div
+ class="flex items-center bg-white shadow-lg p-2 px-3 rounded-lg min-h-[70px] break-words">
+ <div
+ class="flex justify-center items-center mr-2 rounded-full min-w-9 min-h-9 text-xs text-sm font-semibold
+ bg-orange-400
+ ">
+ 2</div>
+ <div class="text-left">
+ Profesional
+ </div>
+ </div>
+ </a>
+ <div class="top-full left-0 z-10 absolute space-y-1 bg-white shadow-lg mt-2 p-2 rounded-md w-full text-sm"
+ x-show="showList" x-cloak x-transition style="display: none;">
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/1">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 1
+ </small>
+ <span class="text-left break-words">
+ Pengurus
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/2">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 2
+ </small>
+ <span class="text-left break-words">
+ Profesional
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/3">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 3
+ </small>
+ <span class="text-left break-words">
+ Juruteknik dan Profesional Bersekutu
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/4">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 4
+ </small>
+ <span class="text-left break-words">
+ Pekerja Sokongan Perkeranian
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/5">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 5
+ </small>
+ <span class="text-left break-words">
+ Pekerja Perkhidmatan dan Jualan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/6">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 6
+ </small>
+ <span class="text-left break-words">
+ Pekerja Pertanian, Perhutanan, Penternakan dan Perikanan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/7">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 7
+ </small>
+ <span class="text-left break-words">
+ Pekerja Kemahiran dan Pekerja Pertukangan Yang Berkaitan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/8">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 8
+ </small>
+ <span class="text-left break-words">
+ Operator Mesin dan Loji dan Pemasang
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/9">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 9
+ </small>
+ <span class="text-left break-words">
+ Pekerja Asas
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/0">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-400
+ ">
+ 0
+ </small>
+ <span class="text-left break-words">
+ Angkatan Tentera
+ </span>
+ </a>
+ </div>
+ </div>
+ <div class="hidden lg:block flex justify-center items-center mt-16">
+ </div>
+ <div class="relative w-full min-w-[220px] cursor-pointer"
+ x-data="{ showList: false }" @mouseenter="showList = true" @mouseleave="showList = false">
+ <div class="flex flex-row py-2 rounded-t-lg w-full font-bold break-words">
+ Kumpulan Sub-Utama
+ </div>
+ <a href="/masco/21" class="flex flex-col hover:bg-blue-50 p-1 text-sm">
+ <div
+ class="flex items-center bg-white shadow-lg p-2 px-3 rounded-lg min-h-[70px] break-words">
+ <div
+ class="flex justify-center items-center mr-2 rounded-full min-w-9 min-h-9 text-xs text-sm font-semibold
+ bg-orange-300
+ ">
+ 21</div>
+ <div class="text-left">
+ Profesional Sains dan Kejuruteraan
+ </div>
+ </div>
+ </a>
+ <div class="top-full left-0 z-10 absolute space-y-1 bg-white shadow-lg mt-2 p-2 rounded-md w-full text-sm"
+ x-show="showList" x-cloak x-transition style="display: none;">
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/21">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 21
+ </small>
+ <span class="text-left break-words">
+ Profesional Sains dan Kejuruteraan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/22">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 22
+ </small>
+ <span class="text-left break-words">
+ Profesional Kesihatan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/23">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 23
+ </small>
+ <span class="text-left break-words">
+ Profesional Perguruan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/24">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 24
+ </small>
+ <span class="text-left break-words">
+ Profesional Perniagaan dan Pentadbiran
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/25">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 25
+ </small>
+ <span class="text-left break-words">
+ Profesional Teknologi Maklumat dan Komunikasi
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/26">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 26
+ </small>
+ <span class="text-left break-words">
+ Profesional Perundangan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/27">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 27
+ </small>
+ <span class="text-left break-words">
+ Profesional Perkhidmatan Hospitaliti dan yang Berkaitan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/28">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 28
+ </small>
+ <span class="text-left break-words">
+ Profesional Sosial dan Kebudayaan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/29">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-300
+ ">
+ 29
+ </small>
+ <span class="text-left break-words">
+ Profesional Badan Pengawalaturan
+ </span>
+ </a>
+ </div>
+ </div>
+ <div class="hidden lg:block flex justify-center items-center mt-16">
+ </div>
+ <div class="relative w-full min-w-[220px] cursor-pointer"
+ x-data="{ showList: false }" @mouseenter="showList = true" @mouseleave="showList = false">
+ <div class="flex flex-row py-2 rounded-t-lg w-full font-bold break-words">
+ Kumpulan Kecil
+ </div>
+ <a href="/masco/211" class="flex flex-col hover:bg-blue-50 p-1 text-sm">
+ <div
+ class="flex items-center bg-white shadow-lg p-2 px-3 rounded-lg min-h-[70px] break-words">
+ <div
+ class="flex justify-center items-center mr-2 rounded-full min-w-9 min-h-9 text-xs text-sm font-semibold
+ bg-orange-200
+ ">
+ 211</div>
+ <div class="text-left">
+ Ahli Fizik, Kimia dan Profesional yang Berkaitan
+ </div>
+ </div>
+ </a>
+ <div class="top-full left-0 z-10 absolute space-y-1 bg-white shadow-lg mt-2 p-2 rounded-md w-full text-sm"
+ x-show="showList" x-cloak x-transition style="display: none;">
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/211">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 211
+ </small>
+ <span class="text-left break-words">
+ Ahli Fizik, Kimia dan Profesional yang Berkaitan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/212">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 212
+ </small>
+ <span class="text-left break-words">
+ Ahli Matematik, Aktuari dan Perangkawan
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/213">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 213
+ </small>
+ <span class="text-left break-words">
+ Profesional Sains Hayat
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/214">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 214
+ </small>
+ <span class="text-left break-words">
+ Profesional Kejuruteraan (Tidak Termasuk Elektroteknologi)
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/215">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 215
+ </small>
+ <span class="text-left break-words">
+ Jurutera Elektroteknologi
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/216">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 216
+ </small>
+ <span class="text-left break-words">
+ Arkitek, Perancang, Juruukur dan Pereka
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/217">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 217
+ </small>
+ <span class="text-left break-words">
+ Pengawal Kapal, Pesawat dan Kereta Api
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/218">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-200
+ ">
+ 218
+ </small>
+ <span class="text-left break-words">
+ Profesional Perlombongan, Pembuatan dan Pembinaan
+ </span>
+ </a>
+ </div>
+ </div>
+ <div class="hidden lg:block flex justify-center items-center mt-16">
+ </div>
+ <div class="relative w-full min-w-[220px] cursor-pointer"
+ x-data="{ showList: false }" @mouseenter="showList = true" @mouseleave="showList = false">
+ <div class="flex flex-row py-2 rounded-t-lg w-full font-bold break-words">
+ Kumpulan Unit
+ </div>
+ <a href="/masco/2113" class="flex flex-col hover:bg-blue-50 p-1 text-sm">
+ <div
+ class="flex items-center bg-white shadow-lg p-2 px-3 rounded-lg min-h-[70px] break-words">
+ <div
+ class="flex justify-center items-center mr-2 rounded-full min-w-9 min-h-9 text-xs text-sm font-semibold
+ bg-orange-100 
+ ">
+ 2113</div>
+ <div class="text-left">
+ Ahli Kimia
+ </div>
+ </div>
+ </a>
+ <div class="top-full left-0 z-10 absolute space-y-1 bg-white shadow-lg mt-2 p-2 rounded-md w-full text-sm"
+ x-show="showList" x-cloak x-transition style="display: none;">
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/2111">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-100 ">
+ 2111
+ </small>
+ <span class="text-left break-words">
+ Ahli Fizik dan Astronomi
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/2112">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-100 ">
+ 2112
+ </small>
+ <span class="text-left break-words">
+ Ahli Meteorologi
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/2113">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-100 ">
+ 2113
+ </small>
+ <span class="text-left break-words">
+ Ahli Kimia
+ </span>
+ </a>
+ <a class="flex flex-row items-center space-x-4 hover:bg-gray-100 p-2 rounded cursor-pointer"
+ href="/masco/2114">
+ <small
+ class=" mr-3 rounded-full min-w-9 min-h-8 font-semibold text-center leading-9
+ bg-orange-100 ">
+ 2114
+ </small>
+ <span class="text-left break-words">
+ Ahli Geologi dan Geofizik
+ </span>
+ </a>
+ </div>
+ </div>
+ <div class="lg:hidden block w-full min-w-[220px]">
+ <div x-data="{ open: false }"
+ class="relative w-full cursor-pointer">
+ <div class="flex flex-row py-2 rounded-t-lg w-full font-bold break-words">
+ Kumpulan Unit Kecil
+ </div>
+ <button @click="open = !open"
+ class="flex justify-between items-center bg-white shadow-lg p-3 rounded-lg w-full min-h-[70px] text-sm">
+ <div class="flex items-center space-x-2 text-left break-words">
+ <div
+ class="flex justify-center items-center bg-gray-300 rounded-full min-w-8 min-h-8 text-xs text-sm">
+ 5
+ </div>
+ <div class="flex-1 text-gray-600">
+ Sila Pilih Kumpulan Unit Kecil
+ </div>
+ </div>
+ </button>
+ <div x-show="open" x-cloak x-transition
+ class="z-10 absolute bg-white shadow-lg mt-2 rounded-md w-full max-h-[300px] overflow-y-auto text-sm"
+ @click.away="open = false" style="display: none;">
+ <a href="/masco/2113-01"
+ class="flex items-center space-x-3 hover:bg-gray-100 px-4 py-2 w-full text-left">
+ <span
+ class="flex justify-center items-center bg-orange-200 rounded-full min-w-8 min-h-8 font-semibold text-xs">
+ 2113-01
+ </span>
+ <span class="break-words">
+ Ahli Kimia
+ </span>
+ </a>
+ <a href="/masco/2113-02"
+ class="flex items-center space-x-3 hover:bg-gray-100 px-4 py-2 w-full text-left">
+ <span
+ class="flex justify-center items-center bg-orange-200 rounded-full min-w-8 min-h-8 font-semibold text-xs">
+ 2113-02
+ </span>
+ <span class="break-words">
+ Ahli Kimia Industri
+ </span>
+ </a>
+ <a href="/masco/2113-03"
+ class="flex items-center space-x-3 hover:bg-gray-100 px-4 py-2 w-full text-left">
+ <span
+ class="flex justify-center items-center bg-orange-200 rounded-full min-w-8 min-h-8 font-semibold text-xs">
+ 2113-03
+ </span>
+ <span class="break-words">
+ Ahli Kimia Petroleum
+ </span>
+ </a>
+ <a href="/masco/2113-04"
+ class="flex items-center space-x-3 hover:bg-gray-100 px-4 py-2 w-full text-left">
+ <span
+ class="flex justify-center items-center bg-orange-200 rounded-full min-w-8 min-h-8 font-semibold text-xs">
+ 2113-04
+ </span>
+ <span class="break-words">
+ Ahli Kimia Nuklear
+ </span>
+ </a>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="gap-x-6 grid grid-cols-8 grid-flow-row-dense mt-9">
+ <div class="space-y-8 col-span-8 lg:col-span-6">
+ <div class="space-y-4 bg-linear-to-br from-white/90 to-white/30 border-indigo-200 rounded-2xl">
+ <div class="px-8 pt-8">
+ <div class="flex lg:flex-row flex-col justify-between mb-4">
+ <div class="flex space-x-4">
+ <div class="font-light text-lg uppercase">Kod MASCO</div>
+ <div class="bg-[#FA8B30] px-6 py-1 rounded-2xl text-white">2113</div>
+ </div>
+ <div class="flex justify-center items-center hover:bg-gray-100 mt-3 md:mt-0 px-4 border-2 rounded-full text-sm cursor-pointer"
+ x-data
+ @click="$store.compare.add('2113','Ahli Kimia','Chemists')">
+ Bandingkan
+ </div>
+ </div>
+ <div class="relative space-y-6">
+ <div>
+ <div class="flex md:flex-row flex-col md:items-center">
+ <div class="font-bold text-3xl uppercase">
+ Ahli Kimia
+ </div>
+ <div class="flex space-x-2 mt-2 md:mt-0 md:ml-4">
+ <a href="/job-in-demand" x-data="{ show: false }"
+ @mouseenter="show = true" @mouseleave="show = false"
+ class="relative px-3 py-1 rounded-3xl"
+ style="background-color: #e6d3eaff; color: #9966CB; border: 1px solid #9966CB;">
+ <div class="font-semibold text-sm uppercase">
+ Kritikal
+ </div>
+ <div x-show="show" x-transition
+ class="hidden md:block bottom-full left-1/2 absolute bg-white shadow-lg mb-3 px-3 py-2 border border-gray-200 rounded-lg w-[250px] text-gray-800 text-xs -translate-x-1/2">
+ <div class="break-words whitespace-normal">
+ Pekerjaan di Malaysia yang telah dikenal pasti sebagai berkemahiran, mendapat permintaan tinggi dan strategik.
+ </div>
+ <div
+ class="-bottom-2 left-1/2 absolute border-t-8 border-t-white border-r-8 border-r-transparent border-l-8 border-l-transparent w-0 h-0 -translate-x-1/2 transform">
+ </div>
+ </div>
+ </a>
+ </div>
+ </div>
+ </div>
+ <div class="grid grid-cols-5">
+ <div class="col-span-5 md:col-span-4">
+ <div class="mb-10 text-lg">
+ Ahli Kimia menjalankan penyelidikan, menambah baik atau membangunkan konsep, teori dan kaedah operasi atau mengaplikasikan pengetahuan saintifik berhubung dengan kimia, terutamanya untuk menguji, membangunkan dan menambah baik bahan serta produk dan proses industri.
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div
+ class="flex md:flex-row flex-col justify-around md:items-center bg-[#ffffff] -mt-4 p-6 rounded-b-2xl w-full">
+ <a class="flex flex-row items-center mb-3 md:mb-0 font-bold text-lg"
+ href="/intro?title=dasar-gaji-progresif">
+ Panduan Gaji Permulaan
+ </a>
+ <div class="items-baseline gap-x-2 gap-y-1 grid grid-cols-[auto_auto] mb-3 md:mb-0 tabular-nums">
+ <div>Ijazah:</div>
+ <div class="font-bold text-lg">RM 2,960</div>
+ </div>
+ <div>
+ <div>Kenaikan Gaji Tahunan</div>
+ <div class="font-bold text-lg">Minimum 6%
+ Setahun
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="space-y-4 bg-linear-to-br from-white/90 to-white/40 p-8 rounded-2xl">
+ <div class="font-bold text-lg uppercase">Tugasan</div>
+ <div class="flex flex-col">
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">a) Bertanggungjawab menguruskan tugas-tugas larasan dan pemeriksaan filem.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">b) Menjalankan uji kaji, ujian dan analisis untuk menyiasat komposisi kimia serta perubahan tenaga kimia dalam pelbagai bahan dan produk semula jadi, buatan atau sintetik.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">c) Menilai hasil siasatan dan uji kaji dan membuat kesimpulan.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">d) Mengurus dan mengarah makmal kimia, termasuk pengesahan, pengelasan, cerakin dan pensijilan produk, standard, atau spesifikasi proses.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">e) Membangunkan aplikasi uji kaji praktikal dan hasil penyelidikan.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">f) Membangunkan atau menambah baik bahan, produk dan proses farmaseutikal dan industri lain.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">g) Membangunkan dan memantau prosedur kawalan kualiti untuk pengilang atau pengguna.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">h) Menyediakan laporan makmal dan kertas kerja saintifik.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">i) Meningkatkan kefahaman, menyelaras dan melatih juruteknik makmal.</div>
+ </div>
+ <div class="flex flex-rows items-start mb-2">
+ <div class="mr-2 shrink-0"></div>
+ <div class="first-letter:uppercase">j) Melaksanakan tugas yang berkaitan.</div>
+ </div>
+ </div>
+ </div>
+ <div class="space-y-4 bg-linear-to-br from-white/90 to-white/40 p-8 rounded-2xl">
+ <div class="mb-6 font-bold text-lg uppercase"> Kursus Yang Berkaitan
+ </div>
+ <div class="flex md:flex-row flex-col w-full">
+ <div class="flex items-center md:w-1/2">
+ <div class="w-1/4">
+ <img src="https://emasco.mohr.gov.my/assets/logo-hrdcorp.png"
+ class="rounded-full min-w-20 max-w-20 min-h-20 max-h-20 object-contain" />
+ </div>
+ <div class="px-5 w-3/4 text-md">
+ <a href="https://etris.hrdcorp.gov.my/DigiGov/digigovportal.htm?actionFlag=SC_getSearchCompoPage&applicationMstId=1100012"
+ target="_blank">
+ <div class="flex items-center hover:font-semibold">
+ Kursus Layak Dituntut
+ </div>
+ </a>
+ <a href="https://elatih.hrdcorp.gov.my/" target="_blank">
+ <div class="flex items-center hover:font-semibold">
+ Kursus e-Latih Online
+ </div>
+ </a>
+ </div>
+ </div>
+ <div class="flex items-center md:w-1/2">
+ <div class="w-1/4">
+ <img src="https://emasco.mohr.gov.my/assets/logo-jpk.png"
+ class="rounded-full min-w-20 max-w-20 min-h-20 max-h-20 object-contain" />
+ </div>
+ <div class="px-5 w-3/4 text-md">
+ <a href="https://www.tvet.gov.my/awam-kursus/carian" target="_blank">
+ <div class="flex items-center hover:font-semibold">
+ Kursus TVET Madani
+ </div>
+ </a>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="hidden lg:block space-y-2 col-span-2">
+ <div class="flex justify-center -mt-9 w-full"></div>
+ <div class="space-y-5 col-span-2 bg-white/75 p-5 rounded-xl">
+ <div class="mb-4 font-semibold">
+ Kumpulan Unit Kecil
+ </div>
+ <a href="/masco/2113-01">
+ <div class="flex flex-row items-center mb-3">
+ <div
+ class="flex flex-row justify-center items-center bg-orange-100 mr-1 px-1 py-2 rounded min-w-[54px] font-semibold text-black text-xs text-center">
+ 2113-01</div>
+ <div
+ class="whitespace-normal break-words rounded-sm p-1 hover:bg-[#165DFB11] w-full text-sm text-gray-900">
+ Ahli Kimia
+ </div>
+ </div>
+ </a>
+ <a href="/masco/2113-02">
+ <div class="flex flex-row items-center mb-3">
+ <div
+ class="flex flex-row justify-center items-center bg-orange-100 mr-1 px-1 py-2 rounded min-w-[54px] font-semibold text-black text-xs text-center">
+ 2113-02</div>
+ <div
+ class="whitespace-normal break-words rounded-sm p-1 hover:bg-[#165DFB11] w-full text-sm text-gray-900">
+ Ahli Kimia Industri
+ </div>
+ </div>
+ </a>
+ <a href="/masco/2113-03">
+ <div class="flex flex-row items-center mb-3">
+ <div
+ class="flex flex-row justify-center items-center bg-orange-100 mr-1 px-1 py-2 rounded min-w-[54px] font-semibold text-black text-xs text-center">
+ 2113-03</div>
+ <div
+ class="whitespace-normal break-words rounded-sm p-1 hover:bg-[#165DFB11] w-full text-sm text-gray-900">
+ Ahli Kimia Petroleum
+ </div>
+ </div>
+ </a>
+ <a href="/masco/2113-04">
+ <div class="flex flex-row items-center mb-3">
+ <div
+ class="flex flex-row justify-center items-center bg-orange-100 mr-1 px-1 py-2 rounded min-w-[54px] font-semibold text-black text-xs text-center">
+ 2113-04</div>
+ <div
+ class="whitespace-normal break-words rounded-sm p-1 hover:bg-[#165DFB11] w-full text-sm text-gray-900">
+ Ahli Kimia Nuklear
+ </div>
+ </div>
+ </a>
+ </div>
+ </div>
+ </div>
+ </main>
+ <div class="fixed right-0 bottom-50 hidden md:block z-888">
+ <div class="bg-white/90 p-1 shadow-sm cursor-pointer">
+ <div class="flex justify-center items-center border-b-1 border-gray-300 p-2" onmouseover="toggleZoom()" >
+ <div id="zoomChange" class="absolute flex flex-row m-0 mr-34 bg-white/90" style="visibility: hidden" onmouseout="toggleOffAll()">
+ <div class="flex justify-center items-center border-r-1 border-gray-200 p-3 hover:text-blue-400 " onclick="changeScale(true)">
+ </div>
+ <div class="flex justify-center items-center border-gray-200 p-3 hover:text-blue-400 " onclick="changeScale(false)">
+ </div>
+ </div>
+ </div>
+ <div class="flex justify-center items-center border-b-1 border-gray-300 p-2 " onmouseover="toggleTheme()" >
+ <div id="themeChange" class="absolute flex flex-row m-0 mr-53 bg-white/90" style="visibility: hidden" onmouseout="toggleOffAll()">
+ <div class="flex justify-center items-center border-r-1 border-gray-200 p-3 hover:bg-white " onclick="changeBgColor('#E0EAFF')">
+ <div class="w-4 h-4 border-3 border-blue-500 rounded-full"></div>
+ </div>
+ <div class="flex justify-center items-center border-r-1 border-gray-200 p-3 hover:bg-white " onclick="changeBgColor('#ceedda')">
+ <div class="w-4 h-4 border-3 border-green-500 rounded-full"></div>
+ </div>
+ <div class="flex justify-center items-center border-r-1 border-gray-200 p-3 hover:bg-white " onclick="changeBgColor('#ffe3e3')">
+ <div class="w-4 h-4 border-3 border-red-500 rounded-full"></div>
+ </div>
+ <div class="flex justify-center items-center border-gray-200 p-3 hover:bg-white " onclick="changeBgColor('#ffeedb')">
+ <div class="w-4 h-4 border-3 border-yellow-500 rounded-full"></div>
+ </div>
+ </div>
+ </div> 
+ <div class="flex justify-center items-center p-2 hover:text-blue-500" onClick="window.scrollTo({top: 0,behavior: 'smooth'});">
+ </div>
+ </div>
+ <div id="theme" style="visibility: hidden">
+ </div>
+</div>
+ <div id="chatbot"
+ class="fixed z-1001 right-0 lg:right-5 bottom-0 lg:bottom-25 w-screen h-9/10 mt-30 lg:w-[400px] lg:h-[600px] bg-white rounded lg:rounded-[15px] shadow-[0_10px_30px_rgba(0,0,0,0.2)] flex flex-col overflow-hidden max-[480px]:w-[100%] max-[480px]:h-[100%] max-[480px]:rounded-[10px]"
+ style="visibility: hidden"
+ >
+ <div class="bg-gradient-to-br from-[#667eea] to-[#764ba2] text-white p-5 text-center text-xl font-bold flex justify-between">
+ <div>MASCO</div>
+ <div onclick="toggleChatbot()" class="cursor-pointer"></div>
+ </div>
+ <div id="chatMessages" class="chat-scroll flex-1 p-4 overflow-y-auto bg-[#f8f9fa]">
+ <div class="bg-[#d4edda] border border-[#c3e6cb] text-[#155724] px-4 py-2 rounded-[10px] mb-5 text-center">
+ <i style="font-size: 11pt;">Hi, saya boleh bantu anda dengan soalan berkaitan Piawaian Pengelasan Pekerjaan Malaysia (MASCO). </i>
+ </div>
+ </div>
+ <div class="flex p-5 bg-white border-t border-[#e0e0e0]">
+ <input
+ id="messageInput"
+ type="text"
+ placeholder="Type your message here..."
+ autocomplete="off"
+ class="flex-1 border-2 border-[#e0e0e0] rounded-full px-5 py-3 text-sm outline-none transition-colors duration-300 focus:border-[#007bff]"
+ />
+ <button
+ id="sendButton"
+ onclick="sendMessage()"
+ class="bg-[#007bff] text-white rounded-full w-[45px] h-[45px] ml-2 cursor-pointer text-[16px] transition-colors duration-300 hover:bg-[#0056b3] disabled:bg-[#ccc] disabled:cursor-not-allowed"
+ >
+ ➤
+ </button>
+ </div>
+</div>
+<div class="z-899 fixed bottom-5 right-5 w-18 h-18 bg-white/60 rounded-full border-1 border-orange-100 shadow-lg flex items-center justify-center cursor-pointer text-4xl hover:border-yellow-400"
+ onclick="toggleChatbot()">
+ <img src="https://emasco.mohr.gov.my/assets/helpdesk.png" class="w-18 h-18 rounded-full" />
+</div>
+ <footer class="bg-[#29322d] py-8 w-full text-white zIndex-100">
+ <div class="[@media(min-width:1440px)]:mx-auto px-6 w-full max-w-[1440px]">
+ <div class="flex justify-center">
+ <div class="flex-shrink-0 sm:mr-4 mb-4 sm:mb-0 w-40 sm:w-34 h-40 sm:h-34">
+ <img class="w-full h-full object-contain" src="https://emasco.mohr.gov.my/assets/logo-white.png" alt="Logo" />
+ </div>
+ </div>
+ <div class="gap-y-10 md:gap-x-20 grid grid-cols-1 md:grid-cols-4 mt-10">
+ <div class="flex sm:flex-row flex-col">
+ <div class="flex flex-col justify-between">
+ <div class="mb-4">
+ <div class="flex flex-row gap-2 mb-4 font-bold uppercase">
+ Alamat Kami</div>
+ <div class="px-2 text-gray-200 text-sm leading-relaxed">
+ Kementerian Sumber Manusia,<br>
+ Bahagian Dasar,<br>
+ Aras 10, Persiaran Perdana, <br>
+ Menara PERKESO, Presint 2,<br>
+ 62100 Putrajaya<br><br>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="flex flex-col space-y-2 text-sm sm:text-base">
+ <div class="flex flex-row gap-2 mb-4 font-bold uppercase">
+ Hubungi Kami
+ </div>
+ <ul class="px-2 text-gray-200">
+ <li><a href="/feedback"
+ class="text-sm hover:underline capitalize">Cadangan / Maklum Balas</a>
+ </li>
+ <li class="mt-4">
+ <div class="text-xs">Pertanyaan</div>
+ <div class="ml-4 font-bold"> +603-8000 8000</div>
+ </li>
+ </ul>
+ </div>
+ <div class="flex flex-col space-y-2 text-sm sm:text-base">
+ <div class="flex flex-row gap-2 mb-4 font-bold uppercase">
+ Sumber
+ </div>
+ <ul class="px-2 text-gray-200 uppercase">
+ <li>
+ <a href="/related-sites" class="text-sm hover:underline capitalize">Laman Berkaitan</a>
+ </li>
+ <li><a href="/faq" class="text-sm hover:underline capitalize">Soalan Lazim</a>
+ </li>
+ <li><a href="/sitemap" class="text-sm hover:underline capitalize">Peta Laman</a></li>
+ <li><a href="/tnc" class="text-sm hover:underline capitalize">Terma &amp; Syarat</a></li>
+ </ul>
+ </div>
+ <div class="flex flex-col space-y-2 text-sm sm:text-base">
+ <div class="flex flex-row gap-2 mb-4 font-bold uppercase">
+ Ikuti Kami
+ </div>
+ <ul class="flex px-2 text-gray-200 uppercase">
+ <li class="mr-4"><a href="https://www.facebook.com/mykesuma/" target="_blank" class="hover:text-white/50"></a></li>
+ <li class="mr-4"><a href="https://www.instagram.com/mykesuma/" target="_blank" class="hover:text-white/50"></a></li>
+ <li class="mr-4"><a href="https://www.youtube.com/@mykesuma" target="_blank" class="hover:text-white/50"></a></li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="flex justify-center mt-16 w-full text-gray-300 text-xs sm:text-sm">
+ &copy; 2026 Kementerian Sumber Manusia. Hakcipta Terpelihara. 
+ </div>
+ </div>
+</footer>
+ <div x-data="$store.compare" x-show="$store.compare.jobs.length > 0 && window.location.pathname !== '/compare'" x-cloak
+ class="right-4 md:right-25 bottom-4 left-4 md:left-25 z-50 fixed bg-gradient-to-br from-yellow-50 to-white shadow-xl p-6 border-green-100 rounded-cm">
+ <div class="flex justify-between items-center mb-3">
+ <span class="font-semibold text-xl">
+ Bandingkan
+ (<span x-text="$store.compare.jobs.length"></span>/2)
+ </span>
+ <button @click="$store.compare.clear()" class="text-gray-500 hover:text-gray-700 text-sm cursor-pointer">
+ Padam
+ </button>
+ </div>
+ <div class="flex md:flex-row flex-col justify-between items-center">
+ <div class="flex md:flex-row flex-col space-x-4">
+ <template x-for="job in $store.compare.jobs" :key="job.code">
+ <div
+ class="flex justify-between items-center bg-white shadow-lg mb-2 p-2 px-4 border border-gray-400 rounded-3xl">
+ <div class="flex flex-row space-x-4">
+ <span class="font-semibold" x-text="locale === 'bm' ? job.title_bm : job.title_en"></span>
+ <span class="text-gray-500" x-text="job.code"></span>
+ </div>
+ </div>
+ </template>
+ </div>
+ <div class="mt-4 md:mt-0">
+ <a :href="`/compare`"
+ class="bg-gray-600 hover:bg-gray-800 px-4 py-3 rounded-xl text-white text-sm transition">
+ Lihat Perbandingan
+ </a>
+ </div>
+ </div>
+</div>
+ <div x-data="announcementModal" x-init="init" x-show="visible" x-cloak @open-announcement.window="open()"
+ class="z-1000 fixed inset-0 flex justify-center items-center">
+ <div class="z-30 fixed inset-0 bg-black opacity-70" @click="dismiss"></div>
+ <div
+ class="z-40 relative bg-white shadow-lg my-10 p-8 rounded-xl w-11/12 md:w-1/2 max-h-[90vh] overflow-y-auto text-center">
+ <h2 class="mb-4 font-bold text-gray-800 text-2xl">
+ 📌 PEMAKLUMAN📌
+ </h2>
+ <div class="mb-3 border border-gray-400"></div>
+ <div class="max-w-none text-gray-700 text-left prose">
+ <p class="text-base leading-relaxed mb-2"><span style="white-space: pre-wrap;">Selamat datang ke Portal e-MASCO versi baharu.</span><br><span style="white-space: pre-wrap;">Portal ini sedang dalam proses penambahbaikan oleh Kementerian Sumber Manusia (KESUMA).</span></p><p class="text-base leading-relaxed mb-2"><br><span style="white-space: pre-wrap;">Buat masa ini, kandungan portal masih berasaskan versi MASCO 2020, kandungan terkini dijangka siap sepenuhnya pada akhir suku keempat tahun 2026. Sesetengah maklumat atau fungsi mungkin masih dalam fasa percubaan.</span></p><p class="text-base leading-relaxed mb-2"><br><span style="white-space: pre-wrap;">Sehubungan itu, pihak kami amat menghargai sebarang maklum balas dan cadangan penambahbaikan daripada pengguna bagi mempertingkat fungsi serta kandungan portal ini. Sila salurkan pandangan anda melalui halaman Maklum Balas.</span></p><p class="text-base leading-relaxed mb-2"><br></p><p class="text-base leading-relaxed mb-2"><b><strong class="font-bold" style="white-space: pre-wrap;">Maklumat Berkaitan Garis Panduan Gaji Pokok Permulaan</strong></b><br><br><span style="white-space: pre-wrap;">Dimaklumkan bahawa maklumat berkaitan </span><b><strong class="font-bold" style="white-space: pre-wrap;">Panduan Gaji Pokok Permulaan</strong></b><span style="white-space: pre-wrap;">, sebagaimana yang diumumkan dalam </span><b><strong class="font-bold" style="white-space: pre-wrap;">Belanjawan 2027</strong></b><span style="white-space: pre-wrap;">, akan dikemaskini melalui portal e-MASCO mulai </span><b><strong class="font-bold" style="white-space: pre-wrap;">Jun 2027</strong></b><span style="white-space: pre-wrap;">.</span><br><br><span style="white-space: pre-wrap;">Pengguna portal e-MASCO adalah dipohon untuk mengambil maklum mengenai perkara ini. Sebarang maklumat lanjut akan diumumkan dari semasa ke semasa melalui portal ini.</span><br><br><span style="white-space: pre-wrap;">Kerjasama dan perhatian pengguna amat dihargai.</span><br><br><b><strong class="font-bold" style="white-space: pre-wrap;">Kementerian Sumber Manusia (KESUMA)</strong></b><br></p>
+ </div>
+ <div class="mt-6">
+ <button @click="dismiss"
+ class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-white transition">
+ Tutup
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+
+describe('programme names', () => {
+  it.each([
+    ['Sarjana Muda Kejuruteraan Awam dengan Kepujian', 'Bachelor of Civil Engineering with Honours'],
+    ['Ijazah Sarjana Muda Sains Komputer (Kepintaran Buatan) dengan Kepujian', 'Bachelor of Computer Science (Artificial Intelligence) with Honours'],
+    ['Sarjana Muda Sains Kimia', 'Bachelor of Science in Chemistry'],
+    ['Sarjana Muda Sastera Sejarah', 'Bachelor of Arts in History'],
+    ['Sarjana Muda Sains dengan Pendidikan (Fizik) dengan Kepujian', 'Bachelor of Science with Education (Physics) with Honours'],
+    ['Sarjana Muda Kejuruteraan Proses Kimia dengan Kepujian (MJIIT, UTM KL)', 'Bachelor of Chemical Process Engineering with Honours (MJIIT, UTM KL)'],
+    ['Sarjana Muda Perubatan dan Sarjana Muda Pembedahan', 'Bachelor of Medicine and Bachelor of Surgery'],
+    ['Diploma Kejuruteraan Elektrik', 'Diploma in Electrical Engineering'],
+    ['Asasi Pengajian Islam dan Sains', 'Foundation in Islamic Studies and Science'],
+    ['Aliran Sains Tulen', 'Pure Science Stream'],
+  ])('%s', (bm, en) => expect(translateProgrammeName(bm)).toBe(en));
+
+  it('never guesses a word it does not know', () => {
+    expect(translateProgrammeName('Sarjana Muda Sains Perikanan dengan Kepujian')).toBeNull();
+    expect(translateProgrammeName('Diploma Kejuruteraan Elektrik (Kereta Api)')).toBeNull();
+    expect(translateProgrammeName('Program Khas')).toBeNull();
+  });
+});
+
+describe('requirement sentences', () => {
+  it.each([
+    ['Mendapat sekurang-kurangnya PNGK 2.75 pada peringkat Matrikulasi / Asasi.', 'Obtain a CGPA of at least 2.75 at Matriculation / Foundation level.'],
+    ['Gred C bagi matapelajaran BAHASA MELAYU / BAHASA MELAYU (KERTAS JULAI).', 'Grade C in Malay Language / Malay Language (July Paper).'],
+    ['Mendapat sekurang-kurangnya Gred C dalam DUA (2) mata pelajaran di peringkat SPM: Matematik; Fizik / Kimia', 'Obtain at least Grade C in TWO (2) of these subjects at SPM level: Mathematics; Physics / Chemistry'],
+    [
+      'Mendapat sekurang-kurangnya Gred A- dalam SATU (1) mata pelajaran di peringkat DAN B+ dalam DUA (2) mata pelajaran di peringkat STPM: Biology; Chemistry',
+      'Obtain at least Grade A- in ONE (1) subject AND B+ in TWO (2) subjects at STPM level, from: Biology; Chemistry',
+    ],
+    ['[Contoh] Lulus Bahasa Melayu.', '[Contoh] Pass in Malay Language.'],
+    ['MATRIK / ASASI', 'MATRICULATION / FOUNDATION'],
+    ['Calon yang memohon hendaklah tidak rabun warna. ATAU Program 2u2i', 'Applicants must not be colour blind. OR 2u2i programme'],
+  ])('%s', (bm, en) => expect(translateRequirement(bm)).toBe(en));
+
+  it('leaves a sentence alone when one subject is unknown, unless the subject table names it', () => {
+    const bm = 'Mendapat sekurang-kurangnya Gred C dalam mata pelajaran Astronomi di peringkat SPM.';
+    expect(translateRequirement(bm)).toBeNull();
+    expect(translateRequirement(bm, new Map([['astronomi', 'Astronomy']]))).toBe('Obtain at least Grade C in Astronomy at SPM level.');
+  });
+});
+
+describe('checks on the model', () => {
+  const bm = 'Mendapat sekurang-kurangnya Gred B+ dalam DUA (2) kertas Ujian Kecergasan (UKJK) pada 2025.';
+  it('accepts a translation that keeps numbers, grades and acronyms', () => {
+    expect(keepsFacts(bm, 'Obtain at least Grade B+ in TWO (2) papers of the Fitness Test (UKJK) in 2025.')).toBe(true);
+  });
+  it.each([
+    'Obtain at least Grade B in TWO (2) papers of the Fitness Test (UKJK) in 2025.',
+    'Obtain at least Grade B+ in THREE (3) papers of the Fitness Test (UKJK) in 2025.',
+    'Obtain at least Grade B+ in TWO (2) papers of the Fitness Test in 2025.',
+    '',
+  ])('refuses %s', (en) => expect(keepsFacts(bm, en)).toBe(false));
+});
+
+describe('texts in English', () => {
+  it.each([
+    ['Bachelor of Accounting with Honours', 'en'],
+    ['Diploma in Nursing', 'en'],
+    ['At least Grade C in Mathematics at SPM level.', 'en'],
+    ['Sarjana Muda Teknologi Internet of Things (IoT) dengan Kepujian', 'ms'],
+    ['Diploma E-Commerce', 'ms'],
+  ] as const)('%s is %s', (text, language) => expect(languageOf(text)).toBe(language));
+
+  it('keeps numbers and grades in both directions', () => {
+    expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred C dalam Matematik.', 'en')).toBe(true);
+    expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred B dalam Matematik.', 'en')).toBe(false);
+  });
+});

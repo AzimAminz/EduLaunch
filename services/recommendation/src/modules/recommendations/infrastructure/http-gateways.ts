@@ -15,9 +15,17 @@ class ServiceClient {
   ) {}
 
   async get<T extends z.ZodType>(path: string, schema: T, caller?: Caller): Promise<z.infer<T>> {
+    const out = await this.find(path, schema, caller);
+    if (out === null) throw new Error(`Upstream ${new URL(this.baseUrl).host} returned 404`);
+    return out;
+  }
+
+  /** Like get, but null when the resource does not exist (404). */
+  async find<T extends z.ZodType>(path: string, schema: T, caller?: Caller): Promise<z.infer<T> | null> {
     const headers: Record<string, string> = { [InternalHeaders.token]: this.internalToken };
     if (caller) Object.assign(headers, { [InternalHeaders.userId]: caller.userId, [InternalHeaders.role]: caller.role });
     const res = await fetch(new URL(path, this.baseUrl), { headers, signal: AbortSignal.timeout(5000) });
+    if (res.status === 404) return null;
     if (!res.ok) {
       this.logger.warn(`GET ${path} → ${res.status}`);
       throw new Error(`Upstream ${new URL(this.baseUrl).host} returned ${res.status}`);
@@ -53,6 +61,11 @@ export class HttpCatalogueGateway extends CatalogueGateway {
     return perLevel.flat();
   }
 
+  /** Without a caller the catalogue answers as to the public: published programmes only. */
+  programme(id: string) {
+    return this.client.find(`/programmes/${id}`, ProgramSummary);
+  }
+
   async publishedRequirements(programIds: string[]) {
     if (!programIds.length) return [];
     const out: PublishedRequirement[] = [];
@@ -76,6 +89,11 @@ export class HttpCatalogueGateway extends CatalogueGateway {
   async fields() {
     const rows = await this.client.get('/fields', z.array(z.object({ id: z.string(), nameEn: z.string().nullable().default(null), riasecWeights: z.record(z.string(), z.number()).nullable() })));
     return rows.map((r) => ({ id: r.id, nameEn: r.nameEn, riasecWeights: r.riasecWeights as Riasec | null }));
+  }
+
+  async activityFields() {
+    const rows = await this.client.get('/activities', z.array(z.object({ id: z.string(), fieldId: z.string() })));
+    return new Map(rows.map((r) => [r.id, r.fieldId]));
   }
 }
 

@@ -8,7 +8,7 @@ import {
   DiscardRequirementDraft,
   EditRequirementDraft,
   GetPublishedRequirements,
-  ReviewRequirement,
+  PublishRequirement,
 } from '../application/requirement-workflow.use-cases.js';
 
 const Rules = z
@@ -41,12 +41,6 @@ const DraftBody = z.object({
 
 const EditBody = z.object({ sourceUrl: z.string().max(600).nullable().default(null), sourceCategory: z.string().max(20).nullable().optional(), rules: Rules });
 
-const ReviewBody = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('submit') }),
-  z.object({ action: z.literal('approve') }),
-  z.object({ action: z.literal('return'), reason: z.string().min(5).max(1000) }),
-]);
-
 const CopyBody = z.object({ programIds: z.array(z.uuid()).min(1).max(100), part: z.enum(['general', 'all']).default('general') });
 
 const PublishedQuery = z.object({ programIds: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.uuid()).max(200)) });
@@ -55,7 +49,7 @@ const PublishedQuery = z.object({ programIds: z.string().transform((s) => s.spli
 export class RequirementsController {
   constructor(
     private readonly createDraft: CreateRequirementDraft,
-    private readonly review: ReviewRequirement,
+    private readonly publish: PublishRequirement,
     private readonly published: GetPublishedRequirements,
     private readonly edit: EditRequirementDraft,
     private readonly discard: DiscardRequirementDraft,
@@ -76,12 +70,12 @@ export class RequirementsController {
   }
 
   @Roles('admin')
-  @Post(':id/review')
-  reviewDraft(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(ReviewBody)) body: z.infer<typeof ReviewBody>, @CurrentCaller() caller: Caller) {
-    return this.review.execute({ id, adminId: caller.userId, superAdmin: caller.superAdmin, ...body });
+  @Post(':id/publish')
+  publishDraft(@Param('id', ParseUUIDPipe) id: string, @CurrentCaller() caller: Caller) {
+    return this.publish.execute({ id, adminId: caller.userId });
   }
 
-  /** "Use for other programmes": new drafts in other programmes of the same institution (each reviewed as usual). */
+  /** "Use for other programmes": new drafts in other programmes of the same institution (each published as usual). */
   @Roles('admin')
   @Post(':id/copy')
   copyToProgrammes(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(CopyBody)) body: z.infer<typeof CopyBody>, @CurrentCaller() caller: Caller) {
@@ -97,7 +91,7 @@ export class RequirementsController {
   @Roles('admin')
   @Delete(':id')
   @HttpCode(204)
-  discardDraft(@Param('id', ParseUUIDPipe) id: string, @CurrentCaller() caller: Caller) {
-    return this.discard.execute({ id, adminId: caller.userId });
+  discardDraft(@Param('id', ParseUUIDPipe) id: string) {
+    return this.discard.execute({ id });
   }
 }

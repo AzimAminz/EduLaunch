@@ -1,4 +1,4 @@
-import { MatchScorer, OfferChanceEstimator, fitLevel, interestFit, sharedTypes } from './scoring.js';
+import { MatchScorer, OfferChanceEstimator, activityNudges, fitLevel, interestFit, nudgedFit, sharedTypes } from './scoring.js';
 
 describe('OfferChanceEstimator', () => {
   const est = new OfferChanceEstimator();
@@ -55,5 +55,32 @@ describe('fitLevel and sharedTypes', () => {
     expect(sharedTypes(student, { R: 5, I: 4, A: 1, S: 1, E: 2, C: 3 })).toEqual(['I', 'R', 'C']);
     expect(sharedTypes(student, { R: 1, I: 2, A: 3, S: 5, E: 2, C: 2 })).toEqual([]);
     expect(sharedTypes(null, { R: 1, I: 2, A: 3, S: 5, E: 2, C: 2 })).toEqual([]);
+  });
+});
+
+describe('activity nudges', () => {
+  const fields = new Map([['a1', 'computing'], ['a2', 'computing'], ['a3', 'design']]);
+
+  it('raises a field the student enjoyed and lowers one they did not', () => {
+    const n = activityNudges([{ activityId: 'a1', rating: 5 }, { activityId: 'a3', rating: 1 }], fields);
+    expect(n.get('computing')).toBeCloseTo(0.1);
+    expect(n.get('design')).toBeCloseTo(-0.1);
+  });
+
+  it('averages several activities in one field, so they never stack', () => {
+    const n = activityNudges([{ activityId: 'a1', rating: 5 }, { activityId: 'a2', rating: 3 }], fields);
+    expect(n.get('computing')).toBeCloseTo(0.05);
+  });
+
+  it('ignores activities it cannot place and neutral ratings', () => {
+    const n = activityNudges([{ activityId: 'gone', rating: 5 }, { activityId: 'a3', rating: 3 }], fields);
+    expect(n.has('computing')).toBe(false);
+    expect(n.get('design')).toBe(0);
+  });
+
+  it('keeps the nudged fit between 0 and 1', () => {
+    expect(nudgedFit(0.97, 0.1)).toBe(1);
+    expect(nudgedFit(0.02, -0.1)).toBe(0);
+    expect(nudgedFit(0.5, undefined)).toBe(0.5);
   });
 });

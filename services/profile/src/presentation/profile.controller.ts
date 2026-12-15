@@ -25,7 +25,7 @@ const DetailsBody = z.object({
     .optional(),
 });
 
-const NotificationsBody = z.object({ requirementChanges: z.boolean() });
+const NotificationsBody = z.object({ requirementChanges: z.boolean(), resultReleases: z.boolean().default(true) });
 
 const LevelBody = z.object({
   level: StudentSnapshot.shape.educationLevel,
@@ -59,6 +59,10 @@ const SaveRecordBody = RecordKey.extend({
   stream: z.enum(MatriculationStreams).nullable().default(null),
   semesterGpas: z.array(z.number().min(0).max(4).nullable()).max(MAX_SEMESTERS).nullable().default(null),
 });
+
+const ActivityBody = z.object({ enjoymentRating: z.number().int().min(1).max(5), reflection: z.string().trim().max(500).nullable().default(null) });
+
+const MAX_ACTIVITY_ATTEMPTS = 200;
 
 /** How many programmes a student can save. */
 const MAX_SAVED_PROGRAMMES = 100;
@@ -198,7 +202,7 @@ export class ProfileController {
   async notifications(@CurrentCaller() caller: Caller) {
     const { studentId } = await this.me.execute(caller);
     const [row] = await this.db.select({ prefs: schema.students.notificationPrefs }).from(schema.students).where(eq(schema.students.id, studentId));
-    return row?.prefs ?? { requirementChanges: true };
+    return { requirementChanges: true, resultReleases: true, ...row?.prefs };
   }
 
   @Roles('student')
@@ -238,6 +242,40 @@ export class ProfileController {
     await this.events.publish([createEvent(Events.AccountDeleted, { accountId: caller.userId, studentId })]);
   }
 
+  /** Exploration activities the student finished, with how much they enjoyed each and what they noted. */
+  @Roles('student')
+  @Get('me/activities')
+  async activities(@CurrentCaller() caller: Caller) {
+    const { studentId } = await this.me.execute(caller);
+    const t = schema.activityAttempts;
+    return this.db
+      .select({ activityId: t.activityId, enjoymentRating: t.enjoymentRating, reflection: t.reflection, completedAt: t.completedAt })
+      .from(t)
+      .where(eq(t.studentId, studentId));
+  }
+
+  /** Records a finished activity (again overwrites). The rating feeds the student's next recommendations. */
+  @Roles('student')
+  @Put('me/activities/:activityId')
+  async finishActivity(
+    @CurrentCaller() caller: Caller,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @Body(new ZodPipe(ActivityBody)) body: z.infer<typeof ActivityBody>,
+  ) {
+    const { studentId } = await this.me.execute(caller);
+    // Activity IDs belong to the catalogue (no foreign key), so a cap keeps made-up IDs from flooding the table.
+    const t = schema.activityAttempts;
+    const [count] = await this.db.select({ n: sql<number>`count(*)::int` }).from(t).where(and(eq(t.studentId, studentId), sql`${t.activityId} <> ${activityId}`));
+    if ((count?.n ?? 0) >= MAX_ACTIVITY_ATTEMPTS) throw new DomainError('too_many_activities', `Up to ${MAX_ACTIVITY_ATTEMPTS} activities are kept`);
+    const row = { enjoymentRating: body.enjoymentRating, reflection: body.reflection || null, completedAt: new Date() };
+    await this.db
+      .insert(schema.activityAttempts)
+      .values({ studentId, activityId, ...row })
+      .onConflictDoUpdate({ target: [schema.activityAttempts.studentId, schema.activityAttempts.activityId], set: row });
+    await this.events.publish([createEvent(Events.ActivityCompleted, { studentId, activityId })]);
+    return { activityId, ...row };
+  }
+
   @Roles('student')
   @Get('me/saved-programmes')
   async savedProgrammes(@CurrentCaller() caller: Caller) {
@@ -275,6 +313,34 @@ export class ProfileController {
       .innerJoin(schema.students, eq(schema.students.id, schema.savedPrograms.studentId))
       // Only students who still want to hear when a saved programme's requirements change.
       .where(and(eq(schema.savedPrograms.programId, programId), sql`coalesce((${schema.students.notificationPrefs} ->> 'requirementChanges')::boolean, true)`));
+    return rows.map((r) => r.accountId);
+  }
+
+  /**
+   * Account IDs of students who still have to enter an exam's results, for the results-out notice (engagement
+   * service): SPM for Form 5 students and SPM leavers, STPM and matriculation for pre-university leavers of that
+   * qualification; never one who already has confirmed actual results for it, or who turned the notice off.
+   */
+  @Public()
+  @Get('internal/students/awaiting-results/:exam')
+  async awaitingResults(@Param('exam', new ZodPipe(z.enum(['spm', 'stpm', 'matriculation']))) exam: 'spm' | 'stpm' | 'matriculation') {
+    const s = schema.students;
+    const who =
+      exam === 'spm'
+        ? sql`((${s.educationLevel} = 'form4_5' and ${s.formYear} = 5) or ${s.educationLevel} = 'after_spm')`
+        : sql`(${s.educationLevel} = 'after_preu' and ${s.higherQualification} = ${exam})`;
+    const rows = await this.db
+      .select({ accountId: s.accountId })
+      .from(s)
+      .innerJoin(schema.accounts, eq(schema.accounts.id, s.accountId))
+      .where(
+        and(
+          who,
+          eq(schema.accounts.status, 'active'),
+          sql`coalesce((${s.notificationPrefs} ->> 'resultReleases')::boolean, true)`,
+          sql`not exists (select 1 from ${schema.academicRecords} r where r.student_id = ${s.id} and r.qualification = ${exam} and r.record_kind = 'actual' and r.record_status = 'confirmed')`,
+        ),
+      );
     return rows.map((r) => r.accountId);
   }
 }

@@ -116,7 +116,7 @@ export async function saveNotifications(_prev: SettingsState, form: FormData): P
   const token = await getAccessToken();
   if (!token) return { error: 'generic' };
   try {
-    await setNotificationPrefs(token, { requirementChanges: form.get('requirementChanges') === 'on' });
+    await setNotificationPrefs(token, { requirementChanges: form.get('requirementChanges') === 'on', resultReleases: form.get('resultReleases') === 'on' });
   } catch {
     return { error: 'generic' };
   }

@@ -5,7 +5,7 @@ import type { StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
 import { EligibilityEngine } from '../../eligibility/domain/eligibility-engine.js';
 import { Grade } from '../../eligibility/domain/grade.js';
 import { bestOf, requirementsFor } from '../../eligibility/domain/entry-route.js';
-import { MatchScorer, OfferChanceEstimator, fitLevel, interestFit, sharedTypes } from '../domain/scoring.js';
+import { MatchScorer, OfferChanceEstimator, activityNudges, fitLevel, interestFit, nudgedFit, sharedTypes } from '../domain/scoring.js';
 import { programmeProfile, specialisationOf } from '../domain/specialisation.js';
 import { FieldRelations, continuityLevel, continuityScore, relativeSimilarity } from '../domain/continuity.js';
 import { RecommendationList } from '../domain/recommendation-list.js';
@@ -41,13 +41,16 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
     // What the student studied after SPM: the text model compares its name with every programme's (null without it).
     const prior = snapshot.priorStudy ?? null;
     const priorName = prior?.programmeName ?? prior?.fieldName ?? null;
-    const [requirements, subjectNames, fields, necField, similarities] = await Promise.all([
+    const [requirements, subjectNames, fields, necField, similarities, activityField] = await Promise.all([
       this.catalogue.publishedRequirements(programmes.map((p) => p.id)),
       this.catalogue.subjectNames(),
       this.catalogue.fields(),
       this.catalogue.necFields(),
       priorName ? this.embedder.similarity(priorName, programmes.map((p) => p.name)) : null,
+      snapshot.activityRatings?.length ? this.catalogue.activityFields() : new Map<string, string>(),
     ]);
+    // Exploration activities the student rated move their interest fit a little for that field.
+    const nudges = snapshot.riasec ? activityNudges(snapshot.activityRatings ?? [], activityField) : new Map<string, number>();
     const fieldWeights = new Map(fields.map((f) => [f.id, f.riasecWeights]));
     const relations = new FieldRelations(fields);
     const textSimilarity = similarities ? relativeSimilarity(similarities) : null;
@@ -64,7 +67,7 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
       const specialisation = specialisationOf(programme.name);
       const fields = programme.fieldIds.map((id) => {
         const weights = programmeProfile(fieldWeights.get(id) ?? null, specialisation);
-        return { id, weights, fit: interestFit(snapshot.riasec, weights) };
+        return { id, weights, fit: nudgedFit(interestFit(snapshot.riasec, weights), nudges.get(id)) };
       });
       if (!fields.length && specialisation) fields.push({ id: '', weights: specialisation.weights, fit: interestFit(snapshot.riasec, specialisation.weights) });
       const bestField = fields.reduce<(typeof fields)[number] | null>((a, b) => (!a || b.fit > a.fit ? b : a), null);

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142747">
+<title>Tiada sambungan · EduLaunch</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f6fa; color: #142747; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 360px; padding: 32px 24px; text-align: center; }
+  img { width: 64px; height: 64px; }
+  h1 { font-size: 22px; margin: 20px 0 8px; }
+  p { font-size: 15px; line-height: 1.5; color: #657186; margin: 0 0 8px; }
+  button { margin-top: 20px; height: 44px; padding: 0 24px; border: 0; border-radius: 12px; background: #142747; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .en { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e7ef; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/pwa/icon-192.png" alt="EduLaunch">
+  <h1 id="title">Tiada sambungan internet</h1>
+  <p id="body">EduLaunch perlukan internet untuk memaparkan program, keputusan dan cadangan anda. Semak sambungan anda, kemudian cuba lagi.</p>
+  <button type="button" onclick="location.reload()">Cuba lagi</button>
+  <p class="en" id="en">No internet connection. EduLaunch needs the internet to show programmes, results and recommendations. Check your connection and try again.</p>
+</main>
+<script>
+  // Online but the page still failed: the EduLaunch server did not answer (down or restarting), not the internet.
+  if (navigator.onLine) {
+    document.title = 'Pelayan tidak dapat dihubungi · EduLaunch';
+    document.getElementById('title').textContent = 'EduLaunch tidak dapat dihubungi';
+    document.getElementById('body').textContent = 'Sambungan internet anda ada, tetapi pelayan EduLaunch tidak menjawab buat masa ini. Cuba lagi sebentar.';
+    document.getElementById('en').textContent = 'You are online, but the EduLaunch server is not answering right now. Try again shortly.';
+  }
+</script>
+</body>
+</html>

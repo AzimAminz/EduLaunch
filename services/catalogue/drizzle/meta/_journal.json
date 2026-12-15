@@ -99,6 +99,55 @@
       "when": 1796082730032,
       "tag": "0013_related_field",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796699199274,
+      "tag": "0014_masco",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796952023909,
+      "tag": "0015_subject_aliases",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797165361932,
+      "tag": "0016_activity_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797165851922,
+      "tag": "0017_career_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797318391611,
+      "tag": "0018_translations",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797324824607,
+      "tag": "0019_translation_source_language",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797337312684,
+      "tag": "0020_job_run",
+      "breakpoints": true
     }
   ]
 }

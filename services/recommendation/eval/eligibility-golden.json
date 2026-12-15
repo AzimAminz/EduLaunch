@@ -1,0 +1,278 @@
+{
+  "about": "Golden set for the eligibility engine. Each expected answer was worked out by hand from the official ePanduan text (Syarat Am and Syarat Khas, quoted in 'rule'), not from the rules EduLaunch parsed. 'eligible' means every official line is met; 'not_eligible' means at least one line is not. The engine's 'almost' and 'not_yet' both count as not_eligible. Cases avoid lines whose reading is unclear (for example whether 'yang belum dikira' may reuse a subject).",
+  "checkedBy": "Prepared 11 Dec 2026 from ePanduan 2026 texts; to be spot-checked by a second person (see docs/evaluation.md).",
+  "cases": [
+    {
+      "id": "spm-pembuatan-ok",
+      "program": "UC4540001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "B", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "eligible",
+      "rule": "Meets Syarat Am (BM C, Sejarah E, two more C) and Syarat Khas (Matematik C; C in two of Fizik, Kimia, ...; Bahasa Inggeris E)."
+    },
+    {
+      "id": "spm-pembuatan-math-d",
+      "program": "UC4540001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "D", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "not_eligible",
+      "rule": "Mendapat sekurang-kurangnya Gred C dalam mata pelajaran Matematik."
+    },
+    {
+      "id": "spm-pembuatan-one-science",
+      "program": "UC4540001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "B", "Fizik": "C", "Kimia": "D", "Biologi": "D", "Pendidikan Islam": "B", "Geografi": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam DUA (2) mata pelajaran berikut: Fizik, Kimia, Biologi, Matematik Tambahan, Sains, ... (only Fizik reaches C)."
+    },
+    {
+      "id": "spm-pembuatan-english-g",
+      "program": "UC4540001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "G", "Matematik": "B", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "not_eligible",
+      "rule": "Gred E dalam SATU (1) mata pelajaran berikut: Bahasa Inggeris."
+    },
+    {
+      "id": "spm-pembuatan-bm-d",
+      "program": "UC4540001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "D", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "B", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "not_eligible",
+      "rule": "Syarat Am: Gred C bagi matapelajaran BAHASA MELAYU."
+    },
+    {
+      "id": "spm-mekanikal-no-addmath",
+      "program": "UC4521001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "B", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "not_eligible",
+      "rule": "Gred E dalam SATU (1) mata pelajaran berikut: Matematik Tambahan (not taken)."
+    },
+    {
+      "id": "spm-mekanikal-addmath-e",
+      "program": "UC4521001",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Bahasa Inggeris": "C", "Matematik": "B", "Matematik Tambahan": "E", "Fizik": "C", "Kimia": "C", "Pendidikan Islam": "B" } },
+      "expected": "eligible",
+      "rule": "All lines met; Matematik Tambahan E is enough."
+    },
+    {
+      "id": "spm-komputer-ok",
+      "program": "UC4481002",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "C", "Sejarah": "C", "Bahasa Inggeris": "D", "Matematik": "C", "Fizik": "C", "Kimia": "C", "Sains Komputer": "B", "Pendidikan Moral": "C" } },
+      "expected": "eligible",
+      "rule": "Matematik C; C in THREE of the list (Fizik, Kimia, Sains Komputer); Bahasa Inggeris E."
+    },
+    {
+      "id": "spm-komputer-two-of-list",
+      "program": "UC4481002",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "C", "Sejarah": "D", "Bahasa Inggeris": "D", "Matematik": "C", "Fizik": "C", "Kimia": "C", "Biologi": "D", "Pertanian": "B", "Bahasa Arab": "B" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam TIGA (3) mata pelajaran berikut (only Fizik and Kimia from the list reach C)."
+    },
+    {
+      "id": "spm-komputer-math-e",
+      "program": "UC4481002",
+      "category": "spm:A",
+      "student": { "level": "after_spm", "spm": { "Bahasa Melayu": "C", "Sejarah": "C", "Bahasa Inggeris": "D", "Matematik": "E", "Fizik": "C", "Kimia": "C", "Sains Komputer": "B", "Pendidikan Moral": "C" } },
+      "expected": "not_eligible",
+      "rule": "Mendapat sekurang-kurangnya Gred C dalam mata pelajaran Matematik."
+    },
+    {
+      "id": "stpm-rangkaian-ok",
+      "program": "UT6481004",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.0, "muet": 3.0, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "B", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "B", "Fizik (STPM)": "B-", "Kimia (STPM)": "C+" } },
+      "expected": "eligible",
+      "rule": "PNGK 2.80; B- in Mathematics T and one of Physics/Chemistry/Biology/ICT; SPM Matematik and Matematik Tambahan C; MUET 2.0; Syarat Am met."
+    },
+    {
+      "id": "stpm-rangkaian-cgpa",
+      "program": "UT6481004",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.7, "muet": 3.0, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "B", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "B", "Fizik (STPM)": "B-", "Kimia (STPM)": "C+" } },
+      "expected": "not_eligible",
+      "rule": "Mendapat sekurang-kurangnya PNGK 2.80 pada peringkat STPM."
+    },
+    {
+      "id": "stpm-rangkaian-muet",
+      "program": "UT6481004",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.0, "muet": 1.5, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "B", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "B", "Fizik (STPM)": "B-", "Kimia (STPM)": "C+" } },
+      "expected": "not_eligible",
+      "rule": "Mendapat sekurang-kurangnya BAND 2.0 dalam MUET."
+    },
+    {
+      "id": "stpm-rangkaian-matht",
+      "program": "UT6481004",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.0, "muet": 3.0, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "B", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "C+", "Fizik (STPM)": "B-", "Kimia (STPM)": "C+" } },
+      "expected": "not_eligible",
+      "rule": "Gred B- dalam DUA (2) mata pelajaran: Mathematics T; Physics / Chemistry / Biology / ICT (Mathematics T is C+)."
+    },
+    {
+      "id": "stpm-rangkaian-addmath",
+      "program": "UT6481004",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.0, "muet": 3.0, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "B", "Matematik Tambahan": "D" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "B", "Fizik (STPM)": "B-", "Kimia (STPM)": "C+" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam DUA (2) mata pelajaran di peringkat SPM: Matematik, Matematik Tambahan."
+    },
+    {
+      "id": "stpm-pengurusan-ok",
+      "program": "UT6345003",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.8, "muet": 2.5, "spm": { "Bahasa Melayu": "C", "Sejarah": "D", "Matematik": "C" }, "stpm": { "Pengajian Am": "C", "Ekonomi (STPM)": "B", "Perakaunan (STPM)": "B", "Pengajian Perniagaan (STPM)": "C" } },
+      "expected": "eligible",
+      "rule": "B in one of the list (Ekonomi); B in another STPM subject other than Pengajian Am (Perakaunan); SPM Matematik C; MUET 2.0; Syarat Am met."
+    },
+    {
+      "id": "stpm-pengurusan-math-d",
+      "program": "UT6345003",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.8, "muet": 2.5, "spm": { "Bahasa Melayu": "C", "Sejarah": "D", "Matematik": "D" }, "stpm": { "Pengajian Am": "C", "Ekonomi (STPM)": "B", "Perakaunan (STPM)": "B", "Pengajian Perniagaan (STPM)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam mata pelajaran Matematik di peringkat SPM."
+    },
+    {
+      "id": "stpm-pengurusan-muet",
+      "program": "UT6345003",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.8, "muet": 1.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "D", "Matematik": "C" }, "stpm": { "Pengajian Am": "C", "Ekonomi (STPM)": "B", "Perakaunan (STPM)": "B", "Pengajian Perniagaan (STPM)": "C" } },
+      "expected": "not_eligible",
+      "rule": "BAND 2.0 dalam MUET (Syarat Am's band 1.0 is not enough)."
+    },
+    {
+      "id": "stpm-pengurusan-no-b",
+      "program": "UT6345003",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.6, "muet": 2.5, "spm": { "Bahasa Melayu": "C", "Sejarah": "D", "Matematik": "C" }, "stpm": { "Pengajian Am": "A", "Ekonomi (STPM)": "B-", "Perakaunan (STPM)": "C+", "Pengajian Perniagaan (STPM)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred B dalam SATU (1) mata pelajaran: Mathematics M / ... / Ekonomi / Perakaunan / ... (none reaches B; Pengajian Am does not count)."
+    },
+    {
+      "id": "stpm-biologi-ok",
+      "program": "UT6421001",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "C" }, "stpm": { "Pengajian Am": "C", "Biologi (STPM)": "B+", "Kimia (STPM)": "C+", "Matematik (T)": "B" } },
+      "expected": "eligible",
+      "rule": "PNGK 2.80; Biology B; C+ in two of Chemistry, Mathematics T, Physics; SPM Matematik C; MUET 2.0."
+    },
+    {
+      "id": "stpm-biologi-bio",
+      "program": "UT6421001",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "C" }, "stpm": { "Pengajian Am": "C", "Biologi (STPM)": "B-", "Kimia (STPM)": "C+", "Matematik (T)": "B" } },
+      "expected": "not_eligible",
+      "rule": "Gred B dalam mata pelajaran Biology di peringkat STPM."
+    },
+    {
+      "id": "stpm-biologi-one-of-two",
+      "program": "UT6421001",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "C" }, "stpm": { "Pengajian Am": "C", "Biologi (STPM)": "A", "Kimia (STPM)": "C+", "Matematik (T)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred C+ dalam DUA (2) mata pelajaran: Chemistry, Mathematics T, Physics (only Chemistry reaches C+)."
+    },
+    {
+      "id": "stpm-matematik-ok",
+      "program": "UT6461001",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.33, "muet": 3.0, "spm": { "Bahasa Melayu": "A", "Sejarah": "B", "Matematik": "A" }, "stpm": { "Pengajian Am": "B", "Matematik (T)": "A-", "Fizik (STPM)": "B-", "Kimia (STPM)": "C" } },
+      "expected": "eligible",
+      "rule": "PNGK 2.80; Mathematics T B; B- in one of Physics, Chemistry, Biology; SPM Matematik C; MUET 2.0."
+    },
+    {
+      "id": "stpm-matematik-math-m",
+      "program": "UT6461001",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 3.33, "muet": 3.0, "spm": { "Bahasa Melayu": "A", "Sejarah": "B", "Matematik": "A" }, "stpm": { "Pengajian Am": "B", "Matematik (M)": "B", "Fizik (STPM)": "B", "Kimia (STPM)": "B" } },
+      "expected": "not_eligible",
+      "rule": "Gred B dalam mata pelajaran Mathematics T (the student took Mathematics M)."
+    },
+    {
+      "id": "stpm-elektrik-addmath",
+      "program": "UC6522002",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "D", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "C", "Matematik (M)": "C", "Biologi (STPM)": "C", "Ekonomi (STPM)": "C" } },
+      "expected": "eligible",
+      "rule": "PNGK 2.00; C in Mathematics M/T and one of Physics/Chemistry/Biology; SPM C in Matematik / Matematik Tambahan (Matematik Tambahan C); MUET 2.0."
+    },
+    {
+      "id": "stpm-elektrik-spm-math",
+      "program": "UC6522002",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "D", "Matematik Tambahan": "D" }, "stpm": { "Pengajian Am": "C", "Matematik (M)": "C", "Biologi (STPM)": "C", "Ekonomi (STPM)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam SATU (1) mata pelajaran di peringkat SPM: Matematik / Matematik Tambahan."
+    },
+    {
+      "id": "stpm-elektrik-math-c-minus",
+      "program": "UC6522002",
+      "category": "stpm:S",
+      "student": { "level": "after_preu", "hq": "stpm", "cgpa": 2.1, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "C", "Matematik Tambahan": "C" }, "stpm": { "Pengajian Am": "C", "Matematik (M)": "C-", "Biologi (STPM)": "C", "Ekonomi (STPM)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred C dalam DUA (2) mata pelajaran: Mathematics M / Mathematics T; Physics / Chemistry / Biology (Mathematics M is C-)."
+    },
+    {
+      "id": "matrik-rangkaian-ok",
+      "program": "UT6481004",
+      "category": "stpm:N",
+      "student": { "level": "after_preu", "hq": "matriculation", "cgpa": 3.2, "muet": 2.5, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "A", "Matematik Tambahan": "B" }, "matriculation": { "Matematik (Matrikulasi)": "B", "Sains Komputer (Matrikulasi)": "B+", "Fizik (Matrikulasi)": "C" } },
+      "expected": "eligible",
+      "rule": "PNGK 2.80; B- in Mathematics and one of Physics/Chemistry/Biology/Computer Science/...; SPM Matematik and Matematik Tambahan C; MUET 2.0."
+    },
+    {
+      "id": "matrik-rangkaian-math",
+      "program": "UT6481004",
+      "category": "stpm:N",
+      "student": { "level": "after_preu", "hq": "matriculation", "cgpa": 3.2, "muet": 2.5, "spm": { "Bahasa Melayu": "B", "Sejarah": "C", "Matematik": "A", "Matematik Tambahan": "B" }, "matriculation": { "Matematik (Matrikulasi)": "C+", "Sains Komputer (Matrikulasi)": "B+", "Fizik (Matrikulasi)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Gred B- dalam DUA (2) mata pelajaran di peringkat Matrikulasi / Asasi: Mathematics; ... (Mathematics is C+)."
+    },
+    {
+      "id": "matrik-pengurusan-ok",
+      "program": "UT6345003",
+      "category": "stpm:P",
+      "student": { "level": "after_preu", "hq": "matriculation", "cgpa": 3.0, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "B" }, "matriculation": { "Ekonomi (Matrikulasi)": "B", "Pengurusan Perniagaan (Matrikulasi)": "B+", "Perakaunan (Matrikulasi)": "C", "Matematik (Matrikulasi)": "C" } },
+      "expected": "eligible",
+      "rule": "B in one of the list (Ekonomi); B in another matriculation subject (Pengurusan Perniagaan); SPM Matematik C; MUET 2.0; PNGK 2.00."
+    },
+    {
+      "id": "matrik-pengurusan-cgpa",
+      "program": "UT6345003",
+      "category": "stpm:P",
+      "student": { "level": "after_preu", "hq": "matriculation", "cgpa": 1.9, "muet": 2.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E", "Matematik": "B" }, "matriculation": { "Ekonomi (Matrikulasi)": "B", "Pengurusan Perniagaan (Matrikulasi)": "B+", "Perakaunan (Matrikulasi)": "C", "Matematik (Matrikulasi)": "C" } },
+      "expected": "not_eligible",
+      "rule": "Syarat Am: Purata Nilai Gred Kumulatif (PNGK) 2.00."
+    },
+    {
+      "id": "diploma-keselamatan-ok",
+      "program": "UC6481006",
+      "category": "stpm:G1",
+      "student": { "level": "after_preu", "hq": "diploma", "cgpa": 3.0, "muet": 1.0, "spm": { "Bahasa Melayu": "C", "Sejarah": "E" } },
+      "expected": "eligible",
+      "rule": "Diploma holder; MUET BAND 1.0; SPM Bahasa Melayu C and Sejarah E. No Syarat Khas for this category."
+    },
+    {
+      "id": "diploma-keselamatan-bm",
+      "program": "UC6481006",
+      "category": "stpm:G1",
+      "student": { "level": "after_preu", "hq": "diploma", "cgpa": 3.0, "muet": 1.0, "spm": { "Bahasa Melayu": "D", "Sejarah": "E" } },
+      "expected": "not_eligible",
+      "rule": "Gred C bagi matapelajaran BAHASA MELAYU / BAHASA MELAYU (KERTAS JULAI)."
+    },
+    {
+      "id": "diploma-pendidikan-ok",
+      "program": "UT6146005",
+      "category": "stpm:G1",
+      "student": { "level": "after_preu", "hq": "diploma", "cgpa": 2.5, "muet": 1.5, "spm": { "Bahasa Melayu": "A", "Sejarah": "C" } },
+      "expected": "eligible",
+      "rule": "Diploma holder; MUET BAND 1.0; SPM Bahasa Melayu C and Sejarah E."
+    }
+  ]
+}

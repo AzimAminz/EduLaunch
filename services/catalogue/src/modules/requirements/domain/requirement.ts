@@ -67,8 +67,7 @@ export interface DraftInput {
 
 /**
  * Entry requirements for one programme and entry route, versioned.
- * Workflow: draft → in_review → published (or returned → draft). A different admin must approve.
- * Only the admin who prepared a draft edits it; a published version is changed by drafting the next one.
+ * Workflow: draft → published. A published version is changed by drafting the next one.
  */
 export class Requirement extends AggregateRoot<string, RequirementProps> {
   static draft(id: string, input: DraftInput): Requirement {
@@ -125,10 +124,7 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     return this.props.sourceUrl;
   }
 
-  /**
-   * An admin changes the rules and source of a draft (or a returned one). As with programmes, any admin may carry on
-   * another's draft and then becomes its preparer, so another admin still approves it.
-   */
+  /** Changes the rules and source of a draft. */
   edit(by: string, input: { rules: RequirementRule[]; sourceUrl: string | null; sourceCategory?: string | null }): void {
     this.assertEditable();
     this.props.preparedBy = by;
@@ -141,10 +137,9 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     this.replaceRules(input.rules);
   }
 
-  /** Checks the preparer may throw this draft away (the repository deletes it). Published versions stay. */
-  assertDiscardable(by: string): void {
+  /** Checks the draft may be thrown away (the repository deletes it). Published versions stay. */
+  assertDiscardable(): void {
     this.assertEditable();
-    if (by !== this.props.preparedBy) throw new DomainError('forbidden', 'Only the admin who prepared this draft can discard it');
   }
 
   replaceRules(rules: RequirementRule[]): void {
@@ -195,28 +190,21 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     }));
   }
 
-  /** Sends a draft for review; whoever sends it becomes its preparer (and so cannot approve it, unless a super admin). */
-  submitForReview(by: string): void {
+  /** Why the draft cannot be published yet, or null. Every published line needs evidence from an official source. */
+  get publishProblem(): DomainError | null {
+    if (this.props.rules.length === 0) return new DomainError('invalid_rule', 'Add at least one rule before publishing');
+    if (!this.props.sourceUrl) return new DomainError('missing_evidence', 'Add the link to the official source before publishing');
+    return null;
+  }
+
+  /** Makes the draft the version students are checked against. */
+  publish(by: string): void {
     this.assertEditable();
-    if (this.props.rules.length === 0) throw new DomainError('invalid_rule', 'Add at least one rule before submitting');
-    if (!this.props.sourceUrl) throw new DomainError('missing_evidence', 'Add the link to the official source before submitting');
-    this.props.preparedBy = by;
-    this.props.status = 'in_review';
-    this.props.returnReason = null;
-  }
-
-  returnToPreparer(by: string, reason: string): void {
-    this.assertInReview(by);
-    if (reason.trim().length < 5) throw new DomainError('reason_required', 'Explain what needs to change');
-    this.props.status = 'returned';
-    this.props.returnReason = reason.trim();
-  }
-
-  /** `ownWork`: a super admin may approve what they prepared themselves; everyone else needs another admin. */
-  approve(by: string, ownWork: 'allowed' | 'forbidden' = 'forbidden'): void {
-    this.assertInReview(by, ownWork);
+    const problem = this.publishProblem;
+    if (problem) throw problem;
     this.props.status = 'published';
     this.props.approvedBy = by;
+    this.props.returnReason = null;
     this.record(createEvent(Events.RequirementPublished, { programId: this.props.programId, requirementId: this.id, versionNo: this.props.versionNo }));
   }
 
@@ -237,14 +225,10 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     this.props.sourceUrl = value;
   }
 
+  /** "In review" and "returned" are from when a second admin approved; such rows are drafts now. */
   private assertEditable(): void {
-    if (this.props.status !== 'draft' && this.props.status !== 'returned') {
+    if (!['draft', 'in_review', 'returned'].includes(this.props.status)) {
       throw new DomainError('conflict', `A ${this.props.status} requirement cannot be edited; create a new version`);
     }
-  }
-
-  private assertInReview(by: string, ownWork: 'allowed' | 'forbidden' = 'forbidden'): void {
-    if (this.props.status !== 'in_review') throw new DomainError('conflict', 'This draft is not waiting for review');
-    if (ownWork === 'forbidden' && by === this.props.preparedBy) throw new DomainError('forbidden', 'Another admin must review this draft');
   }
 }

@@ -11,8 +11,8 @@ export interface ListParams<S extends string> {
   pageSize: number;
 }
 
-/** The rows-per-page choices; the first matching the list's default is left out of the address. */
-export const PAGE_SIZES = [10, 20, 50] as const;
+/** The rows-per-page choices (lists of rows, then grids of cards); the list's default is left out of the address. */
+export const PAGE_SIZES = [10, 20, 50, 12, 24, 48] as const;
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

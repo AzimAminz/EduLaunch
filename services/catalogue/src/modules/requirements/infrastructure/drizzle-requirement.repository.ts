@@ -115,6 +115,17 @@ export class DrizzleRequirementRepository extends RequirementRepository {
     await this.db.delete(requirements).where(eq(requirements.id, id));
   }
 
+  async findOpenOf(programId: string): Promise<Requirement[]> {
+    const rows = await this.db
+      .select()
+      .from(requirements)
+      .where(and(eq(requirements.programId, programId), inArray(requirements.reviewStatus, ['draft', 'returned', 'in_review'])))
+      .orderBy(requirements.versionNo);
+    if (rows.length === 0) return [];
+    const rules = await this.conditionsOf(rows.map((r) => r.id));
+    return rows.map((r) => this.toDomain(r, rules.filter((x) => x.requirementId === r.id)));
+  }
+
   async findOpen(programId: string, entryRoute: string, sourceCategory: string | null): Promise<Requirement | null> {
     const [row] = await this.db
       .select({ id: requirements.id })

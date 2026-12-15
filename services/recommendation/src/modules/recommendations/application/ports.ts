@@ -6,12 +6,16 @@ import type { RecommendationItem } from '../domain/recommendation-list.js';
 /** What this service needs from the catalogue service. */
 export abstract class CatalogueGateway {
   abstract programmesAt(levels: StudyLevel[]): Promise<ProgramSummary[]>;
+  /** One published programme; null when there is none (a draft, or a wrong id). */
+  abstract programme(id: string): Promise<ProgramSummary | null>;
   abstract publishedRequirements(programIds: string[]): Promise<PublishedRequirement[]>;
   abstract subjectNames(): Promise<Map<string, string>>;
   /** NEC field (4 digits) -> the broad field it belongs to, for "diploma in a related field" lines. */
   abstract necFields(): Promise<Map<string, string | null>>;
   /** The broad fields of study: their RIASEC profile and English name (field relations are keyed by it). */
   abstract fields(): Promise<Array<{ id: string; nameEn: string | null; riasecWeights: Riasec | null }>>;
+  /** Which field each exploration activity belongs to. */
+  abstract activityFields(): Promise<Map<string, string>>;
 }
 
 /**

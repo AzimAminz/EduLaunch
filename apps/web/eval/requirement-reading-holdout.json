@@ -1,0 +1,161 @@
+{
+  "about": [
+    "Held-out set: expected reading of each text in fixtures/requirement-texts-holdout.json, written by hand from the official text before the reader was run on it. The reader was not changed to fit these texts.",
+    "Same notation, macros and agreed readings as requirement-reading-golden.json. One addition: a 'SYARAT TAMBAHAN' (additional requirement) heading under 'Catatan:' is a condition for the student to confirm, not information.",
+    "Subjects the text names that the catalogue has no subject for are left out (Computing, Programming, Database, Digital Technology, Prinsip Ekonomi, Introduction To Economic, Prinsip Pemasaran, Business And Technology, Sains Tambahan, engineering studies, workshops). 'Introduction To Legal Theories' and 'Kemahiran Perundangan' are also left out: it is not certain they are the catalogue's 'Pengenalan Undang-undang (Asasi)'."
+  ],
+  "cases": [
+    {
+      "code": "UT6145002",
+      "category": "stpm:M",
+      "expect": ["@MATRIK", "cgpa 2.50", "credits C 2 @matriculation", "grade Matematik C", "grade Bahasa Inggeris A", "muet 4.0", "confirm", "confirm"]
+    },
+    {
+      "code": "UT6145006",
+      "category": "stpm:N",
+      "expect": [
+        "@MATRIK",
+        "cgpa 2.50",
+        "grade m:Matematik (Matrikulasi) C | grade f:Matematik (Asasi) C",
+        "list C 1 [m:Fizik (Matrikulasi), f:Fizik (Asasi), m:Kimia (Matrikulasi), f:Kimia (Asasi), m:Biologi (Matrikulasi), f:Biologi (Asasi), m:Sains Komputer (Matrikulasi), f:Teknologi Maklumat (Asasi)]",
+        "grade Matematik C",
+        "muet 2.0",
+        "confirm",
+        "confirm"
+      ]
+    },
+    {
+      "code": "UM6227002",
+      "category": "stpm:M",
+      "expect": ["@MATRIK", "cgpa 3.00", "credits B- 2 @matriculation", "muet 3.0"]
+    },
+    {
+      "code": "UM6344001",
+      "category": "stpm:M",
+      "expect": ["@MATRIK", "cgpa 3.30", "credits B- 2 @matriculation", "list B 1 [Matematik, Matematik Tambahan]", "grade Bahasa Inggeris B", "muet 4.0"]
+    },
+    {
+      "code": "UT6581001",
+      "category": "stpm:N",
+      "expect": [
+        "@MATRIK",
+        "cgpa 3.00",
+        "list B- 2 [m:Fizik (Matrikulasi), f:Fizik (Asasi), m:Kimia (Matrikulasi), f:Kimia (Asasi), m:Biologi (Matrikulasi), f:Biologi (Asasi), m:Sains Komputer (Matrikulasi), f:Teknologi Maklumat (Asasi), m:Matematik (Matrikulasi), f:Matematik (Asasi), m:Asas Kejuruteraan (Matrikulasi), m:Ekonomi (Matrikulasi), f:Ekonomi (Asasi), m:Pengurusan Perniagaan (Matrikulasi), f:Pengurusan Perniagaan (Asasi), m:Perakaunan (Matrikulasi), f:Prinsip Perakaunan (Asasi), m:Perakaunan Kewangan (Matrikulasi), m:Perakaunan Pengurusan (Matrikulasi)]",
+        "grade Matematik C",
+        "muet 2.0",
+        "confirm"
+      ]
+    },
+    {
+      "code": "UC6481007",
+      "category": "stpm:N",
+      "expect": [
+        "@MATRIK",
+        "cgpa 2.00",
+        {
+          "anyOf": [
+            [
+              "grade m:Matematik (Matrikulasi) C | grade f:Matematik (Asasi) C",
+              "list C 1 [m:Sains Komputer (Matrikulasi), f:Teknologi Maklumat (Asasi), m:Fizik (Matrikulasi), f:Fizik (Asasi), m:Kimia (Matrikulasi), f:Kimia (Asasi), m:Biologi (Matrikulasi), f:Biologi (Asasi)]"
+            ],
+            [
+              "list C 2 [m:Sains Komputer (Matrikulasi), f:Teknologi Maklumat (Asasi), m:Fizik (Matrikulasi), f:Fizik (Asasi), m:Kimia (Matrikulasi), f:Kimia (Asasi), m:Biologi (Matrikulasi), f:Biologi (Asasi)]",
+              "grade Matematik C"
+            ]
+          ]
+        },
+        "muet 2.0"
+      ]
+    },
+    {
+      "code": "UM6212004",
+      "category": "stpm:N",
+      "expect": ["@MATRIK", "cgpa 3.00", "credits B- 2 @matriculation", "muet 2.0", "confirm"]
+    },
+    {
+      "code": "UT6526001",
+      "category": "stpm:M",
+      "expect": [
+        "@MATRIK",
+        "cgpa 3.00",
+        "list B- 2 [f:Fizik (Asasi), f:Kimia (Asasi), f:Biologi (Asasi), f:Teknologi Maklumat (Asasi), f:Matematik (Asasi), f:Ekonomi (Asasi), f:Pengurusan Perniagaan (Asasi), f:Prinsip Perakaunan (Asasi)]",
+        "grade Matematik C",
+        "muet 2.0"
+      ]
+    },
+    {
+      "code": "UM6343002",
+      "category": "stpm:A",
+      "expect": ["@STPM", "cgpa 3.00", "grade t:Bahasa Arab (STPM) B-", "credits B- 1 @stpm", "grade Matematik C", "muet 3.0"]
+    },
+    {
+      "code": "UM6227003",
+      "category": "stpm:A",
+      "expect": ["@STPM", "cgpa 3.00", "credits B- 2 @stpm", "grade Bahasa Cina B", "muet 3.0"]
+    },
+    {
+      "code": "UT6481007",
+      "category": "stpm:S",
+      "expect": [
+        "@STPM",
+        "cgpa 2.80",
+        "grade t:Matematik (T) B-",
+        "list B- 1 [t:Fizik (STPM), t:Kimia (STPM), t:Biologi (STPM), t:Teknologi Maklumat dan Komunikasi (STPM), t:Ekonomi (STPM), t:Pengajian Perniagaan (STPM), t:Perakaunan (STPM), t:Geografi (STPM)]",
+        "grade Matematik C",
+        "grade Matematik Tambahan C",
+        "muet 2.0"
+      ]
+    },
+    {
+      "code": "UT6441001",
+      "category": "stpm:S",
+      "expect": ["@STPM", "cgpa 2.80", "grade t:Fizik (STPM) B", "list B- 1 [t:Matematik (T), t:Kimia (STPM), t:Biologi (STPM)]", "grade Matematik C", "muet 2.0"]
+    },
+    {
+      "code": "UC6481001",
+      "category": "stpm:A",
+      "expect": [
+        "@STPM",
+        "cgpa 2.00",
+        {
+          "anyOf": [
+            [
+              "list C 1 [t:Matematik (M), t:Matematik (T)]",
+              "list C 1 [t:Fizik (STPM), t:Kimia (STPM), t:Biologi (STPM), t:Teknologi Maklumat dan Komunikasi (STPM), t:Ekonomi (STPM), t:Perakaunan (STPM), t:Pengajian Perniagaan (STPM), t:Geografi (STPM), t:Sejarah (STPM)]"
+            ],
+            [
+              "list C 2 [t:Fizik (STPM), t:Kimia (STPM), t:Biologi (STPM), t:Teknologi Maklumat dan Komunikasi (STPM), t:Ekonomi (STPM), t:Perakaunan (STPM), t:Pengajian Perniagaan (STPM), t:Geografi (STPM), t:Sejarah (STPM)]",
+              "grade Matematik Tambahan C"
+            ],
+            [
+              "list C 2 [t:Fizik (STPM), t:Kimia (STPM), t:Biologi (STPM), t:Teknologi Maklumat dan Komunikasi (STPM), t:Ekonomi (STPM), t:Perakaunan (STPM), t:Pengajian Perniagaan (STPM), t:Geografi (STPM), t:Sejarah (STPM)]",
+              "grade Matematik C",
+              "list C 1 [Fizik, Kimia, Biologi, Sains, Grafik Komunikasi Teknikal, Sains Komputer]"
+            ]
+          ]
+        },
+        "muet 2.0"
+      ]
+    },
+    {
+      "code": "UM6212001",
+      "category": "stpm:S",
+      "expect": ["@STPM", "cgpa 3.00", "credits B- 2 @stpm", "muet 3.0", "confirm", "confirm"]
+    },
+    {
+      "code": "UT6522002",
+      "category": "stpm:S",
+      "expect": [
+        "@STPM",
+        "cgpa 2.80",
+        {
+          "anyOf": [
+            ["grade t:Matematik (T) B", "grade t:Fizik (STPM) B", "grade Matematik C", "grade Fizik C"],
+            ["grade t:Matematik (T) B", "grade t:Kimia (STPM) B", "grade t:Biologi (STPM) B", "grade Matematik C", "grade Fizik B"]
+          ]
+        },
+        "muet 2.0"
+      ]
+    }
+  ]
+}

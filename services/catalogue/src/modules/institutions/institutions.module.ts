@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, HttpCode, Inject, Injectable, Module, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { NotFoundError, createEvent, type UseCase } from '@edulaunch/ddd';
-import { CurrentCaller, EventBus, Roles, ZodPipe, type Caller } from '@edulaunch/nest-kit';
+import { EventBus, Roles, ZodPipe } from '@edulaunch/nest-kit';
 import { Events, InstitutionSourceKinds, InstitutionTypes, MalaysianStates } from '@edulaunch/contracts';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -27,40 +27,20 @@ export class SaveInstitution implements UseCase<{ id?: string } & InstitutionDet
   }
 }
 
-export type DeletionAction = { action: 'request'; confirm: string } | { action: 'approve' | 'cancel' };
-
-/**
- * Deleting an institution removes all its programmes, requirements, admission figures and sources in one go.
- * Without published programmes it happens at once; otherwise another admin approves first.
- */
+/** Deletes an institution with all its programmes, requirements, admission figures and sources in one go. */
 @Injectable()
-export class DeleteInstitution implements UseCase<{ id: string; adminId: string; superAdmin?: boolean } & DeletionAction, { status: 'deleted' | 'requested' | 'cancelled' }> {
+export class DeleteInstitution implements UseCase<{ id: string; confirm: string }, void> {
   constructor(
     private readonly institutions: InstitutionRepository,
     @Inject(EventBus) private readonly events: EventBus,
   ) {}
 
-  async execute(input: { id: string; adminId: string; superAdmin?: boolean } & DeletionAction) {
-    const institution = await this.institutions.findById(input.id);
-    if (!institution) throw new NotFoundError('Institution', input.id);
-
-    if (input.action === 'cancel') {
-      institution.cancelDeletion();
-      await this.institutions.save(institution);
-      return { status: 'cancelled' as const };
-    }
-    if (input.action === 'request') {
-      const published = await this.institutions.countPublishedProgrammes(input.id);
-      if (institution.requestDeletion(input.adminId, input.confirm, published > 0) === 'requested') {
-        await this.institutions.save(institution);
-        return { status: 'requested' as const };
-      }
-    } else {
-      institution.approveDeletion(input.adminId, input.superAdmin ? 'allowed' : 'forbidden');
-    }
-    const programIds = await this.institutions.deleteWithProgrammes(input.id);
-    await this.events.publish([createEvent(Events.InstitutionDeleted, { institutionId: input.id, programIds })]);
-    return { status: 'deleted' as const };
+  async execute({ id, confirm }: { id: string; confirm: string }) {
+    const institution = await this.institutions.findById(id);
+    if (!institution) throw new NotFoundError('Institution', id);
+    institution.confirmDeletion(confirm);
+    const programIds = await this.institutions.deleteWithProgrammes(id);
+    await this.events.publish([createEvent(Events.InstitutionDeleted, { institutionId: id, programIds })]);
   }
 }
 
@@ -87,10 +67,7 @@ const InstitutionBody = z.object({
   epanduanCode: z.string().trim().max(2).nullable().optional(),
 });
 
-const DeletionBody = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('request'), confirm: z.string().max(200) }),
-  z.object({ action: z.enum(['approve', 'cancel']) }),
-]);
+const DeletionBody = z.object({ confirm: z.string().max(200) });
 
 const SourceBody = z.object({
   kind: z.enum(InstitutionSourceKinds),
@@ -118,10 +95,11 @@ export class InstitutionsController {
     return this.save.execute({ id, ...body });
   }
 
-  /** Request, approve or cancel deleting the institution and everything under it. */
+  /** Deletes the institution and everything under it; the body carries its name as the admin typed it. */
   @Post(':id/deletion')
-  delete(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(DeletionBody)) body: z.infer<typeof DeletionBody>, @CurrentCaller() caller: Caller) {
-    return this.deletion.execute({ id, adminId: caller.userId, superAdmin: caller.superAdmin, ...body });
+  @HttpCode(204)
+  delete(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(DeletionBody)) body: z.infer<typeof DeletionBody>) {
+    return this.deletion.execute({ id, ...body });
   }
 
   @Post(':id/sources')

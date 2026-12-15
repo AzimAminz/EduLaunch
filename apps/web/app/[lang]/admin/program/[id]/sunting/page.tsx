@@ -1,11 +1,10 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
-import { AdminHeading, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, ButtonLink, Callout, Card, LoadError } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, listInstitutions, listNecFields, type ProgrammeDetail } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
@@ -19,8 +18,8 @@ import { PageSkeleton } from '@/components/ui/skeleton';
 type Props = PageProps<'/[lang]/admin/program/[id]/sunting'>;
 
 /**
- * Edit a programme. A draft is changed directly; a published programme is changed through a proposed change that
- * another admin approves (students keep the current version meanwhile). Saving returns to the programme page.
+ * Edit a programme. A draft is changed directly; a published programme keeps its current version for
+ * students until the change is published (here at once, or later from its page). Saving returns to the programme page.
  */
 export default async function EditProgrammePage({ params, searchParams }: Props) {
   const lang = await rootLang();
@@ -37,7 +36,7 @@ export default async function EditProgrammePage({ params, searchParams }: Props)
 async function Edit({ locale, dict, params, searchParams }: { locale: Locale; dict: Dictionary; params: Props['params']; searchParams: Props['searchParams'] }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
-  const account = await requireRole(locale, 'admin');
+  await requireRole(locale, 'admin');
   const t = dict.admin;
   let programme: ProgrammeDetail;
   let rest;
@@ -57,24 +56,28 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
     ...trail({
       locale,
       from,
-      labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+      labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
       institution: programme.institutionId ? { id: programme.institutionId, name: programme.institutionName ?? '' } : null,
     }),
     { label: programme.name, href: back },
   ];
-  const heading = <AdminHeading crumbs={crumbs} current={t.programmeForm.editTitle} title={t.programmeForm.editTitle} />;
+  const heading = <AdminHeading crumbs={crumbs} current={t.programmeForm.editTitle} title={programme.name} intro={programme.status === 'published' ? t.programmeForm.editIntroPublished : t.programmeForm.editIntroDraft} />;
 
-  // Nothing to fill in while it is with a reviewer or archived; the programme page says what to do instead.
-  if (!programmeWorkflow(programme, account.id, account.superAdmin).canEdit) {
+  // Nothing to fill in while it is archived; the programme page says what to do instead.
+  if (!programmeWorkflow(programme).canEdit) {
     return (
       <>
         {heading}
-        <p className="rounded-[8px] bg-cream px-4 py-3 text-sm">
-          {t.programmeForm.locked}{' '}
-          <Link href={back} className="font-semibold underline">
-            {programme.name}
-          </Link>
-        </p>
+        <Callout
+          tone="warn"
+          action={
+            <ButtonLink href={back} size="sm" icon="arrowLeft">
+              {t.programmeForm.backToProgramme}
+            </ButtonLink>
+          }
+        >
+          {t.programmeForm.locked}
+        </Callout>
       </>
     );
   }
@@ -84,8 +87,7 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
   return (
     <>
       {heading}
-      <p className={`rounded-[8px] px-4 py-3 text-sm ${published ? 'bg-blue' : 'bg-white'}`}>{published ? t.programmeForm.editIntroPublished : t.programmeForm.editIntroDraft}</p>
-      <Card className="max-w-[760px]">
+      <Card className="max-w-[820px]">
         {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
         <FreshOnNavigate>
           <ProgrammeForm

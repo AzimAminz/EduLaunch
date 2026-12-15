@@ -6,13 +6,15 @@ import { lang as rootLang } from 'next/root-params';
 import { routesFor, type ProgramDetail, type PublishedRequirement } from '@edulaunch/contracts';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { EligibilityResult } from '@/components/catalogue/eligibility-result';
-import { NotFoundError, fieldName, getProgramme, getPublishedRequirements, getReferenceData, localName } from '@/lib/catalogue/api';
+import { NotFoundError, fieldName, getCareers, getProgramme, getPublishedRequirements, getReferenceData, getTranslator, localName } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe } from '@/lib/profile/api';
-import { getEligibility } from '@/lib/recommendation/api';
+import { getEligibility, getPathways } from '@/lib/recommendation/api';
+import { Pathways } from '@/components/catalogue/pathways';
+import { MascoCareers } from '@/components/catalogue/masco-careers';
 import { getAccessToken } from '@/lib/supabase/server';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { SaveButton } from '@/components/saved/save-button';
@@ -64,7 +66,8 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const [reference, requirements] = await Promise.all([getReferenceData(), getPublishedRequirements([programme.id])]);
+  const [reference, requirements, tr] = await Promise.all([getReferenceData(), getPublishedRequirements([programme.id]), getTranslator(lang)]);
+  const name = tr(programme.name);
   const d = programme.details;
   const institution = reference.institutions.find((i) => i.id === programme.institutionId);
   const fields = reference.fields.filter((f) => programme.fieldIds.includes(f.id)).map((f) => fieldName(f, lang));
@@ -111,9 +114,15 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
       <header className="flex flex-col gap-3">
         <p className="text-sm font-semibold text-muted">{institution?.name ?? dict.card.streamProvider}</p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{programme.name}</h1>
+          <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{name}</h1>
           <SaveForStudent lang={lang} dict={dict} programId={programme.id} />
         </div>
+        {/* Application forms use the official BM name, so it stays in sight. */}
+        {name !== programme.name && (
+          <p className="text-sm text-muted">
+            {t.officialName}: <span lang="ms">{programme.name}</span>
+          </p>
+        )}
         {flags.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label={t.flagsLabel}>
             {flags.map((f) => (
@@ -142,10 +151,13 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
             <Eligibility lang={lang} dict={dict} programId={programme.id} subjectNames={subjectNames} />
           </Suspense>
           <Suspense fallback={null}>
+            <OtherPathways lang={lang} dict={dict} programId={programme.id} institutions={reference.institutions} />
+          </Suspense>
+          <Suspense fallback={null}>
             <MeritStanding lang={lang} dict={dict} entryRoutes={programme.entryRoutes} averageMerit={programme.averageMerit} />
           </Suspense>
-          <Suspense fallback={<Requirements requirements={requirements} dict={dict} lang={lang} subjectNames={subjectNames} isSample={isSample} studyLevel={programme.studyLevel} student={null} />}>
-            <RequirementsForStudent requirements={requirements} dict={dict} lang={lang} subjectNames={subjectNames} isSample={isSample} studyLevel={programme.studyLevel} />
+          <Suspense fallback={<Requirements requirements={requirements} dict={dict} lang={lang} subjectNames={subjectNames} isSample={isSample} studyLevel={programme.studyLevel} student={null} tr={tr} />}>
+            <RequirementsForStudent requirements={requirements} dict={dict} lang={lang} subjectNames={subjectNames} isSample={isSample} studyLevel={programme.studyLevel} tr={tr} />
           </Suspense>
         </div>
 
@@ -172,6 +184,11 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
                 ))}
               </ul>
             </Card>
+          )}
+          {(d.necCode ?? programme.necCode) && (
+            <Suspense fallback={null}>
+              <Careers necCode={(d.necCode ?? programme.necCode)!} lang={lang} dict={dict} studyLevel={programme.studyLevel} />
+            </Suspense>
           )}
           {d.fees && (
             <Card title={t.fees}>
@@ -230,6 +247,7 @@ function Requirements({
   isSample,
   studyLevel,
   student,
+  tr,
 }: {
   requirements: PublishedRequirement[];
   dict: Dictionary;
@@ -238,6 +256,7 @@ function Requirements({
   isSample: boolean;
   studyLevel: string;
   student: Student | null;
+  tr: (text: string) => string;
 }) {
   const t = dict.detail;
   const f = t.forYou;
@@ -262,19 +281,33 @@ function Requirements({
             ? format(f.closest, { route: routes[route] ?? route, yours: yours ?? '' })
             : null;
 
+  const translated = (rule: PublishedRequirement['rules'][number]) => ({ ...rule, officialText: rule.officialText && tr(rule.officialText), section: rule.section && tr(rule.section) });
+  const hasTranslation = requirements.some((r) => r.rules.some((rule) => translated(rule).officialText !== rule.officialText));
+
   const block = (r: PublishedRequirement) => (
     <div key={r.requirementId} className="flex flex-col gap-2">
       <h3 className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold">
         {routes[r.entryRoute] ?? r.entryRoute}
         {r.sourceCategory && categories[r.sourceCategory] && <span className="text-[13px] font-normal text-muted">{categories[r.sourceCategory]}</span>}
       </h3>
-      <RequirementLinesView rules={r.rules} subjectNames={subjectNames} t={dict.admin.requirement} />
+      <RequirementLinesView rules={r.rules.map(translated)} subjectNames={subjectNames} t={dict.admin.requirement} />
+      {r.rules.some((rule) => translated(rule).officialText !== rule.officialText) && (
+        <details className="text-[13px]">
+          <summary className="cursor-pointer font-semibold text-muted hover:text-navy">{t.officialText}</summary>
+          <ul lang="ms" className="mt-2 flex list-disc flex-col gap-1 rounded-[8px] bg-bg py-3 pl-7 pr-3 leading-relaxed">
+            {[...new Set(r.rules.map((rule) => rule.officialText?.replace('[Contoh]', '').trim()).filter(Boolean))].map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 
   return (
     <Card title={t.requirementsTitle} id="requirements-title">
       {isSample && <p className="rounded-[12px] bg-cream px-4 py-2.5 text-[13px] font-medium text-[#8a6100]">{t.sourceSample}</p>}
+      {hasTranslation && <p className="text-[13px] text-muted">{t.translatedNote}</p>}
       {requirements.length === 0 ? (
         <p className="text-sm text-muted">{t.noRequirement}</p>
       ) : !student ? (
@@ -330,7 +363,7 @@ async function loadEligibility(programId: string) {
 }
 
 async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Locale; dict: Dictionary; programId: string; subjectNames: ReadonlyMap<string, string> }) {
-  const answer = await loadEligibility(programId);
+  const [answer, tr] = await Promise.all([loadEligibility(programId), getTranslator(lang)]);
   if (!answer) {
     return (
       <p role="alert" className="rounded-[22px] border border-line bg-white p-6 text-sm">
@@ -340,7 +373,7 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
   }
   return (
     <div className="flex flex-col gap-2">
-      <EligibilityResult locale={lang} answer={answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} />
+      <EligibilityResult locale={lang} answer={answer.state === 'checked' ? { ...answer, toConfirm: answer.toConfirm.map(tr) } : answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
       <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
         <Link href={`/${lang}/bantuan?program=${programId}#tanya`} className="text-sm font-semibold text-muted hover:text-navy hover:underline">
           {dict.detail.reportWrong}
@@ -348,6 +381,22 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
       </div>
     </div>
   );
+}
+
+/** Careers for the programme's NEC field (MASCO 2020); nothing when the catalogue cannot answer. */
+async function Careers({ necCode, lang, dict, studyLevel }: { necCode: string; lang: Locale; dict: Dictionary; studyLevel: string }) {
+  const answer = await getCareers(necCode).catch(() => null);
+  return answer ? <MascoCareers answer={answer} locale={lang} studyLevel={studyLevel} t={dict.detail.masco} /> : null;
+}
+
+/** Other ways in, only when the student cannot enter yet; nothing at all when it cannot be worked out. */
+async function OtherPathways({ lang, dict, programId, institutions }: { lang: Locale; dict: Dictionary; programId: string; institutions: Array<{ id: string; name: string; shortName: string | null }> }) {
+  const token = await getAccessToken();
+  if (!token) return null;
+  const answer = await getPathways(token, programId, lang).catch(() => null);
+  if (answer?.state !== 'found') return null;
+  const names = new Map(institutions.map((i) => [i.id, i.shortName ?? i.name]));
+  return <Pathways locale={lang} answer={answer} t={dict.pathways} levelNames={dict.levels} institutionName={(id) => (id ? (names.get(id) ?? null) : null)} />;
 }
 
 /**

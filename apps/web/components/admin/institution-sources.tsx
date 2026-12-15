@@ -9,7 +9,8 @@ import { FormAlert, TextField } from '@/components/auth/fields';
 import { Dropdown } from '@/components/ui/dropdown';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon } from './icons';
-import { EmptyState, IconText, buttonClass } from './ui';
+import { IconText, IconTile, buttonClass, iconButtonClass } from './ui';
+import { Toast } from './toast';
 
 type T = Dictionary['admin'];
 
@@ -26,9 +27,9 @@ export function InstitutionSources({ locale, institution, t, noMatches }: { loca
   return (
     <div className="flex flex-col gap-4">
       {!institution.websiteUrl && institution.sources.length === 0 ? (
-        <EmptyState icon="link" text={i.noSources} />
+        <p className="text-sm text-muted">{i.noSources}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[8px] border border-line">
+        <ul className="flex flex-col -mx-1 divide-y divide-[#edf0f5]">
           {institution.websiteUrl && <SourceRow kind={i.website} url={institution.websiteUrl} />}
           {institution.sources.map((s) => (
             <SourceRow key={s.id} kind={i.kinds[s.kind]} url={s.url} label={s.label}>
@@ -38,13 +39,19 @@ export function InstitutionSources({ locale, institution, t, noMatches }: { loca
         </ul>
       )}
 
-      {/* The key starts a fresh form after each source is added. */}
-      <form key={added.savedAt ?? 0} onSubmit={onAdd} className="flex flex-col gap-3 rounded-[8px] bg-bg p-4">
+      <Toast showKey={added.savedAt}>{i.saved}</Toast>
+      {/* The key starts a fresh (folded) form after each source is added. */}
+      <details key={added.savedAt ?? 0} className="group rounded-[12px] border border-line open:bg-bg">
+        <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-[12px] px-4 text-sm font-semibold hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 [&::-webkit-details-marker]:hidden">
+          <AdminIcon name="plus" size={16} />
+          {i.addSource}
+        </summary>
+      <form onSubmit={onAdd} className="flex flex-col gap-3 p-4 pt-2">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={institution.id} />
         <input type="hidden" name="kind" value={kind} />
         <FormAlert>{!adding && added.error ? t.errors[added.error] : undefined}</FormAlert>
-        <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Dropdown
               label={i.kind}
@@ -56,7 +63,7 @@ export function InstitutionSources({ locale, institution, t, noMatches }: { loca
               searchable={false}
               invalid={!!fieldError('kind')}
             />
-            {fieldError('kind') && <p className="text-[13px] text-red">{fieldError('kind')}</p>}
+            {fieldError('kind') && <p className="text-[13px] text-bad-ink">{fieldError('kind')}</p>}
           </div>
           <TextField name="url" label={i.url} placeholder={i.urlPlaceholder} inputMode="url" error={fieldError('url')} />
         </div>
@@ -67,23 +74,20 @@ export function InstitutionSources({ locale, institution, t, noMatches }: { loca
           </IconText>
         </button>
       </form>
+      </details>
     </div>
   );
 }
 
 function SourceRow({ kind, url, label, children }: { kind: string; url: string; label?: string | null; children?: React.ReactNode }) {
   return (
-    <li className="flex flex-col gap-1 bg-white px-4 py-3 transition-colors duration-150 hover:bg-bg/70 sm:flex-row sm:items-center sm:gap-4">
-      <span className="hidden size-10 shrink-0 items-center justify-center rounded-[8px] bg-blue text-navy sm:flex">
-        <AdminIcon name="link" size={18} />
-      </span>
+    <li className="flex items-center gap-3 px-1 py-2.5">
+      <IconTile icon="link" size="sm" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-muted">{kind}</p>
-        <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 break-all text-sm font-semibold underline hover:text-[#2f5bd3]">
-          {url.replace(/^https?:\/\//, '')}
-          <AdminIcon name="external" size={14} />
+        <a href={url} target="_blank" rel="noreferrer" className="block truncate text-sm font-semibold hover:underline">
+          {label || url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
         </a>
-        {label && <p className="text-[13px] text-muted">{label}</p>}
+        <p className="truncate text-[13px] text-muted">{label ? `${kind} · ${url.replace(/^https?:\/\//, '')}` : kind}</p>
       </div>
       {children}
     </li>
@@ -97,11 +101,9 @@ function RemoveSource({ locale, institutionId, sourceId, t }: { locale: Locale; 
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="id" value={institutionId} />
       <input type="hidden" name="sourceId" value={sourceId} />
-      {!pending && result.error && <span className="text-[13px] text-red">{t.errors[result.error]}</span>}
-      <button type="submit" disabled={pending} className={`${buttonClass('ghost', 'sm')} text-[#b33a35] hover:bg-red/10`}>
-        <IconText icon="trash" busy={pending}>
-          {t.institutions.removeSource}
-        </IconText>
+      {!pending && result.error && <span className="text-[13px] text-bad-ink">{t.errors[result.error]}</span>}
+      <button type="submit" disabled={pending} aria-label={t.institutions.removeSource} title={t.institutions.removeSource} className={`${iconButtonClass} text-bad-ink hover:bg-bad-soft`}>
+        <AdminIcon name={pending ? 'spinner' : 'trash'} size={16} />
       </button>
     </form>
   );

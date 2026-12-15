@@ -1,6 +1,5 @@
 """Programmes as the JPT ePanduan site lists them, cleaned into plain values (no HTML), ready to compare with the
-catalogue. Nothing here goes to students directly: an admin accepts found programmes as drafts and another admin
-publishes them."""
+catalogue. Nothing here goes to students directly: found programmes become drafts, which an admin publishes."""
 
 from __future__ import annotations
 
@@ -347,3 +346,47 @@ class FoundProgramme:
             "categories": [c.to_dict() for c in self.categories],
             "sourceUrl": self.source_url,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> FoundProgramme:
+        return cls(
+            code=data["code"],
+            name=data["name"],
+            institution_name=data.get("institutionName"),
+            year=data.get("year"),
+            merit=data.get("merit"),
+            level=data.get("level"),
+            level_text=data.get("levelText"),
+            study_mode=data.get("studyMode"),
+            duration_semesters=data.get("durationSemesters"),
+            nec_code=data.get("necCode"),
+            nec_name=data.get("necName"),
+            has_interview=data.get("hasInterview"),
+            joint_degree=data.get("jointDegree"),
+            is_stem=data.get("isStem", False),
+            is_tvet=data.get("isTvet", False),
+            bumiputera_only=data.get("bumiputeraOnly", False),
+            feeder=data.get("feeder", False),
+            is_new=data.get("isNew", False),
+            name_marks=list(data.get("nameMarks") or []),
+            note=data.get("note"),
+            campuses=list(data.get("campuses") or []),
+            careers=data.get("careers"),
+            fees=data.get("fees"),
+            categories=[FoundCategory(c["jenprog"], c["category"], c.get("generalRequirements")) for c in data.get("categories", [])],
+            source_url=data.get("sourceUrl"),
+        )
+
+
+def keep_closed_categories(found: dict[str, FoundProgramme], previous: list[dict], closed: set[tuple[str, str]]) -> None:
+    """ePanduan empties a category's list between intakes. What was last read there is kept, so a closed list never
+    looks as if every programme had dropped that entry route."""
+    for data in previous:
+        kept = [c for c in data.get("categories", []) if (c["jenprog"], c["category"]) in closed]
+        if not kept:
+            continue
+        old = FoundProgramme.from_dict({**data, "categories": kept})
+        if old.code in found:
+            found[old.code].merge(old)
+        else:
+            found[old.code] = old

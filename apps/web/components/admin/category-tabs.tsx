@@ -31,7 +31,7 @@ export function CategoryTabs({
 }) {
   const [active, setActive] = useState(0);
   const group = groups[Math.min(active, groups.length - 1)];
-  if (!group) return <p className="rounded-[8px] bg-bg px-4 py-3 text-[13px] text-muted">{empty ?? m.none}</p>;
+  if (!group) return <p className="rounded-[12px] bg-bg px-4 py-3 text-[13px] text-muted">{empty ?? m.none}</p>;
   const special = group.special;
   return (
     <div className="flex flex-col gap-3">
@@ -44,7 +44,7 @@ export function CategoryTabs({
               role="tab"
               aria-selected={i === active}
               onClick={() => setActive(i)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                 i === active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:bg-bg'
               }`}
             >
@@ -57,18 +57,18 @@ export function CategoryTabs({
         <p className="text-[12px] font-semibold text-muted">{group.categories.map((c) => labelOf(c.jenprog, c.category, m)).join(' · ')}</p>
       )}
       <div role="tabpanel" className={`grid gap-3 ${stacked ? '' : 'xl:grid-cols-2'}`}>
-        <section className="flex flex-col gap-2 rounded-[8px] border border-line bg-white p-3">
-          <h4 className="text-[12px] font-bold uppercase tracking-wide text-muted">{m.general}</h4>
+        <section className="flex flex-col gap-2 rounded-[12px] border border-line bg-white p-4">
+          <h4 className="text-[13px] font-semibold">{m.general}</h4>
           <RequirementBlocks blocks={parseRequirementText(group.general)} empty={m.none} action={action ? (item, i) => action(item, i, 'general') : undefined} />
         </section>
-        <section className="flex flex-col gap-2 rounded-[8px] border border-line bg-white p-3">
-          <h4 className="text-[12px] font-bold uppercase tracking-wide text-muted">{m.special}</h4>
+        <section className="flex flex-col gap-2 rounded-[12px] border border-line bg-white p-4">
+          <h4 className="text-[13px] font-semibold">{m.special}</h4>
           {!special ? (
             <p className="text-[13px] text-muted">{m.specialLater}</p>
           ) : special.status === 'pending' ? (
             <p className="text-[13px] text-muted">{m.specialReading}</p>
           ) : special.status === 'failed' ? (
-            <p className="text-[13px] text-[#b33a35]">{m.specialFailed}</p>
+            <p className="text-[13px] text-bad-ink">{m.specialFailed}</p>
           ) : (
             <RequirementBlocks blocks={parseRequirementText(special.text)} empty={m.none} action={action ? (item, i) => action(item, i, 'special') : undefined} />
           )}

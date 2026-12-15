@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * Tables owned by the catalogue service. IDs that point to other services
@@ -142,7 +142,7 @@ export const programPathways = catalogue.table(
   (t) => [primaryKey({ columns: [t.fromProgramId, t.toProgramId] })],
 );
 
-/** The entry requirements of one programme for one entry route, as versions reviewed by another admin. */
+/** The entry requirements of one programme for one entry route, as versions an admin publishes. */
 export const requirements = catalogue.table('entry_requirement', {
   id: id(),
   programId: uuid('program_id').notNull().references(() => programs.id, { onDelete: 'cascade' }),
@@ -258,9 +258,128 @@ export const careers = catalogue.table('career', {
   outlookNote: text('outlook_note'),
 });
 
+/**
+ * MASCO 2020 (Malaysia Standard Classification of Occupations), from KESUMA's eMASCO portal: official reference data,
+ * loaded from a snapshot (services/catalogue/src/seed/data/masco-2020.json). Careers for a programme come from the
+ * NEC fields eMASCO links each occupation to. Descriptions stay on eMASCO; students follow the link.
+ */
+export const mascoReleases = catalogue.table('masco_release', {
+  edition: text('edition').primaryKey(),
+  source: text('source').notNull(),
+  url: text('url').notNull(),
+  retrievedAt: date('retrieved_at').notNull(),
+});
+
+/** A unit group (4 digits), with KESUMA's starting-salary guide by qualification and the "critical occupation" label. */
+export const mascoUnitGroups = catalogue.table('masco_unit_group', {
+  code: text('code').primaryKey(),
+  title: text('title').notNull(),
+  titleEn: text('title_en'),
+  critical: boolean('critical').notNull().default(false),
+  /** As the guide writes it, e.g. [{ qualification: "Diploma", amount: 2950 }]. */
+  salaries: jsonb('salaries').$type<Array<{ qualification: string; amount: number }>>().notNull().default(sql`'[]'::jsonb`),
+});
+
+/** An occupation (4 digits, dash, 2 digits). */
+export const mascoOccupations = catalogue.table('masco_occupation', {
+  code: text('code').primaryKey(),
+  unitCode: text('unit_code')
+    .notNull()
+    .references(() => mascoUnitGroups.code, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  titleEn: text('title_en'),
+  tvet: boolean('tvet').notNull().default(false),
+});
+
+/** The NEC fields of study eMASCO links an occupation to (no foreign key: eMASCO may name a code we do not list). */
+export const mascoOccupationNecs = catalogue.table(
+  'masco_occupation_nec',
+  {
+    occupationCode: text('occupation_code')
+      .notNull()
+      .references(() => mascoOccupations.code, { onDelete: 'cascade' }),
+    necCode: text('nec_code').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.occupationCode, t.necCode] }), index('masco_occupation_nec_code_idx').on(t.necCode)],
+);
+
+export const careerDraftStatus = catalogue.enum('career_draft_status', ['pending', 'approved', 'rejected']);
+
+/**
+ * Careers for an NEC field eMASCO links no occupation to (often a "not further defined" code). The text model ranks
+ * the occupations of the nearest narrow field against the field and its programmes; an admin approves the ones that
+ * fit. Only approved rows are shown to students, labelled as chosen by EduLaunch from MASCO, not as eMASCO's links.
+ */
+export const careerDrafts = catalogue.table(
+  'career_draft',
+  {
+    necCode: text('nec_code').notNull(),
+    occupationCode: text('occupation_code')
+      .notNull()
+      .references(() => mascoOccupations.code, { onDelete: 'cascade' }),
+    /** Similarity from the text model (higher fits better); for ordering only. */
+    score: real('score').notNull(),
+    status: careerDraftStatus('status').notNull().default('pending'),
+    preparedAt: timestamp('prepared_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedBy: uuid('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.necCode, t.occupationCode] })],
+);
+
+/** When a job the service runs by itself last finished (for example the weekly search for careers). */
+export const jobRuns = catalogue.table('job_run', {
+  name: text('name').primaryKey(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
+});
+
+export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
+
+/**
+ * The other language for text official sources write in one language only (programme names, requirement sentences), one
+ * row per distinct text, so a sentence used by 800 requirements is translated once. Most sources are in BM and get
+ * English; a source in English gets BM. The source text stays the official one. `method`: rules (reviewed glossary),
+ * ai (local model, kept only when every number and grade survived) or admin (a correction, never replaced).
+ */
+export const translations = catalogue.table('translation', {
+  id: id(),
+  kind: text('kind').$type<'programme_name' | 'requirement'>().notNull(),
+  source: text('source_text').notNull().unique(),
+  sourceLanguage: text('source_language').$type<'ms' | 'en'>().notNull().default('ms'),
+  /** In the other language than `sourceLanguage` (the column is named for the usual case, BM to English). */
+  translated: text('text_en'),
+  method: text('method').$type<'rules' | 'ai' | 'admin'>(),
+  status: translationStatus('status').notNull(),
+  decidedBy: uuid('decided_by'),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+  ...timestamps,
+});
+
 export const activities = catalogue.table('activity', {
   id: id(),
   fieldId: uuid('field_id').notNull().references(() => fields.id),
   title: text('activity_title').notNull(),
+  titleEn: text('activity_title_en'),
   type: text('activity_type').notNull(),
+  summary: text('summary'),
+  summaryEn: text('summary_en'),
+  minutes: integer('minutes'),
+  /** Bilingual steps: each a question with options, the right option and why. */
+  content: jsonb('content').$type<ActivityContent>(),
 });
+
+export interface Bilingual {
+  ms: string;
+  en: string;
+}
+export interface ActivityStep {
+  prompt: Bilingual;
+  options: Bilingual[];
+  answer: number;
+  explain: Bilingual;
+}
+export interface ActivityContent {
+  intro: Bilingual;
+  steps: ActivityStep[];
+  outro: Bilingual;
+}

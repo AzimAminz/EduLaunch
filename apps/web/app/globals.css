@@ -11,6 +11,23 @@
   --color-blue: #e3ecff;
   --color-mint: #ddf4e9;
   --color-red: #ee5d57;
+  /* Status colours of the admin panel, one meaning each, in chips, charts, bars and messages alike.
+     plain = marks and charts, -ink = text on white or on -soft, -soft = the pale ground. */
+  --color-ok: #2f9e6a;
+  --color-ok-ink: #145c3b;
+  --color-ok-soft: #ddf4e9;
+  --color-info: #3b6fd8;
+  --color-info-ink: #24467f;
+  --color-info-soft: #e6eeff;
+  --color-warn: #e0a800;
+  --color-warn-ink: #7a4f06;
+  --color-warn-soft: #fff4d1;
+  --color-bad: #d24b45;
+  --color-bad-ink: #8f2723;
+  --color-bad-soft: #ffedea;
+  --color-idle: #94a0b4;
+  --color-idle-ink: #4a5468;
+  --color-idle-soft: #eef1f5;
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --animate-notice-in: notice-in 220ms ease-out both;
   --animate-notice-out: notice-out 300ms ease-in both;
@@ -207,3 +224,117 @@ html.lenis body {
   .px-walk, .px-btn { transition: none; }
 }
 
+/*
+ * The roadmap tree. On a phone it runs downwards, each level indented under its parent and joined by lines on the
+ * left. From 1024px it runs left to right: a node, then its open children in a column beside it.
+ * --mid is where a line meets a node (its middle on wide screens, where nodes have a fixed height).
+ */
+.roadmap-tree,
+.roadmap-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.roadmap-tree {
+  --mid: 34px;
+  --gap: 18px;
+}
+
+.roadmap-tree ul {
+  margin-left: 18px;
+  padding-left: var(--gap);
+}
+
+.roadmap-tree li {
+  position: relative;
+  padding-top: 8px;
+}
+
+/* Each child: a short line in from the left, and the vertical line down to the next sibling. */
+.roadmap-tree ul > li::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--gap) * -1);
+  top: var(--mid);
+  width: calc(var(--gap) - 2px);
+  border-top: 2px solid #c9d2e0;
+}
+
+.roadmap-tree ul > li::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gap) * -1);
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid #c9d2e0;
+}
+
+.roadmap-tree ul > li:last-child::after {
+  bottom: auto;
+  height: calc(var(--mid) + 1px);
+}
+
+@media (min-width: 1024px) {
+  .roadmap-tree {
+    --mid: 40px;
+    --gap: 28px;
+  }
+
+  .roadmap-tree li {
+    display: flex;
+    align-items: flex-start;
+    padding: 6px 0;
+  }
+
+  .roadmap-tree ul {
+    margin-left: 0;
+    position: relative;
+  }
+
+  /* From the open node across to its children. */
+  .roadmap-tree ul::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: var(--mid);
+    width: calc(var(--gap) / 2);
+    border-top: 2px solid #c9d2e0;
+  }
+
+  .roadmap-tree ul > li::before,
+  .roadmap-tree ul > li::after {
+    left: calc(var(--gap) / -2);
+  }
+
+  .roadmap-tree ul > li::before {
+    width: calc(var(--gap) / 2);
+  }
+
+  .roadmap-tree ul > li:first-child::after {
+    top: var(--mid);
+  }
+
+  .roadmap-tree ul > li:first-child:last-child::after {
+    display: none;
+  }
+
+  .roadmap-node {
+    width: 190px;
+    height: 68px;
+    flex-shrink: 0;
+  }
+}
+
+/* Admin panel: messages slide up from the bottom, bars grow once when a page opens. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+.toast-in { animation: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bar-grow { transform-origin: left; animation: bar-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .toast-in, .bar-grow { animation: none; }
+}

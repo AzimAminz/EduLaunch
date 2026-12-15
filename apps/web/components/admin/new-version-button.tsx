@@ -33,7 +33,7 @@ export function NewVersionButton({ locale, programId, entryRoute, sourceCategory
         </IconText>
       </button>
       {!pending && state.error && (
-        <p role="alert" className="text-[12px] text-red">
+        <p role="alert" className="text-[12px] text-bad-ink">
           {errors[state.error]}
         </p>
       )}

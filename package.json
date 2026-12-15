@@ -25,7 +25,11 @@
     "db:seed:demo": "node tools/scripts/seed-demo-accounts.mjs",
     "env:setup": "node tools/scripts/setup-env.mjs",
     "admin:grant": "node tools/scripts/make-admin.mjs",
-    "email:build": "node tools/scripts/build-email-templates.mjs"
+    "email:build": "node tools/scripts/build-email-templates.mjs",
+    "ai:start": "node tools/scripts/ai-start.mjs",
+    "ai:index": "cd services/content && uv run python -m content_service.tools.build_knowledge",
+    "eval": "pnpm --filter @edulaunch/recommendation-service eval && pnpm --filter @edulaunch/web eval",
+    "ai:eval": "cd services/content && uv run python -m content_service.tools.evaluate_ask"
   },
   "devDependencies": {
     "turbo": "^2.11.10",

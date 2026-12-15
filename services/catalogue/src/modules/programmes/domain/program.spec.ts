@@ -32,27 +32,20 @@ describe('Program', () => {
   });
 
   describe('a new programme', () => {
-    it('is published only after another admin approves it', () => {
+    it('is published by the admin who prepared it, recorded as their approval', () => {
       const p = draft();
-      p.submitForReview('admin-a');
-      expect(p.status).toBe('in_review');
-      expect(() => p.approve('admin-a')).toThrow('Another admin');
-      p.approve('admin-b');
-      expect(p.status).toBe('published');
-      expect(p.toSnapshot().approvedBy).toBe('admin-b');
+      expect(p.hasUnpublished).toBe(true);
+      p.publish('admin-a');
+      expect(p.isVisibleToStudents).toBe(true);
+      expect(p.toSnapshot()).toMatchObject({ publishStatus: 'published', approvedBy: 'admin-a' });
+      expect(p.hasUnpublished).toBe(false);
     });
 
-    it('may be approved by the super admin who prepared it, recorded as their approval', () => {
-      const p = draft('super');
-      p.submitForReview('super');
-      expect(() => p.returnToPreparer('super', 'Semak semula gred')).toThrow('Another admin');
-      p.approve('super', 'allowed');
-      expect(p.toSnapshot()).toMatchObject({ publishStatus: 'published', preparedBy: 'super', approvedBy: 'super' });
-
-      p.edit('super', { campuses: ['Kampus Induk'] });
-      p.submitForReview('super');
-      p.approve('super', 'allowed');
-      expect(p.toSnapshot().campuses).toEqual(['Kampus Induk']);
+    it('takes a draft left in review from before as a draft', () => {
+      const p = Program.restore('p', { ...NO_FACTS, ...details, publishStatus: 'in_review', preparedBy: 'admin-a', approvedBy: null, returnReason: null, pending: null });
+      p.edit('admin-a', { durationSemesters: 5 });
+      p.publish('admin-a');
+      expect(p.status).toBe('published');
     });
 
     it('keeps campuses and careers as clean lists', () => {
@@ -61,13 +54,12 @@ describe('Program', () => {
       expect(p.toSnapshot()).toMatchObject({ campuses: ['Kampus Induk', 'Kampus Bandar'], careers: ['Jurutera'] });
     });
 
-    it('lets only a super admin unpublish, back to a draft that keeps a change being prepared', () => {
+    it('can be unpublished, back to a draft that keeps a change being prepared', () => {
       const p = published();
-      expect(() => p.unpublish('admin-a', false)).toThrow(/super admin/);
       p.edit('admin-a', { name: 'Diploma Sains Komputer (Baharu)' });
-      p.unpublish('super', true);
-      expect(p.toSnapshot()).toMatchObject({ publishStatus: 'draft', preparedBy: 'super', approvedBy: null, pending: null, name: 'Diploma Sains Komputer (Baharu)' });
-      expect(() => p.unpublish('super', true)).toThrow(/Only a published/);
+      p.unpublish('admin-a');
+      expect(p.toSnapshot()).toMatchObject({ publishStatus: 'draft', preparedBy: 'admin-a', approvedBy: null, pending: null, name: 'Diploma Sains Komputer (Baharu)' });
+      expect(() => p.unpublish('admin-a')).toThrow(/Only a published/);
     });
 
     it('keeps an ePanduan career list of more than forty whole', () => {
@@ -78,56 +70,24 @@ describe('Program', () => {
       expect(() => p.edit('admin-a', { careers: Array.from({ length: 101 }, (_, i) => `K${i}`) })).toThrow(/At most 100/);
     });
 
-    it('can be edited by any admin, who then becomes its preparer and cannot approve it', () => {
-      const p = draft('admin-a');
-      p.edit('admin-b', { name: 'Diploma Sains Komputer (Rangkaian)' });
-      expect(p.toSnapshot()).toMatchObject({ name: 'Diploma Sains Komputer (Rangkaian)', preparedBy: 'admin-b' });
-      p.submitForReview('admin-b');
-      expect(() => p.approve('admin-b')).toThrow('Another admin');
-      p.approve('admin-a');
-      expect(p.status).toBe('published');
-    });
-
     it('can move to another institution or level until it is first published', () => {
       const p = draft();
       p.edit('admin-a', { institutionId: otherInstitution, studyLevel: 'degree', durationSemesters: 8 });
       expect(p.toSnapshot()).toMatchObject({ institutionId: otherInstitution, studyLevel: 'degree', durationSemesters: 8 });
     });
 
-    it('is locked while in review, and can be withdrawn to edit again', () => {
-      const p = draft();
-      p.submitForReview('admin-a');
-      expect(() => p.edit('admin-a', { name: 'Diploma Baharu' })).toThrow('withdraw it first');
-      p.withdraw();
-      expect(p.status).toBe('draft');
-      p.edit('admin-a', { name: 'Diploma Baharu' });
-      expect(p.name).toBe('Diploma Baharu');
-    });
-
-    it('goes back with a reason, and the reason clears when it is sent again', () => {
-      const p = draft();
-      p.submitForReview('admin-a');
-      expect(() => p.returnToPreparer('admin-b', 'no')).toThrow('Explain');
-      p.returnToPreparer('admin-b', 'Tempoh pengajian salah');
-      expect(p.toSnapshot()).toMatchObject({ publishStatus: 'returned', returnReason: 'Tempoh pengajian salah' });
-      p.edit('admin-a', { durationSemesters: 5 });
-      p.submitForReview('admin-a');
-      expect(p.toSnapshot().returnReason).toBeNull();
-    });
   });
 
   describe('a published programme', () => {
-    it('keeps what students see until another admin approves the change', () => {
+    it('keeps what students see until the change is published', () => {
       const p = published();
       p.edit('admin-c', { name: 'Diploma Sains Komputer (Rangkaian)', campuses: ['Kampus Induk'], institutionId: otherInstitution });
       expect(p.name).toBe('Diploma Sains Komputer');
       expect(p.pending).toMatchObject({ status: 'draft', preparedBy: 'admin-c' });
       // Institution and level stay as published.
       expect(p.pending!.details).toMatchObject({ name: 'Diploma Sains Komputer (Rangkaian)', campuses: ['Kampus Induk'], institutionId });
-      p.submitForReview('admin-c');
-      expect(() => p.approve('admin-c')).toThrow('Another admin');
-      p.approve('admin-d');
-      expect(p.toSnapshot()).toMatchObject({ name: 'Diploma Sains Komputer (Rangkaian)', campuses: ['Kampus Induk'], publishStatus: 'published', pending: null, approvedBy: 'admin-d' });
+      p.publish('admin-c');
+      expect(p.toSnapshot()).toMatchObject({ name: 'Diploma Sains Komputer (Rangkaian)', campuses: ['Kampus Induk'], publishStatus: 'published', pending: null, approvedBy: 'admin-c' });
     });
 
     it('builds one change from several edits, and can drop it', () => {
@@ -141,20 +101,6 @@ describe('Program', () => {
       expect(p.toSnapshot().durationSemesters).toBe(6);
     });
 
-    it('returns a change with a reason, or withdraws it to edit', () => {
-      const p = published();
-      p.edit('admin-c', { campuses: ['Kampus Induk'] });
-      p.submitForReview('admin-c');
-      expect(() => p.edit('admin-c', { campuses: ['X'] })).toThrow('withdraw them first');
-      expect(() => p.discardChanges()).toThrow('Withdraw');
-      p.returnToPreparer('admin-d', 'Kampus salah dieja');
-      expect(p.pending).toMatchObject({ status: 'returned', returnReason: 'Kampus salah dieja' });
-      p.edit('admin-c', { campuses: ['Kampus Induk Durian Tunggal'] });
-      p.submitForReview('admin-c');
-      p.withdraw();
-      expect(p.pending!.status).toBe('draft');
-    });
-
     it('is archived and reopened as a draft; archiving drops an unsent change', () => {
       const p = published();
       p.edit('admin-c', { campuses: ['Kampus Induk'] });
@@ -165,21 +111,16 @@ describe('Program', () => {
       expect(p.toSnapshot()).toMatchObject({ publishStatus: 'draft', preparedBy: 'admin-c' });
     });
 
-    it('has nothing to send or approve without a change', () => {
-      const p = published();
-      expect(() => p.submitForReview('admin-c')).toThrow('nothing to send');
-      expect(() => p.approve('admin-c')).toThrow('not waiting');
+    it('has nothing to publish without a change', () => {
+      expect(() => published().publish('admin-c')).toThrow('nothing to publish');
     });
   });
 
-  it('can be deleted as a draft or once archived, never while students see it or in review', () => {
+  it('can be deleted as a draft or once archived, never while students see it', () => {
     expect(() => draft().assertDeletable()).not.toThrow();
     const p = published();
     expect(() => p.assertDeletable()).toThrow('Archive');
     p.archive();
     expect(() => p.assertDeletable()).not.toThrow();
-    const sent = draft();
-    sent.submitForReview('admin-a');
-    expect(() => sent.assertDeletable()).toThrow('Withdraw');
   });
 });

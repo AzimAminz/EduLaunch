@@ -9,6 +9,8 @@ const Notification = z.object({
   programId: z.uuid().nullable(),
   type: z.string(),
   message: z.string(),
+  /** Details by type (results_released: { exam, year }). */
+  data: z.record(z.string(), z.unknown()).nullable().optional(),
   readAt: z.coerce.date().nullable(),
   createdAt: z.coerce.date(),
 });
@@ -101,3 +103,36 @@ export const sendContactMessage = (body: { name: string; email: string; category
 /** New messages (oldest first) and those handled in the last 30 days. */
 export const listContactMessages = (token: string) => call(token, '/contact', z.object({ open: z.array(ContactMessage), handled: z.array(ContactMessage) }));
 export const markContactHandled = (token: string, id: string) => send(token, `/contact/${encodeURIComponent(id)}/handled`, ContactMessage);
+
+/** An official result-release date an admin recorded; students still waiting for those results are told on the day. */
+const ResultRelease = z.object({
+  id: z.uuid(),
+  exam: z.enum(['spm', 'stpm', 'matriculation']),
+  examYear: z.number(),
+  releaseDate: z.string(),
+  sourceUrl: z.string(),
+  createdBy: z.uuid(),
+  createdAt: z.coerce.date(),
+  sentAt: z.coerce.date().nullable(),
+  recipients: z.number().nullable(),
+});
+export type ResultRelease = z.infer<typeof ResultRelease>;
+export type ResultExam = ResultRelease['exam'];
+
+export const listResultReleases = (token: string) => call(token, '/result-releases', z.array(ResultRelease));
+export const createResultRelease = (token: string, body: { exam: ResultExam; examYear: number; releaseDate: string; sourceUrl: string }) =>
+  send(token, '/result-releases', ResultRelease, body);
+export async function deleteResultRelease(token: string, id: string): Promise<void> {
+  const res = await fetch(`${GATEWAY_URL}/api/engagement/result-releases/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    const code = await res
+      .json()
+      .then((b: { code?: unknown }) => (typeof b.code === 'string' ? b.code : undefined))
+      .catch(() => undefined);
+    throw new EngagementError(res.status, code);
+  }
+}

@@ -1,5 +1,7 @@
 # Manual test checklist
 
+> For testing the whole system function by function, use [panduan-ujian-fungsi.md](panduan-ujian-fungsi.md) (Bahasa Melayu, 13 Dec 2026). This file keeps the older checks by build step.
+
 Automatic tests check the code. These checks are done by a person, in the browser, after the automatic tests pass. Tick each box; if something does not match, write down what you saw and tell the team.
 
 **Before you start:** Docker Desktop is open, `pnpm dev` is running, and the terminal shows `[gateway] listening on :4000`.
@@ -274,6 +276,8 @@ Tested by: AzimAminz Date: 26 Oct 2026
 
 ## Step 8 · Admin console
 
+> **Changed on 15 Dec 2026:** there is now one kind of admin and no review step (no Peti tugasan, Hantar untuk semakan or Luluskan; drafts are published directly). Steps below about a second admin no longer apply; use section 7 of [panduan-ujian-fungsi.md](panduan-ujian-fungsi.md).
+
 **Before you start:** `pnpm dev` is running, and `pnpm db:migrate` has been run after pulling. You need **two admin accounts** (the person who prepares a draft cannot approve it): sign up twice in the web app, then run `pnpm admin:grant <email>` for each. Use two browsers (or one normal and one private window), one per admin. Below they are called **Admin A** and **Admin B**.
 
 **Quick demo with one account:** log in as the demo super admin (`superadmin@edulaunch.test` / `EduLaunch@2026`, created by `pnpm db:seed`). The sidebar shows a yellow **Super admin** tag. After **Hantar untuk semakan**, the panel offers **Luluskan** on your own programme, and it appears under **Peti tugasan → Untuk saya**. Admin A and Admin B (ordinary admins) still cannot approve their own work; check that too.
@@ -439,6 +443,8 @@ Tested by: ____________ Date: ____________
 ---
 
 ## Admin redesign and draft workflow (8 Nov 2026)
+
+> **Changed on 15 Dec 2026:** there is now one kind of admin and no review step (no Peti tugasan, Hantar untuk semakan or Luluskan; drafts are published directly). Steps below about a second admin no longer apply; use section 7 of [panduan-ujian-fungsi.md](panduan-ujian-fungsi.md).
 
 Log in as `superadmin@edulaunch.test` (password `EduLaunch@2026`) unless a step says otherwise.
 

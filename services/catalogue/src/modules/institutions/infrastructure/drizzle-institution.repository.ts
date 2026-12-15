@@ -24,8 +24,6 @@ export class DrizzleInstitutionRepository extends InstitutionRepository {
           websiteUrl: row.websiteUrl,
           state: row.state,
           epanduanCode: row.epanduanCode,
-          deletionRequestedBy: row.deletionRequestedBy,
-          deletionRequestedAt: row.deletionRequestedAt,
         })
       : null;
   }
@@ -39,8 +37,6 @@ export class DrizzleInstitutionRepository extends InstitutionRepository {
       websiteUrl: s.websiteUrl,
       state: s.state,
       epanduanCode: s.epanduanCode,
-      deletionRequestedBy: s.deletionRequestedBy,
-      deletionRequestedAt: s.deletionRequestedAt,
     };
     await this.db
       .insert(institutions)
@@ -55,14 +51,6 @@ export class DrizzleInstitutionRepository extends InstitutionRepository {
       await tx.delete(institutions).where(eq(institutions.id, id));
       return gone.map((p) => p.id);
     });
-  }
-
-  async countPublishedProgrammes(id: string): Promise<number> {
-    const [row] = await this.db
-      .select({ n: count() })
-      .from(programs)
-      .where(and(eq(programs.institutionId, id), eq(programs.publishStatus, 'published')));
-    return row?.n ?? 0;
   }
 
   async addSource(institutionId: string, source: { kind: InstitutionSourceKind; url: string; label: string | null }): Promise<string> {

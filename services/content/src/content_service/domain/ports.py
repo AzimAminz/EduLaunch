@@ -6,17 +6,27 @@ from uuid import UUID
 
 from .epanduan import FoundProgramme
 
+# One result page: (jenprog, category, page number, address, html).
+ListingHtml = tuple[str, str, int, str, str]
+
 
 class EpanduanSource(ABC):
-    """Port: the ePanduan programme list for one institution and one candidate category, page by page."""
+    """Port: ePanduan's programme lists for one institution, and the requirement panels of its programmes."""
 
     @abstractmethod
-    def search(self, jenprog: str, category: str, institution_code: str) -> AsyncIterator[tuple[str, str]]:
-        """Yields (url, html) for each result page."""
+    def listings(self, institution_code: str, categories: list[tuple[str, str]]) -> AsyncIterator[ListingHtml]:
+        """Yields every result page of these (jenprog, category) lists, in no particular order between categories."""
 
     @abstractmethod
-    def special_requirements(self, items: list[tuple[str, str, str]]) -> AsyncIterator[tuple[str, str, str | None]]:
-        """Syarat Khas for (jenprog, category, code) items; yields (category, code, text or None)."""
+    async def is_open(self, jenprog: str, category: str) -> bool:
+        """Whether the category lists any programme at all now, of any institution."""
+
+    @abstractmethod
+    def special_requirements(
+        self, items: list[tuple[str, str, str]]
+    ) -> AsyncIterator[tuple[str, str, str | None, str | None]]:
+        """Syarat Khas for (jenprog, category, code) items; yields (category, code, text or None, error or None).
+        One item that cannot be read is reported with its error and the rest are still read."""
 
 
 class EpanduanRuns(ABC):
@@ -42,6 +52,22 @@ class EpanduanRuns(ABC):
     @abstractmethod
     def found(self, institution_code: str, codes: list[str]) -> list[dict]:
         """These programmes as the newest finished run found them."""
+
+    @abstractmethod
+    def last_found(self, institution_code: str) -> list[dict]:
+        """Every programme of the newest finished run."""
+
+    @abstractmethod
+    def seen(self) -> dict[str, list[str]]:
+        """The updates the admin has already seen, by institution code."""
+
+    @abstractmethod
+    def mark_seen(self, institution_code: str, keys: list[str]) -> None: ...
+
+    @abstractmethod
+    def recover(self) -> list[tuple[str, str, str]]:
+        """After a restart: ends the runs that were cut off, and returns the panels still waiting to be read (recent
+        requests only; older ones are marked failed)."""
 
     @abstractmethod
     def request_special(self, items: list[tuple[str, str, str]]) -> None:

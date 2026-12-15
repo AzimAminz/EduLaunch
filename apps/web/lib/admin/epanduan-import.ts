@@ -29,7 +29,7 @@ export const ComparedFields = [
 export type ComparedField = (typeof ComparedFields)[number];
 
 /** Why a found programme cannot be accepted now. */
-export type ImportProblem = 'no_level' | 'in_review' | 'change_in_review' | 'archived';
+export type ImportProblem = 'no_level' | 'archived';
 
 export interface ImportRow {
   found: FoundProgramme;
@@ -110,13 +110,9 @@ export function compareFound(found: FoundProgramme[], existing: InstitutionProgr
     const problem: ImportProblem | null =
       changes.length === 0
         ? null
-        : match.status === 'in_review'
-          ? 'in_review'
-          : match.pendingStatus === 'in_review'
-            ? 'change_in_review'
-            : match.status === 'archived'
-              ? 'archived'
-              : null;
+        : match.status === 'archived'
+          ? 'archived'
+          : null;
     return { found: f, existing: match, status: changes.length ? 'changed' : 'same', changes, problem };
   });
   const foundCodes = new Set(found.map((f) => f.code));
@@ -124,6 +120,29 @@ export function compareFound(found: FoundProgramme[], existing: InstitutionProgr
   const counts = { new: 0, changed: 0, same: 0, missing: missing.length };
   for (const r of rows) counts[r.status] += 1;
   return { rows, missing, counts };
+}
+
+/**
+ * A name for each thing the comparison found (a new programme, a changed value, one no longer listed), so what the
+ * admin has seen can be told from what is new. A value that changes again gets another name.
+ */
+export function updateKeys({ rows, missing }: Pick<ImportComparison, 'rows' | 'missing'>): string[] {
+  const value = (r: ImportRow, field: ComparedField) => {
+    const f = r.found;
+    return field === 'studyLevel' ? f.level : field === 'entryRoutes' ? f.categories.map((c) => `${c.jenprog}:${c.category}`).sort() : f[field];
+  };
+  return [
+    ...rows.filter((r) => r.status === 'new').map((r) => `${r.found.code}:new`),
+    ...rows.filter((r) => r.status === 'changed').map((r) => `${r.found.code}:${shortHash(JSON.stringify(r.changes.map((c) => [c, value(r, c)])))}`),
+    ...missing.map((p) => `${p.programCode}:missing`),
+  ];
+}
+
+/** A small text fingerprint (FNV-1a): only to notice a difference, not for security. */
+function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
 }
 
 /** Rows an admin may accept now: new programmes with a level, and changes to programmes that can be edited. */

@@ -12,7 +12,7 @@ import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-/** "Add a new programme": saved as a draft that another admin approves. */
+/** "Add a new programme": saved as a draft, or published at once. */
 export default async function NewProgrammePage({ params, searchParams }: PageProps<'/[lang]/admin/program/baharu'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -27,7 +27,17 @@ export default async function NewProgrammePage({ params, searchParams }: PagePro
 
 async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireRole(locale, 'admin');
-  const asked = (await searchParams).institusi;
+  const sp = await searchParams;
+  const asked = sp.institusi;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  // Started from a programme a prospectus PDF lists: its name, level, duration and source fill the form.
+  const level = one(sp.tahap);
+  const prefill = {
+    name: one(sp.nama)?.slice(0, 160),
+    studyLevel: level && ['degree', 'foundation', 'diploma', 'certificate'].includes(level) ? level : undefined,
+    durationSemesters: z.coerce.number().int().min(1).max(14).safeParse(one(sp.tempoh)).data,
+    sourceUrl: z.url({ protocol: /^https$/ }).safeParse(one(sp.sumber)).data,
+  };
   const initialInstitutionId = z.uuid().safeParse(Array.isArray(asked) ? asked[0] : asked).data;
   let institutions, reference, nec;
   try {
@@ -53,7 +63,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             : [{ label: t.nav.programmes, href: `/${locale}/admin/program` }]
         }
       />
-      <Card className="max-w-[760px]">
+      <Card className="max-w-[820px]">
         <FreshOnNavigate>
           <ProgrammeForm
             locale={locale}
@@ -63,6 +73,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             institutions={institutions.map((i) => ({ value: i.id, label: i.name, keywords: i.shortName ? [i.shortName] : [] }))}
             necFields={necOptions(nec)}
             initialInstitutionId={from?.id}
+            prefill={prefill}
             mode="new"
             routeNames={dict.requirements.routes}
             cancelHref={from ? `/${locale}/admin/institusi/${from.id}?tab=program` : `/${locale}/admin/program`}

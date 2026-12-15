@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { NavProgress } from './nav-progress';
@@ -29,6 +29,11 @@ function scrollsOnItsOwn(node: HTMLElement): boolean {
  * touches server-rendered elements before React has hydrated them.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
+  // The head script runs only when the document loads. Changing language renders <html> again in the browser, which
+  // drops the class it set, so it is set again here before paint.
+  useLayoutEffect(() => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  }, []);
   useEffect(() => {
     if (!motionOn()) return;
     lenis = new Lenis({ autoRaf: false, anchors: true, prevent: scrollsOnItsOwn });
@@ -60,6 +65,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 export function MotionScript() {
   return (
     <script
+      // Runs while the document loads; when React renders it in the browser it cannot run, so it is plain text there
+      // (React warns about a script otherwise).
+      type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'}
+      suppressHydrationWarning
       // A fixed, tiny script of our own: no user content.
       dangerouslySetInnerHTML={{
         __html: "try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}",

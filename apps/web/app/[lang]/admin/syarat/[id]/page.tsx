@@ -6,11 +6,10 @@ import { FreshOnNavigate } from '@/components/admin/fresh';
 import { RequirementEditor } from '@/components/admin/requirement-editor';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { CopyRequirement } from '@/components/admin/copy-requirement';
-import { ReviewActions } from '@/components/admin/review-actions';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
-import { AdminHeading, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
+import { AdminHeading, Callout, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
 import { groupCategories } from '@/lib/admin/epanduan-text';
 import { linesFromRules } from '@/lib/admin/requirement-form';
@@ -22,8 +21,8 @@ import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
 /**
- * One requirement version. The admin preparing a draft edits it (wizard); another admin reviews it next to
- * the published version (before / after); everyone else sees it read only.
+ * One requirement version. A draft opens in the wizard, where it is checked and published; a published or old version
+ * is read only.
  */
 export default async function RequirementPage({ params, searchParams }: PageProps<'/[lang]/admin/syarat/[id]'>) {
   const lang = await rootLang();
@@ -59,11 +58,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
   const routes: Record<string, string> = dict.requirements.routes;
   const route = routes[req.entryRoute] ?? req.entryRoute;
   const me = account.id;
-  const isDraft = req.status === 'draft' || req.status === 'returned';
-  // Any admin may carry on a draft (they become its preparer when they save or send it), as with programmes.
-  const editing = isDraft;
-  // A super admin may also approve a draft they prepared.
-  const reviewing = req.status === 'in_review' && (req.preparedBy !== me || account.superAdmin);
+  const editing = req.status === 'draft';
   const meta = format(t.requirement.meta, { institution: req.institutionName ?? '—', route, version: req.versionNo });
   // Back up through the programme (on its requirements tab) to the list the admin started from.
   const from = readFrom(sp.dari, locale);
@@ -72,20 +67,38 @@ async function Requirement({ locale, dict, params, searchParams }: {
     ...trail({
       locale,
       from,
-      labels: { home: t.nav.home, tasks: t.nav.tasks, institutions: t.nav.institutions, programmes: t.nav.programmes },
+      labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
       institution: fromInstitution ? { id: fromInstitution, name: req.institutionName ?? '' } : null,
     }),
     { label: req.programmeName, href: withFrom(`/${locale}/admin/program/${req.programmeId}?tab=syarat`, from) },
   ];
   const subjectNames = new Map(reference.subjects.map((s) => [s.id, localName(s, locale)]));
 
+  const heading = (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <StatusChip status={req.status} t={t} />
+      <span>{meta}</span>
+      {!editing && <span>· {format(t.programme.preparedBy, { who: who(req.preparedBy, me, t) })}</span>}
+    </span>
+  );
+
   if (editing) {
     const epanduan = await epanduanFor(req);
     return (
       <>
-        <AdminHeading crumbs={crumbs} current={route} title={format(t.requirement.titleEdit, { programme: req.programmeName })} intro={meta} />
-        {req.status === 'returned' && req.returnReason && <p className="rounded-[8px] bg-red/10 px-4 py-3 text-sm">{format(t.requirement.notes.returned, { reason: req.returnReason })}</p>}
-        {req.preparedBy !== me && <p className="rounded-[8px] bg-cream px-4 py-3 text-sm">{t.requirement.notes.otherDraft}</p>}
+        <AdminHeading crumbs={crumbs} current={route} title={req.programmeName} intro={heading} />
+        {/* Checking a new version starts with what is different from the one students see. */}
+        {req.previous && req.rules.length > 0 && (
+          <details className="group rounded-[14px] border border-line bg-white">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[14px] px-4 text-[15px] font-semibold hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+              <AdminIcon name="chevronRight" size={15} className="transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none" />
+              {t.requirement.review.changed}
+            </summary>
+            <div className="border-t border-line">
+              <Comparison req={req} dict={dict} subjectNames={subjectNames} />
+            </div>
+          </details>
+        )}
         <FreshOnNavigate>
           <RequirementEditor
             // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
@@ -107,86 +120,55 @@ async function Requirement({ locale, dict, params, searchParams }: {
     );
   }
 
-  const note = reviewing
-    ? req.preparedBy === me
-      ? t.superAdmin.selfApprove
-      : undefined
-    : req.status === 'in_review'
-      ? t.requirement.notes.waiting
-      : isDraft
-        ? t.requirement.notes.otherDraft
-        : req.status === 'published'
-          ? t.requirement.notes.published
-          : t.requirement.notes.archived;
-
+  const note = req.status === 'published' ? t.requirement.notes.published : t.requirement.notes.archived;
+  const lines = (
+    <Card title={t.requirement.review.lines} icon="listChecks">
+      <RequirementLinesView rules={req.rules} subjectNames={subjectNames} necName={necNameOf(reference.necFields)} t={t.requirement} />
+    </Card>
+  );
   return (
     <>
       <AdminHeading
-        crumbs={crumbs} current={route}
-        title={reviewing ? format(t.requirement.titleReview, { programme: req.programmeName }) : `${req.programmeName}`}
-        intro={
-          <span className="flex flex-wrap items-center gap-2">
-            {meta} <StatusChip status={req.status} t={t} />
-            <span className="text-muted">· {format(t.programme.preparedBy, { who: who(req.preparedBy, me, t) })}</span>
-          </span>
+        crumbs={crumbs}
+        current={route}
+        title={req.programmeName}
+        intro={heading}
+        actions={
+          req.status === 'published' && (
+            <NewVersionButton locale={locale} programId={req.programmeId} entryRoute={req.entryRoute} sourceCategory={req.sourceCategory} label={t.programme.requirements.newVersion} errors={t.errors} primary />
+          )
         }
       />
-      {note && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-cream px-4 py-3 text-sm">
-          <p>{note}</p>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {lines}
           {req.status === 'published' && (
-            <NewVersionButton
-              locale={locale}
-              programId={req.programmeId}
-              entryRoute={req.entryRoute}
-              sourceCategory={req.sourceCategory}
-              label={t.programme.requirements.newVersion}
-              errors={t.errors}
-              primary
-            />
+            <details className="group rounded-[14px] border border-line bg-white">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[14px] px-4 text-[15px] font-semibold hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+                <AdminIcon name="chevronRight" size={15} className="transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none" />
+                {t.requirement.copy.title}
+              </summary>
+              <div className="flex flex-col gap-4 border-t border-line p-4 sm:p-5">
+                <p className="text-sm text-muted">{t.requirement.copy.intro}</p>
+                <CopyRequirement locale={locale} id={req.id} programmes={await otherProgrammes(req.programmeId)} hasGeneral={req.rules.some((r) => r.part === 'general')} t={t.requirement.copy} errors={t.errors} />
+              </div>
+            </details>
           )}
         </div>
-      )}
-      <Card>
-        <h2 className="text-lg font-semibold">{t.requirement.review.lines}</h2>
-        <RequirementLinesView rules={req.rules} subjectNames={subjectNames} necName={necNameOf(reference.necFields)} t={t.requirement} />
-      </Card>
-      <Comparison req={req} dict={dict} subjectNames={subjectNames} />
-      {req.status === 'published' && (
-        <Card>
-          <h2 className="text-lg font-semibold">{t.requirement.copy.title}</h2>
-          <p className="text-sm text-muted">{t.requirement.copy.intro}</p>
-          <CopyRequirement
-            locale={locale}
-            id={req.id}
-            programmes={await otherProgrammes(req.programmeId)}
-            hasGeneral={req.rules.some((r) => r.part === 'general')}
-            t={t.requirement.copy}
-            errors={t.errors}
-          />
-        </Card>
-      )}
-      <Card>
-        <h2 className="text-lg font-semibold">{t.requirement.review.source}</h2>
-        <p className="text-sm text-muted">{t.requirement.review.sourceBody}</p>
-        {req.sourceUrl ? (
-          <a href={req.sourceUrl} target="_blank" rel="noreferrer" className={`${buttonClass('secondary')} self-start whitespace-normal break-all text-left`}>
-            <AdminIcon name="external" size={16} />
-            <span>
-              {t.requirement.source.open} {req.sourceUrl.replace(/^https?:\/\//, '')}
-            </span>
-          </a>
-        ) : (
-          <p className="text-sm text-[#b33a35]">{t.requirement.source.missing}</p>
-        )}
-        <Quotes rules={req.rules} title={t.requirement.review.quotes} />
-      </Card>
-      {reviewing && (
-        <Card>
-          <h2 className="text-lg font-semibold">{t.requirement.review.decide}</h2>
-          <ReviewActions locale={locale} kind="requirement" id={req.id} allowed={['approve', 'return']} t={t} effect={format(t.requirement.review.effect, { route })} />
-        </Card>
-      )}
+        <aside className="flex min-w-0 flex-col gap-4 max-xl:order-first xl:sticky xl:top-6">
+          <Callout tone={req.status === 'published' ? 'ok' : 'idle'}>{note}</Callout>
+          <Card title={t.requirement.review.source} icon="external">
+            {req.sourceUrl ? (
+              <a href={req.sourceUrl} target="_blank" rel="noreferrer" title={req.sourceUrl} className={`${buttonClass('secondary')} min-w-0`}>
+                <AdminIcon name="external" size={16} className="shrink-0" />
+                <span className="truncate">{req.sourceUrl.replace(/^https?:\/\//, '').split('/')[0]}</span>
+              </a>
+            ) : (
+              <Callout tone="bad">{t.requirement.source.missing}</Callout>
+            )}
+          </Card>
+        </aside>
+      </div>
     </>
   );
 }
@@ -205,66 +187,44 @@ function Comparison({ req, dict, subjectNames }: { req: RequirementDetail; dict:
   const key = (i: RequirementItem) => `${i.title}|${i.detail}`;
   const beforeKeys = new Set(before?.map(key));
   const nextKeys = new Set(next.map(key));
-  const showsChange = req.status !== 'published' && req.status !== 'archived';
+
+  const added = before ? next.filter((i) => !beforeKeys.has(key(i))) : next;
+  const removed = before?.filter((i) => !nextKeys.has(key(i))) ?? [];
+  const same = next.length - added.length;
 
   return (
-    <Card>
-      <h2 className="text-lg font-semibold">{t.changed}</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        {showsChange && (
-          <div className="flex flex-col gap-2 rounded-[8px] bg-bg p-4">
-            <p className="text-[13px] font-semibold text-muted">{t.now}</p>
-            {before ? (
-              <>
-                <p className="text-[13px] text-muted">{format(t.versionOf, { version: req.previous!.versionNo })}</p>
-                <Items items={before} mark={(i) => (nextKeys.has(key(i)) ? null : t.removed)} />
-              </>
-            ) : (
-              <p className="text-sm text-muted">{t.nothingPublished}</p>
-            )}
-          </div>
-        )}
-        <div className={`flex flex-col gap-2 rounded-[8px] p-4 ${showsChange ? 'border border-yellow bg-cream' : 'bg-bg md:col-span-2'}`}>
-          {showsChange && <p className="text-[13px] font-semibold text-muted">{t.next}</p>}
-          <p className="text-[13px] text-muted">{format(t.versionOf, { version: req.versionNo })}</p>
-          <Items items={next} mark={(i) => (showsChange && before && !beforeKeys.has(key(i)) ? t.added : null)} />
-        </div>
-      </div>
+    <Card title={t.changed} icon="pencil" action={before && <span className="text-[13px] text-muted">{`v${req.previous!.versionNo} → v${req.versionNo}`}</span>}>
+      {!before ? (
+        <Callout tone="info">{t.nothingPublished}</Callout>
+      ) : added.length + removed.length === 0 ? (
+        <p className="text-sm text-muted">{t.noChange}</p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-1.5">
+            {removed.map((i) => (
+              <Change key={`-${key(i)}`} item={i} tone="bad" label={t.removed} />
+            ))}
+            {added.map((i) => (
+              <Change key={`+${key(i)}`} item={i} tone="ok" label={t.added} />
+            ))}
+          </ul>
+          {same > 0 && <p className="text-[13px] text-muted">{format(t.unchanged, { n: same })}</p>}
+        </>
+      )}
     </Card>
   );
 }
 
-function Items({ items, mark }: { items: RequirementItem[]; mark: (item: RequirementItem) => string | null }) {
+function Change({ item, tone, label }: { item: RequirementItem; tone: 'ok' | 'bad'; label: string }) {
   return (
-    <ul className="flex flex-col gap-2">
-      {items.map((item, i) => {
-        const label = mark(item);
-        return (
-          <li key={i} className="rounded-[8px] bg-white px-3.5 py-2.5">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              {item.title}
-              {label && <span className="rounded-full bg-yellow px-2 py-0.5 text-xs">{label}</span>}
-            </p>
-            <p className="text-[13px] text-muted">{item.detail}</p>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Quotes({ rules, title }: { rules: AdminRule[]; title: string }) {
-  const quotes = [...new Set(rules.map((r) => r.officialText?.trim()).filter((q): q is string => !!q))];
-  if (quotes.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-[13px] font-semibold text-muted">{title}</p>
-      {quotes.map((q) => (
-        <blockquote key={q} className="rounded-[8px] bg-bg px-4 py-2.5 text-sm italic">
-          “{q}”
-        </blockquote>
-      ))}
-    </div>
+    <li className={`flex items-start gap-2.5 rounded-[12px] px-3.5 py-2.5 ${tone === 'ok' ? 'bg-ok-soft text-ok-ink' : 'bg-bad-soft text-bad-ink'}`}>
+      <AdminIcon name={tone === 'ok' ? 'plus' : 'x'} size={15} className="mt-0.5 shrink-0" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className={`break-words text-sm font-semibold ${tone === 'bad' ? 'line-through decoration-bad/40' : ''}`}>{item.title}</p>
+        <p className="break-words text-[13px]">{item.detail}</p>
+      </div>
+      <span className="text-[12px] font-semibold">{label}</span>
+    </li>
   );
 }
 

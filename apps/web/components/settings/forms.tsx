@@ -97,30 +97,29 @@ export function SignOutOthers({ t, errors }: { t: T; errors: Errors }) {
 }
 
 /** A switch that saves as soon as it changes, with a quiet "Saved". */
-export function NotificationsForm({ locale, requirementChanges, t, errors }: { locale: string; requirementChanges: boolean; t: T; errors: Errors }) {
+export function NotificationsForm({ locale, prefs, t, errors }: { locale: string; prefs: { requirementChanges: boolean; resultReleases: boolean }; t: T; errors: Errors }) {
   const [state, onSubmit, pending] = useFormAction<SettingsState>(saveNotifications, {});
   const form = useRef<HTMLFormElement>(null);
+  const toggles = [
+    { name: 'requirementChanges', on: prefs.requirementChanges, title: t.notifications.requirementChanges, hint: t.notifications.requirementChangesHint },
+    { name: 'resultReleases', on: prefs.resultReleases, title: t.notifications.resultReleases, hint: t.notifications.resultReleasesHint },
+  ];
   return (
-    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
-      <label className="flex cursor-pointer items-start justify-between gap-4">
-        <span className="flex flex-col gap-0.5">
-          <span className="font-semibold">{t.notifications.requirementChanges}</span>
-          <span className="text-sm text-muted">{t.notifications.requirementChangesHint}</span>
-        </span>
-        <input
-          type="checkbox"
-          name="requirementChanges"
-          defaultChecked={requirementChanges}
-          disabled={pending}
-          onChange={() => form.current?.requestSubmit()}
-          className="peer sr-only"
-        />
-        <span
-          aria-hidden
-          className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-[#c3c9d4] transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-[#1f6b47] peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-navy/40 motion-reduce:after:transition-none"
-        />
-      </label>
+      {toggles.map((x) => (
+        <label key={x.name} className="flex cursor-pointer items-start justify-between gap-4">
+          <span className="flex flex-col gap-0.5">
+            <span className="font-semibold">{x.title}</span>
+            <span className="text-sm text-muted">{x.hint}</span>
+          </span>
+          <input type="checkbox" name={x.name} defaultChecked={x.on} disabled={pending} onChange={() => form.current?.requestSubmit()} className="peer sr-only" />
+          <span
+            aria-hidden
+            className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-[#c3c9d4] transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-[#1f6b47] peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-navy/40 motion-reduce:after:transition-none"
+          />
+        </label>
+      ))}
       <div className="min-h-5">
         <Notice showKey={state.savedAt}>{t.saved}</Notice>
         {!pending && state.error && <p className="text-[13px] text-[#b33a35]">{errors[state.error]}</p>}

@@ -92,7 +92,7 @@ export default async function Landing({ params }: PageProps<'/[lang]'>) {
                 <ul className="mt-1 flex flex-col gap-2">
                   {c.points.map((p) => (
                     <li key={p} className="flex gap-2 text-[14px] font-medium leading-snug">
-                      <Icon src="/icons/check-navy.svg" size={14} className="mt-[3px] shrink-0" />
+                      <Icon src="/icons/check-navy.svg" size={14} className="mt-[3px] shrink-0 self-start" />
                       {p}
                     </li>
                   ))}

@@ -16,7 +16,7 @@ export class RecomputeOnChange implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    await this.events.subscribe('student-changed', [Events.AcademicRecordConfirmed, Events.AssessmentCompleted], async (e) => {
+    await this.events.subscribe('student-changed', [Events.AcademicRecordConfirmed, Events.AssessmentCompleted, Events.ActivityCompleted], async (e) => {
       const { studentId } = e.payload as EventPayloads[typeof Events.AcademicRecordConfirmed];
       await this.generate.execute({ studentId });
     });

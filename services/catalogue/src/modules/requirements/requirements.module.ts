@@ -7,12 +7,13 @@ import {
   DiscardRequirementDraft,
   EditRequirementDraft,
   GetPublishedRequirements,
-  ReviewRequirement,
+  PublishRequirement,
 } from './application/requirement-workflow.use-cases.js';
 import { RequirementsController } from './presentation/requirements.controller.js';
 
 @Module({
   controllers: [RequirementsController],
-  providers: [{ provide: RequirementRepository, useClass: DrizzleRequirementRepository }, CreateRequirementDraft, ReviewRequirement, GetPublishedRequirements, EditRequirementDraft, DiscardRequirementDraft, CopyRequirementToProgrammes],
+  providers: [{ provide: RequirementRepository, useClass: DrizzleRequirementRepository }, CreateRequirementDraft, PublishRequirement, GetPublishedRequirements, EditRequirementDraft, DiscardRequirementDraft, CopyRequirementToProgrammes],
+  exports: [RequirementRepository],
 })
 export class RequirementsModule {}

@@ -73,4 +73,22 @@ describe('CheckEligibility', () => {
     const answer = await useCase([spmRequirement], snapshot({ grades: [] })).execute({ caller, programId });
     expect(answer).toEqual({ state: 'no_results', entryRoute: 'spm', missing: 'grades' });
   });
+
+  it('names the grade that would get the student in, and their grades to try others', async () => {
+    const answer = await useCase([spmRequirement], snapshot({ grades: [{ subjectId: bm, grade: 'D', scale: 'spm' }] })).execute({ caller, programId });
+    expect(answer).toMatchObject({ state: 'checked', status: 'almost', improve: [{ subjectId: bm, from: 'D', to: 'C' }], grades: [{ subjectId: bm, grade: 'D', scale: 'spm' }] });
+  });
+
+  it('checks again with grades to try, without saving them', async () => {
+    const student = snapshot({ grades: [{ subjectId: bm, grade: 'D', scale: 'spm' }] });
+    const answer = await useCase([spmRequirement], student).execute({ caller, programId, overrides: [{ subjectId: bm, grade: 'c' }] });
+    expect(answer).toMatchObject({ state: 'checked', status: 'eligible', improve: null });
+    expect(student.grades[0]!.grade).toBe('D');
+  });
+
+  it('refuses a grade not on the subject scale, or a subject the student does not have', async () => {
+    const uc = useCase([spmRequirement], snapshot());
+    await expect(uc.execute({ caller, programId, overrides: [{ subjectId: bm, grade: 'Z' }] })).rejects.toThrow(/not a grade/);
+    await expect(uc.execute({ caller, programId, overrides: [{ subjectId: '00000000-0000-4000-8000-000000000002', grade: 'A' }] })).rejects.toThrow(/subjects in your results/);
+  });
 });

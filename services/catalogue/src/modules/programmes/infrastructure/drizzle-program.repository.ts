@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DRIZZLE, type Database } from '@edulaunch/nest-kit';
 import type { Page } from '@edulaunch/ddd';
-import { and, count, desc, eq, ilike, inArray, isNotNull, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, inArray, isNotNull, or, type SQL } from 'drizzle-orm';
 import * as schema from '../../../infrastructure/db/schema.js';
 import { Program, type PendingChange, type PendingStatus, type ProgramFacts } from '../domain/program.js';
 import { ProgramRepository, type ProgramSearch } from '../domain/program.repository.js';
@@ -51,7 +51,12 @@ export class DrizzleProgramRepository extends ProgramRepository {
   async search(c: ProgramSearch): Promise<Page<Program>> {
     const filters: SQL[] = [];
     if (c.onlyPublished) filters.push(eq(programs.publishStatus, 'published'));
-    if (c.query) filters.push(ilike(programs.name, `%${c.query}%`));
+    if (c.query) {
+      // The English name finds a programme too.
+      const t = schema.translations;
+      const english = this.db.select({ name: t.source }).from(t).where(and(eq(t.kind, 'programme_name'), eq(t.status, 'approved'), ilike(t.translated, `%${c.query}%`)));
+      filters.push(or(ilike(programs.name, `%${c.query}%`), inArray(programs.name, english))!);
+    }
     if (c.institutionId) filters.push(eq(programs.institutionId, c.institutionId));
     if (c.studyLevel) filters.push(eq(programs.studyLevel, c.studyLevel));
     if (c.fieldId) {

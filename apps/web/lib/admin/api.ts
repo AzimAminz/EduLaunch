@@ -44,48 +44,30 @@ const fetchService = (service: 'catalogue' | 'content', token: string, path: str
 
 const send = (body: unknown, method = 'POST'): RequestInit => ({ method, body: JSON.stringify(body) });
 
-export const ReviewStatus = z.enum(['draft', 'in_review', 'returned', 'published', 'archived']);
+/** Where a record stands: an admin prepares it, then publishes it. Nothing waits for a second person. */
+export const ReviewStatus = z.enum(['draft', 'published', 'archived']);
 export type ReviewStatus = z.infer<typeof ReviewStatus>;
+/** As stored: records from before one-step publishing may still say "in review" or "returned"; both are drafts. */
+const StoredStatus = z.enum(['draft', 'in_review', 'returned', 'published', 'archived']).transform((s): ReviewStatus => (s === 'in_review' || s === 'returned' ? 'draft' : s));
+/** A change to a published programme that students do not see yet. */
+const PendingStatus = z
+  .enum(['draft', 'in_review', 'returned'])
+  .nullable()
+  .transform((s) => (s ? ('draft' as const) : null));
 
-const Task = z.object({
-  /** `institution`: a delete waiting for another admin's approval. */
-  kind: z.enum(['programme', 'requirement', 'institution']),
-  id: z.uuid(),
-  programmeId: z.uuid().nullable(),
-  institutionId: z.uuid().nullable(),
-  programmeName: z.string(),
-  institutionName: z.string().nullable(),
-  entryRoute: z.string().nullable(),
-  versionNo: z.number().nullable(),
-  status: ReviewStatus,
-  preparedBy: z.string().nullable(),
-  returnReason: z.string().nullable(),
-  updatedAt: z.coerce.date(),
-  /** A change to a published programme, not a new one. */
-  isChange: z.boolean().default(false),
-});
-export type AdminTask = z.infer<typeof Task>;
-
-const Tasks = z.object({
-  toReview: z.array(Task),
-  returned: z.array(Task),
-  myDrafts: z.array(Task),
-  waiting: z.array(Task),
-  /** Drafts another admin started, which any admin may carry on. */
-  othersDrafts: z.array(Task).default([]),
-  counts: z.object({ published: z.number(), withoutRequirements: z.number() }),
-});
-export type AdminTasks = z.infer<typeof Tasks>;
-
-export const getTasks = (token: string) => call(token, '/admin/tasks', Tasks);
+/** What waits to be published: programmes students cannot see, and published ones with newer drafts. */
+export const getUnpublished = (token: string) => call(token, '/admin/unpublished', z.object({ drafts: z.number(), changes: z.number() }));
 
 const ProgrammeRow = z.object({
   id: z.uuid(),
   name: z.string(),
   studyLevel: StudyLevel,
   institutionName: z.string().nullable(),
-  status: ReviewStatus,
-  pendingStatus: z.enum(['draft', 'in_review', 'returned']).nullable().default(null),
+  status: StoredStatus,
+  pendingStatus: PendingStatus,
+  programCode: z.string().nullable(),
+  /** What the programme still lacks: a field (careers), a duration, or any requirement at all. */
+  missing: z.array(z.enum(['nec', 'duration', 'requirements'])),
   updatedAt: z.coerce.date(),
   publishedRoutes: z.array(z.string()),
   openDrafts: z.number(),
@@ -103,6 +85,8 @@ export interface ProgrammeQuery {
   institutionId?: string;
   /** Published programmes without any published requirement. */
   missingRequirements?: boolean;
+  /** Published programmes with changes or requirement drafts students do not see yet. */
+  withChanges?: boolean;
   sort?: ProgrammeSort;
   direction?: 'asc' | 'desc';
   page?: number;
@@ -115,6 +99,7 @@ export function listProgrammes(token: string, q: ProgrammeQuery) {
   if (q.status) params.set('status', q.status);
   if (q.institutionId) params.set('institutionId', q.institutionId);
   if (q.missingRequirements) params.set('missingRequirements', 'true');
+  if (q.withChanges) params.set('withChanges', 'true');
   if (q.sort) params.set('sort', q.sort);
   if (q.direction) params.set('direction', q.direction);
   params.set('page', String(q.page ?? 1));
@@ -128,7 +113,7 @@ const RequirementVersion = z.object({
   /** The ePanduan candidate category it is for (stpm:S), null when written without one. */
   sourceCategory: z.string().nullable().default(null),
   versionNo: z.number(),
-  status: ReviewStatus,
+  status: StoredStatus,
   preparedBy: z.uuid(),
   updatedAt: z.coerce.date(),
 });
@@ -155,7 +140,7 @@ const ProgrammeFacts = z.object({
 });
 export type ProgrammeFacts = z.infer<typeof ProgrammeFacts>;
 
-/** The whole proposed version of a published programme, waiting for another admin. */
+/** The whole changed version of a published programme, not published yet. */
 const PendingDetails = ProgrammeFacts.extend({
   institutionId: z.uuid().nullable(),
   name: z.string(),
@@ -167,19 +152,17 @@ export type PendingDetails = z.infer<typeof PendingDetails>;
 
 const ProgrammeDetail = ProgrammeFacts.extend({
   pendingChanges: PendingDetails.nullable(),
-  pendingStatus: z.enum(['draft', 'in_review', 'returned']).nullable(),
+  pendingStatus: PendingStatus,
   pendingPreparedBy: z.uuid().nullable(),
-  pendingReturnReason: z.string().nullable(),
   id: z.uuid(),
   name: z.string(),
   studyLevel: StudyLevel,
   durationSemesters: z.number().nullable(),
   institutionId: z.uuid().nullable(),
   institutionName: z.string().nullable(),
-  status: ReviewStatus,
+  status: StoredStatus,
   preparedBy: z.uuid().nullable(),
   approvedBy: z.uuid().nullable(),
-  returnReason: z.string().nullable(),
   updatedAt: z.coerce.date(),
   fieldIds: z.array(z.uuid()),
   requirements: z.array(RequirementVersion),
@@ -217,13 +200,14 @@ const RequirementDetail = z.object({
   institutionName: z.string().nullable(),
   entryRoute: z.enum(EntryRoutes),
   versionNo: z.number(),
-  status: ReviewStatus,
+  status: StoredStatus,
   preparedBy: z.uuid(),
   approvedBy: z.uuid().nullable(),
-  returnReason: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   sourceCategory: z.string().nullable().default(null),
   updatedAt: z.coerce.date(),
+  /** Older catalogue versions do not send it. */
+  createdAt: z.coerce.date().optional(),
   rules: z.array(AdminRule),
   previous: z.object({ versionNo: z.number(), sourceUrl: z.string().nullable(), rules: z.array(AdminRule) }).nullable(),
 });
@@ -244,9 +228,8 @@ export interface InstitutionBody {
 }
 
 export const createInstitution = (token: string, body: InstitutionBody) => call(token, '/institutions', Saved, send(body));
-export type DeletionAction = { action: 'request'; confirm: string } | { action: 'approve' | 'cancel' };
-export const institutionDeletion = (token: string, id: string, body: DeletionAction) =>
-  call(token, `/institutions/${encodeURIComponent(id)}/deletion`, z.object({ status: z.enum(['deleted', 'requested', 'cancelled']) }), send(body));
+/** Deletes the institution and everything under it; `confirm` is its name as the admin typed it. */
+export const deleteInstitution = (token: string, id: string, confirm: string) => call(token, `/institutions/${encodeURIComponent(id)}/deletion`, z.undefined(), send({ confirm }));
 export const addInstitutionSource = (token: string, id: string, body: { kind: (typeof InstitutionSourceKinds)[number]; url: string; label: string | null }) =>
   call(token, `/institutions/${encodeURIComponent(id)}/sources`, Saved, send(body));
 export const removeInstitutionSource = (token: string, id: string, sourceId: string) =>
@@ -265,10 +248,18 @@ export const createProgramme = (token: string, body: ProgrammeBody & { instituti
 export const updateProgramme = (token: string, id: string, body: ProgrammeBody & { institutionId?: string | null; studyLevel?: z.infer<typeof StudyLevel> }) =>
   call(token, `/programmes/${encodeURIComponent(id)}`, Status, send(body, 'PATCH'));
 
-export type ReviewAction = { action: 'submit' | 'approve' | 'withdraw' | 'discard' | 'archive' | 'reopen' | 'unpublish' } | { action: 'return'; reason: string };
+export type ProgrammeStatusAction = 'discard' | 'archive' | 'reopen' | 'unpublish';
 
 export const deleteProgramme = (token: string, id: string) => call(token, `/programmes/${encodeURIComponent(id)}`, z.undefined(), { method: 'DELETE' });
-export const reviewProgramme = (token: string, id: string, body: ReviewAction) => call(token, `/programmes/${encodeURIComponent(id)}/review`, Status, send(body));
+export const changeProgrammeStatus = (token: string, id: string, action: ProgrammeStatusAction) => call(token, `/programmes/${encodeURIComponent(id)}/status`, Status, send({ action }));
+/** Publishes programmes (at most 50 at a time), each with its changes and its requirement drafts. */
+export const publishProgrammes = (token: string, ids: string[]) =>
+  call(
+    token,
+    '/programmes/publish',
+    z.object({ published: z.array(z.uuid()), failed: z.array(z.object({ id: z.uuid(), code: z.string() })), requirements: z.number(), requirementsLeft: z.number() }),
+    send({ ids }),
+  );
 
 export const createRequirementDraft = (token: string, body: { programId: string; entryRoute: string; sourceCategory: string | null }) =>
   call(token, '/requirements', z.object({ id: z.uuid(), versionNo: z.number() }), send(body));
@@ -278,9 +269,8 @@ export const saveRequirementDraft = (
   body: { sourceUrl: string | null; sourceCategory: string | null; rules: Array<Omit<AdminRule, 'officialText'> & { officialText: string }> },
 ) =>
   call(token, `/requirements/${encodeURIComponent(id)}`, Status, send(body, 'PUT'));
-export const reviewRequirement = (token: string, id: string, body: Exclude<ReviewAction, { action: 'archive' | 'reopen' | 'withdraw' | 'discard' }>) =>
-  call(token, `/requirements/${encodeURIComponent(id)}/review`, Status, send(body));
-/** "Use for other programmes": new drafts in other programmes of the same institution (each reviewed as usual). */
+export const publishRequirement = (token: string, id: string) => call(token, `/requirements/${encodeURIComponent(id)}/publish`, Status, { method: 'POST' });
+/** "Use for other programmes": new drafts in other programmes of the same institution (each published as usual). */
 export const copyRequirement = (token: string, id: string, body: { programIds: string[]; part: 'general' | 'all' }) =>
   call(
     token,
@@ -301,7 +291,6 @@ const AdminInstitution = z.object({
   websiteUrl: z.string().nullable(),
   state: z.string().nullable(),
   epanduanCode: z.string().nullable(),
-  deletionRequestedBy: z.uuid().nullable(),
   programmes: z.number(),
   published: z.number(),
   open: z.number(),
@@ -311,7 +300,6 @@ export type AdminInstitution = z.infer<typeof AdminInstitution>;
 const InstitutionDetail = AdminInstitution.extend({
   archived: z.number(),
   withoutRequirements: z.number(),
-  deletionRequestedAt: z.coerce.date().nullable(),
   sources: z.array(z.object({ id: z.uuid(), kind: z.enum(InstitutionSourceKinds), url: z.string(), label: z.string().nullable() })),
   impact: z.object({ programmes: z.number(), published: z.number(), requirements: z.number(), admissionStats: z.number(), pathways: z.number(), sources: z.number() }),
 });
@@ -321,6 +309,28 @@ export const getInstitutionDetail = (token: string, id: string) => call(token, `
 
 const NecField = z.object({ code: z.string(), name: z.string(), fieldId: z.uuid().nullable() });
 export type NecField = z.infer<typeof NecField>;
+/** What published programmes are missing (see the catalogue service's AdminQueries.dataGaps). */
+export const DataGaps = ['no_nec', 'nec_no_careers', 'no_requirement', 'no_duration', 'no_merit'] as const;
+export type DataGap = (typeof DataGaps)[number];
+/** Gaps an admin cannot fill: ePanduan does not publish an average merit for every programme. */
+export const INFO_ONLY_GAPS: readonly DataGap[] = ['no_merit'];
+const DataGapsAnswer = z.object({
+  items: z.array(
+    z.object({
+      programmeId: z.uuid(),
+      programmeName: z.string(),
+      institutionName: z.string().nullable(),
+      studyLevel: z.string(),
+      necCode: z.string().nullable(),
+      necName: z.string().nullable(),
+      gaps: z.array(z.enum(DataGaps)),
+    }),
+  ),
+  counts: z.record(z.enum(DataGaps), z.number()),
+});
+export type DataGapsAnswer = z.infer<typeof DataGapsAnswer>;
+export const getDataGaps = (token: string) => call(token, '/admin/data-gaps', DataGapsAnswer);
+
 export const listNecFields = (token: string) => call(token, '/admin/nec-fields', z.array(NecField));
 
 /** Institutions with how many programmes each has (all, published, not yet published). */
@@ -364,11 +374,26 @@ const InstitutionProgramme = z.object({
   fees: z.string().nullable().default(null),
   note: z.string().nullable().default(null),
   sourceUrl: z.string().nullable(),
-  status: ReviewStatus,
-  pendingStatus: z.enum(['draft', 'in_review', 'returned']).nullable(),
+  status: StoredStatus,
+  pendingStatus: PendingStatus,
   entryRoutes: z.array(z.string()).default([]),
 });
 export type InstitutionProgramme = z.infer<typeof InstitutionProgramme>;
+/** Every requirement version of an institution's programmes, with whether each has Syarat Khas lines. */
+const InstitutionRequirement = z.object({
+  id: z.uuid(),
+  programId: z.uuid(),
+  entryRoute: z.string(),
+  sourceCategory: z.string().nullable(),
+  versionNo: z.number(),
+  status: z.string(),
+  lines: z.number(),
+  hasSpecial: z.boolean(),
+  notes: z.number(),
+});
+export const listInstitutionRequirements = (token: string, id: string) =>
+  call(token, `/admin/institutions/${encodeURIComponent(id)}/requirements`, z.array(InstitutionRequirement));
+
 export const listInstitutionProgrammes = (token: string, id: string) =>
   call(token, `/admin/institutions/${encodeURIComponent(id)}/programmes`, z.array(InstitutionProgramme));
 
@@ -421,6 +446,7 @@ const EpanduanRun = z.object({
   error: z.string().nullable(),
   startedAt: z.coerce.date(),
   finishedAt: z.coerce.date().nullable(),
+  /** What the newest finished read found (a later failed read does not empty it). */
   programmes: z.array(FoundProgramme),
 });
 export type EpanduanRun = z.infer<typeof EpanduanRun>;
@@ -430,6 +456,11 @@ export const startEpanduanRun = (token: string, institutionCode: string) =>
   callService('content', token, '/epanduan/runs', z.object({ id: z.uuid(), status: z.string() }), send({ institutionCode }));
 export const latestEpanduanRun = (token: string, institutionCode: string) =>
   callService('content', token, `/epanduan/runs/latest?institutionCode=${encodeURIComponent(institutionCode)}`, z.object({ run: EpanduanRun.nullable() }));
+
+/** Updates already seen on the home page, by institution code (see epanduan-updates). */
+export const getSeenUpdates = (token: string) => callService('content', token, '/epanduan/seen', z.record(z.string(), z.array(z.string())));
+export const markUpdatesSeen = (token: string, institutionCode: string, keys: string[]) =>
+  callService('content', token, '/epanduan/seen', z.undefined(), send({ institutionCode, keys }, 'PUT'));
 
 /** Syarat Khas read from ePanduan for a programme in one category (pending while being read). */
 const SpecialRequirement = z.object({
@@ -446,12 +477,108 @@ export type SpecialRequirement = z.infer<typeof SpecialRequirement>;
 /** Starts reading Syarat Khas for accepted programmes (every category each one is listed under). */
 export const readSpecialRequirements = (token: string, institutionCode: string, codes: string[]) =>
   callService('content', token, '/epanduan/requirements', z.object({ pending: z.number() }), send({ institutionCode, codes }));
+
+/** Codes go in the address, so a large institution is asked for in parts. */
+async function inParts<T>(codes: string[], get: (part: string[]) => Promise<T[]>): Promise<T[]> {
+  const parts = Array.from({ length: Math.ceil(codes.length / 100) }, (_, i) => codes.slice(i * 100, (i + 1) * 100));
+  return (await Promise.all(parts.map(get))).flat();
+}
 export const listSpecialRequirements = (token: string, codes: string[]) =>
-  codes.length ? callService('content', token, `/epanduan/requirements?codes=${encodeURIComponent(codes.join(','))}`, z.array(SpecialRequirement)) : Promise.resolve([]);
+  inParts(codes, (part) => callService('content', token, `/epanduan/requirements?codes=${encodeURIComponent(part.join(','))}`, z.array(SpecialRequirement)));
 /** Programmes as the latest ePanduan read of their institution found them, by programme code. */
 export const listFoundProgrammes = (token: string, codes: string[]) =>
-  codes.length ? callService('content', token, `/epanduan/found?codes=${encodeURIComponent(codes.join(','))}`, z.array(FoundProgramme)) : Promise.resolve([]);
+  inParts(codes, (part) => callService('content', token, `/epanduan/found?codes=${encodeURIComponent(part.join(','))}`, z.array(FoundProgramme)));
 
 /** The entry routes a programme takes candidates from, with the ePanduan category each came from. */
 export const setEntryRoutes = (token: string, id: string, routes: Array<{ entryRoute: string; sourceCategory: string | null }>) =>
   call(token, `/programmes/${encodeURIComponent(id)}/entry-routes`, z.undefined(), send({ routes }, 'PUT'));
+
+const CareerDraft = z.object({
+  occupationCode: z.string(),
+  title: z.string(),
+  titleEn: z.string().nullable(),
+  unitTitle: z.string(),
+  score: z.number(),
+  status: z.enum(['pending', 'approved', 'rejected']),
+  decidedAt: z.coerce.date().nullable(),
+});
+const CareerDraftsAnswer = z.object({
+  /** When the weekly search last finished. */
+  checkedAt: z.coerce.date().nullable(),
+  fields: z.array(
+    z.object({
+      necCode: z.string(),
+      necName: z.string().nullable(),
+      isGap: z.boolean(),
+      programmes: z.array(z.object({ id: z.uuid(), name: z.string() })),
+      drafts: z.array(CareerDraft),
+    }),
+  ),
+});
+export type CareerDraftsAnswer = z.infer<typeof CareerDraftsAnswer>;
+
+/** NEC fields eMASCO links no careers to, with the careers the text model proposed and what admins decided. */
+export const getCareerDrafts = (token: string) => call(token, '/admin/career-drafts', CareerDraftsAnswer);
+/** Runs the weekly search now, for every field nobody has decided yet. */
+export const prepareCareerDrafts = (token: string) => call(token, '/admin/career-drafts/prepare', z.object({ fields: z.number(), proposed: z.number() }), { method: 'POST' });
+/** The careers students see for a field; none keeps the nearest field's. */
+export const chooseCareers = (token: string, nec: string, chosen: string[]) => call(token, `/admin/career-drafts/${nec}`, z.object({ chosen: z.number() }), send({ chosen }, 'PUT'));
+
+const TranslationRow = z.object({
+  id: z.uuid(),
+  kind: z.enum(['programme_name', 'requirement']),
+  source: z.string(),
+  /** The official text's language; the translation is in the other one. */
+  sourceLanguage: z.enum(['ms', 'en']),
+  translated: z.string().nullable(),
+  method: z.enum(['rules', 'ai', 'admin']).nullable(),
+  status: z.enum(['missing', 'pending', 'approved', 'rejected']),
+});
+export type TranslationRow = z.infer<typeof TranslationRow>;
+export type TranslationStatus = TranslationRow['status'];
+const TranslationsPage = z.object({
+  items: z.array(TranslationRow),
+  total: z.number(),
+  page: z.number(),
+  pageSize: z.number(),
+  counts: z.object({ missing: z.number(), pending: z.number(), approved: z.number(), rejected: z.number() }),
+});
+export type TranslationDecision = { action: 'approve' | 'reject' | 'reset' } | { action: 'edit'; translated: string };
+
+/** Programme names and requirement sentences in the other language (BM to English, English to BM). */
+export function listTranslations(token: string, q: { status?: TranslationStatus; query?: string; page: number; pageSize: number }) {
+  const params = new URLSearchParams({ page: String(q.page), pageSize: String(q.pageSize), ...(q.status && { status: q.status }), ...(q.query && { q: q.query }) });
+  return call(token, `/admin/translations?${params}`, TranslationsPage);
+}
+export const decideTranslation = (token: string, id: string, decision: TranslationDecision) => call(token, `/admin/translations/${id}`, z.object({ ok: z.boolean() }), send(decision, 'PUT'));
+
+const ProspectusRun = z.object({
+  id: z.uuid(),
+  fileName: z.string(),
+  sourceUrl: z.string().nullable(),
+  status: z.enum(['running', 'done', 'failed']),
+  pages: z.number(),
+  pagesRead: z.number(),
+  found: z.number(),
+  error: z.string().nullable(),
+  startedAt: z.coerce.date(),
+  finishedAt: z.coerce.date().nullable(),
+  programmes: z.array(
+    z.object({
+      name: z.string(),
+      level: z.enum(['degree', 'foundation', 'diploma', 'certificate']),
+      durationSemesters: z.number().nullable(),
+      page: z.number(),
+      quote: z.string(),
+    }),
+  ),
+});
+export type ProspectusRun = z.infer<typeof ProspectusRun>;
+
+/** The newest prospectus reading of an institution, with the programmes it found (each with its quote and page). */
+export const latestProspectusRun = (token: string, institutionId: string) =>
+  callService('content', token, `/prospectus/runs/latest?institutionId=${encodeURIComponent(institutionId)}`, z.object({ run: ProspectusRun.nullable() })).then((r) => r.run);
+
+/** Starts reading a prospectus PDF in the background. */
+export const startProspectusRun = (token: string, body: { institutionId: string; fileName: string; sourceUrl: string | null; data: string }) =>
+  callService('content', token, '/prospectus/runs', z.object({ id: z.uuid(), pages: z.number() }), send(body));

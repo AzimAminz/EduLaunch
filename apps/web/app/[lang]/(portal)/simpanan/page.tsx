@@ -82,13 +82,13 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   const page = Math.min(totalPages, Math.max(1, Number.parseInt(String(sp.page ?? ''), 10) || 1));
   const shown = newest.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const [recs, reference] = await Promise.all([getRecommendations(token).catch(() => null), getReferenceData().catch(() => null)]);
+  const [recs, reference] = await Promise.all([getRecommendations(token, lang).catch(() => null), getReferenceData().catch(() => null)]);
   const inList = new Map((recs?.items ?? []).map((i) => [i.programId, i]));
   // Each saved programme: its facts from the catalogue, and where the student stands.
   const rows = await Promise.all(
     shown.map(async (s) => {
       const rec = inList.get(s.programId);
-      const [programme, answer] = await Promise.all([getProgramme(s.programId).catch(() => null), rec ? Promise.resolve(null) : getEligibility(token, s.programId).catch(() => null)]);
+      const [programme, answer] = await Promise.all([getProgramme(s.programId, lang).catch(() => null), rec ? Promise.resolve(null) : getEligibility(token, s.programId).catch(() => null)]);
       return { saved: s, programme, status: rec ? (rec.eligibility as Status) : statusOf(answer), name: programme?.name ?? rec?.programName ?? null };
     }),
   );

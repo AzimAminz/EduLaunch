@@ -37,7 +37,7 @@ EduLaunch answers all three in one place. It uses official information, explains
 </tr>
 <tr>
 <td width="56" valign="top"><img src="docs/design/icons/shield-check.svg" width="40" alt="" /></td>
-<td><b>Admins</b><br />The people who keep the information correct: universities, programmes and entry requirements. Every change is checked by a second admin before students see it.</td>
+<td><b>Admins</b><br />The people who keep the information correct: universities, programmes and entry requirements. The system collects and translates the data; an admin checks it and publishes.</td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ EduLaunch answers all three in one place. It uses official information, explains
 </tr>
 <tr>
 <td width="56" valign="top"><img src="docs/design/icons/users.svg" width="40" alt="" /></td>
-<td><b>Two people check every change</b><br />The admin who prepares a change cannot approve it; another admin does.</td>
+<td><b>The system prepares, an admin publishes</b><br />Official data is fetched, checked for gaps and translated automatically; nothing reaches students until an admin publishes it.</td>
 </tr>
 </table>
 
@@ -127,7 +127,7 @@ Every card explains *why* it was suggested, and the list updates by itself when 
 
 - Only **official sources** are used: university and government websites and booklets.
 - EduLaunch checks those sources every week and **skips pages that have not changed**.
-- When something changes, the system prepares a draft, but **only admins publish it**, and a second admin must approve.
+- When something changes, the system prepares a draft, but **only an admin publishes it**.
 - Every requirement keeps **the exact sentence it came from**, so anyone can check it.
 - Results read from a slip are **always confirmed by the student** before they are used.
 

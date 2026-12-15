@@ -39,7 +39,7 @@ Identity itself is **Supabase Auth**. `profile.account.id` is the Supabase user 
 
 | Event | Published by | Consumed by | Effect |
 |---|---|---|---|
-| `catalogue.requirement.published` | catalogue (second admin approves) | recommendation, engagement | recompute affected students; notify students who saved the programme |
+| `catalogue.requirement.published` | catalogue (an admin publishes) | recommendation, engagement | recompute affected students; notify students who saved the programme |
 | `profile.academic-record.confirmed` | profile | recommendation | recompute that student |
 | `profile.assessment.completed` | profile | recommendation | recompute that student |
 | `recommendation.list.generated` | recommendation | — (dashboards later) | |

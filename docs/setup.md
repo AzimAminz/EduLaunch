@@ -66,11 +66,45 @@ pnpm infra:down
 pnpm db:stop
 ```
 
-Next time, you only need: open Docker Desktop → `pnpm db:start` → `pnpm infra:up` → `pnpm dev`.
+### Starting again next time
+
+You do not need the bootstrap again. Open Docker Desktop, wait until it is running, then:
+
+```bash
+pnpm db:start     # the database
+pnpm infra:up     # the helpers (messages and fast storage)
+pnpm dev          # EduLaunch itself; leave this terminal open
+```
+
+Pulled new code from a teammate? Run `pnpm install` and `pnpm db:migrate` before `pnpm dev`.
+
+Want Ask AI as well? Open a **second** terminal and run `pnpm ai:start` (see [Ask AI](#ask-ai-optional-free-on-your-own-computer)).
 
 **A one-time download.** The first time it starts, the recommendation service downloads a small language model (about 120 MB, free, from Hugging Face) into `.cache/models` and keeps it there. It compares programme names with what a student studied before (for example "Diploma Sains Komputer"), on your own computer: nothing is sent out. Recommendations work without it too (field matching only); to skip the download, put `EMBEDDINGS=off` in `services/recommendation/.env`.
 
 ---
+
+## Ask AI (optional, free, on your own computer)
+
+Ask AI (`/tanya-ai`) answers students' questions from EduLaunch's published programmes and careers. It uses two free
+models that run on your computer through llama.cpp; nothing is sent to an AI company.
+
+1. Install llama.cpp once: `brew install llama.cpp` (macOS). Other systems: https://github.com/ggml-org/llama.cpp.
+2. In a second terminal: `pnpm ai:start`. The first start downloads about 5 GB (Qwen2.5 7B Instruct and
+   EmbeddingGemma 300M) and keeps them. It needs about 6 GB of free memory. Leave this terminal open; Ctrl + C stops
+   the models.
+3. With `pnpm dev` and `pnpm ai:start` both running: `pnpm ai:index` to read the published catalogue and careers into
+   the search index. Run it again after publishing programmes, loading careers, or pulling new Ask AI code.
+4. Open http://localhost:3000/ms/tanya-ai.
+
+Ask AI is marked **Beta** on the page: it answers only from EduLaunch's sources, shows them under each answer, and
+tells students to check them. Answers take a few seconds up to about 40 seconds on a laptop.
+
+To check its accuracy after a change, run `pnpm ai:eval` (models and database running). It asks fixed questions from
+`services/content/eval/ask_cases.json` and prints how many passed and the slowest answer; aim for every case passing
+and the slowest under 45 seconds, the gateway's limit.
+
+Without the models the page still works and says the assistant is busy, with links to pages that may help.
 
 ## Useful commands
 
@@ -83,9 +117,12 @@ Next time, you only need: open Docker Desktop → `pnpm db:start` → `pnpm infr
 | `pnpm build` | Prepare everything as it would run online |
 | `pnpm doctor` | Check that your tools are installed |
 | `pnpm db:migrate` | Add any new database tables or columns your teammates created |
-| `pnpm db:seed` | Load the sample universities and programmes (safe to run again) |
+| `pnpm db:seed` | Load the sample universities and programmes, and MASCO careers (safe to run again) |
+| `pnpm ai:start` | Start Ask AI's two local models (see above) |
+| `pnpm ai:index` | Rebuild Ask AI's search index from the published catalogue |
+| `pnpm ai:eval` | Check Ask AI's answers against fixed questions with known answers (`services/content/eval/ask_cases.json`) |
 | `pnpm admin:grant <email>` | Make a local account an admin (see below) |
-| `pnpm db:seed:demo` | Create the demo super admin again (also part of `pnpm db:seed`) |
+| `pnpm db:seed:demo` | Create the demo admin again (also part of `pnpm db:seed`) |
 | `pnpm email:build` | Rebuild the e-mail designs after changing their text |
 
 Working on one part only? Add `--filter`, for example `pnpm --filter @edulaunch/catalogue-service dev`.
@@ -107,21 +144,22 @@ To make the account a student again: `pnpm admin:grant you@example.com --revoke`
 
 Only the database can give someone admin rights. Users cannot make themselves admin.
 
-To try the review workflow you need **two** admin accounts: the admin who prepares a draft cannot approve it. Create a second account, run `pnpm admin:grant` for it too, and use it in another browser or a private window.
+There is one kind of admin. The admin panel shows the tag **Super admin** for every admin account, and an admin publishes their own work: no second account is needed.
 
-### Demo super admin (one account for demos)
+### Demo admin
 
-`pnpm db:seed` also creates a **super admin** on your local Supabase:
+`pnpm db:seed` also creates an admin on your local Supabase:
 
 | Email | Password |
 |---|---|
 | `superadmin@edulaunch.test` | `EduLaunch@2026` |
 
-A super admin is still an admin (same pages), but may also **approve their own work**: their own programme, change, requirement draft or institution delete shows **Luluskan** as well as **Tarik balik**, and appears under **Peti tugasan → Untuk saya**. The approval is recorded as theirs, so the history stays honest. Ordinary admins still need a second admin.
-
 - Change the login with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD` before running `pnpm db:seed:demo`.
-- Make any local account a super admin: `pnpm admin:grant you@example.com --super`.
-- The seeder only runs against a local Supabase (127.0.0.1 or localhost) and refuses anything else. Do not create a super admin with a known password on a shared or public server.
+- The seeder only runs against a local Supabase (127.0.0.1 or localhost) and refuses anything else. Do not create an admin with a known password on a shared or public server.
+
+### Reading ePanduan
+
+Three readers work side by side, each waiting 4 seconds between its own requests. Change this in `services/content/.env` with `EPANDUAN_READERS` and `EPANDUAN_DELAY_SECONDS`; keep it polite, it is a public site.
 
 ---
 
@@ -171,7 +209,7 @@ Inside each part, the code is sorted the same way:
 
 | Folder | What it holds |
 |---|---|
-| `domain/` | The rules, for example "another admin must approve a change". No database here. |
+| `domain/` | The rules, for example "a programme with changes keeps its published version until it is published again". No database here. |
 | `application/` | The steps for each action, for example "save a programme". |
 | `infrastructure/` | Talking to the database and to other parts. |
 | `presentation/` | The web addresses (endpoints) the part answers. |
@@ -186,6 +224,8 @@ Inside each part, the code is sorted the same way:
 | `port is already allocated` or `EADDRINUSE` | Another program is using that address. Close it, or stop the old `pnpm dev` |
 | `Invalid environment variables` | Run `pnpm env:setup` (the database must be running) |
 | Sign-in to the database fails after resetting it | Run `pnpm env:setup`, then `pnpm db:migrate` |
+| Ask AI always says it is busy | Start the models in another terminal with `pnpm ai:start` and wait until both lines say `listening` |
+| Ask AI says it found nothing for every question | Build the index: `pnpm ai:index` (with `pnpm dev` and `pnpm ai:start` running) |
 | Red errors in VS Code but the terminal is fine | Press Cmd/Ctrl + Shift + P → **TypeScript: Restart TS Server** |
 | Anything else | Run `node tools/scripts/bootstrap.mjs` again. It fixes most problems. |
 

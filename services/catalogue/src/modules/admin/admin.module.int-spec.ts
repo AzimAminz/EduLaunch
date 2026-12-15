@@ -44,9 +44,30 @@ describe('AdminQueries (integration)', () => {
     expect(rows.find((r) => r.id === withRules)?.programCode).toMatch(/^ZZ\d{7}$/);
   });
 
+  it('says what each programme still lacks, and counts what is not published yet', async () => {
+    const [row] = (await queries.programmes({ institutionId, query: 'Diploma Draf', page: 1, pageSize: 10 })).items;
+    expect(row).toMatchObject({ id: draft, missing: ['nec', 'duration', 'requirements'] });
+    const before = await queries.unpublished();
+    expect(before.drafts).toBeGreaterThanOrEqual(1);
+    expect((await queries.programmes({ institutionId, withChanges: true, page: 1, pageSize: 10 })).items).toEqual([]);
+    await db.update(schema.programs).set({ pendingStatus: 'draft' }).where(eq(schema.programs.id, withoutRules));
+    expect((await queries.programmes({ institutionId, withChanges: true, page: 1, pageSize: 10 })).items.map((p) => p.id)).toEqual([withoutRules]);
+    await db.update(schema.programs).set({ pendingStatus: null }).where(eq(schema.programs.id, withoutRules));
+  });
+
   it('lists published programmes that have no published requirement', async () => {
     const page = await queries.programmes({ institutionId, missingRequirements: true, page: 1, pageSize: 50 });
     expect(page.items.map((p) => p.id)).toEqual([withoutRules]);
+  });
+
+  it('lists what published programmes are missing, and skips drafts', async () => {
+    await db.update(schema.programs).set({ durationSemesters: 6, necCode: '0613' }).where(eq(schema.programs.id, withRules));
+    const { items, counts } = await queries.dataGaps();
+    const mine = items.filter((i) => ([withRules, withoutRules, draft] as string[]).includes(i.programmeId));
+    expect(mine.find((i) => i.programmeId === withoutRules)?.gaps).toEqual(['no_nec', 'no_requirement', 'no_duration', 'no_merit']);
+    expect(mine.find((i) => i.programmeId === withRules)?.gaps).toEqual(['no_merit']);
+    expect(mine.some((i) => i.programmeId === draft)).toBe(false);
+    expect(counts.no_requirement).toBeGreaterThanOrEqual(1);
   });
 
   it('sorts by a column in either direction, and pages the result', async () => {

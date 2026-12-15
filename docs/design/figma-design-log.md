@@ -654,3 +654,34 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Editor:** kad sumber (pautan, butang "Isi dari ePanduan"), kemudian dua kad bahagian (Syarat Am, Syarat Khas). Setiap baris: ayat rasmi, cip ringkasan (biru = disemak, kelabu = nota / perakuan), ikon sunting, naik, turun, padam. Pill DAN / ATAU di antara baris boleh ditekan. Panel tepi: tab "Sumber ePanduan" (satu lajur) dan "Apa pelajar nampak".
 - **Pelajar:** kotak kuning "Perlu disahkan sendiri" untuk perakuan (temu duga, warganegara, kesihatan) dalam kad "Boleh ke saya masuk?".
 - Figma belum dikemas kini untuk skrin ini.
+
+## 28. Reka bentuk semula panel admin (15 Dis 2026)
+- **Prinsip:** lihat dahulu, baca kemudian. Satu tindakan utama bagi setiap skrin; tindakan jarang atau berisiko dalam menu "⋯" dengan pengesahan. Teks diringkaskan dalam BM dan English.
+- **Navigasi:** dua kumpulan, Kerja (Utama, Semakan, Sokongan, Notis keputusan) dan Katalog (Institusi, Program, Kualiti data). Bar sisi boleh dikecilkan; pada telefon, bar bawah dengan "Lagi". Carian pantas dengan Cmd/Ctrl + K.
+- **Utama:** tajuk ialah perkara paling penting sekarang; kad tugasan hanya muncul jika ada kerja; bar status katalog, program diterbitkan ikut institusi, cincin kualiti data, dan sambung kerja.
+- **Semakan** (dahulu Peti tugasan): satu baris bagi setiap program bersama syaratnya; hantar atau luluskan beberapa sekali gus.
+- **Program:** panel status dengan langkah Draf, Semakan, Diterbitkan dan cip kesediaan; perubahan dipaparkan sebagai nilai lama dan baharu. Tab syarat: senarai laluan di kiri, butiran di kanan.
+- **Kualiti data:** data belum lengkap, kerjaya dan terjemahan kini tiga tab dalam satu tempat.
+- **Sokongan:** senarai dan jawapan sebelah-menyebelah; pada telefon, satu demi satu.
+- **Sistem komponen:** `components/admin/ui.tsx` (kad, butang, lencana, jubin ikon, keadaan kosong), `charts.tsx`, `menu.tsx`, `stepper.tsx`, `toast.tsx`. Hijau = diterbitkan atau selesai, kuning = perlu perhatian, merah = ralat atau padam, biru = maklumat, kelabu = draf. Warna sentiasa disertai ikon atau teks.
+- Tiada fungsi, peraturan kelulusan atau kebenaran yang dibuang. Figma belum dikemas kini untuk skrin ini.
+
+## 29. Admin: ambil, semak, terbitkan (15 Dis 2026)
+- **Semakan dibuang**, begitu juga peranan admin biasa dan kelulusan admin kedua. Menu Kerja kini Utama, Sokongan dan Notis keputusan. Ini menggantikan bahagian 25.4 dan baris Semakan dalam bahagian 28.
+- **Utama:** dua kad kerja, "Semak & terbitkan" (draf) dan "Terbitkan perubahan".
+- **Senarai program** (Program, dan tab Program institusi): kotak pilih pada setiap baris, bar "N belum diterbitkan" dengan "Pilih semua N". Selepas dipilih, bar menjadi navy dengan butang kuning "Terbitkan N" dan dialog pengesahan. Program belum lengkap tiada kotak, menunjukkan sebabnya dengan ikon amaran, dan disenaraikan dalam kotak kuning selepas terbit.
+- **Import ePanduan:** satu butang. Bar kemajuan bertukar daripada kategori yang dibaca, kepada "Menyediakan draf", kepada "Membaca Syarat Khas".
+- Figma belum dikemas kini untuk skrin ini.
+
+## 30. Kerjaya: semakan mingguan (15 Dis 2026)
+- Sistem mencari cadangan kerjaya sendiri setiap minggu. Kad **Pilih kerjaya** muncul di Utama hanya apabila ada bidang baharu yang belum diputuskan; bidang yang sudah diputuskan tidak muncul semula.
+- Halaman Kerjaya: satu kad status di atas (apa perlu dibuat, bila terakhir disemak, "Semak sekarang"). Setiap bidang menunjukkan "Pelajar nampak" sebagai cip hijau dengan butang Ubah. Bidang baharu dibingkai kuning dan terus terbuka: satu soalan, enam kotak pilihan, satu butang simpan, atau "Guna bidang terdekat". Skor model, butang pangkah/tanda bagi setiap baris dan kod NEC dibuang.
+- Figma belum dikemas kini untuk skrin ini.
+
+## 31. Kerjaya apabila bidangnya banyak, dan kemas kini ePanduan di Utama (15 Dis 2026)
+- **Kerjaya:** hanya satu bidang terbuka pada satu masa, bermula dengan yang pertama belum diputuskan; selepas simpan, bidang seterusnya terbuka sendiri. Bidang lain menjadi baris ringkas (paling banyak lima cip, kemudian "+N").
+- Sentiasa ada: carian dengan cadangan (bidang, program, kerjaya yang dipilih; bahagian yang ditaip ditebalkan), susunan (perlu dipilih dahulu, nama A–Z, Z–A, program terbanyak), tapisan Semua / Perlu dipilih / Sudah dipilih / Bidang terdekat dengan bilangan, dan bar halaman 10 / 20 / 50.
+- Apabila lebih daripada satu bidang menunggu: butang "Guna bidang terdekat untuk semua N" dengan dialog pengesahan.
+- Tanda yang belum disimpan kekal apabila menapis atau membuka bidang lain, dan ditanda "Belum disimpan". Semakan mingguan yang terlepas dinyatakan dalam kad status.
+- **Utama:** kad "Kemas kini di ePanduan", satu baris bagi setiap institusi (bilangan baharu, berubah, tiada lagi), pautan ke tab Import dan butang sembunyi. Kad hilang apabila tiada kemas kini.
+- Figma belum dikemas kini untuk skrin ini.

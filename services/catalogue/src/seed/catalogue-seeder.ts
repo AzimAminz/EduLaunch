@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import * as schema from '../infrastructure/db/schema.js';
 import { SEED_APPROVED_BY, SEED_PREPARED_BY, seedId } from './seed-id.js';
 import type { SeedDataset } from './seed-types.js';
+import { activityContent } from './activity-content.js';
 
 export interface SeedSummary {
   institutions: number;
@@ -103,7 +104,7 @@ export class CatalogueSeeder {
         await tx.insert(schema.careers).values({ id: seedId(`career:${c.key}`), ...row }).onConflictDoUpdate({ target: schema.careers.id, set: row });
       }
       for (const a of data.activities) {
-        const row = { fieldId: id.field(a.fieldKey), title: a.title, type: a.type };
+        const row = activityRow(a, id.field(a.fieldKey));
         await tx.insert(schema.activities).values({ id: seedId(`activity:${a.key}`), ...row }).onConflictDoUpdate({ target: schema.activities.id, set: row });
       }
       for (const s of data.admissionStats) {
@@ -136,4 +137,19 @@ export class CatalogueSeeder {
       admissionStats: data.admissionStats.length,
     };
   }
+}
+
+/** An activity row with its bilingual content, when there is any for that key. */
+export function activityRow(a: SeedDataset['activities'][number], fieldId: string) {
+  const c = activityContent[a.key];
+  return {
+    fieldId,
+    title: a.title,
+    type: a.type,
+    titleEn: c?.titleEn ?? null,
+    summary: c?.summary ?? null,
+    summaryEn: c?.summaryEn ?? null,
+    minutes: c?.minutes ?? null,
+    content: c?.content ?? null,
+  };
 }

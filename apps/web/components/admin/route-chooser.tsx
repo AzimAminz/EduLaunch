@@ -6,8 +6,7 @@ import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { Dropdown } from '@/components/ui/dropdown';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { FormAlert } from '@/components/auth/fields';
-import { AdminIcon } from './icons';
-import { IconText, buttonClass } from './ui';
+import { Chip, IconText, buttonClass } from './ui';
 import { FromField } from './from-field';
 
 export interface RouteChoice {
@@ -72,26 +71,25 @@ export function RouteChooser({ locale, programId, groups, initial, copies, t, er
         .filter((g) => g.choices.length)
         .map((group) => (
           <fieldset key={group.title} className="flex min-w-0 flex-col gap-2">
-            <legend className="mb-2 text-[12px] font-bold uppercase tracking-wide text-muted">{group.title}</legend>
-            <div className="grid gap-2 md:grid-cols-2">
+            <legend className="mb-2 text-[13px] font-semibold">{group.title}</legend>
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {group.choices.map((c) => {
                 const on = chosen?.key === c.key;
                 return (
                   <label
                     key={c.key}
-                    className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-4 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy/40 ${
-                      on ? 'border-navy bg-navy/[0.04]' : 'border-line bg-white hover:border-navy/30'
+                    className={`flex cursor-pointer items-start gap-3 rounded-[12px] border px-3.5 py-3 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info/50 ${
+                      on ? 'border-navy bg-info-soft/60' : 'border-line bg-white hover:border-navy/30'
                     }`}
                   >
-                    <input type="radio" name="choice" value={c.key} checked={on} onChange={() => setChosen(c)} className="mt-1 size-4 accent-[#1b2a4a]" />
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="font-semibold">{c.label}</span>
+                    <input type="radio" name="choice" value={c.key} checked={on} onChange={() => setChosen(c)} className="mt-1 size-4 accent-navy" />
+                    <span className="flex min-w-0 flex-col items-start gap-1">
+                      <span className="text-sm font-semibold">{c.label}</span>
                       {c.detail && <span className="text-[13px] text-muted">{c.detail}</span>}
                       {c.state && (
-                        <span className={`inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.state === 'draft' ? 'bg-cream text-navy' : 'bg-mint text-[#1f6b47]'}`}>
-                          <AdminIcon name={c.state === 'draft' ? 'pencil' : 'checkCircle'} size={12} />
+                        <Chip tone={c.state === 'draft' ? 'warn' : 'ok'} icon={c.state === 'draft' ? 'pencil' : 'check'}>
                           {c.state === 'draft' ? t.hasDraft : t.hasPublished}
-                        </span>
+                        </Chip>
                       )}
                     </span>
                   </label>
@@ -101,8 +99,8 @@ export function RouteChooser({ locale, programId, groups, initial, copies, t, er
           </fieldset>
         ))}
       {chosen && (chosen.fill || canCopy) && (
-        <fieldset className="flex min-w-0 flex-col gap-2 rounded-[8px] bg-bg/60 p-4">
-          <legend className="mb-2 text-[12px] font-bold uppercase tracking-wide text-muted">{t.startTitle}</legend>
+        <fieldset className="flex min-w-0 flex-col gap-2 rounded-[14px] bg-bg p-4">
+          <legend className="mb-2 text-[13px] font-semibold">{t.startTitle}</legend>
           {(
             [
               chosen.fill && { value: 'epanduan', label: t.startEpanduan, detail: chosen.detail },
@@ -110,8 +108,8 @@ export function RouteChooser({ locale, programId, groups, initial, copies, t, er
               { value: 'empty', label: t.startEmpty, detail: null },
             ].filter(Boolean) as Array<{ value: 'epanduan' | 'copy' | 'empty'; label: string; detail: string | null }>
           ).map((o) => (
-            <label key={o.value} className="flex cursor-pointer items-start gap-3 rounded-[8px] bg-white px-4 py-3">
-              <input type="radio" name="start" checked={how === o.value} onChange={() => setStart(o.value)} className="mt-1 size-4 accent-[#1b2a4a]" />
+            <label key={o.value} className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line bg-white px-3.5 py-3">
+              <input type="radio" name="start" checked={how === o.value} onChange={() => setStart(o.value)} className="mt-1 size-4 accent-navy" />
               <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-semibold">{o.label}</span>
                 {o.detail && <span className="text-[13px] text-muted">{o.detail}</span>}

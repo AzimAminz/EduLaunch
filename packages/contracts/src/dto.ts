@@ -130,6 +130,8 @@ export const StudentSnapshot = z.object({
     })
     .nullable()
     .optional(),
+  /** How much the student enjoyed each exploration activity they finished (1 to 5). */
+  activityRatings: z.array(z.object({ activityId: z.uuid(), rating: z.number().int().min(1).max(5) })).optional(),
 });
 export type StudentSnapshot = z.infer<typeof StudentSnapshot>;
 

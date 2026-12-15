@@ -80,7 +80,7 @@
     "noRequirement": "Entry requirements for this programme are not available yet.",
     "sourceTitle": "Source",
     "sourceSample": "These requirements are sample data, not from an official source. Do not use them for real decisions.",
-    "sourcePublished": "From ePanduan, published after two admins checked it.",
+    "sourcePublished": "From ePanduan, published after an admin checked it.",
     "notFound": "This programme was not found.",
     "flagsLabel": "Programme features",
     "flags": {
@@ -130,7 +130,20 @@
       "wayIn": "After SPM, you can get here through foundation, matriculation, STPM or a diploma first.",
       "otherRoutes": "Other routes' requirements ({count})"
     },
-    "reportWrong": "Report wrong information"
+    "reportWrong": "Report wrong information",
+    "masco": {
+      "title": "Careers by MASCO",
+      "narrow": "No occupation is linked to this exact field; these are careers for the closest field.",
+      "critical": "In high demand",
+      "criticalHint": "Critical occupation: skilled, in high demand and strategic (KESUMA).",
+      "salary": "Starting salary, {qualification}: RM {amount}",
+      "more": "View on eMASCO",
+      "source": "Source: {source}, {edition}. Data retrieved {date}. Salaries are a starting-salary guide, not a promise.",
+      "reviewed": "eMASCO links no occupation directly to this field. EduLaunch admins chose these careers from the MASCO 2020 list for the nearest field."
+    },
+    "officialName": "Official name",
+    "officialText": "Show the official text (Bahasa Melayu)",
+    "translatedNote": "This text was translated automatically. The original official text applies if there is any difference."
   },
   "requirements": {
     "atLeastGrade": "At least grade {grade}",
@@ -320,17 +333,22 @@
     "consoleName": "Admin workspace",
     "nav": {
       "home": "Home",
-      "tasks": "Task inbox",
-      "groupWork": "Today's work",
+      "groupWork": "Work",
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "support": "Support"
+      "support": "Support",
+      "dataGaps": "Missing data",
+      "resultReleases": "Result notices",
+      "careerDrafts": "Careers",
+      "translations": "Translations",
+      "quality": "Data quality",
+      "more": "More",
+      "account": "Account",
+      "close": "Close"
     },
     "status": {
       "draft": "Draft",
-      "in_review": "Waiting for review",
-      "returned": "Returned",
       "published": "Published",
       "archived": "Archived"
     },
@@ -343,132 +361,75 @@
       "hours": "{n} h ago",
       "days": "{n} days ago"
     },
-    "home": {
-      "greeting": "Welcome, {name}",
-      "findingReview": "{count} items are waiting for your review. The oldest are at the top.",
-      "findingReturned": "{count} of your drafts were sent back to fix.",
-      "findingRequirements": "Nothing is waiting for you. {count} published programmes still have no requirements.",
-      "findingClear": "Nothing is waiting for you today.",
-      "counts": {
-        "toReview": "For you to review",
-        "returned": "Sent back",
-        "drafts": "Your drafts",
-        "waiting": "With another admin",
-        "published": "Published programmes",
-        "withoutRequirements": "No requirements"
-      },
-      "yourWork": "Needs your action",
-      "toReview": "For you to review",
-      "returned": "Sent back to you",
-      "drafts": "Your drafts",
-      "empty": "Nothing outstanding. You are all caught up.",
-      "startTitle": "Start something",
-      "start": {
-        "import": "Import from ePanduan",
-        "importDetail": "Choose an institution, then open its Import tab.",
-        "requirements": "Write missing requirements",
-        "requirementsDetail": "Published programmes students cannot check against yet.",
-        "programme": "Add a programme yourself",
-        "programmeDetail": "For programmes not listed on ePanduan."
-      },
-      "how": {
-        "title": "How the admin space works",
-        "steps": [
-          "You prepare a draft. Students see nothing yet.",
-          "Another admin reviews and approves it. You cannot approve your own work.",
-          "Once approved, students see the new version straight away."
-        ]
-      },
-      "othersDrafts": "Other admins' drafts",
-      "findingOthers": "{count} drafts other admins started have not been sent. You can carry them on or send them."
-    },
-    "tasks": {
-      "title": "Task inbox",
-      "intro": "Drafts and changes not yet published. The ones waiting longest are at the top.",
-      "tabs": {
-        "toReview": "For me",
-        "returned": "Returned",
-        "myDrafts": "My drafts",
-        "waiting": "Waiting for others",
-        "othersDrafts": "Other admins' drafts"
-      },
-      "columns": {
-        "item": "Item",
-        "status": "Status",
-        "waiting": "Waiting"
-      },
-      "programme": "New or edited programme",
-      "requirement": "{route} requirements · version {version}",
-      "review": "Review",
-      "open": "Open",
-      "reason": "Returned because: {reason}",
-      "empty": {
-        "toReview": "No drafts are waiting for your review.",
-        "returned": "No drafts have been returned to you.",
-        "myDrafts": "You have no unsent drafts.",
-        "waiting": "None of your drafts are waiting.",
-        "othersDrafts": "No unsent drafts from other admins."
-      },
-      "institution": "Request to delete an institution (with all its programmes)",
-      "change": "Change to a published programme",
-      "bulk": {
-        "selectAll": "Select all on this page",
-        "selected": "{count} of {total} selected",
-        "approve": "Approve selected ({count})",
-        "submit": "Send selected for review ({count})",
-        "approveTitle": "Approve {count} items?",
-        "approveBody": "Students will see these programmes and requirements (or their changes). Approve only what you have checked.",
-        "submitTitle": "Send {count} drafts for review?",
-        "submitBody": "Other admins will see these drafts in their task inbox to review.",
-        "yes": "Yes, continue",
-        "cancel": "Cancel",
-        "approved": "{count} items approved.",
-        "sent": "{count} drafts sent for review.",
-        "failed": "{count} could not go through:"
-      }
-    },
     "programmes": {
       "title": "Programmes",
-      "intro": "{total} programmes in the catalogue. Students only see the approved ones.",
+      "intro": "{total} programmes",
       "add": "Add programme",
       "search": "Search programme or institution",
-      "searchButton": "Search",
       "allStatus": "All statuses",
       "columns": {
         "programme": "Programme",
         "institution": "Institution",
         "level": "Level",
-        "requirements": "Published requirements",
+        "requirements": "Requirements",
         "status": "Status",
         "actions": "Actions",
         "updated": "Updated",
-        "merit": "Average merit"
+        "merit": "Merit"
       },
-      "noRequirements": "None yet",
-      "openDrafts": "{count} draft(s)",
+      "noRequirements": "No requirements",
+      "openDrafts": "+{count} draft",
       "empty": "No matching programmes.",
-      "how": {
-        "title": "How this works",
-        "steps": [
-          "Choose the institution, then add or edit a programme as a draft.",
-          "The draft goes to another admin's task inbox. You do not approve your own drafts.",
-          "Once approved, students see the programme in the directory."
-        ]
-      },
-      "missingRequirements": "No published requirements",
-      "institutionFilter": "Institution: {name}",
-      "clearFilter": "Clear",
+      "missingRequirements": "No requirements",
       "allInstitutions": "All institutions",
       "changeBadge": "Has a change",
       "clearFilters": "Clear filters",
-      "noMatches": "No programme matches this search or filter.",
-      "noInstitution": "School stream (no institution)",
+      "noMatches": "No matching programmes.",
+      "noInstitution": "School stream",
       "searchHere": "Search this institution's programmes",
-      "routeCount": "{count} routes"
+      "all": "All",
+      "routeShort": {
+        "form3": "F3",
+        "spm": "SPM",
+        "sijil": "Cert",
+        "svm": "SVM",
+        "skm": "SKM",
+        "stpm": "STPM",
+        "a_level": "A-Level",
+        "matrikulasi": "Matric",
+        "diploma": "Diploma",
+        "dvm": "DVM",
+        "dkm": "DKM"
+      },
+      "changeHint": "Has changes not published yet",
+      "publish": {
+        "selectPage": "Select all on this page",
+        "selectRow": "Select {name}",
+        "waiting": "{n} not published yet",
+        "selected": "{n} selected",
+        "selectAll": "Select all {n}",
+        "clear": "Clear",
+        "publish": "Publish {n}",
+        "confirmTitle": "Publish {n} programmes?",
+        "confirmBody": "Students see them at once, with their entry requirements. Programmes that are not complete stay as drafts and are listed afterwards.",
+        "working": "Publishing. Keep this page open.",
+        "yes": "Yes, publish",
+        "cancel": "Cancel",
+        "done": "{n} programmes published with {requirements} requirements.",
+        "result": "{done} published, {left} not complete and left as they were.",
+        "requirementsLeft": "{n} requirements stay as drafts because they have no lines or no source link.",
+        "reasons": {
+          "nec": "No NEC field",
+          "duration": "No duration",
+          "requirements": "Requirements not complete",
+          "special_reading": "Syarat Khas is being read",
+          "special_failed": "Syarat Khas could not be read"
+        }
+      }
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
-      "newIntro": "A new programme is saved as a draft. Students do not see it until another admin approves it.",
+      "newIntro": "Saved as a draft. Publish it once checked.",
       "institution": "Institution",
       "institutionPlaceholder": "Choose institution",
       "noInstitution": "Institution not listed? Add it on the Institutions page first.",
@@ -480,7 +441,7 @@
       "durationHint": "For example, 6 semesters for a 3-year diploma.",
       "fields": "Recommendation fields",
       "fieldsPlaceholder": "Search fields",
-      "fieldsHint": "Filled in from the NEC code and can be changed. Used to recommend programmes to students.",
+      "fieldsHint": "Used to recommend programmes to students.",
       "create": "Save draft",
       "save": "Save changes",
       "saved": "Saved.",
@@ -502,14 +463,14 @@
       },
       "programCode": "Programme code (JPT / UPU)",
       "upuPlaceholder": "e.g. UC6522001",
-      "upuHint": "Copy the code as written in ePanduan or the prospectus, for example UC6522001.",
+      "upuHint": "As in ePanduan or the prospectus.",
       "internalCode": "University code",
       "internalPlaceholder": "e.g. BELG",
       "faculty": "Faculty / school",
       "facultyPlaceholder": "e.g. Faculty of Electrical Technology and Engineering",
       "nec": "NEC field",
       "necPlaceholder": "Search code or name, e.g. 0712",
-      "necHint": "National Education Code field, as in JPT ePanduan. Recommendation fields are filled in from this code.",
+      "necHint": "Recommendation fields are filled in from this code.",
       "studyMode": "Mode of study",
       "studyModePlaceholder": "Choose mode",
       "studyModes": {
@@ -524,12 +485,12 @@
       "flagsHint": "Shown to students with the programme's requirements.",
       "sourceUrl": "Source link",
       "sourcePlaceholder": "https://… (ePanduan or prospectus)",
-      "sourceHint": "The official page or document these details come from.",
+      "sourceHint": "An official page or document.",
       "editTitle": "Edit programme",
-      "editIntroDraft": "Changes are saved straight to this draft. Students cannot see it yet.",
-      "editIntroPublished": "Students can see this programme. Your edits are saved as a proposed change and only apply after another admin approves them.",
-      "locked": "This programme cannot be edited now. Go back to the programme page to see why.",
-      "required": "Fields marked * are required.",
+      "editIntroDraft": "A draft. Students cannot see it yet.",
+      "editIntroPublished": "Save for later, or save and publish to students at once.",
+      "locked": "It cannot be edited now.",
+      "required": "* required",
       "saveChange": "Save as a change",
       "cancel": "Cancel",
       "yearsHint": "± {years} years",
@@ -545,8 +506,7 @@
       },
       "steps": {
         "next": "Next",
-        "back": "Back",
-        "of": "Step {n} of {total}"
+        "back": "Back"
       },
       "leave": {
         "message": "What you have entered is not saved and will be lost.",
@@ -556,12 +516,12 @@
       },
       "campuses": "Campuses",
       "campusesPlaceholder": "e.g. UTM Johor Bahru, Johor",
-      "campusesHint": "List every campus that offers this programme, as on ePanduan. Press Enter to add.",
+      "campusesHint": "Press Enter to add.",
       "jointDegree": "Joint degree with another university",
       "feeder": "Feeder programme (leads to a set degree)",
       "careers": "Careers",
       "careersPlaceholder": "e.g. Civil engineer",
-      "careersHint": "One career per item. Used to match programmes to students' career interests.",
+      "careersHint": "One career per item. Press Enter to add.",
       "fees": "Fees",
       "feesPlaceholder": "e.g. Fees are set by the university and stated in the offer letter.",
       "note": "Note",
@@ -571,59 +531,41 @@
       "fill": {
         "button": "Fill from ePanduan",
         "needCode": "Type the programme code first.",
-        "done": "Filled from ePanduan ({year}). Check each step, then save.",
-        "doneNoYear": "Filled from ePanduan. Check each step, then save.",
+        "done": "Filled from ePanduan {year}. Check each step.",
+        "doneNoYear": "Filled from ePanduan. Check each step.",
         "notFound": "This code is not in the ePanduan data read so far. Open its institution's Import tab and press \"Check again\", or fill it in yourself.",
         "unavailable": "ePanduan data cannot be opened right now. Try again shortly, or fill it in yourself.",
         "institution": "Institution chosen from the programme code.",
         "differs": "ePanduan:",
         "use": "Use",
         "useAll": "Use all",
-        "summary": "{count} fields differ from ePanduan ({year}):",
-        "review": "Review and update"
+        "summary": "{count} fields differ from ePanduan {year}:",
+        "review": "Update"
       },
       "entryRoutes": "Entry routes",
-      "entryRoutesHint": "The candidate routes this programme takes, as ePanduan's category lists show. Saved at once (no second admin needed).",
+      "entryRoutesHint": "Applies as soon as it is saved.",
       "merit": "Average merit score",
       "meritYear": "Merit data year",
-      "meritHint": "As on ePanduan, for example 83.29."
+      "meritHint": "As on ePanduan, for example 83.29.",
+      "backToProgramme": "Back to the programme",
+      "savePublish": "Save & publish"
     },
     "programme": {
-      "back": "← All programmes",
-      "details": "Programme details",
       "preparedBy": "Prepared by {who}",
-      "approvedBy": "Approved by {who}",
-      "notes": {
-        "ownDraft": "You are preparing this draft. Send it for review when ready; another admin must approve it.",
-        "otherDraft": "This draft was prepared by another admin. Only they can change or send it.",
-        "ownReview": "Waiting for another admin to review. It cannot be changed until it is approved or returned.",
-        "review": "Another admin sent this programme for review. Check the details, then approve or return it.",
-        "returned": "Returned: {reason}",
-        "published": "Students can see this programme. Small corrections (name, duration, fields) are saved directly.",
-        "archived": "This programme is hidden from students."
-      },
       "actions": {
-        "submit": "Send for review",
-        "approve": "Approve & publish",
-        "return": "Return with a reason",
-        "reasonLabel": "What needs fixing?",
-        "reasonPlaceholder": "e.g. The prospectus says the duration is 5 semesters.",
-        "archive": "Archive",
         "archiveHint": "Hide it from students, for example when it is no longer offered.",
-        "reopen": "Reopen as a draft",
         "cancel": "Cancel",
         "confirmArchive": "Yes, archive"
       },
       "requirements": {
         "title": "Entry requirements",
-        "intro": "Requirements by entry route, as on ePanduan JPT. Each route is reviewed and published on its own.",
         "suggested": "Usual routes for this level",
         "other": "Other routes",
         "published": "Published · version {version}",
         "none": "No requirements yet",
         "add": "Add requirements",
         "update": "Update requirements",
-        "openDraft": "Open draft",
+        "openDraft": "Edit draft",
         "draftBy": "{status} · version {version} · by {who}",
         "history": "Older versions",
         "view": "View",
@@ -634,10 +576,10 @@
         "empty": "No requirements yet. Choose a route below to start.",
         "done": {
           "draft": "Requirement draft saved. Continue any time with \"Open draft\".",
-          "sent": "Requirements sent for review. Other admins will see them in their task inbox.",
-          "drafted": "Drafts made from the ePanduan text. Open each tab to check, edit and send for review."
+          "drafted": "Drafts made from the ePanduan text. Check each tab, then publish the programme.",
+          "published": "Requirements published. Students on this route are checked against them."
         },
-        "start": "Start requirements",
+        "start": "Write requirements",
         "fromCategory": "Written from the ePanduan category: {category}",
         "noLines": "This draft has no lines yet. Open it and fill from ePanduan.",
         "notStarted": "This route has no requirements yet. Press \"Start requirements\" and fill them from ePanduan.",
@@ -647,15 +589,11 @@
         "removeRouteConfirm": "Remove this route from the programme? Students from this route will no longer be checked for it.",
         "removeYes": "Yes, remove",
         "cancel": "Cancel",
-        "introManual": "This programme has no ePanduan data. Choose a route below to write its requirements yourself.",
-        "writtenNone": "No requirements yet. Press \"Add requirements\" to start.",
+        "writtenNone": "No entry requirements yet.",
         "chipPublished": "Published · v{version}",
         "manage": {
-          "edit": "Edit",
-          "done": "Done",
-          "add": "Add requirements",
-          "remove": "Delete",
-          "editHint": "Press the delete icon on a tab to remove that route with its draft. Only routes not yet published, with your own unsent draft, can be deleted."
+          "add": "Add route",
+          "removeRoute": "Delete route"
         },
         "removeModal": {
           "title": "Delete {name}?",
@@ -663,64 +601,37 @@
           "yes": "Yes, delete",
           "cancel": "Cancel"
         },
-        "routeHeading": "Requirements for {route}",
         "tabOpen": "{status} · {who}",
         "tabChange": "v{version} · change {status}",
         "ownSlot": "Written by hand",
         "draftAll": "Make drafts from ePanduan ({count})",
-        "editFromEpanduan": "Edit requirements",
-        "readyFromEpanduan": "ePanduan text ready to review",
-        "newVersion": "Make a new version"
+        "editFromEpanduan": "Use the ePanduan text",
+        "readyFromEpanduan": "ePanduan text ready",
+        "newVersion": "New version",
+        "epanduanText": "Original ePanduan text"
       },
       "workflow": {
-        "draftMine": "Students cannot see this draft yet. When the details are complete, send it to another admin to review.",
-        "draftOther": "Another admin prepared this draft. You can carry it on; once you edit it, you become its preparer.",
-        "returned": "Another admin sent this programme back: {reason}",
-        "reviewMine": "Sent. Another admin will review and approve it. Need to change something? Withdraw it first.",
-        "reviewOther": "Another admin sent this programme for review. Check the details, then approve it or send it back with a reason.",
-        "published": "Students can see this programme. Your edits become a proposed change until another admin approves it.",
-        "changeDraft": "You have a change that has not been sent. Students still see the current version.",
-        "changeReturned": "Your change was sent back: {reason}. Students still see the current version.",
-        "changeReviewMine": "Your change has been sent for review. Students still see the current version.",
-        "changeReviewOther": "Another admin proposed a change. Compare it below, then approve it or send it back.",
-        "archived": "This programme is hidden from students. Reopen it as a draft if you want to publish it again.",
-        "reviewSuper": "Sent. As a super admin you may approve it yourself, or wait for another admin to review it.",
-        "changeReviewSuper": "Your change has been sent. As a super admin you may approve it yourself."
-      },
-      "steps": {
-        "new": [
-          "Draft",
-          "Review by another admin",
-          "Published"
-        ],
-        "change": [
-          "Change",
-          "Review by another admin",
-          "Applied"
-        ]
+        "draft": "Students cannot see it yet. Check the details and requirements, then publish.",
+        "published": "Students see this programme.",
+        "change": "There are changes not published yet. Students still see the current version.",
+        "archived": "Hidden from students."
       },
       "act": {
-        "edit": "Edit",
+        "edit": "Edit details",
         "editChange": "Edit the change",
-        "submit": "Send for review",
-        "submitChange": "Send the change for review",
-        "resubmit": "Send again",
-        "withdraw": "Withdraw",
-        "approve": "Approve & publish",
-        "approveChange": "Approve the change",
-        "return": "Return with a reason",
         "discard": "Discard the change",
         "discardConfirm": "Discard this change? The current version stays.",
         "discardYes": "Yes, discard",
         "archive": "Archive",
         "reopen": "Reopen as a draft",
-        "review": "Review",
         "delete": "Delete programme",
         "deleteConfirm": "Delete this programme with its {count} requirement version(s)? This cannot be undone.",
         "deleteYes": "Yes, delete",
-        "unpublish": "Unpublish to edit",
-        "unpublishConfirm": "This programme goes back to a draft and students stop seeing it until it is approved again. Its published requirements stay.",
-        "unpublishYes": "Yes, unpublish"
+        "unpublish": "Unpublish",
+        "unpublishConfirm": "This programme goes back to a draft and students no longer see it until you publish it again. Published requirements stay.",
+        "unpublishYes": "Yes, unpublish",
+        "publish": "Publish",
+        "publishChange": "Publish changes"
       },
       "tabs": {
         "details": "Details",
@@ -743,26 +654,37 @@
       "flags": "Admission features",
       "entryRoutes": "Entry routes",
       "alongside": {
-        "submit": "{n} of this programme's requirements were sent for review too.",
-        "approve": "{n} of this programme's requirements were approved and published too.",
-        "failed": "{n} requirements could not be sent yet (for example no lines or no source). Check the Entry requirements tab.",
-        "pending": "{n} of this programme's requirements are still drafts, so students cannot see them yet.",
-        "publish": "Publish {n} requirements",
-        "send": "Send {n} requirements for review"
+        "published": "Published with {n} requirements. Students see it now.",
+        "pending": "{n} requirements are still drafts. Students do not see them yet.",
+        "publish": "Publish {n}"
       },
       "merit": {
-        "label": "Average merit (ePanduan)",
-        "detail": "{year} intake · average of {group} offered a place",
+        "label": "Average merit",
+        "detail": "{year} · {group}",
         "groupSpm": "SPM leavers",
         "groupPreu": "STPM, matriculation or foundation students",
         "groupUnknown": "this programme's candidates",
-        "none": "None. ePanduan shows no average merit for this programme yet.",
-        "noneForRoutes": "None. ePanduan shows no merit for diploma, DKM or DVM candidates."
+        "none": "Not shown on ePanduan yet",
+        "noneForRoutes": "Not given for these routes"
+      },
+      "notFilled": "Not filled in:",
+      "moreItems": "{n} more",
+      "ready": {
+        "nec": "NEC field",
+        "duration": "Duration",
+        "requirements": "Requirements {done}/{total} routes"
+      },
+      "doneToast": {
+        "publish": "Published. Students see it now.",
+        "discard": "Changes discarded.",
+        "archive": "Archived.",
+        "reopen": "Reopened as a draft.",
+        "unpublish": "Back to a draft."
       }
     },
     "institutions": {
       "title": "Institutions",
-      "intro": "Universities, polytechnics and colleges that offer programmes. Changes here apply at once, without review.",
+      "intro": "{count} institutions",
       "add": "Add institution",
       "edit": "Edit",
       "cancel": "Cancel",
@@ -799,29 +721,10 @@
         "websiteInvalid": "The website must start with https://"
       },
       "delete": "Delete",
-      "deleteConfirm": "Delete {name}? This cannot be undone.",
-      "deleteYes": "Yes, delete",
-      "deleted": "Deleted.",
-      "programmeCount": "{count} programme(s)",
       "noProgrammes": "No programmes yet",
       "open": "Open",
-      "detailBack": "← All institutions",
       "sources": "Official sources",
-      "noWebsite": "No website yet. Add it with Edit on the institution list.",
-      "sourcesHint": "Soon, this institution's programmes will be read automatically from the sources here and shown for you to check before they are published.",
-      "programmesHere": "Programmes at this institution",
       "addHere": "Add programme",
-      "how": {
-        "title": "Start from the institution",
-        "steps": [
-          "Add the institution and its official website.",
-          "Open the institution to see and add its programmes.",
-          "From each programme, write the entry requirements by route."
-        ]
-      },
-      "countPublished": "{count} published",
-      "countOpen": "{count} not yet published",
-      "countArchived": "{count} archived",
       "state": "State",
       "statePlaceholder": "Choose state",
       "tabs": {
@@ -829,36 +732,33 @@
         "programmes": "Programmes",
         "sources": "Official sources",
         "settings": "Settings",
-        "import": "Import ePanduan"
+        "import": "Import",
+        "data": "Quality"
       },
       "summary": {
-        "programmes": "Programmes",
-        "published": "Published",
-        "open": "In progress",
-        "withoutRequirements": "No published requirements",
-        "archived": "Archived",
-        "todo": "Needs doing",
-        "waiting": "Waiting for review",
-        "returned": "Sent back to fix",
-        "missing": "Published, but requirements are not yet",
-        "viewAll": "View all {count}",
-        "allDone": "Nothing is waiting. Every programme here is complete.",
-        "nothingYet": "No programmes here yet. Import from ePanduan or add one.",
+        "todo": "Needs action",
+        "missing": "Published without requirements",
+        "viewAll": "All {count}",
+        "allDone": "Everything is published.",
+        "nothingYet": "No programmes yet. Import from ePanduan or add one.",
         "about": "About the institution",
         "edit": "Edit",
         "lastImport": "ePanduan import",
         "openImport": "Open",
-        "noCode": "No ePanduan code is set, so programmes cannot be imported.",
+        "noCode": "No ePanduan code set.",
         "neverImported": "Not imported yet.",
         "importRunning": "Reading ePanduan now.",
         "importFailed": "The last read failed {when}.",
         "importDone": "{found} programmes found, {when}.",
         "manage": "Manage",
         "add": "Add",
-        "noSources": "No official sources yet. Add the programme page or prospectus so the data can be checked."
+        "noSources": "No sources yet.",
+        "drafts": "Drafts to check and publish",
+        "noWebsite": "Website",
+        "changes": "Changes not published"
       },
       "sourcesTitle": "Official sources",
-      "sourcesIntro": "Where this institution publishes its programmes and requirements. Admins check the data against these sources.",
+      "sourcesIntro": "Where this institution publishes its programmes and requirements.",
       "kinds": {
         "programme_page": "Programme list page",
         "prospectus": "Prospectus / requirements PDF",
@@ -880,53 +780,46 @@
       },
       "settingsTitle": "Institution details",
       "danger": {
-        "title": "Danger zone",
-        "body": "Deleting the institution also deletes all its programmes, requirements, merit records, pathways and sources.",
-        "button": "Delete institution…",
+        "title": "Delete institution",
+        "body": "All its programmes, requirements and records go too.",
+        "button": "Delete…",
         "modalTitle": "Delete {name}?",
-        "willRemove": "Deleted together with this institution:",
+        "willRemove": "Also deleted:",
         "programmes": "{count} programme(s) ({published} published)",
         "requirements": "{count} requirement version(s)",
         "admissionStats": "{count} merit record(s)",
         "pathways": "{count} pathway(s) between programmes",
         "sources": "{count} source(s)",
         "irreversible": "This cannot be undone.",
-        "needsApproval": "Students can see {count} of this institution's programmes, so another admin must approve this delete first.",
         "typePrompt": "Type {text} to confirm",
         "deleteNow": "Delete everything",
-        "sendForApproval": "Send for approval",
         "cancel": "Cancel",
-        "requestedByYou": "You asked to delete this institution. Waiting for another admin to approve.",
-        "requestedByOther": "Another admin asked to delete this institution with all its programmes. Check what it removes below before approving.",
-        "approve": "Approve & delete everything",
-        "cancelRequest": "Cancel the request",
-        "requested": "Delete request sent.",
-        "cancelled": "Request cancelled."
+        "studentsSee": "This cannot be undone. Students can see {count} of its programmes now."
       },
       "search": "Search name, short name or state",
       "empty": "No institutions yet. Add the first one.",
       "noResults": "No institution matches \"{query}\".",
       "sorts": {
-        "name": "Name",
-        "programmes": "Programmes",
+        "name": "Name A–Z",
+        "programmes": "Most programmes",
         "state": "State"
       },
       "epanduanCode": "Code on JPT ePanduan",
       "epanduanNone": "None (not listed on ePanduan)",
       "epanduanPlaceholder": "Choose a code, for example UC · UTeM",
-      "epanduanHint": "Used to find this institution's programmes on ePanduan automatically (Import ePanduan tab).",
+      "epanduanHint": "Needed to import from ePanduan.",
       "import": {
-        "title": "Programmes from JPT ePanduan",
-        "intro": "The system reads this institution's programme list from the public ePanduan site, for 13 candidate categories (SPM, STPM, Matriculation / Asasi, STAM, Diploma, DKM and DVM). Chosen programmes become drafts, and another admin still approves them before students see them. Programme requirements (Syarat Khas) are read after a programme is accepted.",
-        "noCode": "This institution has no ePanduan code yet. Set it on the Settings tab to find its programmes automatically.",
-        "setCode": "Set the ePanduan code",
-        "shared": "Code {code} is shared by every college in this group. Choose only the programmes this institution offers (see the name and campus).",
-        "start": "Find programmes now",
+        "title": "ePanduan",
+        "intro": "The system reads this institution's programme list from the public ePanduan site for 13 candidate categories, then prepares the programme and requirement drafts by itself. Syarat Khas read in the last 30 days is not read again. You only check and publish them in the Programmes tab.",
+        "noCode": "Set the ePanduan code first to find this institution's programmes.",
+        "setCode": "Set the code",
+        "shared": "Code {code} is shared by several colleges. Choose only this institution's programmes.",
+        "start": "Find programmes",
         "again": "Check again",
-        "running": "Reading ePanduan… {pages} pages read. For a large university this takes a few minutes; this page updates by itself.",
+        "running": "Reading ePanduan… {pages} pages",
         "failed": "Reading stopped: {reason}. No data was changed. Try again shortly.",
-        "never": "Not searched yet. Press the button above to start.",
-        "lastRun": "Read {when} · {pages} pages · {found} programmes",
+        "never": "Never imported",
+        "lastRun": "{found} programmes · {when}",
         "empty": "No programmes were found for this code. Check the code on the Settings tab.",
         "filters": {
           "all": "All",
@@ -939,16 +832,6 @@
           "new": "New",
           "changed": "Changed",
           "same": "Same"
-        },
-        "columns": {
-          "pick": "Pick",
-          "code": "Code",
-          "name": "Programme",
-          "level": "Level",
-          "duration": "Duration",
-          "nec": "NEC",
-          "merit": "Average merit",
-          "status": "Status"
         },
         "semesters": "{n} sem",
         "changes": "Changed: {fields}",
@@ -972,17 +855,14 @@
         },
         "problems": {
           "no_level": "Unknown level; add it by hand",
-          "in_review": "In review; wait for the decision first",
-          "change_in_review": "A change is in review",
           "archived": "Archived; reopen it first"
         },
-        "selectAll": "Pick all that can be accepted",
-        "clear": "Clear the selection",
-        "accept": "Accept {n} as drafts",
-        "accepted": "{created} new drafts and {updated} changes saved. Send each one for another admin's review.",
-        "acceptedFailed": "{failed} could not be saved; the reasons are listed below.",
-        "missingTitle": "Catalogue programmes no longer on ePanduan",
-        "missingHint": "Only flagged for review. Nothing is archived automatically, because the page may have failed to load.",
+        "selectAll": "Select all",
+        "clear": "Clear",
+        "accept": "Accept {n}",
+        "accepted": "{created} new drafts, {updated} updated. Their requirements are drafted too.",
+        "acceptedFailed": "{failed} could not be saved",
+        "missingHint": "In the catalogue but no longer on ePanduan. Check before archiving.",
         "flags": {
           "stem": "STEM",
           "tvet": "TVET",
@@ -990,15 +870,16 @@
           "feeder": "Feeder",
           "newProgramme": "New programme"
         },
-        "source": "Source: ePanduan, Department of Higher Education. Used for a non-commercial education project and checked by admins.",
+        "source": "Source: ePanduan, Department of Higher Education.",
         "reasons": {
+          "empty": "ePanduan lists no programme of this institution right now (perhaps outside the application season)",
           "layout": "the ePanduan page layout has changed, so the reader needs an update",
           "unavailable": "the ePanduan site did not answer or is busy",
           "stopped": "the service restarted while reading",
           "other": "an unexpected error"
         },
-        "runningCategory": "Category: {category} ({n} of {total})",
-        "details": "Details, requirements, fees and careers",
+        "runningCategory": "{category} · {n} of {total}",
+        "details": "Details",
         "requirementsFor": "Entry requirements: {category}",
         "general": "General requirements (Syarat Am)",
         "special": "Programme requirements (Syarat Khas)",
@@ -1042,37 +923,116 @@
         "referenceTitle": "Reference from ePanduan",
         "referenceIntro": "The requirement text as JPT ePanduan writes it for each candidate category. Copy the relevant sentence as evidence while writing the requirements.",
         "noRequirementText": "No ePanduan requirement text for this programme yet. Open the institution's Import tab and press \"Check again\" to read it.",
-        "draftsMade": "Each programme's requirements are now drafts; Syarat Khas is added on its own once read.",
-        "draftsRefreshed": "Syarat Khas has been read: {updated} drafts updated, {created} new drafts. Review them in the task inbox (My drafts)."
+        "draftsRefreshed": "Syarat Khas has been read: {updated} drafts updated, {created} new drafts.",
+        "pdf": "Prospectus PDF",
+        "how": "How does this work?",
+        "categoriesCount": "{count} candidate categories",
+        "meritShort": "merit {value}",
+        "showMore": "Show {n} more",
+        "openReview": "Check & publish",
+        "nothingMissing": "Every catalogue programme is still on ePanduan.",
+        "columns": {
+          "pick": "Choose",
+          "status": "Status"
+        },
+        "preparing": "Preparing drafts: {done} of {total} programmes",
+        "readingSpecial": "Reading Syarat Khas: {done} of {total}"
       },
-      "deletionPending": "Waiting to be deleted",
-      "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one."
+      "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
+      "data": {
+        "title": "Entry requirements",
+        "intro": "{published} of {total} published",
+        "states": {
+          "published": "Published",
+          "draft": "Draft",
+          "missing": "No requirement"
+        },
+        "withoutEpanduan": "{count} programmes are not in the ePanduan reading; write their requirements by hand.",
+        "reading": "Reading Syarat Khas for {count} requirements.",
+        "fixTitle": "Fix in bulk",
+        "working": "Working…",
+        "actions": {
+          "read_special": {
+            "title": "Read Syarat Khas",
+            "body": "Failed or not yet read from ePanduan.",
+            "button": "Read"
+          },
+          "create_drafts": {
+            "title": "Create requirement drafts",
+            "body": "From the ePanduan text.",
+            "button": "Create"
+          },
+          "add_special": {
+            "title": "Add Syarat Khas",
+            "body": "Published with Syarat Am only. New draft versions are made.",
+            "button": "Create"
+          }
+        },
+        "done": {
+          "read_special": "{count} Syarat Khas readings started.",
+          "create_drafts": "{count} drafts created, {updated} drafts updated.",
+          "add_special": "{count} new version drafts created. {failed} failed."
+        },
+        "listTitle": "Needs action",
+        "allDone": "Every requirement is complete and published.",
+        "labels": {
+          "missing": "No requirement",
+          "special_failed": "Syarat Khas failed",
+          "special_unread": "Syarat Khas not read",
+          "without_special": "Published without Syarat Khas",
+          "draft": "Draft"
+        },
+        "nothingToFix": "Nothing to fix.",
+        "showAll": "Show {n} more"
+      },
+      "prospectus": {
+        "title": "Prospectus PDF",
+        "intro": "The local AI reads the official PDF and suggests programmes, each with its quote and page number. Suggestions without a quote in the PDF are dropped. The level comes from the programme's name, and the duration only when the quote states it.",
+        "file": "PDF file",
+        "fileHint": "Max 20 MB, not a scan",
+        "sourceUrl": "Official link to the PDF (optional)",
+        "sourceUrlHint": "The official page that publishes this PDF.",
+        "upload": "Read prospectus",
+        "uploading": "Uploading…",
+        "source": "Source",
+        "running": "Reading… {read} pages read of a {pages}-page PDF",
+        "done": "{found} programmes found · {read} of {pages} pages read",
+        "failed": "The reading failed. Try again.",
+        "modelUnavailable": "The local AI model is not running. Start it with pnpm ai:start, then upload again.",
+        "semesters": "{n} semesters",
+        "page": "Page {n}",
+        "inCatalogue": "Already in the catalogue",
+        "add": "Add",
+        "errors": {
+          "file": "Choose a PDF file.",
+          "too_large": "The file is larger than 20 MB.",
+          "source_url": "The link must start with https://.",
+          "not_pdf": "This file is not a PDF.",
+          "no_text": "This PDF has no text layer (a scan), so it cannot be read.",
+          "unchanged": "This same file was already read for this institution.",
+          "run_in_progress": "A prospectus is already being read for this institution. Wait until it finishes.",
+          "unreadable_pdf": "This PDF cannot be read.",
+          "generic": "Could not start the reading. Try again."
+        },
+        "choose": "Choose a PDF file"
+      },
+      "sortBy": "Sort by"
     },
     "requirement": {
-      "titleEdit": "Update requirements: {programme}",
-      "titleReview": "Review draft: {programme}",
-      "titleView": "{route} requirements · version {version}",
       "meta": "{institution} · {route} · version {version}",
-      "back": "← Back to programme",
       "steps": [
         "Route",
         "General requirements",
         "Special requirements",
-        "Check & send"
+        "Check & publish"
       ],
       "source": {
-        "title": "Show the source",
-        "body": "Link to the institution's official page or PDF where these requirements are written.",
         "label": "Link to the official source",
         "placeholder": "https://…/prospectus.pdf",
-        "open": "Open source ↗",
+        "open": "Open",
         "missing": "No source link.",
-        "required": "Add the official source link (the institution's web page or PDF) before sending for review.",
+        "required": "Add the official source link (the institution's web page or PDF) before publishing.",
         "invalid": "The source link must start with https://"
-      },
-      "write": {
-        "title": "What do students need?",
-        "body": "Write each requirement like a normal sentence and choose from the lists. A line with several options means students need at least one of them."
       },
       "sentence": {
         "needs": "Students need",
@@ -1118,49 +1078,28 @@
       "problemsSummary": "Fix {count} thing(s) marked in red.",
       "preview": {
         "title": "What students see",
-        "body": "This is how the requirements appear on the programme page.",
         "empty": "Add a requirement to see the preview."
-      },
-      "why": {
-        "title": "Why does this step matter?",
-        "body": "These requirements decide whether students see \"Eligible\" or \"Not yet eligible\". You cannot break anything: another admin reviews before students see it."
       },
       "summary": "{count} requirement(s) written",
       "save": "Save draft",
       "saved": "Draft saved.",
-      "unsaved": "Unsaved changes",
-      "submit": "Send for review",
-      "submitHint": "Save first. Once sent, the draft is locked until another admin reviews it.",
+      "unsaved": "Not saved",
       "discard": "Discard draft",
       "discardConfirm": "Discard this draft? The published version does not change.",
       "discardYes": "Yes, discard",
       "notes": {
-        "waiting": "Waiting for another admin to review. You cannot approve your own draft.",
-        "returned": "Returned by another admin: {reason}",
-        "otherDraft": "Another admin prepared this draft. You can carry it on; once you save or send it, you become its preparer.",
-        "published": "This version is published. To change it, make a new version: students keep seeing this one until the new version is approved.",
-        "archived": "An old version, replaced by a newer one."
+        "published": "Students see this version. To change it, make a new version.",
+        "archived": "An old version, already replaced."
       },
       "review": {
-        "changed": "1. What changed?",
-        "now": "Now · students see",
-        "next": "New draft · after approval",
-        "versionOf": "Version {version}",
-        "nothingPublished": "No version is published for this route yet. These are the first requirements.",
+        "changed": "What changed",
+        "nothingPublished": "The first requirements for this route. Check them all below.",
         "added": "New",
         "removed": "Removed",
-        "source": "2. Check the source",
-        "sourceBody": "Open the source and make sure every requirement matches its sentence.",
-        "quotes": "Quoted source sentences",
-        "decide": "3. Your decision",
-        "effect": "If you approve, students checking this programme through the {route} route are checked against the new requirements straight away.",
-        "approve": "Approve & publish",
-        "return": "Return with a question",
-        "reasonLabel": "What needs fixing or answering?",
-        "reasonPlaceholder": "e.g. The 2027 prospectus says grade B, not C, for Mathematics.",
-        "send": "Return",
-        "cancel": "Cancel",
-        "lines": "Requirements in this version"
+        "source": "Official source",
+        "lines": "All requirements",
+        "noChange": "No difference from the published version.",
+        "unchanged": "{n} other requirements are unchanged."
       },
       "and": "AND",
       "lineTitle": "Requirement {n}",
@@ -1172,7 +1111,6 @@
       },
       "suggest": {
         "title": "ePanduan source",
-        "intro": "The requirements as ePanduan writes them for this route. Press Add to turn a line into a requirement, with its evidence sentence and source link. Check each one before saving.",
         "add": "Add",
         "added": "Added",
         "manual": "Write it yourself",
@@ -1182,8 +1120,8 @@
       "parts": {
         "general": "General requirements (Syarat Am)",
         "special": "Programme requirements (Syarat Khas)",
-        "generalHint": "The university's general requirements for this route (for example SPM, STPM, MUET).",
-        "specialHint": "This programme's own requirements (subjects, grades, CGPA, interview).",
+        "generalHint": "The university's general requirements (SPM, STPM, MUET).",
+        "specialHint": "This programme's own requirements (subjects, grades, CGPA).",
         "empty": "No lines yet. Fill from ePanduan or add a line.",
         "none": "None."
       },
@@ -1192,8 +1130,8 @@
         "fromCategory": "Fill from ePanduan: {category}",
         "replaceConfirm": "Replace the {count} lines here with the requirements from ePanduan?",
         "replaceYes": "Yes, replace",
-        "autoFilled": "{count} lines filled from ePanduan. Check each line, correct it if needed, then save.",
-        "copied": "{count} lines copied from approved requirements. Check each line for this programme, then send for review."
+        "autoFilled": "{count} lines filled from ePanduan. Check them, then save.",
+        "copied": "{count} lines copied. Check them for this programme."
       },
       "join": {
         "and": "AND",
@@ -1247,18 +1185,13 @@
       },
       "stepBack": "Back",
       "stepNext": {
-        "special": "Next: special requirements",
-        "finish": "Next: check"
-      },
-      "finish": {
-        "title": "Check & send",
-        "intro": "This is how these requirements are laid out and read by the system. Check them, then send them to another admin for approval."
+        "short": "Next"
       },
       "chooser": {
-        "title": "Add entry requirements",
-        "intro": "Choose the route to write requirements for. Routes from ePanduan are filled from the official text for you to check.",
-        "hasDraft": "Has a draft, it will be continued",
-        "hasPublished": "Already published, a new version is made",
+        "title": "Add a route",
+        "intro": "Choose the route to write requirements for.",
+        "hasDraft": "Continue draft",
+        "hasPublished": "New version",
         "next": "Next",
         "required": "Choose a route first.",
         "groupEpanduan": "On ePanduan",
@@ -1266,8 +1199,8 @@
         "groupOther": "Other routes",
         "startTitle": "Start with",
         "startEpanduan": "ePanduan text",
-        "startCopy": "Copy approved requirements",
-        "startCopyDetail": "From another programme of this institution for the same route. You can edit them afterwards.",
+        "startCopy": "Copy published requirements",
+        "startCopyDetail": "From another programme at this institution.",
         "startEmpty": "Empty, write them yourself",
         "copyLabel": "Copy from",
         "copyPlaceholder": "Choose a programme",
@@ -1313,7 +1246,7 @@
       },
       "copy": {
         "title": "Use for other programmes",
-        "intro": "Copy this requirement into other programmes of the same institution. Each programme gets a new draft that another admin reviews and approves as usual.",
+        "intro": "Each programme gets a new draft to publish.",
         "what": "What to copy",
         "part": {
           "general": "Syarat Am only",
@@ -1326,26 +1259,26 @@
         "empty": "There are no other programmes at this institution.",
         "submit": "Create drafts",
         "copying": "Creating drafts…",
-        "done": "{count} drafts created. Open each programme to check it and send it for approval.",
+        "done": "{count} drafts created. Check and publish them in each programme.",
         "skipped": {
           "not_found": "programme not found",
           "same_programme": "this is the same programme",
           "other_institution": "programme at another institution",
           "draft_exists": "an open draft for this route already exists"
         }
-      }
+      },
+      "publish": "Publish"
     },
     "errors": {
       "generic": "Could not save. Please try again shortly.",
-      "forbidden": "You are not allowed to do this. For example, admins cannot approve their own drafts.",
+      "forbidden": "You are not allowed to do this.",
       "conflict": "This record's status has changed. Reload the page.",
       "draft_exists": "There is already a draft for this route. Open it on the programme page.",
       "invalid_rule": "A requirement is incomplete, or a grade does not belong to that subject. Please check again.",
-      "missing_evidence": "Add the link to the official source, and the source sentence for each requirement, before sending.",
+      "missing_evidence": "Add the link to the official source, and the source sentence for each requirement, before publishing.",
       "invalid_source": "The source link must start with https://",
       "invalid_program": "Check the programme details: institution, name, level and duration.",
       "invalid_institution": "Check the institution details.",
-      "reason_required": "Explain what needs fixing (at least 5 characters).",
       "not_found": "This record was not found. It may have been removed.",
       "noRules": "Add at least one requirement.",
       "confirmation_mismatch": "The confirmation text does not match. Type it exactly as shown.",
@@ -1367,16 +1300,14 @@
       "descending": "descending"
     },
     "superAdmin": {
-      "tag": "Super admin",
-      "selfApprove": "You are a super admin: you may approve this draft yourself."
+      "tag": "Super admin"
     },
     "support": {
       "title": "Support",
-      "intro": "Students' questions. Take one so other admins know it is being handled, then answer it; the student is notified.",
       "tabs": {
-        "open": "Waiting",
-        "answered": "Answered (30 days)",
-        "contact": "Contact messages"
+        "open": "Students",
+        "answered": "Answered",
+        "contact": "Contact form"
       },
       "empty": {
         "open": "No questions waiting for an answer.",
@@ -1389,7 +1320,7 @@
       "take": "Take it",
       "reply": "Answer to the student",
       "replyPlaceholder": "What was done, or the answer to this question.",
-      "answer": "Send answer & close",
+      "answer": "Send answer",
       "sending": "Sending…",
       "otherAdmin": "Another admin is handling this question.",
       "errors": {
@@ -1398,16 +1329,245 @@
         "generic": "Could not save. Please try again."
       },
       "contact": {
-        "intro": "Messages from the public Contact us form (no account). Reply by e-mail, then mark it answered. Messages are deleted 90 days after they are answered.",
         "replyByEmail": "Reply by e-mail",
         "markHandled": "Mark as answered",
         "marking": "Saving…",
         "handledBy": "Answered by {who}",
-        "handled": "Answered (30 days)",
+        "handled": "Answered (last 30 days)",
         "subject": "EduLaunch reply: your question",
-        "taken": "Another admin has already marked this message."
+        "taken": "Another admin has already marked this message.",
+        "marked": "Marked as answered."
+      },
+      "sent": "Answer sent. The student is notified.",
+      "back": "All messages"
+    },
+    "dataGaps": {
+      "tabs": {
+        "semua": "To fix",
+        "tiada-nec": "No NEC field",
+        "nec-umum": "NEC without careers",
+        "tiada-syarat": "No requirement",
+        "tiada-tempoh": "No duration",
+        "merit": "No merit"
+      },
+      "gaps": {
+        "no_nec": "No NEC field",
+        "nec_no_careers": "NEC too general",
+        "no_requirement": "No published requirement",
+        "no_duration": "No duration",
+        "no_merit": "No average merit"
+      },
+      "why": {
+        "no_nec": "Students see no careers or salaries. Choose the most specific NEC code.",
+        "nec_no_careers": "eMASCO has no occupation for this code or its nearest field. Choose a more specific code.",
+        "no_requirement": "Students cannot check whether they qualify for this programme.",
+        "no_duration": "The duration is not shown to students.",
+        "no_merit": "Information only: ePanduan does not publish merit for these programmes. No action needed."
+      },
+      "fix": "Fix",
+      "empty": "No programme has this problem.",
+      "emptyAll": "Nothing to fix.",
+      "reread": {
+        "title": "Read requirements again from ePanduan",
+        "intro": "Changes become drafts. Admin edits are never replaced.",
+        "button": "Read again",
+        "running": "Reading again…",
+        "done": "{programmes} programmes checked: {created} new draft versions, {refilled} drafts refilled, {same} requirements already the same.",
+        "toInbox": "Check & publish",
+        "skipped": "{count} requirements left alone",
+        "reasons": {
+          "edited": "draft edited by a person",
+          "special_not_read": "Syarat Khas not read yet",
+          "failed": "could not be read, try again"
+        }
       }
-    }
+    },
+    "resultReleases": {
+      "title": "Result notices",
+      "intro": "Students are told on the day official results come out.",
+      "newTitle": "New notice",
+      "exam": "Exam",
+      "exams": {
+        "spm": "SPM",
+        "stpm": "STPM",
+        "matriculation": "Matriculation"
+      },
+      "examYear": "Exam year",
+      "releaseDate": "Results release date",
+      "releaseDateHint": "If today or past, the notice goes out at once.",
+      "sourceUrl": "Official announcement link",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Notice saved.",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "empty": "No result notices yet.",
+      "itemTitle": "{exam} {year} results",
+      "sent": "Sent to {count} students",
+      "waiting": "Waiting for the date",
+      "errors": {
+        "invalid": "Check the details you entered.",
+        "source_url": "The source link must be a valid https address.",
+        "exam_year": "The exam year must be within the last two years or next year.",
+        "release_date": "The release date must be in the exam year or up to two years after.",
+        "duplicate": "This exam and year already have an announcement.",
+        "already_sent": "This announcement has been sent to students and cannot be removed.",
+        "generic": "Could not save. Try again."
+      },
+      "removed": "Notice removed.",
+      "removeHint": "Students will not get this notice."
+    },
+    "careerDrafts": {
+      "waiting": "{n} fields have new career proposals",
+      "clear": "Nothing to do here",
+      "weekly": "The system checks by itself every week.",
+      "lastChecked": "Last time: {when}.",
+      "checkNow": "Check now",
+      "checking": "Checking…",
+      "found": "Proposals are ready for {fields} fields.",
+      "foundNone": "No new field needs careers.",
+      "programmes": "Programmes ({n})",
+      "studentsSee": "Students see:",
+      "nearest": "Careers of the nearest field",
+      "change": "Change",
+      "question": "Which careers suit graduates of this field?",
+      "more": "Show {n} more",
+      "keepNearest": "Use the nearest field",
+      "cancel": "Cancel",
+      "save": "Save {n} careers",
+      "saveNone": "Save",
+      "saved": "{n} careers now show for {field}.",
+      "savedNearest": "{field}: students see the careers of the nearest field.",
+      "saveError": "Could not save. Try again.",
+      "empty": "Every field has careers on eMASCO.",
+      "how": "Where do these proposals come from?",
+      "intro": "eMASCO, Malaysia's official list of occupations, links no occupation to these fields. The system looks for the closest eMASCO occupations. Students see only the ones you choose; when none is chosen they see the careers of the nearest field, labelled as such.",
+      "errors": {
+        "model": "The text model could not be loaded. Check the internet connection for the first download.",
+        "generic": "Could not check. Try again."
+      },
+      "late": "The weekly check has not succeeded yet and will be tried again by itself.",
+      "choose": "Choose",
+      "unsaved": "Not saved",
+      "search": "Search field, programme or career",
+      "filter": "Filter fields",
+      "filters": {
+        "all": "All",
+        "waiting": "To choose",
+        "chosen": "Chosen",
+        "nearest": "Nearest field"
+      },
+      "noMatch": "No field matches.",
+      "nearestAll": "Use the nearest field for all {n}",
+      "nearestAllTitle": "Use the nearest field for {n} fields?",
+      "nearestAllBody": "Students keep seeing the careers of the nearest field, labelled as such. You can change any field later.",
+      "nearestAllDone": "{n} fields use the careers of the nearest field.",
+      "searchHint": "Type a field, a programme or a chosen career",
+      "kinds": {
+        "field": "Field",
+        "programme": "Programme",
+        "career": "Career"
+      },
+      "sort": "Sort",
+      "sorts": {
+        "waiting": "To choose first",
+        "name": "Name A–Z",
+        "nameDesc": "Name Z–A",
+        "programmes": "Most programmes"
+      }
+    },
+    "translations": {
+      "title": "Translations",
+      "intro": "The system translates programme names and requirement sentences by itself after data is fetched: BM to English, and English to BM when the source is in English. The glossary goes first, then the local AI model. A translation that changes a number, grade or subject name is rejected by itself and students see the original text. You can correct any translation.",
+      "tabs": {
+        "all": "All",
+        "missing": "In the queue",
+        "approved": "Shown",
+        "rejected": "Original text kept",
+        "pending": "In the queue"
+      },
+      "search": "Search BM or English text",
+      "empty": "No text in this list.",
+      "kind": {
+        "programme_name": "Programme name",
+        "requirement": "Requirement"
+      },
+      "method": {
+        "rules": "Glossary",
+        "ai": "AI",
+        "admin": "Admin"
+      },
+      "none": "No translation. Students see the original text.",
+      "approve": "Show",
+      "reject": "Keep the original",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Translate again",
+      "delay": "Changes take about two minutes to appear on student pages.",
+      "errors": {
+        "generic": "Could not save. Try again."
+      },
+      "how": "How translations are made",
+      "translation": "Translation"
+    },
+    "find": {
+      "open": "Search",
+      "placeholder": "Search programmes, institutions or pages",
+      "pages": "Go to",
+      "actions": "Actions",
+      "programmes": "Programmes",
+      "institutions": "Institutions",
+      "none": "No results for \"{query}\".",
+      "searching": "Searching…",
+      "all": "All results for \"{query}\"",
+      "keys": "↑↓ choose · Enter open · Esc close",
+      "addInstitution": "Add institution",
+      "addNotice": "Add result notice"
+    },
+    "home": {
+      "hello": "Hi, {name}",
+      "finding": {
+        "questions": "{count} unanswered questions",
+        "drafts": "{count} programmes to check and publish",
+        "changes": "{count} programmes have unpublished changes",
+        "gaps": "{count} programmes lack data",
+        "clear": "All done",
+        "careers": "{count} fields have new career proposals"
+      },
+      "act": {
+        "questions": "Answer students",
+        "contact": "Answer messages",
+        "drafts": "Check & publish",
+        "changes": "Publish changes",
+        "gaps": "Complete data",
+        "careers": "Choose careers"
+      },
+      "todo": "Needs action",
+      "clear": "Nothing outstanding.",
+      "catalogue": "Catalogue",
+      "programmeCount": "{count} programmes",
+      "byInstitution": "Published by institution",
+      "publishedOf": "{published} of {total} published",
+      "health": "Data health",
+      "healthLabel": "{percent}% of published programmes are complete",
+      "complete": "complete",
+      "healthEmpty": "No programmes published yet.",
+      "recent": "Continue",
+      "nextNotice": "Next result notice",
+      "viewAll": "View all",
+      "importAction": "Import from ePanduan",
+      "epanduan": {
+        "title": "Updates on ePanduan",
+        "checked": "Read {when}",
+        "fresh": "New programmes: {n}",
+        "changed": "Changed: {n}",
+        "missing": "No longer listed: {n}",
+        "hide": "Hide",
+        "hidden": "Hidden. Later updates will show here."
+      }
+    },
+    "moreActions": "More actions"
   },
   "footer": {
     "disclaimer": "Disclaimer: EduLaunch is an independent platform. Programme information refers to official sources from institutions and related agencies; please confirm with them before applying. EduLaunch does not guarantee an offer of admission.",
@@ -1820,6 +1980,19 @@
       "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
       "other": "Your diploma field is not one of the accepted fields",
       "unknown": "Your diploma field needs your own confirmation"
+    },
+    "improveTitle": "Grades that would make you eligible",
+    "improveBody": "If you reach these grades, you meet this programme's requirements:",
+    "improveBodyTarget": "If you reach these targets, you meet this programme's requirements:",
+    "improveNone": "Raising grades alone is not enough for this programme. See the lines marked ✗ above.",
+    "whatIf": {
+      "title": "Try other grades",
+      "intro": "Change grades to see what happens. This is only a trial; your results are not changed.",
+      "check": "Check",
+      "checking": "Checking…",
+      "reset": "Reset",
+      "result": "With these grades: {status}",
+      "error": "Could not check right now. Please try again shortly."
     }
   },
   "meritLab": {
@@ -1910,6 +2083,42 @@
     "openLab": "Try it in Merit Lab",
     "targetNote": "This is a target merit, worked out from your SPM target grades."
   },
+  "pathways": {
+    "title": "Other ways into this programme",
+    "intro": "Not eligible yet does not mean the door is closed. These are other routes you could consider, checked against verified requirements.",
+    "steps": {
+      "diploma": {
+        "title": "Take a diploma first",
+        "body": "This programme also takes diploma holders. Diplomas in a related field you can enter now, or almost:"
+      },
+      "matrikulasi": {
+        "title": "Take matriculation or foundation first",
+        "body": "This programme also takes matriculation and foundation students. Programmes in a related field you can enter now, or almost:"
+      },
+      "sijil": {
+        "title": "Take a certificate first",
+        "body": "This programme also takes certificate holders. Certificates in a related field you can enter now, or almost:"
+      },
+      "skills": {
+        "title": "Take a skills programme first",
+        "body": "This programme also takes skills programme graduates. Programmes in a related field you can enter now, or almost:"
+      },
+      "stpm": {
+        "title": "Take STPM in Form 6",
+        "body": "This programme also takes STPM students. Form 6 is offered at schools, so there is no programme to choose here."
+      }
+    },
+    "similar": {
+      "title": "Similar programmes you can apply for",
+      "body": "At the same level, in a related field:"
+    },
+    "status": {
+      "eligible": "Eligible",
+      "almost": "Almost eligible"
+    },
+    "stepNote": "Finishing a route does not guarantee a place. Check this programme's requirements for that route.",
+    "none": "No other routes in the catalogue for this programme yet. The list grows as more requirements are verified."
+  },
   "settings": {
     "title": "Settings",
     "intro": "Manage your account, security and preferences.",
@@ -1978,7 +2187,9 @@
       "title": "Notices in the portal",
       "hint": "They appear under Updates. We never send marketing e-mail.",
       "requirementChanges": "Changes to saved programmes' requirements",
-      "requirementChangesHint": "Tell me when the entry requirements of a programme in Saved choices change."
+      "requirementChangesHint": "Tell me when the entry requirements of a programme in Saved choices change.",
+      "resultReleases": "Exam results released",
+      "resultReleasesHint": "Tell me when SPM, STPM or matriculation results come out, if I have not entered them yet."
     },
     "privacy": {
       "dataTitle": "Download your data",
@@ -2001,6 +2212,14 @@
       ],
       "confirmWordLabel": "Type DELETE to confirm",
       "deleteButton": "Delete my account"
+    },
+    "install": {
+      "title": "Install the app",
+      "hint": "Put EduLaunch on your phone's home screen and open it like an app, without an app store.",
+      "button": "Install EduLaunch",
+      "installed": "EduLaunch is installed on this device.",
+      "ios": "On iPhone or iPad: open this page in Safari, tap the Share button, then choose \"Add to Home Screen\".",
+      "other": "This browser has not offered to install yet. Try \"Install app\" or \"Add to Home screen\" in the browser menu (Chrome, Edge or Samsung Internet)."
     }
   },
   "interest": {
@@ -2402,7 +2621,15 @@
     "requirements": "Entry requirements",
     "moreMet": "+{n} more met",
     "toConfirmChip": "{n} to check yourself",
-    "sourceShort": "Official institution requirements · checked by an admin"
+    "sourceShort": "Official institution requirements · checked by an admin",
+    "fewEligible": {
+      "title": "Only a few programmes you can enter yet",
+      "body": "Each programme page shows the grades that would make you eligible and other routes in, such as a diploma first.",
+      "action": {
+        "almost": "See almost eligible",
+        "not_yet": "See not yet eligible"
+      }
+    }
   },
   "home": {
     "loading": "Loading your home…",
@@ -2570,7 +2797,7 @@
     "aProgramme": "a programme you saved",
     "emptyTitle": "No updates",
     "emptyBody": "Save programmes you like. We will tell you here when their entry requirements change.",
-    "note": "Requirement change notices can be turned off in Settings › Notifications.",
+    "note": "Requirement change and results notices can be turned off in Settings › Notifications.",
     "types": {
       "requirementChanged": {
         "title": "Entry requirements for {programme} have been updated",
@@ -2579,9 +2806,19 @@
       "ticketReplied": {
         "title": "Your question has been answered",
         "body": "Read the EduLaunch team's answer on the Help page."
+      },
+      "resultsReleased": {
+        "title": "{exam} {year} results are out",
+        "body": "Enter your actual results to check your eligibility and latest recommendations."
       }
     },
-    "openHelp": "Read the answer"
+    "openHelp": "Read the answer",
+    "openResults": "Enter results",
+    "exams": {
+      "spm": "SPM",
+      "stpm": "STPM",
+      "matriculation": "Matriculation"
+    }
   },
   "compare": {
     "title": "Compare programmes",
@@ -2614,7 +2851,7 @@
     "faq": [
       {
         "q": "How is my eligibility checked?",
-        "a": "Each programme's official entry requirements, entered and reviewed by two different admins before they are published, are compared with the results in your profile. The check is a guide only; admission is decided by the institution."
+        "a": "Each programme's official entry requirements, taken from official sources and checked by an admin before they are published, are compared with the results in your profile. The check is a guide only; admission is decided by the institution."
       },
       {
         "q": "Where does programme information come from?",
@@ -2683,29 +2920,6 @@
     "loading": "Loading your roadmap…",
     "needLevel": "Choose your education level first so we can draw your road.",
     "chooseLevel": "Choose level",
-    "road": {
-      "title": "Your road",
-      "stage": {
-        "now": "Now",
-        "form4_stream": "Form 4–5",
-        "spm": "SPM",
-        "afterSpm": "After SPM",
-        "foundation": "Foundation",
-        "matriculation": "Matriculation",
-        "stpm": "STPM",
-        "diploma": "Diploma",
-        "tvet": "TVET",
-        "degree": "Degree",
-        "career": "Careers"
-      },
-      "youNow": "You are here",
-      "reachable": "{count} programmes you are eligible or almost eligible for",
-      "interestFit": "Interest: {level}",
-      "takeInterest": "Take the Interest Quest to see matching streams",
-      "pickTargetFirst": "Choose a target programme to see its careers",
-      "careersPreparing": "This programme's careers are being prepared",
-      "note": "Programme counts come from your suggestions. Study lengths are usual estimates; check with the institution."
-    },
     "routes": {
       "form4_stream": {
         "name": "Form 4 stream",
@@ -2740,35 +2954,6 @@
         "detail": "Usually 3 to 5 years at university"
       }
     },
-    "plan": {
-      "title": "Target & careers",
-      "noOptions": "Save programmes or check Suggestions first to choose a target.",
-      "target": "Target programme",
-      "savedGroup": "Saved",
-      "suggestedGroup": "Suggestions you can reach",
-      "show": "Show",
-      "chooseCareer": "Careers you are interested in",
-      "noCareers": "This programme's careers are not available from an official source yet.",
-      "save": "Save plan",
-      "saving": "Saving…",
-      "saved": "Plan saved.",
-      "error": "The plan could not be saved. Please try again.",
-      "careerSource": "Careers as ePanduan lists them for this programme.",
-      "openSource": "View source"
-    },
-    "mine": {
-      "title": "My plan",
-      "empty": "No plan yet. Choose a target and a career, then save.",
-      "unavailable": "Your plan could not be loaded right now.",
-      "clear": "Clear",
-      "types": {
-        "route": "Route",
-        "programme": "Target programme",
-        "career": "Career",
-        "note": "Note"
-      },
-      "note": "This plan is your own guide and can be changed at any time."
-    },
     "actions": {
       "title": "Next actions",
       "results": "Complete your academic results",
@@ -2778,6 +2963,150 @@
       "pickTarget": "Choose a target programme from Suggestions",
       "targets": "Set your SPM target grades",
       "doneLabel": "Done:"
+    },
+    "tree": {
+      "label": "Your path chart",
+      "intro": "Press any box to see its details.",
+      "columns": {
+        "now": "Now",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "path": "Option",
+        "stream": "Stream",
+        "next": "Career or programme"
+      },
+      "legendPlan": "Your plan",
+      "legendMuted": "No match yet",
+      "onPlan": "In your plan:",
+      "loading": "Loading…",
+      "close": "Close",
+      "saving": "Saving…",
+      "saveError": "Your choice could not be saved. Try again.",
+      "addResult": "Add your diploma result",
+      "kinds": {
+        "now": "You now",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "stream": "Form 4 stream",
+        "path": "After your diploma",
+        "more": "More programmes"
+      },
+      "nodes": {
+        "reachable": "{count} matches",
+        "noMatch": "No match yet",
+        "eligible": "Eligible",
+        "almost": "Almost eligible",
+        "notYet": "Not yet eligible",
+        "more": "+{count} more",
+        "takeInterest": "Take the Interest Quest first",
+        "interestFit": {
+          "high": "Interest: high",
+          "medium": "Interest: medium",
+          "low": "Interest: low"
+        },
+        "paths": {
+          "work": "Work now",
+          "degree": "Continue to a degree",
+          "both": "Work first, continue later"
+        },
+        "careers": "{count} careers",
+        "degrees": "{count} degree programmes",
+        "addResult": "Add your result first",
+        "chooseField": "Choose your diploma field",
+        "preparing": "Being prepared",
+        "bothSub": "Compare salaries"
+      },
+      "now": {
+        "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
+        "start": "Start choosing a route",
+        "change": "Change education level"
+      },
+      "route": {
+        "matches": "Your matches",
+        "count": "{count} programmes you qualify or almost qualify for",
+        "none": "None yet",
+        "pick": "Choose a programme on this route",
+        "complete": "Complete your results",
+        "all": "See all in My recommendations"
+      },
+      "programme": {
+        "institution": "Institution",
+        "level": "Level",
+        "duration": "Duration",
+        "semesters": "{count} semesters",
+        "status": "Eligibility",
+        "eligibility": {
+          "eligible": "Eligible",
+          "almost": "Almost eligible",
+          "not_yet": "Not yet eligible"
+        },
+        "merit": "Average merit {year}",
+        "hint": "Make this programme your target, then choose a career under it.",
+        "isTarget": "This is your target programme. Choose a career under it to complete your plan.",
+        "choose": "Make it my target",
+        "seeCareers": "See careers",
+        "open": "See programme details"
+      },
+      "career": {
+        "salary": "Starting salary ({qualification})",
+        "demand": "Demand",
+        "critical": "High (KESUMA critical occupation)",
+        "examples": "Example jobs",
+        "sourceMasco": "Source: eMASCO (MASCO 2020) and KESUMA's starting-salary guide. Salaries are a guide, not a promise.",
+        "sourceEpanduan": "Source: careers ePanduan lists for this programme.",
+        "choose": "Choose this career",
+        "chosen": "✓ Your chosen career",
+        "emasco": "See on eMASCO"
+      },
+      "stream": {
+        "fit": "Interest match",
+        "levels": {
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        },
+        "open": "See this stream",
+        "interest": "Take the Interest Quest",
+        "interestBody": "Answer the Interest Quest so we can suggest Form 4 streams that suit you."
+      },
+      "work": {
+        "body": "Start working with your diploma. These careers are in your field of study according to eMASCO.",
+        "pay": "Diploma starting salary",
+        "chooseField": "Choose your diploma field",
+        "pick": "Choose a career beside it"
+      },
+      "degree": {
+        "body": "Continue to a bachelor's degree. These programmes come from your recommendations, based on your results and diploma field.",
+        "complete": "Complete your SPM and diploma results",
+        "pick": "Choose a programme beside it"
+      },
+      "both": {
+        "body": "Start working with your diploma, then continue to a degree. Entry requirements can change every year, so check again before you apply.",
+        "compare": "Starting salary for the same careers:",
+        "now": "With a diploma",
+        "later": "With a degree"
+      },
+      "more": {
+        "body": "There are {count} more programmes on this route in your recommendations."
+      },
+      "steps": {
+        "title": "Your plan in 3 steps",
+        "route": "Route",
+        "programme": "Programme",
+        "career": "Career",
+        "empty": "Not chosen",
+        "clear": "Start again",
+        "hintRoute": "Press a route in the chart, then choose a programme you like.",
+        "hintCareer": "Press your target programme in the chart, then choose a career.",
+        "hintDone": "Your plan is complete. You can change it at any time."
+      },
+      "next": {
+        "title": "Next step",
+        "all": "All steps ({count})",
+        "done": "All steps done."
+      }
     }
   },
   "site": {
@@ -2955,13 +3284,13 @@
           }
         },
         {
-          "title": "Checked by two people before publishing",
-          "body": "One admin prepares a programme and its requirements; another reviews and publishes it. Students only see approved information.",
+          "title": "Checked before publishing",
+          "body": "The system reads programmes and their requirements from official sources and holds back any that are not complete. An admin checks and publishes them. Students only see published information.",
           "card": {
             "head": "Review flow",
             "steps": [
               "Draft prepared",
-              "Reviewed by another admin",
+              "Checked by an admin",
               "Published to students"
             ]
           }
@@ -3074,7 +3403,7 @@
         },
         {
           "q": "Where do programme requirements come from?",
-          "a": "From official government and institution sources. Every requirement shows its source and review date, and is approved by two admins before publishing."
+          "a": "From official government and institution sources. Every requirement shows its source and review date, and is checked by an admin before publishing."
         },
         {
           "q": "Can I use it before my SPM results?",
@@ -3126,7 +3455,7 @@
           },
           {
             "title": "Data principles",
-            "body": "Every requirement shows its official source and review date. Programmes are approved by two admins before students see them, and uncertain data is labelled as such."
+            "body": "Every requirement shows its official source and review date. Programmes are checked by an admin before students see them, and uncertain data is labelled as such."
           },
           {
             "title": "Who we are",
@@ -3344,6 +3673,99 @@
           "cta": "Log in"
         }
       }
+    }
+  },
+  "askAi": {
+    "title": "Ask with sources",
+    "label": "Your question",
+    "placeholder": "Type a question…",
+    "ask": "Ask",
+    "examples": [
+      "What are the entry requirements for Diploma Sains Komputer?",
+      "How long is the civil engineering degree?",
+      "Which programmes does UTeM offer?"
+    ],
+    "notFound": "Sorry, I couldn't find that in EduLaunch's data. Try naming a programme or field.",
+    "disclaimer": "Beta: AI answers may be inaccurate. Check the sources before you decide.",
+    "newChat": "New chat",
+    "welcome": "Hi! Ask me about programmes, entry requirements, institutions or careers.",
+    "replies": {
+      "greeting": "Hi! Which programme or career would you like to know about?",
+      "thanks": "You're welcome! Ask any time.",
+      "about": "I explain programmes, entry requirements, study duration, institutions and careers from EduLaunch's data, with sources.",
+      "blocked": "Sorry, I can't help with that. I only answer questions about education and careers.",
+      "off_topic": "That's outside what I know. Ask me about programmes, institutions or careers.",
+      "personal_data": "Don't share your IC number, phone or email here. Please ask again without personal details.",
+      "self_harm": "You are not alone, and these feelings can be helped. Please talk to someone now: Befrienders 03-7627 2929 (24 hours) or Talian HEAL 15555. If you are in immediate danger, call 999. You can also talk to a parent, teacher or school counsellor you trust.",
+      "unavailable": "I'm busy for a moment. Try again shortly, or see the pages below.",
+      "busy": "Many questions in a short time. Try again in a few minutes.",
+      "error": "The question couldn't be sent. Try again.",
+      "eligibility": "Your eligibility isn't judged by AI. Use the \"Can I get in?\" check on the programme page:",
+      "recommend": "What suits you depends on your results and interests, and EduLaunch works that out itself rather than the AI guessing. See your programme recommendations, or take the interest test first."
+    },
+    "name": "EduLaunch assistant",
+    "status": "Sourced answers",
+    "typing": "typing…",
+    "sources": "Sources",
+    "links": {
+      "recommendations": "My recommendations",
+      "interest": "Interest test"
+    },
+    "beta": "Beta",
+    "betaNotice": "This AI is still in beta. Answers may be inaccurate or incomplete, so always check the sources given before you decide."
+  },
+  "activities": {
+    "title": "Exploration activities",
+    "intro": "Try a short task from a field. Then say how much you enjoyed it. Your rating slightly adjusts the interest match in your programme recommendations.",
+    "minutes": "{n} min",
+    "steps": "{n} questions",
+    "done": "Done",
+    "yourRating": "Your rating: {rating}/5",
+    "start": "Start",
+    "again": "Try again",
+    "empty": "No activities yet.",
+    "unavailable": "Activities cannot be loaded right now. Try again shortly.",
+    "loading": "Loading activities…",
+    "back": "All activities",
+    "field": "Field: {field}",
+    "progress": "Question {step} of {total}",
+    "check": "Check answer",
+    "correct": "Correct.",
+    "notQuite": "Not quite. The right answer: {answer}.",
+    "next": "Next",
+    "finish": "See summary",
+    "score": "You got {right} of {total} right.",
+    "scoreNote": "This score is not saved and does not affect recommendations. What matters is whether you enjoyed it.",
+    "rateTitle": "How much did you enjoy this activity?",
+    "rateHint": "1 = not at all, 5 = a lot.",
+    "rating": {
+      "1": "Not at all",
+      "2": "Not much",
+      "3": "It was okay",
+      "4": "Enjoyed it",
+      "5": "Enjoyed it a lot"
+    },
+    "reflection": "What did you like or dislike? (optional)",
+    "reflectionHint": "Only you see this note. Up to 500 characters. Do not write personal details.",
+    "save": "Save rating",
+    "saving": "Saving…",
+    "saved": "Saved. Your recommendations will update shortly.",
+    "errors": {
+      "rating": "Choose a rating from 1 to 5.",
+      "limit": "You have reached the limit of saved activities.",
+      "generic": "Could not save. Try again."
+    },
+    "nextTitle": "Next steps",
+    "exploreField": "See programmes in this field",
+    "seeRecommendations": "See my recommendations",
+    "interestTest": "Take the interest assessment",
+    "noInterest": "Activity ratings work together with your interest assessment. Take the interest assessment so they affect your recommendations.",
+    "types": {
+      "puzzle": "Puzzle",
+      "hands_on": "Hands-on",
+      "simulation": "Simulation",
+      "scenario": "Scenario",
+      "creative": "Creative"
     }
   }
 }

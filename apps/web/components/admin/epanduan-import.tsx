@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { acceptFoundProgrammes, refreshEpanduanDrafts, startEpanduanImport, type AdminFormState } from '@/lib/admin/actions';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { acceptFoundProgrammes, readSpecialFor, refreshEpanduanDrafts, startEpanduanImport, type AdminFormState } from '@/lib/admin/actions';
 import type { InstitutionProgramme, SpecialRequirement } from '@/lib/admin/api';
 import { acceptable, type ImportRow, type ImportStatus } from '@/lib/admin/epanduan-import';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
-import { FormAlert } from '@/components/auth/fields';
 import { useFormAction } from '@/components/ui/use-form-action';
-import { CategoryChips, FoundDetails, categoryLabel } from './epanduan-details';
+import { Meter } from './charts';
+import { FoundDetails, categoryLabel } from './epanduan-details';
 import { AdminIcon } from './icons';
-import { EmptyState, IconText, buttonClass } from './ui';
+import { Callout, Card, Chip, EmptyState, Explain, IconText, IconTile, RowLink, buttonClass, listStyle, type Tone } from './ui';
 
 export interface RunSummary {
   status: 'running' | 'done' | 'failed';
@@ -43,21 +43,61 @@ interface Props {
 }
 
 type Filter = 'all' | ImportStatus | 'missing';
-const STEP = 50;
-const STATUS_TONE: Record<ImportStatus, string> = { new: 'bg-blue text-navy', changed: 'bg-yellow text-navy', same: 'bg-bg text-muted' };
+const STEP = 25;
+/** Programmes saved per request, so the admin sees progress and a cut connection loses little. */
+const BATCH = 10;
+/** Remembers, on this device, that the read was started here and its programmes should become drafts by themselves. */
+const autoKey = (institutionId: string) => `edulaunch:epanduan-auto:${institutionId}`;
+/** Institutions whose programmes are being saved now (the tab may be opened again meanwhile). */
+const saving = new Set<string>();
+const TONE: Record<ImportStatus, Tone> = { new: 'info', changed: 'warn', same: 'idle' };
 
 /**
- * "Programmes from ePanduan" on an institution's profile: start a read, watch it run, then pick found programmes
- * and accept them as drafts. Another admin approves each draft before students see it.
+ * "Programmes from ePanduan" on an institution's profile: the admin starts a read, and what is found becomes drafts
+ * by itself, requirements and translation included, to check and publish on the Programmes tab. Only a code shared by
+ * many colleges needs the admin to pick; the list is also there to accept again by hand.
  */
 export function EpanduanImport({ locale, institutionId, code, shared, run, rows, special, missing, counts, t, levels }: Props) {
   const m = t.institutions.import;
   const router = useRouter();
   const [startState, onStart, starting] = useFormAction<AdminFormState>(startEpanduanImport, {});
-  const [acceptState, onAccept, accepting] = useFormAction<AdminFormState>(acceptFoundProgrammes, {});
+  const [acceptState, setAcceptState] = useState<AdminFormState>({});
+  // Opens on what can be accepted, when that is of one kind.
+  const [filter, setFilter] = useState<Filter>(counts.new && !counts.changed ? 'new' : counts.changed && !counts.new ? 'changed' : 'all');
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const accepting = progress !== null;
+  const accept = useCallback(
+    async (codes: string[]) => {
+      if (codes.length === 0 || saving.has(institutionId)) return;
+      saving.add(institutionId);
+      setAcceptState({});
+      setProgress({ done: 0, total: codes.length });
+      const imported: NonNullable<AdminFormState['imported']> = { created: 0, updated: 0, failed: 0, failures: [] };
+      let error: AdminFormState['error'];
+      try {
+        await readSpecialFor(locale, institutionId, codes);
+        for (let i = 0; i < codes.length && !error; i += BATCH) {
+          const result = await acceptFoundProgrammes(locale, institutionId, codes.slice(i, i + BATCH));
+          error = result.error;
+          imported.created += result.imported?.created ?? 0;
+          imported.updated += result.imported?.updated ?? 0;
+          imported.failed += result.imported?.failed ?? 0;
+          imported.failures!.push(...(result.imported?.failures ?? []));
+          setProgress({ done: Math.min(i + BATCH, codes.length), total: codes.length });
+        }
+      } catch {
+        error = 'generic';
+      }
+      saving.delete(institutionId);
+      setProgress(null);
+      setFilter('all');
+      setAcceptState({ error, imported: imported.created || imported.updated || imported.failed ? imported : undefined });
+      router.refresh();
+    },
+    [institutionId, locale, router],
+  );
   // Nothing is ticked for a shared code (Politeknik, Kolej Komuniti): the admin picks this college's programmes.
   const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
-  const [filter, setFilter] = useState<Filter>('all');
   const [shown, setShown] = useState(STEP);
 
   // While a read (or Syarat Khas for accepted programmes) is running, ask the server again every few seconds.
@@ -68,6 +108,18 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     const timer = setInterval(() => router.refresh(), running ? 3000 : 5000);
     return () => clearInterval(timer);
   }, [running, readingSpecial, router]);
+  // A read started on this device goes on by itself: everything new or changed becomes drafts.
+  const done = run?.status === 'done';
+  useEffect(() => {
+    if (!done || shared || localStorage.getItem(autoKey(institutionId)) === null) return;
+    const codes = rows.filter(acceptable).map((r) => r.found.code);
+    // Started a moment later, so leaving at once (or React running effects twice in development) does not start it.
+    const timer = setTimeout(() => {
+      localStorage.removeItem(autoKey(institutionId));
+      void accept(codes);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [done, shared, institutionId, rows, accept]);
   // Accepted programmes always end up with their requirement drafts: when the tab opens (filling any left out by
   // an accept that was cut short), and when Syarat Khas has been read (untouched drafts take it in; edited drafts
   // are left alone).
@@ -77,7 +129,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   useEffect(() => {
     const finished = wasReading.current && !readingSpecial;
     wasReading.current = readingSpecial;
-    if (running || readingSpecial || (filledOnOpen.current && !finished)) return;
+    if (running || readingSpecial || accepting || (filledOnOpen.current && !finished)) return;
     filledOnOpen.current = true;
     refreshEpanduanDrafts(locale, institutionId)
       .then((r) => {
@@ -87,7 +139,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
         }
       })
       .catch(() => null);
-  }, [running, readingSpecial, locale, institutionId, router]);
+  }, [running, readingSpecial, accepting, locale, institutionId, router]);
+  const specialDone = special.filter((s) => s.status !== 'pending').length;
   const specialByCode = useMemo(() => {
     const map = new Map<string, SpecialRequirement[]>();
     for (const s of special) map.set(s.code, [...(map.get(s.code) ?? []), s]);
@@ -106,72 +159,114 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     });
   const chosen = pickable.filter((r) => picked.has(r.found.code));
 
+  const status = !run
+    ? m.never
+    : run.status === 'running'
+      ? format(m.running, { pages: run.pagesRead })
+      : run.status === 'failed'
+        ? format(m.failed, { reason: failureReason(run.error, m.reasons) })
+        : format(m.lastRun, { when: run.when, pages: run.pagesRead, found: run.found });
+
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-5 lg:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <AdminIcon name="search" size={20} />
-              {m.title} <span className="rounded-full bg-bg px-2 py-0.5 text-sm">{code}</span>
+      <Card>
+        <div className="flex flex-wrap items-center gap-3.5">
+          <IconTile icon={running ? 'spinner' : run?.status === 'failed' ? 'alert' : run ? 'check' : 'search'} tone={run?.status === 'failed' ? 'bad' : running ? 'info' : run ? 'ok' : 'idle'} />
+          <div className="min-w-0 flex-1 basis-[220px]" role={running ? 'status' : undefined}>
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+              {m.title} <Chip>{code}</Chip>
             </h2>
-            <p className="max-w-[70ch] text-sm text-muted">{m.intro}</p>
+            <p className={`text-sm ${run?.status === 'failed' ? 'text-bad-ink' : 'text-muted'}`}>{status}</p>
           </div>
-          <form onSubmit={onStart}>
+          <form
+            onSubmit={(event) => {
+              if (!shared) localStorage.setItem(autoKey(institutionId), '1');
+              onStart(event);
+            }}
+          >
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="code" value={code} />
-            <button type="submit" disabled={starting || running} className={buttonClass(run ? 'secondary' : 'accent')}>
+            <button type="submit" disabled={starting || running || accepting} className={buttonClass(run ? 'secondary' : 'primary')}>
               <IconText icon={run ? 'rotate' : 'search'} busy={starting || running}>
                 {run ? m.again : m.start}
               </IconText>
             </button>
           </form>
         </div>
-        <FormAlert>{!starting && startState.error ? t.errors[startState.error] : undefined}</FormAlert>
-        {shared && (
-          <p className="flex items-start gap-2 rounded-[8px] bg-cream px-4 py-3 text-sm">
-            <AdminIcon name="info" size={18} />
-            {format(m.shared, { code })}
-          </p>
+        {running && run.currentCategory && (
+          <div className="flex flex-col gap-1.5">
+            <Meter value={run.categoryIndex} max={run.categoryCount} label={m.running} />
+            <p className="text-[13px] text-muted">{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: run.categoryIndex, total: run.categoryCount })}</p>
+          </div>
         )}
-        {!run ? (
-          <p className="text-sm text-muted">{m.never}</p>
-        ) : run.status === 'running' ? (
-          <p role="status" className="flex items-center gap-2 rounded-[8px] bg-blue px-4 py-3 text-sm">
-            <AdminIcon name="spinner" size={18} />
-            <span>
-              {format(m.running, { pages: run.pagesRead })}
-              {run.currentCategory && (
-                <span className="block text-[13px] text-muted">
-                  {format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: run.categoryIndex, total: run.categoryCount })}
-                </span>
-              )}
-            </span>
-          </p>
-        ) : run.status === 'failed' ? (
-          <p role="alert" className="flex items-center gap-2 rounded-[8px] bg-red/10 px-4 py-3 text-sm">
-            <AdminIcon name="alert" size={18} className="text-[#b33a35]" />
-            {format(m.failed, { reason: failureReason(run.error, m.reasons) })}
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 text-[13px] text-muted">
-            <AdminIcon name="clock" size={14} />
-            {format(m.lastRun, { when: run.when, pages: run.pagesRead, found: run.found })}
-          </p>
+        {progress && (
+          <div className="flex flex-col gap-1.5" role="status">
+            <Meter value={progress.done} max={progress.total} label={m.title} />
+            <p className="text-[13px] text-muted">{format(m.preparing, progress)}</p>
+          </div>
         )}
-      </section>
+        {!progress && readingSpecial && (
+          <div className="flex flex-col gap-1.5" role="status">
+            <Meter value={specialDone} max={special.length} label={m.title} />
+            <p className="text-[13px] text-muted">{format(m.readingSpecial, { done: specialDone, total: special.length })}</p>
+          </div>
+        )}
+        {!starting && startState.error && (
+          <Callout tone="bad" role="alert">
+            {t.errors[startState.error]}
+          </Callout>
+        )}
+        {shared && <Callout tone="warn">{format(m.shared, { code })}</Callout>}
+        <Explain label={m.how}>{m.intro}</Explain>
+      </Card>
+
+      {acceptState.imported && !accepting && (
+        <Callout
+          tone={acceptState.imported.failed ? 'warn' : 'ok'}
+          role="status"
+          action={
+            <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program&status=draft`} className={buttonClass('secondary', 'sm')}>
+              {m.openReview}
+            </Link>
+          }
+        >
+          <p className="font-semibold">{format(m.accepted, { created: acceptState.imported.created, updated: acceptState.imported.updated })}</p>
+          {acceptState.imported.failures?.length ? (
+            <details open>
+              <summary className="cursor-pointer">{format(m.acceptedFailed, { failed: acceptState.imported.failed })}</summary>
+              <ul className="list-disc pl-5 text-[13px]">
+                {acceptState.imported.failures.map((f) => (
+                  <li key={f.name}>
+                    {f.name}: {t.errors[f.error]}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </Callout>
+      )}
+      {drafted && (
+        <Callout tone="ok" role="status">
+          {format(m.draftsRefreshed, { updated: drafted.updated, created: drafted.created })}
+        </Callout>
+      )}
+      {!accepting && acceptState.error && (
+        <Callout tone="bad" role="alert">
+          {t.errors[acceptState.error]}
+        </Callout>
+      )}
 
       {run?.status === 'done' && rows.length === 0 && <EmptyState icon="search" text={m.empty} />}
 
       {rows.length > 0 && (
-        <form onSubmit={onAccept} className="flex flex-col gap-3">
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="institutionId" value={institutionId} />
-          {chosen.map((r) => (
-            <input key={r.found.code} type="hidden" name="codes" value={r.found.code} />
-          ))}
-
-          <nav aria-label={m.columns.status} className="flex flex-wrap gap-2">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void accept(chosen.map((r) => r.found.code));
+          }}
+          className="flex flex-col gap-3"
+        >
+          <div role="group" aria-label={m.columns.status} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {(['all', 'new', 'changed', 'same', 'missing'] as const).map((key) => {
               const n = key === 'all' ? rows.length : counts[key];
               const active = filter === key;
@@ -184,152 +279,117 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
                     setFilter(key);
                     setShown(STEP);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
-                    active ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/30 hover:bg-bg'
+                  className={`inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
+                    active ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/30'
                   }`}
                 >
                   {m.filters[key]}
-                  <span className={`rounded-full px-1.5 text-xs ${active ? 'bg-white/20' : 'bg-bg'}`}>{n}</span>
+                  <span className={`tabular-nums ${active ? 'text-white/70' : 'text-muted'}`}>{n}</span>
                 </button>
               );
             })}
-          </nav>
+          </div>
 
           {filter === 'missing' ? (
-            <section className="flex flex-col gap-2 rounded-[8px] border border-line bg-white p-4">
-              <h3 className="font-semibold">{m.missingTitle}</h3>
-              <p className="text-[13px] text-muted">{m.missingHint}</p>
-              {missing.length === 0 ? (
-                <p className="text-sm text-muted">-</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-line">
+            missing.length === 0 ? (
+              <EmptyState done text={m.nothingMissing} />
+            ) : (
+              <>
+                <p className="text-[13px] text-muted">{m.missingHint}</p>
+                <ul className={listStyle.shell}>
                   {missing.map((p) => (
-                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span>
-                        <span className="font-mono text-[13px] text-muted">{p.programCode}</span> {p.name}
+                    <li key={p.id} className={listStyle.row}>
+                      <span className="min-w-0 truncate text-sm">
+                        <RowLink href={`/${locale}/admin/program/${p.id}`}>{p.name}</RowLink> <span className="text-[13px] text-muted">{p.programCode}</span>
                       </span>
-                      <Link href={`/${locale}/admin/program/${p.id}`} className={buttonClass('secondary', 'sm')}>
-                        <IconText icon="eye">{t.institutions.open}</IconText>
-                      </Link>
                     </li>
                   ))}
                 </ul>
-              )}
-            </section>
+              </>
+            )
+          ) : visible.length === 0 ? (
+            <EmptyState done text={m.filters[filter] + ': 0'} />
           ) : (
-            <div className="overflow-x-auto rounded-[8px] border border-line bg-white">
-              <table className="w-full min-w-[900px] text-left text-sm">
-                <thead className="bg-bg text-[13px] text-muted">
-                  <tr>
-                    <th className="w-12 px-4 py-3 font-medium">
-                      <span className="sr-only">{m.columns.pick}</span>
-                    </th>
-                    <th className="px-4 py-3 font-medium">{m.columns.code}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.name}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.level}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.duration}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.nec}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.merit}</th>
-                    <th className="px-4 py-3 font-medium">{m.columns.status}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {visible.slice(0, shown).map((row) => {
-                    const f = row.found;
-                    const canPick = acceptable(row);
-                    return (
-                      <tr key={f.code} className={`transition-colors duration-150 ${picked.has(f.code) && canPick ? 'bg-blue/40' : 'hover:bg-bg/70'}`}>
-                        <td className="px-4 py-3">
-                          <input
-                            type="checkbox"
-                            aria-label={`${m.columns.pick}: ${f.name}`}
-                            checked={canPick && picked.has(f.code)}
-                            disabled={!canPick}
-                            onChange={() => toggle(f.code)}
-                            className="size-4 accent-navy disabled:opacity-40"
-                          />
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px]">{f.code}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold">{f.name}</p>
-                          <CategoryChips programme={f} m={m} />
-                          <p className="flex flex-wrap gap-x-2 text-[12px] text-muted">
-                            {f.campuses.join(' · ')}
-                            {f.isStem && <span>{m.flags.stem}</span>}
-                            {f.isTvet && <span>{m.flags.tvet}</span>}
-                            {f.bumiputeraOnly && <span>{m.flags.bumiputera}</span>}
-                            {f.feeder && <span>{m.flags.feeder}</span>}
-                            {f.isNew && <span className="font-semibold text-navy">{m.flags.newProgramme}</span>}
-                          </p>
-                          {row.changes.length > 0 && <p className="text-[12px] text-[#8a6100]">{format(m.changes, { fields: row.changes.map((c) => m.fields[c]).join(', ') })}</p>}
-                          {row.problem && (
-                            <p className="flex items-center gap-1 text-[12px] text-[#b33a35]">
-                              <AdminIcon name="alert" size={12} />
-                              {m.problems[row.problem]}
-                            </p>
-                          )}
-                          <FoundDetails programme={f} special={specialByCode.get(f.code) ?? []} m={m} />
-                        </td>
-                        <td className="px-4 py-3">{f.level ? levels[f.level] : (f.levelText ?? '-')}</td>
-                        <td className="whitespace-nowrap px-4 py-3">{f.durationSemesters ? format(m.semesters, { n: f.durationSemesters }) : '-'}</td>
-                        <td className="px-4 py-3 text-[13px]" title={f.necName ?? undefined}>
-                          {f.necCode ?? '-'}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">{f.merit !== null ? `${f.merit.toFixed(2)}%` : '-'}</td>
-                        <td className="px-4 py-3">
-                          <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[row.status]}`}>{m.status[row.status]}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ul className={listStyle.shell}>
+              {visible.slice(0, shown).map((row) => {
+                const f = row.found;
+                const canPick = acceptable(row);
+                const on = canPick && picked.has(f.code);
+                return (
+                  <li key={f.code} className={`flex items-start gap-3 border-t border-[#edf0f5] px-4 py-3 transition-colors duration-150 first:border-t-0 ${on ? 'bg-info-soft/50' : ''}`}>
+                    <span className="-m-2 flex size-10 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`${m.columns.pick}: ${f.name}`}
+                        checked={on}
+                        disabled={!canPick}
+                        onChange={() => toggle(f.code)}
+                        className="size-[18px] accent-navy disabled:opacity-30"
+                      />
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 text-[15px] font-semibold leading-snug lg:text-sm">{f.name}</p>
+                        <Chip tone={TONE[row.status]}>{m.status[row.status]}</Chip>
+                      </div>
+                      <p className="text-[13px] text-muted">
+                        {[
+                          f.code,
+                          f.level ? levels[f.level] : f.levelText,
+                          f.durationSemesters ? format(m.semesters, { n: f.durationSemesters }) : null,
+                          f.necCode ? `NEC ${f.necCode}` : null,
+                          f.merit !== null ? format(m.meritShort, { value: f.merit.toFixed(2) }) : null,
+                          f.isStem ? m.flags.stem : null,
+                          f.isTvet ? m.flags.tvet : null,
+                          f.bumiputeraOnly ? m.flags.bumiputera : null,
+                          f.feeder ? m.flags.feeder : null,
+                          f.isNew ? m.flags.newProgramme : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      {row.changes.length > 0 && (
+                        <p className="flex items-center gap-1.5 text-[13px] text-warn-ink">
+                          <AdminIcon name="pencil" size={13} />
+                          {format(m.changes, { fields: row.changes.map((c) => m.fields[c]).join(', ') })}
+                        </p>
+                      )}
+                      {row.problem && (
+                        <p className="flex items-center gap-1.5 text-[13px] text-bad-ink">
+                          <AdminIcon name="alert" size={13} />
+                          {m.problems[row.problem]}
+                        </p>
+                      )}
+                      <FoundDetails programme={f} special={specialByCode.get(f.code) ?? []} m={m} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
           {filter !== 'missing' && visible.length > shown && (
             <button type="button" onClick={() => setShown(shown + STEP)} className={`${buttonClass('secondary')} self-center`}>
-              {format(t.pagination.range, { from: 1, to: shown, total: visible.length })} · +{Math.min(STEP, visible.length - shown)}
+              <IconText icon="chevronDown">{format(m.showMore, { n: Math.min(STEP, visible.length - shown) })}</IconText>
             </button>
           )}
 
-          {/* One bar for the choice and the action, kept at the bottom while scrolling the list. */}
-          <div className="sticky bottom-0 z-10 flex flex-col gap-2 rounded-[8px] border border-line bg-white/95 p-4 backdrop-blur sm:flex-row sm:items-center">
-            <div className="flex flex-1 flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setPicked(new Set(pickable.map((r) => r.found.code)))} className={buttonClass('ghost', 'sm')}>
-                <IconText icon="check">{m.selectAll}</IconText>
+          {/* One bar for the choice and the action, kept in reach while scrolling the list. */}
+          {pickable.length > 0 && (
+            <div className="sticky bottom-[72px] z-10 flex items-center gap-2 rounded-[14px] bg-navy p-2.5 pl-4 text-white shadow-[0_8px_24px_rgba(20,39,71,0.22)] lg:bottom-4">
+              <span className="flex-1 text-sm font-semibold tabular-nums">{format(t.programmes.publish.selected, { n: chosen.length })}</span>
+              <button
+                type="button"
+                onClick={() => setPicked(new Set(chosen.length ? [] : pickable.map((r) => r.found.code)))}
+                className="h-9 rounded-[10px] px-3 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              >
+                {chosen.length ? m.clear : m.selectAll}
               </button>
-              <button type="button" onClick={() => setPicked(new Set())} className={buttonClass('ghost', 'sm')}>
-                <IconText icon="x">{m.clear}</IconText>
+              <button type="submit" disabled={accepting || chosen.length === 0} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-yellow px-4 text-sm font-bold text-navy hover:bg-yellow/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50">
+                <IconText icon="check" busy={accepting}>
+                  {format(m.accept, { n: chosen.length })}
+                </IconText>
               </button>
             </div>
-            <button type="submit" disabled={accepting || chosen.length === 0} className={buttonClass('primary')}>
-              <IconText icon="plus" busy={accepting}>
-                {format(m.accept, { n: chosen.length })}
-              </IconText>
-            </button>
-          </div>
-          <FormAlert>{!accepting && acceptState.error ? t.errors[acceptState.error] : undefined}</FormAlert>
-          {acceptState.imported && !accepting && (
-            <p role="status" className="flex items-center gap-2 rounded-[8px] bg-mint px-4 py-3 text-sm text-[#1f6b47]">
-              <AdminIcon name="checkCircle" size={18} />
-              {format(m.accepted, { created: acceptState.imported.created, updated: acceptState.imported.updated })}
-              {acceptState.imported.failed > 0 && ` ${format(m.acceptedFailed, { failed: acceptState.imported.failed })}`} {m.draftsMade}
-            </p>
-          )}
-          {!accepting && acceptState.imported?.failures?.length ? (
-            <ul className="list-disc rounded-[8px] bg-cream py-3 pl-9 pr-4 text-[13px]">
-              {acceptState.imported.failures.map((f) => (
-                <li key={f.name}>
-                  {f.name}: {t.errors[f.error]}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {drafted && (
-            <p role="status" className="flex items-center gap-2 rounded-[8px] bg-mint px-4 py-3 text-sm text-[#1f6b47]">
-              <AdminIcon name="checkCircle" size={18} />
-              {format(m.draftsRefreshed, { updated: drafted.updated, created: drafted.created })}
-            </p>
           )}
         </form>
       )}
@@ -343,6 +403,7 @@ function failureReason(error: string | null, reasons: Dictionary['admin']['insti
   const kind = error?.split(':')[0];
   if (kind === 'layout_changed') return reasons.layout;
   if (kind === 'unavailable') return reasons.unavailable;
+  if (kind === 'empty') return reasons.empty;
   if (kind === 'stopped') return reasons.stopped;
   return reasons.other;
 }

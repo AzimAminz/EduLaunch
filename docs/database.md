@@ -78,7 +78,7 @@ stream); `school_name`; `date_of_birth`; `riasec_scores` and `interest_test_at` 
 ### Programme catalogue (`catalogue`)
 
 **institution**: `institution_name`; `short_name`; `institution_type`; `state`; `website_url`; `epanduan_code` (two
-letters, UC); `deletion_requested_by` (another admin approves a deletion).
+letters, UC); `deletion_requested_by` (no longer used).
 
 **institution_source**: an official page of an institution. `institution_id`; `kind` (website, prospectus…); `url`;
 `label`.
@@ -90,7 +90,7 @@ letters, UC); `deletion_requested_by` (another admin approves a deletion).
 **program**: a programme (or a Form 4 stream). `program_code` (as on ePanduan, UC6522001); `program_name`;
 `institution_id`; `study_level`; `duration_semesters`; `study_mode`; `nec_code`; `campuses`; `careers`; `fees`;
 `note`; `is_stem`, `is_tvet`, `bumiputera_only`, `has_interview`, `joint_degree`, `feeder`; `source_url`;
-`publish_status`; `prepared_by` and `approved_by` (two admins); `pending_changes` (a change waiting for approval).
+`publish_status`; `prepared_by` and `approved_by` (who prepared and who published); `pending_changes` (a change not published yet).
 
 **program_field**: the fields a programme belongs to.
 
@@ -131,6 +131,34 @@ ATAU); `condition_type` (`min_grade`, `subjects_from_list`, `min_credits`, `min_
 **roadmap_step**: one step of a student's plan. `student_id`; `step_order`; `step_type` (programme, career or
 note); `program_id`; `career_id`; `step_label`.
 
+### Careers from MASCO 2020 (`catalogue`)
+
+Facts and links from eMASCO (KESUMA), loaded from `services/catalogue/src/seed/data/masco-2020.json` with
+`pnpm --filter @edulaunch/catalogue-service masco:load` (also part of `pnpm db:seed`). eMASCO's terms forbid copying
+it for commercial use, so only titles, codes, the salary guide and labels are kept, each linked to its eMASCO page.
+
+**masco_release**: the edition loaded. `edition` (MASCO 2020); `source`; `url`; `retrieved_at`.
+
+**masco_unit_group**: a 4-digit unit group. `code`; `title`; `title_en`; `critical` (KESUMA's critical occupation
+label); `salaries` (starting-salary guide by qualification, as KESUMA lists it: Diploma and Ijazah only).
+
+**masco_occupation**: a 6-digit occupation in a unit group. `code`; `unit_code`; `title`; `title_en`; `tvet`.
+
+**masco_occupation_nec**: the fields of study (NEC codes) eMASCO links to an occupation. `occupation_code`;
+`nec_code` (indexed, used for "careers from this programme's field").
+
+### Ask AI (`content`)
+
+**knowledge_chunk**: one passage Ask AI can quote. `source_kind` (programme, institution or career); `source_key`;
+`part` (0 = facts, 1+ = entry requirements); `title`; `url` (our page); `official_url`; `chunk_text`; `embedding`
+(768 numbers from EmbeddingGemma, pgvector, HNSW index); `search` (words, for keyword search). Rebuilt in full from
+published catalogue data only (`pnpm ai:index`, or the admin route `POST /knowledge/rebuild`).
+
+**knowledge_build**: one rebuild. `started_at`; `finished_at`; `chunks`; `error`.
+
+**ask_log**: one question, for evaluation. `asked_at`; `lang`; `question` (personal data and self-harm questions are
+stored only as their category); `source_keys`; `grounded`; `latency_ms`. No account id.
+
 ### ePanduan import (`content`)
 
 **import_run**: one read of an institution's programmes. `institution_code`; `status`; `current_category`;
@@ -140,6 +168,13 @@ note); `program_id`; `career_id`; `step_label`.
 
 **import_requirement**: Syarat Khas of a programme in one category. `code`; `jenprog` (the ePanduan list, spm or
 stpm, kept under its ePanduan name); `category`; `status`; `special_text`; `read_at`.
+
+**import_seen**: the updates an admin has hidden from the home page. `institution_code`; `keys` (programme code and kind
+of change); `seen_at`.
+
+### Weekly jobs (`catalogue`)
+
+**job_run**: when a weekly job last finished. `name`; `finished_at`.
 
 ### Notifications and support (`engagement`)
 

@@ -48,7 +48,7 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     listRecords(token).catch(() => []),
     getInterestTest(token).catch(() => null),
     loadMeritInputs(token, lang).catch(() => null),
-    getRecommendations(token).catch(() => null),
+    getRecommendations(token, lang).catch(() => null),
     listSavedProgrammes(token).catch(() => []),
     listNotifications(token).catch(() => null),
     getReferenceData().catch(() => null),
@@ -72,7 +72,7 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   // Names of programmes that are not in the student's list (saved ones, notices), looked up once each.
   const known = new Map(items.map((i) => [i.programId, { name: i.programName, institutionId: i.details.institutionId }]));
   const lookups = [...new Set([...saved.slice(0, 3).map((s) => s.programId), ...(notices ?? []).slice(0, 3).flatMap((n) => (n.programId ? [n.programId] : []))])].filter((id) => !known.has(id));
-  const fetched = await Promise.all(lookups.map((id) => getProgramme(id).then((p) => [id, { name: p.name, institutionId: p.institutionId }] as const).catch(() => null)));
+  const fetched = await Promise.all(lookups.map((id) => getProgramme(id, lang).then((p) => [id, { name: p.name, institutionId: p.institutionId }] as const).catch(() => null)));
   for (const f of fetched) if (f) known.set(f[0], f[1]);
 
   const firstName = (account.name ?? '').trim().split(/\s+/)[0] || null;

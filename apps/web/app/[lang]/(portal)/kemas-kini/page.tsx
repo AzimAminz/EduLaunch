@@ -46,15 +46,21 @@ async function Updates({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   }
   const unread = notices.filter((n) => !n.readAt).length;
   const ids = [...new Set(notices.flatMap((n) => (n.programId ? [n.programId] : [])))];
-  const names = new Map((await Promise.all(ids.map((id) => getProgramme(id).then((p) => [id, p.name] as const).catch(() => null)))).filter((x): x is readonly [string, string] => x !== null));
+  const names = new Map((await Promise.all(ids.map((id) => getProgramme(id, lang).then((p) => [id, p.name] as const).catch(() => null)))).filter((x): x is readonly [string, string] => x !== null));
 
-  const title = (n: Notification) =>
-    n.type === 'requirement_changed'
-      ? format(t.types.requirementChanged.title, { programme: (n.programId && names.get(n.programId)) || t.aProgramme })
-      : n.type === 'ticket_replied'
-        ? t.types.ticketReplied.title
-        : n.message;
-  const body = (n: Notification) => (n.type === 'requirement_changed' ? t.types.requirementChanged.body : n.type === 'ticket_replied' ? t.types.ticketReplied.body : null);
+  // results_released carries the exam and its year; an unknown exam falls back to the stored text.
+  const released = (n: Notification) => {
+    const exam = n.data?.exam;
+    return n.type === 'results_released' && (exam === 'spm' || exam === 'stpm' || exam === 'matriculation') ? { exam: t.exams[exam], year: String(n.data?.year ?? '') } : null;
+  };
+  const title = (n: Notification) => {
+    if (n.type === 'requirement_changed') return format(t.types.requirementChanged.title, { programme: (n.programId && names.get(n.programId)) || t.aProgramme });
+    if (n.type === 'ticket_replied') return t.types.ticketReplied.title;
+    const r = released(n);
+    return r ? format(t.types.resultsReleased.title, r) : n.message;
+  };
+  const body = (n: Notification) =>
+    n.type === 'requirement_changed' ? t.types.requirementChanged.body : n.type === 'ticket_replied' ? t.types.ticketReplied.body : released(n) ? t.types.resultsReleased.body : null;
   const when = (d: Date) => d.toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' });
 
   return (
@@ -88,6 +94,8 @@ async function Updates({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               <div className="flex shrink-0 flex-wrap gap-2 pl-5 sm:pl-0">
                 {n.type === 'ticket_replied' ? (
                   <OpenNotice id={n.id} href={`/${lang}/bantuan`} unread={!n.readAt} label={t.openHelp} />
+                ) : n.type === 'results_released' ? (
+                  <OpenNotice id={n.id} href={`/${lang}/dokumen`} unread={!n.readAt} label={t.openResults} />
                 ) : (
                   n.programId && names.has(n.programId) && <OpenNotice id={n.id} href={`/${lang}/teroka/${n.programId}`} unread={!n.readAt} label={t.view} />
                 )}

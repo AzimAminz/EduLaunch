@@ -9,14 +9,16 @@ import { describeRequirement } from '@/lib/catalogue/requirements';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { FormAlert } from '@/components/auth/fields';
 import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
-import { Notice } from '@/components/ui/notice';
 import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { CategoryTabs } from './category-tabs';
 import { LinesView } from './requirement-lines-view';
 import { RequirementSteps } from './requirement-steps';
 import { AdminIcon } from './icons';
-import { IconText, buttonClass } from './ui';
+import { Menu, menuItemClass } from './menu';
+import { JoinMark, joinClass } from './requirement-blocks';
+import { Toast } from './toast';
+import { Callout, IconText, buttonClass, fieldClass, iconButtonClass } from './ui';
 import { FromField } from './from-field';
 
 export interface EditorSubject {
@@ -191,7 +193,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     const intent = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
-    if (intent === 'submit') {
+    if (intent === 'publish') {
       // Back to the step that needs fixing: a line with a problem, else the source link (on the Syarat Am step).
       const bad = checked.problems[0];
       if (bad || !isUrl(sourceUrl)) {
@@ -218,7 +220,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
   const subjectNames = new Map(subjects.map((s) => [s.id, s.label]));
   const stepButton = (key: string, label: string, icon: 'arrowLeft' | 'arrowRight', to: number, primary = false) => (
     // Its own key, so React never reuses it for a submit button (that once sent the form on "next").
-    <button key={key} type="button" onClick={() => goTo(to)} className={buttonClass(primary ? 'primary' : 'secondary')}>
+    <button key={key} type="button" onClick={() => goTo(to)} className={`${buttonClass(primary ? 'primary' : 'secondary')} max-sm:flex-1`}>
       <IconText icon={icon}>{label}</IconText>
     </button>
   );
@@ -234,33 +236,37 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
           <input type="hidden" name="state" value={snapshot} />
           <input type="hidden" name="programId" value={programmeId} />
 
-          <section hidden={step !== 1} className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-5 lg:p-6">
+          <section hidden={step !== 1} className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex min-w-0 flex-col gap-1">
-                <h2 className="text-lg font-semibold">{t.source.title}</h2>
-                <p className="text-sm text-muted">{t.source.body}</p>
-              </div>
+              <label htmlFor="source-url" className="flex items-center gap-2 text-[15px] font-semibold">
+                <AdminIcon name="link" size={17} className="text-muted" />
+                {t.source.label}
+              </label>
               {epanduan && epanduan.groups.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {epanduan.groups.map((group, i) => (
-                    <button key={group.key} type="button" onClick={() => (lines.length ? setConfirmFill(i) : fill(i))} className={buttonClass(lines.length ? 'secondary' : 'accent', 'sm')}>
-                      <IconText icon="external">{epanduan.groups.length > 1 ? format(t.fill.fromCategory, { category: categoryText(group) }) : t.fill.button}</IconText>
+                    <button key={group.key} type="button" onClick={() => (lines.length ? setConfirmFill(i) : fill(i))} className={buttonClass(lines.length ? 'secondary' : 'primary', 'sm')}>
+                      <IconText icon="sparkle">{epanduan.groups.length > 1 ? format(t.fill.fromCategory, { category: categoryText(group) }) : t.fill.button}</IconText>
                     </button>
                   ))}
                 </div>
               )}
             </div>
             {autoFilled && (
-              <p role="status" className="flex items-start gap-2 rounded-[8px] bg-mint px-4 py-3 text-sm text-[#1f6b47]">
-                <AdminIcon name="checkCircle" size={18} className="mt-0.5 shrink-0" />
-                <span className="flex-1">{format(start.filled || copied === 'epanduan' ? t.fill.autoFilled : t.fill.copied, { count: lines.length })}</span>
-                <button type="button" onClick={() => setAutoFilled(false)} aria-label={dict.admin.programme.actions.cancel} className="rounded-md px-1 text-[#1f6b47] hover:bg-white/60">
-                  <AdminIcon name="x" size={16} />
-                </button>
-              </p>
+              <Callout
+                tone="ok"
+                role="status"
+                action={
+                  <button type="button" onClick={() => setAutoFilled(false)} aria-label={dict.admin.nav.close} className={iconButtonClass}>
+                    <AdminIcon name="x" size={16} />
+                  </button>
+                }
+              >
+                {format(start.filled || copied === 'epanduan' ? t.fill.autoFilled : t.fill.copied, { count: lines.length })}
+              </Callout>
             )}
             {confirmFill !== null && (
-              <div role="alertdialog" aria-label={t.fill.replaceYes} className="flex flex-wrap items-center gap-2 rounded-[8px] border border-[#e0a800]/50 bg-cream px-4 py-3">
+              <div role="alertdialog" aria-label={t.fill.replaceYes} className="flex flex-wrap items-center gap-2 rounded-[12px] bg-warn-soft px-4 py-3 text-warn-ink">
                 <AdminIcon name="alert" size={18} />
                 <p className="flex-1 text-sm">{format(t.fill.replaceConfirm, { count: lines.length })}</p>
                 <button type="button" onClick={() => setConfirmFill(null)} className={buttonClass('secondary', 'sm')}>
@@ -271,9 +277,6 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                 </button>
               </div>
             )}
-            <label htmlFor="source-url" className="text-sm font-semibold">
-              {t.source.label}
-            </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 id="source-url"
@@ -288,7 +291,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                 inputMode="url"
                 placeholder={t.source.placeholder}
                 maxLength={500}
-                className={`min-w-0 flex-1 rounded-[8px] border bg-white px-4 py-3 text-[15px] outline-none focus:ring-2 ${sourceMissing || (attempted && sourceUrl && !isUrl(sourceUrl)) ? 'border-red focus:border-red focus:ring-red/15' : 'border-[#9aa3b2] focus:border-navy focus:ring-navy/15'}`}
+                className={fieldClass}
               />
               {isUrl(sourceUrl) && (
                 <a href={sourceUrl.trim()} target="_blank" rel="noreferrer" className={buttonClass('secondary')}>
@@ -297,7 +300,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
               )}
             </div>
             {sourceMissing && (
-              <p id="source-url-error" className="flex items-center gap-1.5 text-[13px] text-red">
+              <p id="source-url-error" className="flex items-center gap-1.5 text-[13px] text-bad-ink">
                 <AdminIcon name="alert" size={14} />
                 {sourceUrl.trim() ? t.source.invalid : t.source.required}
               </p>
@@ -329,20 +332,18 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
           ))}
 
           {step === 3 && (
-            <section className="flex flex-col gap-4 rounded-[8px] border border-line bg-white p-5 lg:p-6">
-              <div className="flex flex-col gap-1">
-                <h2 className="text-lg font-semibold">{t.finish.title}</h2>
-                <p className="text-sm text-muted">{t.finish.intro}</p>
-              </div>
+            <section className="flex flex-col gap-4 rounded-[14px] border border-line bg-white p-4 sm:p-5">
               <LinesView lines={lines} subjectNames={subjectNames} necName={nec.name} t={t} />
-              <div className="flex flex-col gap-2 rounded-[8px] bg-bg/60 p-4">
-                <h3 className="text-[12px] font-bold uppercase tracking-wide text-muted">{t.preview.title}</h3>
+              <div className="flex flex-col gap-2 rounded-[12px] bg-bg p-4">
+                <h3 className="flex items-center gap-2 text-[13px] font-semibold">
+                  <AdminIcon name="eye" size={15} className="text-muted" />
+                  {t.preview.title}</h3>
                 {preview.length === 0 ? (
                   <p className="text-sm text-muted">{t.preview.empty}</p>
                 ) : (
                   <ul className="grid gap-2 md:grid-cols-2">
                     {preview.map((item, i) => (
-                      <li key={i} className="rounded-[8px] bg-white px-3.5 py-2.5">
+                      <li key={i} className="rounded-[12px] bg-white px-3.5 py-2.5">
                         <p className="text-sm font-semibold">{item.title}</p>
                         <p className="text-[13px] text-muted">{item.detail}</p>
                       </li>
@@ -357,7 +358,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                     {sourceUrl.trim()}
                   </a>
                 ) : (
-                  <span className="text-red">{t.source.required}</span>
+                  <span className="text-bad-ink">{t.source.required}</span>
                 )}
               </p>
             </section>
@@ -366,7 +367,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
 
         <aside hidden={step === 3} className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           {epanduan && epanduan.groups.length > 0 && (
-            <div role="tablist" aria-label={t.suggest.title} className="flex gap-1 rounded-[8px] bg-white p-1">
+            <div role="tablist" aria-label={t.suggest.title} className="flex gap-1 rounded-[12px] border border-line bg-white p-1">
               {(['source', 'preview'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -374,7 +375,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
                   role="tab"
                   aria-selected={sideTab === tab}
                   onClick={() => setSideTab(tab)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-[9px] px-3 py-2 text-sm font-semibold transition-colors duration-150 ${sideTab === tab ? 'bg-navy text-white' : 'text-navy hover:bg-bg'}`}
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-[9px] px-3 py-2 text-sm font-semibold transition-colors duration-150 ${sideTab === tab ? 'bg-info-soft text-info-ink' : 'text-muted hover:text-navy'}`}
                 >
                   <AdminIcon name={tab === 'source' ? 'external' : 'eye'} size={15} />
                   {tab === 'source' ? t.suggest.title : t.preview.title}
@@ -383,20 +384,16 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
             </div>
           )}
           {epanduan && epanduan.groups.length > 0 && sideTab === 'source' && (
-            <section className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-4">
-              <p className="text-[13px] text-muted">{t.suggest.intro}</p>
-              <CategoryTabs groups={epanduan.groups} m={m} stacked />
-            </section>
+            <CategoryTabs groups={epanduan.groups} m={m} stacked />
           )}
-          <section hidden={!!epanduan?.groups.length && sideTab !== 'preview'} className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-5">
-            <h2 className="font-semibold">{t.preview.title}</h2>
-            <p className="text-[13px] text-muted">{t.preview.body}</p>
+          <section hidden={!!epanduan?.groups.length && sideTab !== 'preview'} className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4">
+            {!epanduan?.groups.length && <h2 className="text-[15px] font-semibold">{t.preview.title}</h2>}
             {preview.length === 0 ? (
               <p className="text-sm text-muted">{t.preview.empty}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {preview.map((item, i) => (
-                  <li key={i} className="rounded-[8px] bg-bg px-3.5 py-2.5">
+                  <li key={i} className="rounded-[12px] bg-bg px-3.5 py-2.5">
                     <p className="text-sm font-semibold">{item.title}</p>
                     <p className="text-[13px] text-muted">{item.detail}</p>
                   </li>
@@ -407,37 +404,47 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
         </aside>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-4 lg:sticky lg:bottom-4 lg:z-10 lg:shadow-lg">
+      <div className="sticky bottom-[76px] z-20 flex flex-col gap-2 rounded-[14px] border border-line bg-white p-3 shadow-[0_8px_28px_rgba(20,39,71,0.14)] lg:bottom-4">
         <FormAlert>{alert ?? (shownProblems.length && !pending ? format(t.problemsSummary, { count: shownProblems.length }) : undefined)}</FormAlert>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          {step > 1 && stepButton('back', t.stepBack, 'arrowLeft', step - 1)}
-          <p className="flex-1 text-sm text-muted">
+        <div className="flex items-center gap-2">
+          {step > 1 && (
+            <button key="back" type="button" onClick={() => goTo(step - 1)} aria-label={t.stepBack} title={t.stepBack} className={`${iconButtonClass} border border-line`}>
+              <AdminIcon name="arrowLeft" size={16} />
+            </button>
+          )}
+          <p className="hidden min-w-0 flex-1 truncate px-1 text-[13px] text-muted sm:block">
             {format(t.summary, { count: lines.length })}
-            {dirty && <span className="ml-2 font-semibold text-navy">· {t.unsaved}</span>}
+            {dirty && (
+              <span className="ml-2 inline-flex items-center gap-1.5 font-semibold text-warn-ink">
+                <span aria-hidden className="size-2 rounded-full bg-warn" />
+                {t.unsaved}
+              </span>
+            )}
           </p>
-          <Notice showKey={state.savedAt}>{t.saved}</Notice>
-          <button key="save" type="submit" form="requirement-form" name="intent" value="save" disabled={pending} className={buttonClass('secondary')}>
+          <Toast showKey={pending ? undefined : state.savedAt}>{t.saved}</Toast>
+          <button key="save" type="submit" form="requirement-form" name="intent" value="save" disabled={pending} className={`${buttonClass('secondary')} max-sm:flex-1`}>
             <IconText icon="save">{t.save}</IconText>
           </button>
           {step < 3 ? (
-            stepButton('next', step === 1 ? t.stepNext.special : t.stepNext.finish, 'arrowRight', step + 1, true)
+            stepButton('next', t.stepNext.short, 'arrowRight', step + 1, true)
           ) : (
-            <button key="submit" type="submit" form="requirement-form" name="intent" value="submit" disabled={pending} className={buttonClass('accent')}>
-              <IconText icon="send" busy={pending}>
-                {t.submit}
+            <button key="publish" type="submit" form="requirement-form" name="intent" value="publish" disabled={pending} className={`${buttonClass('primary')} max-sm:flex-1`}>
+              <IconText icon="checkCircle" busy={pending}>
+                {t.publish}
               </IconText>
             </button>
           )}
+          <Menu label={dict.admin.moreActions} up>
+            <button type="button" role="menuitem" onClick={() => setConfirmDiscard(true)} className={menuItemClass(true)}>
+              <IconText icon="trash">{t.discard}</IconText>
+            </button>
+          </Menu>
         </div>
-        {step === 3 && <p className="text-[13px] text-muted">{t.submitHint}</p>}
-        <form id={`discard-${id}`} onSubmit={onDiscard} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+        <form id={`discard-${id}`} onSubmit={onDiscard} hidden>
           <input type="hidden" name="locale" value={locale} />
           <FromField />
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="programId" value={programmeId} />
-          <button type="button" onClick={() => setConfirmDiscard(true)} className={`${buttonClass('ghost', 'sm')} text-[#b33a35] hover:bg-red/10`}>
-            <IconText icon="trash">{t.discard}</IconText>
-          </button>
         </form>
         <Modal
           open={confirmDiscard}
@@ -461,7 +468,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
             </>
           }
         >
-          {!discarding && discardState.error && <p className="text-[13px] text-red">{errors[discardState.error]}</p>}
+          {!discarding && discardState.error && <p className="text-[13px] text-bad-ink">{errors[discardState.error]}</p>}
         </Modal>
       </div>
     </div>
@@ -514,11 +521,11 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
   const problemCount = (section: string) => lines.filter((l) => l.section === section && problemsOf(l).length).length;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[8px] border border-line bg-white p-5 lg:p-6">
+    <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4 sm:p-5">
       {/* Laid out like the official page, so what is written here reads as students and the system will see it. */}
       <div className="flex flex-col gap-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-wide text-muted">{t.parts[part]}</h2>
-        <p className="text-sm text-muted">{part === 'general' ? t.parts.generalHint : t.parts.specialHint}</p>
+        <h2 className="text-[15px] font-semibold">{t.parts[part]}</h2>
+        <p className="text-[13px] text-muted">{part === 'general' ? t.parts.generalHint : t.parts.specialHint}</p>
       </div>
 
       <div className="flex flex-col gap-2 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
@@ -537,12 +544,12 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
                   setChosen(section);
                   setConfirmRemove(false);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-bold uppercase tracking-wide transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                   on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:bg-bg'
                 }`}
               >
                 {label(section)}
-                <span className={`rounded-full px-1.5 text-[11px] font-semibold normal-case ${bad ? 'bg-red text-white' : on ? 'bg-white/20' : 'bg-bg text-muted'}`}>{bad || count}</span>
+                <span className={`rounded-full px-1.5 text-[11px] font-semibold normal-case ${bad ? 'bg-bad text-white' : on ? 'bg-white/20' : 'bg-bg text-muted'}`}>{bad || count}</span>
               </button>
             );
           })}
@@ -562,7 +569,7 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
       </div>
 
       <div role="tabpanel" aria-label={label(current)} className="flex flex-col gap-2">
-        {own.length === 0 && <p className="rounded-[8px] bg-bg px-4 py-3 text-sm text-muted">{lines.length ? t.sections.empty : t.parts.empty}</p>}
+        {own.length === 0 && <p className="rounded-[12px] bg-bg px-4 py-3 text-sm text-muted">{lines.length ? t.sections.empty : t.parts.empty}</p>}
         {own.map((line, i) => {
           const previous = own[i - 1];
           const canOr = !!previous && !isUnchecked(line.type) && !isUnchecked(previous.type);
@@ -570,21 +577,18 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
           return (
             <div key={line.key} className="flex flex-col gap-2">
               {previous && (
-                <div className="flex items-center gap-2 py-0.5">
-                  <span className={`h-px flex-1 ${or ? 'bg-[#e0a800]/50' : 'bg-line'}`} />
+                <JoinMark or={or}>
                   <button
                     type="button"
                     disabled={!canOr}
                     onClick={() => onChange(line.key, { join: or ? 'and' : 'or' })}
                     title={canOr ? t.join.toggle : t.join.alone}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 disabled:cursor-default ${
-                      or ? 'bg-yellow text-navy hover:bg-yellow/80' : 'bg-bg text-muted enabled:hover:bg-line'
-                    }`}
+                    className={`${joinClass(or)} inline-flex min-h-7 items-center gap-1 px-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 disabled:cursor-default enabled:hover:ring-1 enabled:hover:ring-navy/30`}
                   >
                     {or ? t.join.or : t.join.and}
+                    {canOr && <AdminIcon name="rotate" size={10} />}
                   </button>
-                  <span className={`h-px flex-1 ${or ? 'bg-[#e0a800]/50' : 'bg-line'}`} />
-                </div>
+                </JoinMark>
               )}
               <LineCard
                 line={line}
@@ -611,7 +615,7 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
           </button>
           {(own.length > 0 || current) &&
             (confirmRemove ? (
-              <span role="alertdialog" aria-label={t.sections.remove} className="flex flex-wrap items-center gap-2 rounded-[8px] bg-red/5 px-3 py-1.5 text-[13px]">
+              <span role="alertdialog" aria-label={t.sections.remove} className="flex flex-wrap items-center gap-2 rounded-[12px] bg-bad-soft px-3 py-1.5 text-[13px]">
                 {format(t.sections.removeConfirm, { section: label(current), count: own.length })}
                 <button type="button" onClick={() => setConfirmRemove(false)} className={buttonClass('secondary', 'sm')}>
                   {t.sections.cancel}
@@ -629,7 +633,7 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
                 </button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirmRemove(true)} className={`${buttonClass('ghost', 'sm')} text-[#b33a35] hover:bg-red/10`}>
+              <button type="button" onClick={() => setConfirmRemove(true)} className={`${buttonClass('ghost', 'sm')} text-bad-ink hover:bg-bad-soft`}>
                 <IconText icon="trash">{format(t.sections.removeButton, { section: label(current) })}</IconText>
               </button>
             ))}
@@ -675,6 +679,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const unchecked = isUnchecked(line.type);
+  const summary = lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name);
   const p = t.phrase;
   const gradeSubject = line.type === 'min_grade' ? line.subjectId : line.subjectIds[0];
   const grades = gradesFor(gradeSubject ? subjectById.get(gradeSubject)?.qualification : undefined);
@@ -702,7 +707,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
       inputMode="decimal"
       maxLength={6}
       aria-invalid={problems.includes(problem) || undefined}
-      className={`${width} rounded-[8px] border bg-white px-3 py-2 text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-navy/15 ${problems.includes(problem) ? 'border-red' : 'border-[#9aa3b2]'}`}
+      className={`${width} rounded-[10px] border bg-white px-3 py-2 text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-navy/15 ${problems.includes(problem) ? 'border-bad' : 'border-[#9aa3b2]'}`}
     />
   );
   const action = (label: string, onClick: () => void, children: React.ReactNode, { disabled = false, danger = false } = {}) => (
@@ -712,28 +717,27 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`rounded-md p-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 disabled:opacity-30 ${danger ? 'text-[#b33a35] hover:bg-red/10' : 'text-navy hover:bg-bg'}`}
+      className={`inline-flex size-9 items-center justify-center rounded-[8px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 disabled:opacity-30 lg:size-8 ${danger ? 'text-bad-ink hover:bg-bad-soft' : 'text-navy hover:bg-bg'}`}
     >
       {children}
     </button>
   );
 
   return (
-    <div className={`rounded-[8px] border transition-colors duration-150 ${bad ? 'border-red/60 bg-red/5' : open ? 'border-navy/40 bg-bg/60' : 'border-transparent hover:bg-bg/80'}`}>
-      <div className="flex items-start gap-2 px-3 py-2.5">
-        <span aria-hidden className={`mt-[7px] size-1.5 shrink-0 rounded-full ${unchecked ? 'bg-muted/50' : 'bg-navy/60'}`} />
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <button type="button" onClick={onOpen} className="px-1 py-0.5 text-left text-[13px] leading-relaxed">
-            {line.text || <span className="text-muted">{t.line.noText}</span>}
-          </button>
-          <span className="flex flex-wrap items-center gap-2 px-1">
-            <button type="button" onClick={onOpen} className={`rounded-full px-2 py-0.5 text-left text-[11px] font-semibold ${unchecked ? 'bg-bg text-muted' : 'bg-blue text-navy'} hover:ring-1 hover:ring-navy/30`}>
-              {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name)}
-            </button>
+    <div className={`rounded-[12px] border transition-colors duration-150 ${bad ? 'border-bad/60 bg-bad-soft/50' : open ? 'border-navy/40 bg-bg/60' : 'border-line hover:border-navy/30'}`}>
+      <div className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-2">
+        {/* What the system checks first (that is what decides "eligible"), the official sentence under it. */}
+        <button type="button" onClick={onOpen} aria-expanded={open} className="flex min-w-0 flex-1 items-start gap-2.5 rounded-[8px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50">
+          <span aria-hidden className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${bad ? 'bg-bad text-white' : unchecked ? 'bg-idle-soft text-idle-ink' : 'bg-ok-soft text-ok-ink'}`}>
+            <AdminIcon name={bad ? 'alert' : unchecked ? 'info' : 'check'} size={11} />
           </span>
-          {bad && <span className="px-1 text-[12px] text-red">{problems.map((x) => t.problems[x]).join(' ')}</span>}
-        </div>
-        <span className="flex shrink-0 items-center">
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="break-words text-sm font-semibold leading-snug">{unchecked ? line.text || t.line.noText : summary}</span>
+            <span className="break-words text-[13px] leading-relaxed text-muted">{unchecked ? summary : line.text || t.line.noText}</span>
+            {bad && <span className="text-[12px] font-medium text-bad-ink">{problems.map((x) => t.problems[x]).join(' ')}</span>}
+          </span>
+        </button>
+        <span className="flex shrink-0 items-center self-end sm:self-start">
           {action(open ? t.line.done : t.line.edit, onOpen, <AdminIcon name={open ? 'check' : 'pencil'} size={15} />)}
           {action(t.line.up, () => onMove(-1), <AdminIcon name="arrowLeft" size={15} className="rotate-90" />, { disabled: first })}
           {action(t.line.down, () => onMove(1), <AdminIcon name="arrowRight" size={15} className="rotate-90" />, { disabled: last })}
@@ -762,12 +766,12 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
               maxLength={1500}
               aria-invalid={problems.includes('textRequired') || undefined}
               placeholder={t.line.sentencePlaceholder}
-              className={`field-sizing-content min-h-[64px] w-full rounded-[8px] border bg-white px-3 py-2 text-sm font-normal leading-relaxed text-navy outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 ${problems.includes('textRequired') ? 'border-red' : 'border-[#9aa3b2]'}`}
+              className={`field-sizing-content min-h-[64px] w-full rounded-[10px] border bg-white px-3 py-2 text-sm font-normal leading-relaxed text-navy outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 ${problems.includes('textRequired') ? 'border-bad' : 'border-[#9aa3b2]'}`}
             />
             <span className="text-[12px] font-normal text-muted">{t.line.sentenceHint}</span>
           </label>
           {offerRead && (
-            <p className="flex flex-wrap items-center gap-2 rounded-[8px] bg-cream px-3 py-2 text-[13px]">
+            <p className="flex flex-wrap items-center gap-2 rounded-[12px] bg-warn-soft px-3 py-2 text-[13px]">
               <AdminIcon name="info" size={16} className="shrink-0" />
               <span className="flex-1">{t.line.changedSentence}</span>
               <button
@@ -797,7 +801,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
           </div>
 
           {unchecked && (
-            <p className="flex items-start gap-2 rounded-[8px] bg-bg px-3 py-2.5 text-[13px] text-muted">
+            <p className="flex items-start gap-2 rounded-[12px] bg-bg px-3 py-2.5 text-[13px] text-muted">
               <AdminIcon name="info" size={16} className="mt-0.5 shrink-0" />
               {line.type === 'declaration' ? p.declarationHint : p.noteHint}
             </p>
@@ -806,7 +810,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
             <div className="flex flex-col gap-2">
               <p className="text-sm font-semibold">{p.title}</p>
               {/* Written as the official text phrases it. */}
-              <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-dashed border-navy/25 bg-white px-3 py-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-dashed border-navy/25 bg-white px-3 py-3">
                 {line.type === 'min_grade' && (
                   <>
                     {word(p.grade)}
@@ -870,7 +874,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
                             type="button"
                             onClick={() => onChange({ subjectIds: line.subjectIds.filter((x) => x !== sid) })}
                             aria-label={`${t.line.remove}: ${subjectById.get(sid)?.label ?? ''}`}
-                            className="rounded-md p-1 text-muted hover:bg-red/10 hover:text-[#b33a35]"
+                            className="rounded-md p-1 text-muted hover:bg-bad-soft hover:text-bad-ink"
                           >
                             <AdminIcon name="x" size={14} />
                           </button>
@@ -904,7 +908,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
                             type="button"
                             onClick={() => onChange({ necCodes: line.necCodes.filter((x) => x !== code) })}
                             aria-label={`${t.line.remove}: ${nec.name(code)}`}
-                            className="rounded-md p-1 text-muted hover:bg-red/10 hover:text-[#b33a35]"
+                            className="rounded-md p-1 text-muted hover:bg-bad-soft hover:text-bad-ink"
                           >
                             <AdminIcon name="x" size={14} />
                           </button>
@@ -928,7 +932,7 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
                 </div>
               )}
               {/* What the line asks of a student, in plain words, as students will read it. */}
-              <p className="flex items-start gap-2 rounded-[8px] bg-mint px-3 py-2.5 text-[13px] text-[#1f6b47]">
+              <p className="flex items-start gap-2 rounded-[12px] bg-ok-soft px-3 py-2.5 text-[13px] text-ok-ink">
                 <AdminIcon name="checkCircle" size={16} className="mt-0.5 shrink-0" />
                 <span>
                   <span className="font-semibold">{p.preview}</span> {lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name)}
