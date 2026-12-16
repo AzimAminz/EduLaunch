@@ -191,6 +191,20 @@ export const ARTS: Record<string, string> = { inggeris: 'English' };
 
 /** Subjects requirement sentences name in BM (the subject table's own English names are used first). */
 export const SUBJECTS: Record<string, string> = {
+  'muzik': 'Music',
+  'kemahiran menulis dan penyelidikan': 'Writing and Research Skills',
+  'sosiologi': 'Sociology',
+  'asas psikologi': 'Basics of Psychology',
+  'pengajian usuluddin': 'Usuluddin Studies',
+  'pengajian syariah kontemporari': 'Contemporary Syariah Studies',
+  'pengenalan kepada seni persembahan malaysia': 'Introduction to Malaysian Performing Arts',
+  'perdagangan': 'Commerce',
+  'asas tari kontemporari': 'Basics of Contemporary Dance',
+  'ekonomi asas': 'Basic Economics',
+  'menservis peralatan elektrik domestik': 'Domestic Electrical Appliance Servicing',
+  'ketidakupayaan penglihatan': 'Visual impairment',
+  'epilepsi': 'Epilepsy',
+  'masalah kesihatan mental': 'Mental health problems',
   'akuakultur & haiwan rekreasi': 'Aquaculture & Recreational Animals',
   'alat muzik utama': 'Main Musical Instrument',
   'apresiasi tari': 'Dance Appreciation',
@@ -295,6 +309,7 @@ export const SUBJECTS: Record<string, string> = {
 /** Subject names official sources already write in English, or names of Arabic works and courses: kept as written. */
 export const KEPT_SUBJECTS = new Set(
   [
+    'AIDS', 'Al-Kitabah', 'Al-Madkhal Ila Wa-aqidah Al-Islamiyyah', "Al-Qira'ah", 'Applied Science', 'Hepatitis B', 'Hepatitis C', 'HIV', 'Management Mathematics', 'Programming & Development Tools', 'Qawaid Arabiyyah', 'Usul Al-Syariah',
     'Accounting', 'Al-adab Wa Al-balaghah', "Al-lughah Al-arabiah Al-mu'asirah", 'Al-syariah', 'Basic Engineering', 'Biology', 'Business And Technology', 'Chemistry', 'Civil Engineering',
     'Computer Programming', 'Computer Science', 'Computing', 'Database', 'Digital Technology', 'Electrical & Electronics Engineering', 'Engineering Drawing And Computer Aided Design (cad)',
     'Financial Accounting', 'Fundamentals Of Information & Communication Technology', 'Hifz Al Quran', 'Information And Communication Technology', 'Introduction To Economic',
@@ -332,6 +347,34 @@ const MEDSI = 'Malaysian Educators Selection Inventory (MEdSI)';
 
 /** Sentences that are always written the same way. Keys have no final full stop. */
 export const SENTENCES: Record<string, string> = {
+  'calon tidak mempunyai sebarang ketidakupayaan fizikal atau ketidakupayaan deria yang boleh menghalang dalam melakukan kemahiran kejururawatan': 'Candidates must not have any physical or sensory disability that could prevent them from carrying out nursing skills',
+  'mempunyai sekurang-kurangnya salah satu kelulusan berikut:': 'Have at least one of the following qualifications:',
+  'calon tidak mempunyai ketidakupayaan penglihatan, pendengaran dan pertuturan': 'Candidates must not have a visual, hearing or speech disability',
+  'calon tidak mempunyai ketidakupayaan penglihatan, ketidakupayaan pendengaran dan ketidakupayaan fizikal yang menyukarkan kerja-kerja amali': 'Candidates must not have a visual, hearing or physical disability that makes practical work difficult',
+  'calon tidak dibenarkan mengikuti program kejururawatan jika mempunyai masalah kesihatan berikut:': 'Candidates may not join the nursing programme if they have any of these health problems:',
+  'keutamaan akan diberikan kepada calon yang berkemahiran bermain alat muzik': 'Priority will be given to candidates who can play a musical instrument',
+  'calon tidak mempunyai ketidakupayaan fizikal yang menyukarkan kerja-kerja amali': 'Candidates must not have a physical disability that makes practical work difficult',
+  'calon tidak mempunyai ketidakupayaan penglihatan': 'Candidates must not have a visual disability',
+  'calon tidak mempunyai ketidakupayaan penglihatan dan tidak mempunyai ketidakupayaan fizikal yang menyukarkan kerja-kerja amali': 'Candidates must not have a visual disability, and must not have a physical disability that makes practical work difficult',
+  'calon tidak mempunyai ketidakupayaan fizikal atau masalah kesihatan yang boleh menjejaskan pengajian dan profesion perguruan': 'Candidates must not have a physical disability or health problem that could affect their studies and the teaching profession',
+  'semua calon mesti disahkan sihat oleh pegawai perubatan berdaftar dalam masa satu bulan daripada mengikuti program kejururawatan': 'All candidates must be certified healthy by a registered medical officer within one month of joining the nursing programme',
+  'calon berkeupayaan dari segi kesihatan fizikal dan mental untuk melaksanakan tugas sebagai seorang ahli farmasi di mana-mana premis farmasi': 'Candidates must be physically and mentally fit to work as a pharmacist in any pharmacy premises',
+  'calon tidak mempunyai ketidakupayaan penglihatan, fizikal atau mental yang boleh mengganggu dan menyukarkan pembelajaran klinikal serta tidak mempunyai penyakit berjangkit yang serius': 'Candidates must not have a visual, physical or mental disability that could disrupt clinical learning or make it difficult, and must not have a serious infectious disease',
+  'calon tidak mempunyai ketidakupayaan penglihatan (buta kedua-dua belah mata), ketidakupayaan mental, ketidakupayaan pendengaran (pekak), ketidakupayaan pertuturan (bisu) dan ketidakupayaan fizikal (seperti lumpuh,muscular dystrophy dan cerebral palsy) yang menyukarkan kerja-kerja amali, kerja lapangan dan menyukarkan pengunaan perisian-perisian dalam kursus pdp': 'Candidates must not have a visual disability (blind in both eyes), a mental disability, a hearing disability (deaf), a speech disability (mute) or a physical disability (such as paralysis, muscular dystrophy and cerebral palsy) that makes practical work, fieldwork or the use of software in teaching and learning (PdP) courses difficult',
+  'sijil muzik lain yang diiktiraf': 'Another recognised music certificate',
+  'ltcl / atcl diploma dari trinity college london': 'LTCL / ATCL Diploma from Trinity College London',
+  'syarat tambahan: calon mestilah mempunyai satu (1) daripada kelayakan berikut:': 'ADDITIONAL REQUIREMENTS: Candidates must have ONE (1) of the following qualifications:',
+  'untuk makluman, program ini merupakan program ijazah sarjana muda pendidikan yang tiada jaminan untuk lantikan sebagai pegawai perkhidmatan pendidikan (guru) di bawah kementerian pendidikan malaysia (kpm) selepas tamat pengajian kelak': 'Please note that this is a Bachelor of Education programme with no guarantee of appointment as an Education Service Officer (teacher) under the Ministry of Education Malaysia (KPM) after graduation',
+  'hiv / aids': 'HIV / AIDS',
+  'hepatitis b': 'Hepatitis B',
+  'hepatitis c': 'Hepatitis C',
+  'masalah kesihatan mental': 'Mental health problems',
+  'epilepsi': 'Epilepsy',
+  'ketidakupayaan penglihatan': 'Visual disability',
+  'syarat khas lembaga perancangan bandar malaysia mempunyai daya penglihatan, pendengaran atau percakapan yang baik': 'Special requirement of Lembaga Perancangan Bandar Malaysia (Malaysian Board of Town Planning): have good sight, hearing or speech',
+  'syarat khas lembaga arkitek malaysia mempunyai daya penglihatan, pendengaran atau percakapan yang baik dan tidak rabun warna': 'Special requirement of Lembaga Arkitek Malaysia (Board of Architects Malaysia): have good sight, hearing or speech, and not be colour blind',
+  'yuran pengajian adalah ditetapkan oleh pihak ua/ipta. maklumat yuran akan dipaparkan di dalam surat tawaran rasmi yang akan dikeluarkan oleh ua/ipta masing-masing':
+    'Tuition fees are set by each public university (UA/IPTA). Fee details will be shown in the Official Offer Letter issued by the public university (UA/IPTA)',
   'memiliki sijil pelajaran malaysia (spm) dengan mendapat sekurang-kurangnya:-': 'Hold the Sijil Pelajaran Malaysia (SPM) with at least:-',
   'lulus peperiksaan sijil tinggi persekolahan malaysia (stpm) dengan mendapat sekurang-kurangnya:-': 'Pass the Sijil Tinggi Persekolahan Malaysia (STPM) examination with at least:-',
   'lulus matrikulasi kpm / asasi sains um / asasi ukm / asasi uitm dengan mendapat sekurang-kurangnya:-': 'Pass KPM Matriculation / Asasi Sains UM / Asasi UKM / Asasi UiTM with at least:-',

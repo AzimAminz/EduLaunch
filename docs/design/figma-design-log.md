@@ -685,3 +685,14 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Tanda yang belum disimpan kekal apabila menapis atau membuka bidang lain, dan ditanda "Belum disimpan". Semakan mingguan yang terlepas dinyatakan dalam kad status.
 - **Utama:** kad "Kemas kini di ePanduan", satu baris bagi setiap institusi (bilangan baharu, berubah, tiada lagi), pautan ke tab Import dan butang sembunyi. Kad hilang apabila tiada kemas kini.
 - Figma belum dikemas kini untuk skrin ini.
+
+## 32. Terjemahan disemak pada halaman program (16 Dis 2026)
+- **Halaman Terjemahan dibuang**, bersama tabnya dalam Kualiti data dan pautan dalam carian pantas. Ini menggantikan tab terjemahan dalam bahagian 28.
+- **Tiada tab berasingan.** Butang BM | EN berada di bawah tab Maklumat dan Syarat kemasukan, dan kandungan tab itu sendiri bertukar bahasa. Nota kuning memberitahu berapa teks belum diterjemah di situ.
+- **Pensel di sebelah terjemahan** membuka tetingkap: teks rasmi, ruang pembetulan, Terjemah semula, Kekalkan teks asal. Jika dikongsi, tertulis "Teks ini digunakan oleh N program". Teks yang belum diterjemah bertanda kuning.
+- **Halaman sunting (maklumat dan draf syarat):** butang BM | EN yang sama. Bahasa rasmi menunjukkan borang biasa; bahasa satu lagi menunjukkan senarai terjemahan untuk dibetulkan. Isian yang belum disimpan tidak hilang apabila bertukar.
+- **Teks sumber yang rosak dibaiki susun aturnya** semasa dibaca, disimpan dan sekali semasa servis bermula: senarai yang berulang atau terpotong, "Dan" di tengah nama, huruf besar semua, bullet yang bersambung. Perkataan, nombor dan gred tidak diubah.
+- Kerjaya, yuran dan catatan kini diterjemah juga, termasuk pada halaman pelajar; catatan yang diterjemah ada "Tunjuk teks rasmi".
+- **Senarai program:** tapisan "Belum diterjemah", hanya apabila ada.
+- Terjemahan yang belum ada tidak menghalang program diterbitkan.
+- Figma belum dikemas kini untuk skrin ini.

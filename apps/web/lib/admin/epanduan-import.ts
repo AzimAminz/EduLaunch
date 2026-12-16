@@ -1,3 +1,4 @@
+import { tidyCareer, tidyNote, tidyOfficialText } from '@edulaunch/contracts';
 import type { FoundProgramme, InstitutionProgramme, ProgrammeBody } from './api';
 
 /**
@@ -45,9 +46,6 @@ export interface ImportComparison {
   counts: Record<ImportStatus | 'missing', number>;
 }
 
-/** Words kept as they are spelt when a career written in capitals is put in sentence case. */
-const SPELLED = new Map(['R&D', 'IoT', 'PCB', 'RF', 'IT', 'ICT', 'AI', 'HR', 'UI', 'UX', 'CEO', 'QA', 'QC'].map((w) => [w.toUpperCase(), w]));
-
 /**
  * "PENILAI HARTA TANAH, PENGURUS ASET, SERTA PENASIHAT PELABURAN." (or one career per line) → ["Penilai harta tanah",
  * "Pengurus aset", "Penasihat pelaburan"]. Null when the text is prose rather than a list.
@@ -59,16 +57,12 @@ export function careerList(text: string | null): string[] | null {
     .map((p) => p.trim().replace(/^(serta|dan|and)\s+/i, '').replace(/\.$/, '').trim())
     .filter(Boolean);
   if (parts.length < 2 || parts.some((p) => p.length > 60)) return null;
-  const sentence = (p: string) =>
-    (p.charAt(0) + p.slice(1).toLowerCase()).replace(/[A-Za-z&]+/g, (w) => SPELLED.get(w.toUpperCase()) ?? w);
-  // Written in capitals, allowing a spelt name inside ("IoT ENGINEER").
-  const capitals = (p: string) => (p.match(/[a-z]/g)?.length ?? 0) <= 2 && /[A-Z]{3}/.test(p);
-  return [...new Set(parts.map((p) => (capitals(p) ? sentence(p) : p)))];
+  return [...new Map(parts.map(tidyCareer).filter(Boolean).map((p) => [p.toLowerCase(), p])).values()];
 }
 
 /** Careers to keep, and the text to keep as a note when ePanduan wrote them as prose. */
 const careersOf = (f: FoundProgramme) => careerList(f.careers) ?? [];
-const noteOf = (f: FoundProgramme) => [f.note, !careerList(f.careers) && f.careers ? f.careers : null].filter(Boolean).join('\n\n').slice(0, 2000) || null;
+const noteOf = (f: FoundProgramme) => tidyNote([f.note, !careerList(f.careers) && f.careers ? f.careers : null].filter(Boolean).join('\n\n')).slice(0, 2000) || null;
 
 /** The found programme's values in catalogue terms (unknown values are null and never count as a change). */
 function foundValues(f: FoundProgramme, knownNec: ReadonlySet<string>): Record<ComparedField, unknown> {
@@ -86,7 +80,7 @@ function foundValues(f: FoundProgramme, knownNec: ReadonlySet<string>): Record<C
     jointDegree: f.jointDegree,
     feeder: f.feeder,
     careers: careersOf(f).length ? careersOf(f) : null,
-    fees: f.fees?.slice(0, 1000) ?? null,
+    fees: (f.fees && tidyOfficialText(f.fees).slice(0, 1000)) || null,
     note: noteOf(f),
     // Routes the programme takes candidates from (one per category list it appears in), compared as a set.
     entryRoutes: f.routes.length ? [...new Set(f.routes)].sort() : null,
@@ -173,7 +167,7 @@ export function draftFromFound(f: FoundProgramme, necField: ReadonlyMap<string, 
     jointDegree: f.jointDegree ?? false,
     feeder: f.feeder,
     careers: careersOf(f),
-    fees: f.fees?.slice(0, 1000) ?? null,
+    fees: (f.fees && tidyOfficialText(f.fees).slice(0, 1000)) || null,
     note: noteOf(f),
     sourceUrl: f.sourceUrl,
   };

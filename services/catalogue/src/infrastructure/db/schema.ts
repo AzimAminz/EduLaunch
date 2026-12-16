@@ -336,14 +336,14 @@ export const jobRuns = catalogue.table('job_run', {
 export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
 
 /**
- * The other language for text official sources write in one language only (programme names, requirement sentences), one
+ * The other language for text official sources write in one language only (programme names, careers, notes, fees, requirement sentences), one
  * row per distinct text, so a sentence used by 800 requirements is translated once. Most sources are in BM and get
  * English; a source in English gets BM. The source text stays the official one. `method`: rules (reviewed glossary),
  * ai (local model, kept only when every number and grade survived) or admin (a correction, never replaced).
  */
 export const translations = catalogue.table('translation', {
   id: id(),
-  kind: text('kind').$type<'programme_name' | 'requirement'>().notNull(),
+  kind: text('kind').$type<'programme_name' | 'requirement' | 'career' | 'detail'>().notNull(),
   source: text('source_text').notNull().unique(),
   sourceLanguage: text('source_language').$type<'ms' | 'en'>().notNull().default('ms'),
   /** In the other language than `sourceLanguage` (the column is named for the usual case, BM to English). */

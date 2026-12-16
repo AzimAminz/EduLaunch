@@ -179,7 +179,7 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
               <ul className="flex flex-wrap gap-1.5">
                 {d.careers.map((c) => (
                   <li key={c} className="rounded-full bg-bg px-3 py-1 text-[13px]">
-                    {c}
+                    {tr(c)}
                   </li>
                 ))}
               </ul>
@@ -192,12 +192,19 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
           )}
           {d.fees && (
             <Card title={t.fees}>
-              <p className="text-sm">{d.fees}</p>
+              <p className="text-sm">{tr(d.fees)}</p>
             </Card>
           )}
           {d.note && (
             <Card title={t.note}>
-              <p className="whitespace-pre-line text-sm">{d.note}</p>
+              <p className="whitespace-pre-line text-sm">{tr(d.note)}</p>
+              {/* A note can decide whether a student is accepted (health, interview), so its official text stays one press away. */}
+              {tr(d.note) !== d.note && (
+                <details className="text-[13px]">
+                  <summary className="cursor-pointer font-semibold text-muted hover:text-navy">{t.officialNote}</summary>
+                  <p className="mt-1 whitespace-pre-line text-muted">{d.note}</p>
+                </details>
+              )}
             </Card>
           )}
           <Card title={t.sourceTitle}>
