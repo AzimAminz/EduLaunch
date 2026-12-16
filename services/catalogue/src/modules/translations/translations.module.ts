@@ -27,7 +27,7 @@ const BATCH = 25;
 const ANSWER_MS = 180_000;
 
 /** Indonesian words the model sometimes writes for Malay ones (jurutera, pengurus, kualiti…). */
-const INDONESIAN = /\b(?:insinyur|manajer|manajemen|kualitas|karyawan|teknisi|perusahaan|universitas|fakultas|aktivitas|mahasiswa|konsumen|jaringan|keuangan|perangkat lunak|desainer|ilmuwan data|spesialis|produsen|analis)\b/i;
+const INDONESIAN = /\b(?:insinyur|pengembang|merek|mobil|disertifikasi|akademikus|manajer|manajemen|kualitas|karyawan|teknisi|perusahaan|universitas|fakultas|aktivitas|mahasiswa|konsumen|jaringan|keuangan|perangkat lunak|desainer|ilmuwan data|spesialis|produsen|analis)\b/i;
 
 /** The model is running but did not finish in time. */
 class TooSlow extends DomainError {}
