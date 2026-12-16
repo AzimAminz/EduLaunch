@@ -106,6 +106,19 @@ data class ProgrammeFilter(
     }.joinToString("&")
 }
 
+/** A subject in the official list (SubjectSummary in packages/contracts), for one qualification's grades. */
+data class Subject(
+    val id: String,
+    val name: String,
+    val nameEn: String?,
+    val aliases: List<String>,
+    val qualification: String,
+    val category: String?,
+    val isMandatory: Boolean,
+) {
+    fun label(english: Boolean) = if (english && !nameEn.isNullOrBlank()) nameEn else name
+}
+
 object CatalogueApi {
     const val PAGE_SIZE = 20
     private const val REFERENCE_MINUTES = 10
@@ -113,6 +126,7 @@ object CatalogueApi {
     private var reference: Reference? = null
     private var referenceAt = 0L
     private var translations: Map<String, String>? = null
+    private var subjects: List<Subject>? = null
 
     suspend fun programmes(filter: ProgrammeFilter, page: Int = 1): ProgrammePage =
         parseProgrammePage(get("/programmes?${filter.toQuery(page, PAGE_SIZE)}"))
@@ -142,6 +156,9 @@ object CatalogueApi {
         val known = translations ?: runCatching { parseTranslations(get("/translations")) }.getOrNull()?.also { translations = it }
         return { text -> known?.get(text) ?: text }
     }
+
+    /** Every official subject, all qualifications (a short list, kept for the app's run). */
+    suspend fun subjects(): List<Subject> = subjects ?: parseSubjects(get("/subjects")).also { subjects = it }
 
     private suspend fun get(path: String): String {
         val response = Backend.http.get("${BuildConfig.GATEWAY_URL}/api/catalogue$path") { accept(ContentType.Application.Json) }
@@ -225,6 +242,9 @@ fun parseRequirements(body: String): List<Requirement> = parseArray(body).map { 
 
 fun parseInstitutions(body: String) = parseArray(body).map { Institution(it.text("id")!!, it.text("name").orEmpty(), it.text("shortName"), it.text("type").orEmpty(), it.text("websiteUrl")) }
 fun parseFields(body: String) = parseArray(body).map { Field(it.text("id")!!, it.text("name").orEmpty(), it.text("nameEn")) }
+fun parseSubjects(body: String) = parseArray(body).map {
+    Subject(it.text("id")!!, it.text("name").orEmpty(), it.text("nameEn"), it.texts("aliases"), it.text("qualification").orEmpty(), it.text("category"), it.flag("isMandatory"))
+}
 fun parseNecFields(body: String) = parseArray(body).map { NecField(it.text("code").orEmpty(), it.text("name").orEmpty()) }
 
 /** BM source → English, for the BM texts that have an English translation. */

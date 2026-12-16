@@ -34,6 +34,16 @@ object ProfileApi {
         call(HttpMethod.Patch, "/me/education-level", choice.toJson())
     }
 
+    /** The student's record of one kind (one form year for school grades and SPM targets), or null before the first save. */
+    suspend fun currentRecord(qualification: String, kind: String, examYear: Int?): AcademicRecord? {
+        val year = examYear?.let { "&examYear=$it" }.orEmpty()
+        return parseCurrentRecord(call(HttpMethod.Get, "/me/records/current?qualification=$qualification&kind=$kind$year"))
+    }
+
+    /** Saves the whole results table (creating the record the first time) and confirms it. */
+    suspend fun saveCurrentRecord(save: RecordSave): AcademicRecord =
+        parseRecord(Json.parseToJsonElement(call(HttpMethod.Put, "/me/records/current", save.toJson())).jsonObject)
+
     private suspend fun call(method: HttpMethod, path: String, body: JsonObject? = null): String {
         val token = Backend.auth.currentAccessTokenOrNull() ?: throw ApiException(401, path)
         val response = Backend.http.request("${BuildConfig.GATEWAY_URL}/api/profile$path") {

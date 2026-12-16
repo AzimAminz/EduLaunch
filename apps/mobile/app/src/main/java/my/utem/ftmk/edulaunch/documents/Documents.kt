@@ -12,7 +12,35 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import android.os.Bundle
+import android.util.Log
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import java.io.IOException
 import java.util.Calendar
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import my.utem.ftmk.edulaunch.data.ApiException
+import my.utem.ftmk.edulaunch.data.CatalogueApi
+import my.utem.ftmk.edulaunch.data.MAX_SUBJECTS
+import my.utem.ftmk.edulaunch.data.ProfileApi
+import my.utem.ftmk.edulaunch.data.RecordProblem
+import my.utem.ftmk.edulaunch.data.RecordSave
+import my.utem.ftmk.edulaunch.data.ResultsForm
+import my.utem.ftmk.edulaunch.data.Subject
+import my.utem.ftmk.edulaunch.data.examYears
+import my.utem.ftmk.edulaunch.data.problemWith
+import my.utem.ftmk.edulaunch.data.sortRows
+import my.utem.ftmk.edulaunch.data.startingRows
+import my.utem.ftmk.edulaunch.home.ResultLine
+import my.utem.ftmk.edulaunch.home.inEnglish
+import my.utem.ftmk.edulaunch.home.missingSubjects
+import my.utem.ftmk.edulaunch.home.subjectGroup
+import my.utem.ftmk.edulaunch.home.toLines
+import my.utem.ftmk.edulaunch.onboarding.EducationLevel
+import my.utem.ftmk.edulaunch.onboarding.LevelChoice
+import my.utem.ftmk.edulaunch.onboarding.LevelStore
+import my.utem.ftmk.edulaunch.system.SessionExpiredActivity
 import my.utem.ftmk.edulaunch.R
 import my.utem.ftmk.edulaunch.explore.Program
 import my.utem.ftmk.edulaunch.explore.RecommendationsActivity
@@ -298,16 +326,52 @@ class ResultsSavedActivity : BlockActivity(activeTab = null, showTabs = false) {
     }
 }
 
-private class Entered(@StringRes val subject: Int, @StringRes val group: Int, var grade: String)
-
-/** M13 / Academic result entry: real SPM grades, typed in. */
+/**
+ * M13 / Academic result entry: real SPM grades, typed in, saved as the student's actual SPM record (the same one
+ * the academic profile and the website's Dokumen page show). Reached from "Isi manual", from the reading review and
+ * from "SPM results are out"; a Form 4–5 student who saves here moves on to "Lepasan SPM".
+ */
 class ResultEntryActivity : BlockActivity(activeTab = null, gap = 10) {
-    private val subjects = mutableListOf(
-        Entered(R.string.subject_bm, R.string.category_spm_core, "A"), Entered(R.string.subject_bi, R.string.category_spm_core, "B+"),
-        Entered(R.string.subject_math, R.string.category_spm_core, "A-"), Entered(R.string.subject_history, R.string.category_spm_core, "B"),
-        Entered(R.string.subject_moral, R.string.category_spm_core, "A"), Entered(R.string.subject_principles_accounts, R.string.category_elective, "A-"),
-    )
-    private var year = Calendar.getInstance().get(Calendar.YEAR) - 1
+    private class Entry(val subjects: List<Subject>, val lines: MutableList<ResultLine>, var year: Int?)
+
+    private var entry: Entry? = null
+    private var failed: Boolean? = null // null while loading; true when offline
+    private var saving = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    private fun load() {
+        entry = null
+        failed = null
+        rebuild()
+        lifecycleScope.launch {
+            try {
+                val subjects = CatalogueApi.subjects().filter { it.qualification == "spm" }
+                val record = ProfileApi.currentRecord("spm", "actual", null)
+                val name = nameOf()
+                val rows = record?.subjects?.let { sortRows(it, subjects, name) } ?: startingRows(subjects, name)
+                entry = Entry(subjects, rows.toLines(), record?.examYear)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ResultEntry", "Could not load the SPM results", e)
+                if (e is ApiException && e.status == 401) {
+                    openOnce(SessionExpiredActivity::class.java)
+                    return@launch
+                }
+                failed = e is IOException
+            }
+            rebuild()
+        }
+    }
+
+    private fun nameOf(): (Subject) -> String {
+        val english = inEnglish
+        return { it.label(english) }
+    }
 
     override fun Blocks.build() {
         eyebrow(R.string.entry_eyebrow)
@@ -316,31 +380,53 @@ class ResultEntryActivity : BlockActivity(activeTab = null, gap = 10) {
         add(layoutInflater.inflate(R.layout.include_upload_banner, column, false).also { banner ->
             banner.findViewById<View>(R.id.button_upload).setOnClickListener { openOnce(DocumentsActivity::class.java) }
         })
+        val entry = entry
+        if (entry == null) {
+            when (val offline = failed) {
+                null -> intro(R.string.results_loading)
+                else -> {
+                    card(Tone.CREAM, radius = 16, padding = 16, innerGap = 6) {
+                        text(str(if (offline) R.string.results_offline else R.string.results_load_failed), 15f, R.font.outfit_medium, top = 0)
+                    }
+                    button(R.string.catalogue_retry, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { load() }
+                }
+            }
+            return
+        }
+        val name = nameOf()
         card {
             pairs(listOf(str(R.string.entry_qualification) to "SPM"), 19f, R.font.outfit_semibold, top = 0)
         }
         card(onClick = {}) {
-            pairs(listOf(str(R.string.entry_year) to str(R.string.entry_spm_year, year)), 19f, R.font.outfit_semibold, top = 0)
+            pairs(listOf(str(R.string.entry_year) to (entry.year?.let { str(R.string.entry_spm_year, it) } ?: str(R.string.results_year_none))),
+                19f, R.font.outfit_semibold, top = 0)
         }.let { yearCard ->
             yearCard.setOnClickListener {
-                val years = (0..4).map { Calendar.getInstance().get(Calendar.YEAR) - it }
-                pickFrom(yearCard, years.map { str(R.string.entry_spm_year, it) }) { i -> year = years[i]; rebuild() }
+                val years = examYears(Calendar.getInstance().get(Calendar.YEAR))
+                pickFrom(yearCard, years.map { str(R.string.entry_spm_year, it) }) { i -> entry.year = years[i]; rebuild() }
             }
         }
-        card(radius = 16, padding = 16, paddingV = 12, innerGap = 0) {
-            subjects.forEach { s ->
+        val byId = entry.subjects.associateBy { it.id }
+        if (entry.lines.isNotEmpty()) card(radius = 16, padding = 16, paddingV = 12, innerGap = 0) {
+            entry.lines.forEach { line ->
                 val row = layoutInflater.inflate(R.layout.item_subject_row, column, false)
-                val name = str(s.subject)
-                row.findViewById<TextView>(R.id.name).text = name
-                row.findViewById<TextView>(R.id.category).setText(s.group)
+                val subject = byId[line.subjectId]
+                val label = line.customName ?: subject?.let(name) ?: str(R.string.results_unknown_subject)
+                row.findViewById<TextView>(R.id.name).text = label
+                row.findViewById<TextView>(R.id.category).apply {
+                    val group = subjectGroup(subject)
+                    isVisible = group != null
+                    text = group
+                }
+                row.findViewById<View>(R.id.target).isVisible = false
                 row.findViewById<TextView>(R.id.grade).apply {
-                    text = s.grade
-                    contentDescription = str(R.string.subject_grade, name, s.grade)
-                    setOnClickListener { pickFrom(this, spmScale) { i -> s.grade = spmScale[i]; rebuild() } }
+                    text = line.grade.ifEmpty { "–" }
+                    contentDescription = str(R.string.subject_grade, label, line.grade.ifEmpty { str(R.string.results_no_grade) })
+                    setOnClickListener { pickFrom(this, ResultsForm.ACTUAL.grades) { i -> line.grade = ResultsForm.ACTUAL.grades[i]; rebuild() } }
                 }
                 row.findViewById<View>(R.id.remove).apply {
-                    contentDescription = str(R.string.subject_remove, name)
-                    setOnClickListener { subjects.remove(s); rebuild() }
+                    contentDescription = str(R.string.subject_remove, label)
+                    setOnClickListener { entry.lines.remove(line); rebuild() }
                 }
                 add(row, 0)
             }
@@ -351,21 +437,70 @@ class ResultEntryActivity : BlockActivity(activeTab = null, gap = 10) {
             setPadding(dp(16), dp(14), dp(16), dp(14))
         }
         clickable(adder) {
-            val catalogue = listOf(R.string.subject_islamic, R.string.subject_add_math, R.string.subject_physics, R.string.subject_chemistry,
-                R.string.subject_biology, R.string.subject_economics, R.string.subject_art)
-            val missing = catalogue.filter { c -> subjects.none { it.subject == c } }
-            if (missing.isEmpty()) Toast.makeText(activity, R.string.subject_all_added, Toast.LENGTH_SHORT).show()
-            else pickFrom(adder, missing.map(::str)) { i -> subjects.add(Entered(missing[i], R.string.category_elective, "A")); rebuild() }
+            val missing = missingSubjects(entry.subjects, entry.lines, name)
+            when {
+                entry.lines.size >= MAX_SUBJECTS -> Toast.makeText(activity, R.string.results_problem_too_many, Toast.LENGTH_SHORT).show()
+                missing.isEmpty() -> Toast.makeText(activity, R.string.subject_all_added, Toast.LENGTH_SHORT).show()
+                else -> pickFrom(adder, missing.map(name)) { i -> entry.lines.add(ResultLine(missing[i].id, null, "")); rebuild() }
+            }
         }
         add(adder)
         text(str(R.string.subject_add_hint), 13f, color = R.color.muted, top = 8)
-        val required = subjects.any { it.subject == R.string.subject_bm } && subjects.any { it.subject == R.string.subject_history }
-        add(textView(str(if (required) R.string.entry_summary else R.string.entry_summary_missing, subjects.size), 13f, R.font.outfit_medium).apply {
-            background = rounded(if (required) Tone.MINT else Tone.CREAM, 12)
+
+        // Every SPM candidate sits the compulsory subjects, so a list without one is probably incomplete.
+        val absent = entry.subjects.filter { s -> s.isMandatory && entry.lines.none { it.subjectId == s.id } }
+        val complete = absent.isEmpty()
+        val summary = if (complete) str(R.string.entry_summary, entry.lines.size)
+        else str(R.string.entry_summary_missing, entry.lines.size, absent.joinToString(", ", transform = name))
+        add(textView(summary, 13f, R.font.outfit_medium).apply {
+            background = rounded(if (complete) Tone.MINT else Tone.CREAM, 12)
             setPadding(dp(14), dp(10), dp(14), dp(10))
         })
-        button(R.string.entry_check_choices, radius = 16, wrap = true) { openOnce(RecommendationsActivity::class.java) }.isEnabled = required
+        button(if (saving) R.string.results_saving else R.string.entry_check_choices, radius = 16, wrap = true) { save(entry) }.isEnabled = complete && !saving
         text(str(R.string.entry_note), 12f, color = R.color.muted)
+    }
+
+    private fun save(entry: Entry) {
+        if (saving) return
+        val rows = entry.lines.map(ResultLine::toGrade)
+        ResultsForm.ACTUAL.problemWith(rows, entry.year)?.let { problem ->
+            val text = when (problem) {
+                RecordProblem.NO_SUBJECTS -> R.string.results_problem_no_subjects
+                RecordProblem.TOO_MANY -> R.string.results_problem_too_many
+                else -> R.string.results_problem_missing_grade
+            }
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+            return
+        }
+        saving = true
+        rebuild()
+        lifecycleScope.launch {
+            try {
+                ProfileApi.me() // creates the profile if the student skipped onboarding
+                ProfileApi.saveCurrentRecord(RecordSave("spm", "actual", entry.year, null, rows))
+                // Real SPM results mean the student has left school: Form 4–5 (or no level yet) becomes "Lepasan SPM".
+                val level = LevelStore.load(this@ResultEntryActivity)?.level
+                if (level == null || level == EducationLevel.FORM4_5) {
+                    val next = LevelChoice(EducationLevel.AFTER_SPM, null, null)
+                    ProfileApi.setEducationLevel(next)
+                    LevelStore.save(this@ResultEntryActivity, next)
+                }
+                Toast.makeText(this@ResultEntryActivity, R.string.results_saved, Toast.LENGTH_SHORT).show()
+                openOnce(ResultsSavedActivity::class.java)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ResultEntry", "Could not save the SPM results", e)
+                when {
+                    e is IOException -> Toast.makeText(this@ResultEntryActivity, R.string.results_offline_save, Toast.LENGTH_LONG).show()
+                    e is ApiException && e.status == 401 -> openOnce(SessionExpiredActivity::class.java)
+                    else -> Toast.makeText(this@ResultEntryActivity, R.string.results_save_failed, Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                saving = false
+                rebuild()
+            }
+        }
     }
 }
 
