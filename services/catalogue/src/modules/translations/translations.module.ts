@@ -5,13 +5,15 @@ import {
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { DomainError } from '@edulaunch/ddd';
 import { CurrentCaller, DRIZZLE, Public, Roles, ZodPipe, type Caller, type Database } from '@edulaunch/nest-kit';
-import { and, asc, countDistinct, eq, exists, inArray, isNotNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, countDistinct, eq, exists, inArray, isNotNull, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import { tap } from 'rxjs';
 import { z } from 'zod';
 import { env } from '../../config.js';
 import * as schema from '../../infrastructure/db/schema.js';
+import { translateCareer } from './careers.js';
 import { nearestPairs, type Pair } from './examples.js';
-import { keepsFacts, languageOf, sameInBoth, translateProgrammeName, translateRequirement } from './rules.js';
+import { everyLine, keepsFacts, languageOf, sameInBoth, translateProgrammeName, translateRequirement } from './rules.js';
+import { tidyStoredTexts } from './stored-texts.js';
 import { waits } from './waiting.js';
 
 const { mascoOccupations, programs, requirementConditions, requirements, subjects, translations } = schema;
@@ -19,6 +21,16 @@ type Kind = (typeof translations.$inferSelect)['kind'];
 
 /** When the model is not running, texts it should translate wait, and are tried again this often. */
 const RETRY_MS = 10 * 60_000;
+/** Read this many at a time, so new texts of an earlier kind do not wait for the whole list. */
+const BATCH = 25;
+/** A 7B model on a laptop without a fast GPU writes about two words a second. */
+const ANSWER_MS = 180_000;
+
+/** Indonesian words the model sometimes writes for Malay ones (jurutera, pengurus, kualiti…). */
+const INDONESIAN = /\b(?:insinyur|manajer|manajemen|kualitas|karyawan|teknisi|perusahaan|universitas|fakultas|aktivitas|mahasiswa|konsumen|jaringan|keuangan|perangkat lunak|desainer|ilmuwan data|spesialis|produsen|analis)\b/i;
+
+/** The model is running but did not finish in time. */
+class TooSlow extends DomainError {}
 
 const PROMPT: Record<Kind, (from: string, to: string) => string> = {
   programme_name: (from, to) => `Translate this Malaysian university programme name from ${from} to ${to}, the way Malaysian universities write it.`,
@@ -47,12 +59,13 @@ export class LocalTranslator {
             { role: 'user', content: text },
           ],
         }),
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(ANSWER_MS),
       });
       if (!res.ok) throw new Error(`status ${res.status}`);
       const body = (await res.json()) as { choices: Array<{ message: { content: string } }> };
       return body.choices[0]!.message.content.trim();
     } catch (e) {
+      if (e instanceof Error && e.name === 'TimeoutError') throw new TooSlow('model_slow', 'The local text model took too long');
       throw new DomainError('model_unavailable', `The local text model did not answer: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -114,18 +127,19 @@ export class Translations {
     let updated = 0;
     for (const [source, kind] of wanted) {
       const row = existing.get(source);
-      // One the checks refused is read again by the rules, in case the glossary has since learnt it.
-      const refused = row?.status === 'rejected' && !row.decidedBy;
-      if (row && row.method !== 'rules' && row.status !== 'missing' && !refused) continue;
+      // What the model wrote, or the checks refused, gives way once the glossary can read the text.
+      const byModel = row?.method === 'ai' && !row.decidedBy;
+      if (row && row.method !== 'rules' && row.status !== 'missing' && !byModel) continue;
       const key = source.trim().toLowerCase();
       const official = kind === 'career' ? (title.ms.get(key) ?? title.en.get(key) ?? null) : null;
-      const sourceLanguage = official ? (title.ms.has(key) ? 'ms' : 'en') : languageOf(source);
-      // MASCO's official titles for careers; the glossary reads BM. A source in English goes to the model.
-      const translated = official ?? (sourceLanguage === 'en' || kind === 'career' ? null : kind === 'programme_name' ? translateProgrammeName(source) : translateRequirement(source, subjectNames));
+      const guess = official ? (title.ms.has(key) ? 'ms' : 'en') : languageOf(source);
+      // MASCO's official titles for careers; the glossary reads BM, also BM with a long English name in it.
+      const translated = official ?? (kind === 'career' ? translateCareer(source) : kind === 'programme_name' ? translateProgrammeName(source) : everyLine(source, (line) => translateRequirement(line, subjectNames)));
+      const sourceLanguage = translated && !official ? 'ms' : guess;
       const values = translated ? ({ sourceLanguage, translated, method: 'rules', status: 'approved' } as const) : ({ sourceLanguage, translated: null, method: null, status: 'missing' } as const);
-      if (refused && !translated) continue;
+      if (byModel && !translated) continue;
       if (!row) fresh.push({ kind, source, ...values });
-      else if (row.translated !== values.translated || row.sourceLanguage !== sourceLanguage) {
+      else if (row.translated !== values.translated || row.method !== values.method || row.sourceLanguage !== sourceLanguage) {
         await this.db.update(translations).set({ ...values, updatedAt: new Date() }).where(eq(translations.id, row.id));
         updated++;
       }
@@ -216,40 +230,67 @@ export class Translations {
     try {
       // What most pages show comes first; the long list of careers is last.
       const order = sql`array_position(array['programme_name', 'requirement', 'detail', 'career'], ${translations.kind})`;
-      const rows = await this.db.select().from(translations).where(eq(translations.status, 'missing')).orderBy(order, asc(translations.source));
-      if (!rows.length) return 0;
-      const [titles, inUse] = await Promise.all([
-        this.titles(),
-        this.db.select().from(translations).where(and(eq(translations.status, 'approved'), isNotNull(translations.translated))),
-      ]);
-      const known = (kind: Kind): Pair[] => [
+      const next = (skip: string[]) =>
+        this.db
+          .select()
+          .from(translations)
+          .where(and(eq(translations.status, 'missing'), skip.length ? notInArray(translations.id, skip) : undefined))
+          .orderBy(order, asc(translations.source))
+          .limit(BATCH);
+      // Texts the model was too slow for: left for the next round, so one long note never holds up the rest.
+      const slow: string[] = [];
+      let read = 0;
+      let inARow = 0;
+      for (let rows = await next(slow); rows.length; rows = await next(slow)) {
+        const known = await this.known();
+        for (const row of rows) {
+          let result: { sourceLanguage: 'ms' | 'en'; translated: string | null };
+          try {
+            result = await this.read(row, known(row.kind));
+            inARow = 0;
+          } catch (e) {
+            if (e instanceof TooSlow && ++inARow < 3) {
+              slow.push(row.id);
+              continue;
+            }
+            this.log.warn(`Texts wait for a translation: ${e instanceof Error ? e.message : String(e)}`);
+            return Math.max(1, slow.length);
+          }
+          await this.db
+            .update(translations)
+            .set({ ...result, status: result.translated ? 'approved' : 'rejected', method: 'ai', updatedAt: new Date() })
+            .where(and(eq(translations.id, row.id), eq(translations.status, 'missing')));
+          read++;
+        }
+      }
+      if (read) this.log.log(`Translations: ${read} read by the local model`);
+      return slow.length;
+    } finally {
+      this.translating = false;
+    }
+  }
+
+  /** The translations already in use, by kind: exact ones to reuse in a longer text, and examples for the model. */
+  private async known() {
+    const [titles, inUse] = await Promise.all([
+      this.titles(),
+      this.db.select().from(translations).where(and(eq(translations.status, 'approved'), isNotNull(translations.translated))),
+    ]);
+    const pairs = new Map<Kind, Pair[]>();
+    return (kind: Kind) => {
+      const own = pairs.get(kind);
+      if (own) return own;
+      const list = [
         // Admin corrections first: they win when two examples are equally close.
         ...inUse
           .filter((x) => x.kind === kind && x.source !== x.translated)
           .sort((a, b) => Number(b.method === 'admin') - Number(a.method === 'admin'))
           .map((x) => (x.sourceLanguage === 'ms' ? { ms: x.source, en: x.translated! } : { ms: x.translated!, en: x.source })),
-        ...(kind === 'career' ? titles : []),
+        ...(kind === 'career' || kind === 'detail' ? titles : []),
       ];
-      const examples = new Map<Kind, Pair[]>();
-      for (const [i, row] of rows.entries()) {
-        if (!examples.has(row.kind)) examples.set(row.kind, known(row.kind));
-        let result: { sourceLanguage: 'ms' | 'en'; translated: string | null };
-        try {
-          result = await this.read(row, examples.get(row.kind)!);
-        } catch (e) {
-          this.log.warn(`${rows.length - i} texts wait for a translation: ${e instanceof Error ? e.message : String(e)}`);
-          return rows.length - i;
-        }
-        await this.db
-          .update(translations)
-          .set({ ...result, status: result.translated ? 'approved' : 'rejected', method: 'ai', updatedAt: new Date() })
-          .where(and(eq(translations.id, row.id), eq(translations.status, 'missing')));
-      }
-      if (rows.length) this.log.log(`Translations: ${rows.length} read by the local model`);
-      return 0;
-    } finally {
-      this.translating = false;
-    }
+      pairs.set(kind, list);
+      return list;
+    };
   }
 
   /** One text read by the model, paragraph by paragraph. `translated` is null when a number, grade or acronym was lost. */
@@ -262,18 +303,26 @@ export class Translations {
       let from = row.sourceLanguage;
       let out = await one(row.source, from);
       if (same(out, row.source)) out = await one(row.source, (from = other(from)));
-      const kept = same(out, row.source) || keepsFacts(row.source, out, from);
+      const kept = same(out, row.source) || (keepsFacts(row.source, out, from) && !(from === 'en' && INDONESIAN.test(out)));
       return { sourceLanguage: same(out, row.source) ? row.sourceLanguage : from, translated: kept ? out : null };
     }
     const lines: string[] = [];
+    let asWritten = 0;
     for (const line of row.source.split('\n')) {
-      const out = line.trim() ? await one(line.trim(), row.sourceLanguage) : '';
-      const kept = !line.trim() || keepsFacts(line.trim(), out, row.sourceLanguage) || (same(out, line) && sameInBoth(line));
-      if (!kept) return { sourceLanguage: row.sourceLanguage, translated: null };
-      lines.push(out);
+      const [, mark = '', text = ''] = /^([•-] )?(.*)$/.exec(line.trim())!;
+      // A line the glossary or the official job titles already know needs no model.
+      const sure = !text ? '' : row.sourceLanguage === 'ms' ? (translateRequirement(text) ?? translateCareer(text) ?? known.find((p) => same(p.ms, text))?.en) : undefined;
+      const out = sure ?? (await one(text, row.sourceLanguage));
+      const kept = sure !== undefined || (keepsFacts(text, out, row.sourceLanguage) && !(row.sourceLanguage === 'en' && INDONESIAN.test(out))) || (same(out, text) && sameInBoth(text));
+      if (!kept) asWritten++;
+      lines.push(mark + (kept ? out : text));
     }
+    // In a long list, a line the checks refuse stays as the source wrote it; too many of them and the whole text does.
+    if (asWritten > lines.filter(Boolean).length / 4) return { sourceLanguage: row.sourceLanguage, translated: null };
     return { sourceLanguage: row.sourceLanguage, translated: lines.join('\n') };
   }
+
+  tidyStored = () => tidyStoredTexts(this.db);
 
   /** MASCO's job titles, official in both languages. */
   private async titles(): Promise<Pair[]> {
@@ -304,7 +353,9 @@ export class TranslationSync implements NestInterceptor, OnApplicationBootstrap,
 
   constructor(private readonly translations: Translations) {}
 
-  onApplicationBootstrap() {
+  async onApplicationBootstrap() {
+    const tidied = await this.translations.tidyStored();
+    if (tidied) this.log.log(`Official texts: ${tidied} repaired`);
     this.later(0);
   }
 

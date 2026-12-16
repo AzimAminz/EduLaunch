@@ -1,4 +1,4 @@
-import type { RequirementPart } from '@edulaunch/contracts';
+import { tidyOfficialText, type RequirementPart } from '@edulaunch/contracts';
 import { checkLines, newLine, type EditorLine, type SavedRule } from './requirement-form';
 
 /**
@@ -27,7 +27,7 @@ function readBlocks(text: string | null | undefined): Array<TextBlock | { kind: 
     if (!raw.trim()) continue;
     const last = blocks.at(-1);
     if (raw.startsWith('  - ')) {
-      const subject = raw.slice(4).trim();
+      const subject = tidyOfficialText(raw.slice(4));
       if (last?.kind === 'item') last.subjects.push(subject);
       else blocks.push({ kind: 'item', text: subject, subjects: [], section });
       continue;
@@ -47,7 +47,7 @@ function readBlocks(text: string | null | undefined): Array<TextBlock | { kind: 
       blocks.push({ kind: 'heading', text: line });
       continue;
     }
-    blocks.push({ kind: 'item', text: line.replace(/^•\s*/, ''), subjects: [], section, bullet: line.startsWith('•') });
+    blocks.push({ kind: 'item', text: tidyOfficialText(line.replace(/^•\s*/, '')), subjects: [], section, bullet: line.startsWith('•') });
   }
   return blocks;
 }

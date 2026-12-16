@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError } from '@edulaunch/ddd';
-import { StudyModes, type StudyLevel, type StudyMode } from '@edulaunch/contracts';
+import { StudyModes, type StudyLevel, type StudyMode, tidyCareer, tidyNote, tidyOfficialText } from '@edulaunch/contracts';
 
 export type PublishStatus = 'draft' | 'in_review' | 'returned' | 'published' | 'archived';
 
@@ -254,9 +254,9 @@ export class Program extends AggregateRoot<string, ProgramProps> {
       faculty: text(d.faculty, 160, 'Faculty'),
       campuses: list(d.campuses, 20, 120, 'Campus'),
       // ePanduan lists up to a few dozen careers (one programme has over forty); the official list is kept whole.
-      careers: list(d.careers, 100, 120, 'Career'),
-      fees: text(d.fees, 1000, 'Fees'),
-      note: text(d.note, 2000, 'Note'),
+      careers: list(d.careers?.map(tidyCareer), 100, 120, 'Career'),
+      fees: text(d.fees && tidyOfficialText(d.fees), 1000, 'Fees'),
+      note: text(d.note && tidyNote(d.note), 2000, 'Note'),
       sourceUrl,
     };
   }

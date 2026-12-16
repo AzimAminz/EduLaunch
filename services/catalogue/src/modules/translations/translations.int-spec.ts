@@ -41,6 +41,16 @@ afterAll(async () => {
 const waiting = async () => (await queries.programmes({ query: tag, untranslated: true, page: 1, pageSize: 10 })).items.map((p) => p.id);
 
 describe('Translations of one programme (integration)', () => {
+  it('repairs texts stored before they were tidied, once', async () => {
+    const [before] = await db.select({ id: schema.requirementConditions.id }).from(schema.requirementConditions).where(inArray(schema.requirementConditions.officialText, [own]));
+    const where = inArray(schema.requirementConditions.id, [before!.id]);
+    await db.update(schema.requirementConditions).set({ officialText: `Gred B dalam ${tag}: Tari / Lakonan / Tari / Lakonan /` }).where(where);
+    await translations.tidyStored();
+    expect(await db.select({ text: schema.requirementConditions.officialText }).from(schema.requirementConditions).where(where)).toEqual([{ text: `Gred B dalam ${tag}: Tari / Lakonan` }]);
+    expect(await translations.tidyStored()).toBe(0);
+    await db.update(schema.requirementConditions).set({ officialText: own }).where(where);
+  });
+
   it('tries a job title the other way when it comes back unchanged, and refuses a text that lost a number', async () => {
     const asked: string[] = [];
     const model = {

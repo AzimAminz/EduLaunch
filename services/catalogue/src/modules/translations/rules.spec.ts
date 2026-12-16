@@ -1,4 +1,4 @@
-import { sameInBoth, keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+import { everyLine, sameInBoth, keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
 
 describe('programme names', () => {
   it.each([
@@ -75,6 +75,24 @@ describe('keepsFacts on what a small model adds', () => {
     expect(keepsFacts('Calon mesti sihat tubuh badan.', 'Applicants must be healthy 身体健康.')).toBe(false);
     expect(keepsFacts('Pegawai HALAL', 'Staff [HALAL]')).toBe(false);
     expect(keepsFacts('Saintis [Perubatan]', 'Scientist [Medical]')).toBe(true);
+  });
+});
+
+describe('lists and notes from ePanduan', () => {
+  it('reads a long "not including" list', () => {
+    expect(
+      translateRequirement('Mendapat sekurang-kurangnya Gred B dalam SATU (1) mata pelajaran pada peringkat SPM tidak termasuk mata pelajaran berikut: Sinografi / Aural dan Teori Muzik / Seni Halus 3D / Lukisan'),
+    ).toBe('Obtain at least Grade B in ONE (1) subject at SPM level, not including: Scenography / Aural and Music Theory / 3D Fine Art / Drawing');
+  });
+  it('reads a note line by line, and gives up when one line is unknown', () => {
+    const note = 'Semua calon mesti disahkan sihat oleh Pegawai Perubatan Berdaftar dalam masa satu bulan daripada mengikuti program kejururawatan. Calon tidak dibenarkan mengikuti program kejururawatan jika mempunyai masalah kesihatan berikut:\n- HIV / AIDS\n- Epilepsi';
+    expect(everyLine(note, translateRequirement)).toBe(
+      'All candidates must be certified healthy by a registered medical officer within one month of joining the nursing programme. Candidates may not join the nursing programme if they have any of these health problems:\n- HIV / AIDS\n- Epilepsy',
+    );
+    expect(everyLine(`${note}\nJururawat di hospital`, translateRequirement)).toBeNull();
+  });
+  it('reads results in STAM', () => {
+    expect(translateRequirement('Mendapat sekurang-kurangnya JAYYID JIDDAN dalam mana-mana DUA (2) mata pelajaran pada peringkat STAM.')).toBe('Obtain at least JAYYID JIDDAN in any TWO (2) subjects at STAM level.');
   });
 });
 
