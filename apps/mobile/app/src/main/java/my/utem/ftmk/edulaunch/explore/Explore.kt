@@ -1,9 +1,30 @@
 package my.utem.ftmk.edulaunch.explore
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import androidx.core.net.toUri
+import android.os.Bundle
+import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import my.utem.ftmk.edulaunch.R
+import my.utem.ftmk.edulaunch.data.ApiException
+import my.utem.ftmk.edulaunch.data.CatalogueApi
+import my.utem.ftmk.edulaunch.data.Programme
+import my.utem.ftmk.edulaunch.data.ProgrammeDetails
+import my.utem.ftmk.edulaunch.data.ProgrammeFilter
+import my.utem.ftmk.edulaunch.data.Reference
+import my.utem.ftmk.edulaunch.data.Requirement
+import my.utem.ftmk.edulaunch.data.withoutSampleMark
 import my.utem.ftmk.edulaunch.home.AcademicProfileActivity
 import my.utem.ftmk.edulaunch.home.BlockActivity
 import my.utem.ftmk.edulaunch.home.Detail
@@ -21,106 +42,224 @@ import my.utem.ftmk.edulaunch.ui.ChipSpec
 import my.utem.ftmk.edulaunch.ui.Tone
 import my.utem.ftmk.edulaunch.ui.openOnce
 
-// Figma section "4 · Teroka program". Programmes are sample data from the design until the catalogue
-// service is read; the filters, tabs and "save" work on that sample.
+// Figma section "4 · Teroka program". Explore, the filter and programme details read the published catalogue
+// through the gateway, like the website's /teroka. Recommendations, compare, university and evidence are still the
+// design's sample until their own parts are connected.
 
-enum class Category(@StringRes val label: Int) {
-    TECH(R.string.explore_tech), SCIENCE(R.string.explore_science), DESIGN(R.string.field_design),
+/**
+ * Sample programmes that other sample screens (home's top match, results saved) still point at. Opening one shows
+ * the first published programme whose name contains [query].
+ */
+enum class Program(val query: String) { COMPUTER("Komputer"), ENGINEERING("Kejuruteraan"), DESIGN("Multimedia") }
+
+private const val EXTRA_ID = "programmeId"
+private const val EXTRA_QUERY = "query"
+private const val EXTRA_INSTITUTION = "institutionId"
+private const val EXTRA_FIELD = "fieldId"
+private const val EXTRA_LEVEL = "studyLevel"
+
+/** The catalogue's study levels, in the order students meet them. */
+private val studyLevels = listOf("form4_stream", "certificate", "skills", "foundation", "matriculation", "stpm", "diploma", "degree")
+
+@StringRes
+private fun levelName(level: String): Int = when (level) {
+    "form4_stream" -> R.string.study_level_form4_stream
+    "certificate" -> R.string.study_level_certificate
+    "skills" -> R.string.study_level_skills
+    "foundation" -> R.string.study_level_foundation
+    "matriculation" -> R.string.study_level_matriculation
+    "stpm" -> R.string.study_level_stpm
+    "diploma" -> R.string.study_level_diploma
+    else -> R.string.study_level_degree
 }
 
-enum class Program(
-    @StringRes val shortName: Int,
-    @StringRes val meta: Int,
-    @StringRes val fullName: Int,
-    val tone: Tone,
-    val category: Category,
-    @StringRes val level: Int,
-    val years: String,
-) {
-    COMPUTER(R.string.program_computer, R.string.program_computer_meta, R.string.program_computer_full, Tone.BLUE, Category.TECH, R.string.level_diploma, "3"),
-    ENGINEERING(R.string.program_engineering, R.string.program_engineering_meta, R.string.program_engineering_full, Tone.YELLOW, Category.SCIENCE, R.string.level_foundation, "1"),
-    DESIGN(R.string.program_design, R.string.program_design_meta, R.string.program_design_full, Tone.MINT, Category.DESIGN, R.string.level_diploma, "2.5"),
-}
-
-private const val EXTRA_CATEGORY = "category"
-private const val EXTRA_LEVEL = "level"
-private const val EXTRA_LABEL = "label"
-private const val EXTRA_PROGRAM = "program"
-
-private val levels = listOf(R.string.level_diploma, R.string.level_foundation, R.string.level_degree, R.string.level_certificate)
-private val universities = listOf(
-    R.string.institution_uitm, R.string.institution_utem, R.string.institution_utm,
-    R.string.institution_puo, R.string.institution_pmm, R.string.institution_kk,
-)
-private val fields = listOf(
-    R.string.field_tvet, R.string.field_education, R.string.field_engineering, R.string.field_electrical, R.string.field_it,
-    R.string.field_business, R.string.field_accounting, R.string.field_health, R.string.field_science, R.string.field_arts,
-    R.string.field_design, R.string.field_agriculture, R.string.field_law,
-)
-
-/** Which sample category a field of study belongs to (null: none of the samples). */
-private fun categoryOf(@StringRes field: Int): Category? = when (field) {
-    R.string.field_it -> Category.TECH
-    R.string.field_engineering, R.string.field_electrical, R.string.field_science -> Category.SCIENCE
-    R.string.field_design -> Category.DESIGN
+/** The route's name ("Lepasan SPM"), or the raw code when the app does not know it yet. */
+private fun Context.routeName(route: String): String = when (route) {
+    "form3" -> R.string.route_form3
+    "spm" -> R.string.route_spm
+    "sijil" -> R.string.route_sijil
+    "svm" -> R.string.route_svm
+    "skm" -> R.string.route_skm
+    "stpm" -> R.string.route_stpm
+    "a_level" -> R.string.route_a_level
+    "matrikulasi" -> R.string.route_matrikulasi
+    "diploma" -> R.string.route_diploma
+    "dvm" -> R.string.route_dvm
+    "dkm" -> R.string.route_dkm
     else -> null
-}
+}?.let(::getString) ?: route
+
+private fun Context.modeName(mode: String): String = when (mode) {
+    "conventional" -> R.string.mode_conventional
+    "work_based" -> R.string.mode_work_based
+    "distance" -> R.string.mode_distance
+    else -> null
+}?.let(::getString) ?: mode
+
+private val Context.english: Boolean get() = resources.configuration.locales[0].language == "en"
 
 fun android.app.Activity.openProgram(program: Program) =
-    openOnce(ProgramDetailActivity::class.java) { putExtra(EXTRA_PROGRAM, program.name) }
+    openOnce(ProgramDetailActivity::class.java) { putExtra(EXTRA_QUERY, program.query) }
+
+fun android.app.Activity.openProgramme(id: String) =
+    openOnce(ProgramDetailActivity::class.java) { putExtra(EXTRA_ID, id) }
+
+/** A screen that reads the catalogue: what it shows while loading, after a failure, and once the answer is in. */
+private sealed interface Load<out T> {
+    data object Loading : Load<Nothing>
+    data class Failed(val offline: Boolean, val notFound: Boolean = false) : Load<Nothing>
+    data class Ready<T>(val value: T) : Load<T>
+}
+
+/** Runs [read] for a screen; failures become [Load.Failed] (no network, a missing programme, or anything else). */
+private fun <T> BlockActivity.loadInto(read: suspend CoroutineScope.() -> T, show: (Load<T>) -> Unit) {
+    show(Load.Loading)
+    lifecycleScope.launch {
+        val result = try {
+            Load.Ready(coroutineScope { read() })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Load.Failed(offline = e is IOException, notFound = (e as? ApiException)?.status == 404)
+        }
+        show(result)
+    }
+}
+
+/** The loading line, or the failure note with "Cuba lagi"; true when the screen has nothing else to show. */
+private fun Blocks.waiting(state: Load<*>, retry: () -> Unit): Boolean = when (state) {
+    Load.Loading -> {
+        intro(R.string.catalogue_loading)
+        true
+    }
+    is Load.Failed -> {
+        card(Tone.CREAM, radius = 16, padding = 16, innerGap = 6) {
+            text(str(if (state.offline) R.string.catalogue_offline_title else R.string.catalogue_error_title), 16f, R.font.outfit_semibold)
+            intro(if (state.offline) R.string.catalogue_offline_body else R.string.catalogue_error_body, 14f)
+        }
+        button(R.string.catalogue_retry, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { retry() }
+        true
+    }
+    is Load.Ready -> false
+}
+
+/** "Universiti Contoh A · Diploma · 3 tahun": where, what level and how long, for a programme card. */
+private fun Blocks.programmeMeta(p: Programme, reference: Reference): String = listOfNotNull(
+    if (p.institutionId == null) str(R.string.catalogue_stream_provider) else reference.institution(p.institutionId)?.name,
+    str(levelName(p.studyLevel)),
+    p.durationSemesters?.let { str(R.string.catalogue_years, formatYears(it)) },
+).joinToString("  ·  ")
+
+private fun formatYears(semesters: Int): String = if (semesters % 2 == 0) "${semesters / 2}" else "${semesters / 2}.5"
 
 /** M07 / Explore programs, and M / Hasil program ditapis once a chip or the filter narrows it. */
 class ExploreActivity : BlockActivity(Tab.EXPLORE) {
-    private var category: Category? = null
-    private var level: Int? = null
-    private var label: String? = null
-    private var noMatch = false
+    private class Results(val reference: Reference, val items: List<Programme>, val total: Int, val page: Int, val hasMore: Boolean, val names: (String) -> String)
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
-        readFilter(intent)
+    private var filter = ProgrammeFilter()
+    private var state: Load<Results> = Load.Loading
+    private var loadingMore = false
+
+    /** The chips' fields, picked once from the whole list so they stay put while the student filters. */
+    private var shortcutIds: List<String>? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        filter = readFilter(intent)
         super.onCreate(savedInstanceState)
+        load()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        readFilter(intent)
-        rebuild()
+        filter = readFilter(intent)
+        load()
     }
 
-    private fun readFilter(intent: Intent) {
-        category = intent.getStringExtra(EXTRA_CATEGORY)?.let { name -> Category.entries.find { it.name == name } }
-        level = intent.getIntExtra(EXTRA_LEVEL, 0).takeIf { it != 0 }
-        label = intent.getStringExtra(EXTRA_LABEL)
-        noMatch = intent.getBooleanExtra("noMatch", false)
+    private fun readFilter(intent: Intent) = ProgrammeFilter(
+        query = intent.getStringExtra(EXTRA_QUERY),
+        institutionId = intent.getStringExtra(EXTRA_INSTITUTION),
+        fieldId = intent.getStringExtra(EXTRA_FIELD),
+        studyLevel = intent.getStringExtra(EXTRA_LEVEL),
+    )
+
+    private fun load() = loadInto({
+        val english = english
+        val reference = async { CatalogueApi.reference() }
+        val names = async { CatalogueApi.translator(english) }
+        val page = CatalogueApi.programmes(filter)
+        Results(reference.await(), page.items, page.total, page.page, page.hasMore, names.await())
+    }) { state = it; rebuild() }
+
+    private fun loadMore(current: Results) {
+        if (loadingMore) return
+        loadingMore = true
+        lifecycleScope.launch {
+            try {
+                val next = CatalogueApi.programmes(filter, current.page + 1)
+                state = Load.Ready(Results(current.reference, current.items + next.items, next.total, next.page, next.hasMore, current.names))
+                rebuild()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(this@ExploreActivity, R.string.catalogue_error_title, Toast.LENGTH_SHORT).show()
+            } finally {
+                loadingMore = false
+            }
+        }
+    }
+
+    private fun show(newFilter: ProgrammeFilter) {
+        filter = newFilter
+        load()
     }
 
     override fun Blocks.build() {
-        val shown = if (noMatch) emptyList() else Program.entries.filter { p ->
-            (category == null || p.category == category) && (level == null || p.level == level)
-        }
-        val filterName = label ?: category?.let { str(it.label) }
         eyebrow(R.string.explore_eyebrow)
         title(R.string.explore_title)
-        intro(if (filterName != null) str(R.string.explore_results, shown.size, filterName) else str(R.string.explore_intro))
-        infoCard(filterName ?: str(R.string.explore_search), null, Tone.WHITE) { openOnce(ProgramSearchActivity::class.java) }
+        val results = (state as? Load.Ready)?.value
+        val label = results?.let { filterLabel(it.reference) }
+        intro(
+            when {
+                results == null -> str(R.string.explore_intro)
+                label != null -> resources.getQuantityString(R.plurals.explore_results_filtered, results.total, results.total, label)
+                else -> resources.getQuantityString(R.plurals.explore_results, results.total, results.total)
+            },
+        )
+        infoCard(label ?: str(R.string.explore_search), null, Tone.WHITE) { openSearch() }
 
-        fun pick(c: Category?) {
-            category = c; level = null; label = null; noMatch = false
-            rebuild()
+        // "Semua" and the fields students pick most often, like the design's Teknologi / Sains chips.
+        results?.let { r ->
+            val ids = shortcutIds ?: r.reference.fields.sortedByDescending { f -> r.items.count { f.id in it.fieldIds } }.take(2).map { it.id }
+                .also { if (filter.isEmpty) shortcutIds = it }
+            val shortcuts = ids.mapNotNull { id -> r.reference.fields.find { it.id == id } }
+            val chip = { text: String, fieldId: String? ->
+                val on = if (fieldId == null) filter.isEmpty else filter.fieldId == fieldId
+                ChipSpec(text, if (on) Tone.YELLOW else Tone.BLUE, sizeSp = 12f, radius = 12, padH = 9, padV = 9) {
+                    show(if (fieldId == null) ProgrammeFilter() else ProgrammeFilter(fieldId = fieldId))
+                }
+            }
+            chips(listOf(chip(str(R.string.explore_all), null)) + shortcuts.map { chip(it.label(english), it.id) }, spacing = 16)
         }
-        val chipStyle = { text: Int, c: Category? ->
-            val on = category == c && filterName == category?.let { str(it.label) }
-            ChipSpec(str(text), if (on || (c == null && filterName == null)) Tone.YELLOW else Tone.BLUE, sizeSp = 12f, radius = 12, padH = 9, padV = 9) { pick(c) }
-        }
-        chips(listOf(chipStyle(R.string.explore_all, null), chipStyle(R.string.explore_tech, Category.TECH), chipStyle(R.string.explore_science, Category.SCIENCE)), spacing = 16)
 
         linkBanner(R.drawable.ic_sparkle, str(R.string.explore_matches_title), str(R.string.explore_matches_body)) {
             openOnce(RecommendationsActivity::class.java)
         }
-        shown.forEach { p -> infoCard(str(p.shortName), str(p.meta), p.tone) { openProgram(p) } }
-        if (shown.isEmpty()) note(R.string.explore_none)
 
-        button(R.string.explore_filter, R.drawable.ic_search, style = ButtonStyle.OUTLINED, radius = 16) { openOnce(ProgramSearchActivity::class.java) }
+        if (waiting(state) { load() }) return
+        val r = results ?: return
+        val tones = listOf(Tone.BLUE, Tone.YELLOW, Tone.MINT)
+        r.items.forEachIndexed { i, p ->
+            infoCard(r.names(p.name), programmeMeta(p, r.reference), tones[i % tones.size]) { openProgramme(p.id) }
+        }
+        if (r.items.isEmpty()) {
+            note(R.string.explore_none)
+            button(R.string.search_clear, R.drawable.ic_close, style = ButtonStyle.OUTLINED, radius = 16) { show(ProgrammeFilter()) }
+        }
+        if (r.hasMore) {
+            button(str(R.string.explore_more, r.total - r.items.size), style = ButtonStyle.OUTLINED, radius = 16) { loadMore(r) }
+        }
+
+        button(R.string.explore_filter, R.drawable.ic_search, style = ButtonStyle.OUTLINED, radius = 16) { openSearch() }
         button(R.string.explore_university, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED, radius = 16, top = 12) {
             openOnce(UniversityActivity::class.java)
         }
@@ -128,62 +267,204 @@ class ExploreActivity : BlockActivity(Tab.EXPLORE) {
             openOnce(SavedActivity::class.java)
         }
     }
+
+    /** "Universiti Contoh A • Kejuruteraan • Diploma", or null when nothing is filtered. */
+    private fun Blocks.filterLabel(reference: Reference): String? = listOfNotNull(
+        filter.query?.trim()?.takeIf { it.isNotEmpty() }?.let { "“$it”" },
+        reference.institution(filter.institutionId)?.name,
+        reference.fields.find { it.id == filter.fieldId }?.label(english),
+        filter.studyLevel?.let { str(levelName(it)) },
+    ).joinToString(" • ").takeIf { it.isNotEmpty() }
+
+    private fun openSearch() = openOnce(ProgramSearchActivity::class.java) {
+        putExtra(EXTRA_QUERY, filter.query)
+        putExtra(EXTRA_INSTITUTION, filter.institutionId)
+        putExtra(EXTRA_FIELD, filter.fieldId)
+        putExtra(EXTRA_LEVEL, filter.studyLevel)
+    }
 }
 
-/** M / Cari program mengikut pilihan: university, field and level, then the filtered list. Also the top bar's search. */
+/** M / Cari program mengikut pilihan: name, university, field and level, then the filtered list. Also the top bar's search. */
 class ProgramSearchActivity : BlockActivity(Tab.EXPLORE) {
-    private var university: Int? = null
-    private var field: Int? = null
-    private var level: Int? = null
+    private var state: Load<Reference> = Load.Loading
+    private var query = ""
+    private var institutionId: String? = null
+    private var fieldId: String? = null
+    private var level: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        query = intent.getStringExtra(EXTRA_QUERY).orEmpty()
+        institutionId = intent.getStringExtra(EXTRA_INSTITUTION)
+        fieldId = intent.getStringExtra(EXTRA_FIELD)
+        level = intent.getStringExtra(EXTRA_LEVEL)
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    private fun load() = loadInto({ CatalogueApi.reference() }) { state = it; rebuild() }
 
     override fun Blocks.build() {
         eyebrow(R.string.search_eyebrow)
         title(R.string.search_title)
         intro(R.string.search_intro, 16f)
         illustration(R.drawable.world_campus)
-        combobox(R.string.search_university, universities.map(::str), university?.let(universities::indexOf),
-            str(R.string.search_university_placeholder), str(R.string.search_university_hint)) { university = it?.let(universities::get) }
-        combobox(R.string.search_field, fields.map(::str), field?.let(fields::indexOf),
-            str(R.string.search_field_placeholder), str(R.string.search_field_hint)) { field = it?.let(fields::get) }
-        dropdown(R.string.search_level, levels.map(::str), level?.let(levels::indexOf), str(R.string.search_any_level)) { level = levels[it] }
+        if (waiting(state) { load() }) return
+        val reference = (state as? Load.Ready)?.value ?: return
+
+        textField(R.string.search_name, query, str(R.string.search_name_hint)).doAfterTextChanged { query = it?.toString().orEmpty() }
+        val institutions = reference.institutions.sortedBy { it.name }
+        combobox(R.string.search_university, institutions.map { it.name }, institutions.indexOfFirst { it.id == institutionId }.takeIf { it >= 0 },
+            str(R.string.search_university_placeholder), str(R.string.search_university_hint)) { institutionId = it?.let(institutions::get)?.id }
+        val fields = reference.fields.sortedBy { it.label(english) }
+        combobox(R.string.search_field, fields.map { it.label(english) }, fields.indexOfFirst { it.id == fieldId }.takeIf { it >= 0 },
+            str(R.string.search_field_placeholder), str(R.string.search_field_hint)) { fieldId = it?.let(fields::get)?.id }
+        val levelOptions = listOf(str(R.string.search_any_level)) + studyLevels.map { str(levelName(it)) }
+        dropdown(R.string.search_level, levelOptions, level?.let { studyLevels.indexOf(it) + 1 }, str(R.string.search_any_level)) { i ->
+            level = studyLevels.getOrNull(i - 1)
+        }
         button(R.string.search_show, R.drawable.ic_arrow_right, iconAtEnd = true) { showResults() }
         button(R.string.search_clear, R.drawable.ic_close, style = ButtonStyle.OUTLINED) {
-            university = null; field = null; level = null
+            query = ""; institutionId = null; fieldId = null; level = null
             rebuild()
         }
     }
 
-    private fun showResults() {
-        val names = listOfNotNull(university, field, level).map(::getString)
-        val category = field?.let(::categoryOf)
-        openOnce(ExploreActivity::class.java) {
-            category?.let { putExtra(EXTRA_CATEGORY, it.name) }
-            level?.let { putExtra(EXTRA_LEVEL, it) }
-            if (names.isNotEmpty()) putExtra(EXTRA_LABEL, names.joinToString(" • "))
-            if (field != null && category == null) putExtra("noMatch", true)
-        }
+    private fun showResults() = openOnce(ExploreActivity::class.java) {
+        putExtra(EXTRA_QUERY, query.trim().takeIf { it.isNotEmpty() })
+        putExtra(EXTRA_INSTITUTION, institutionId)
+        putExtra(EXTRA_FIELD, fieldId)
+        putExtra(EXTRA_LEVEL, level)
     }
 }
 
-/** M08 / Program details. */
+/** M08 / Program details: the published facts, entry requirements as the official source words them, and its source. */
 class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
+    private class Shown(
+        val programme: Programme,
+        val details: ProgrammeDetails,
+        val requirements: List<Requirement>,
+        val reference: Reference,
+        val tr: (String) -> String,
+    )
+
+    private var state: Load<Shown> = Load.Loading
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        load()
+    }
+
+    private fun load() = loadInto({
+        val english = english
+        val reference = async { CatalogueApi.reference() }
+        val tr = async { CatalogueApi.translator(english) }
+        // A sample programme from another screen opens the first published one with a matching name.
+        val id = intent.getStringExtra(EXTRA_ID)
+            ?: CatalogueApi.programmes(ProgrammeFilter(query = intent.getStringExtra(EXTRA_QUERY))).items.firstOrNull()?.id
+            ?: throw ApiException(404, "/programmes")
+        val (programme, details) = CatalogueApi.programme(id)
+        Shown(programme, details, CatalogueApi.requirements(id), reference.await(), tr.await())
+    }) { state = it; rebuild() }
+
     override fun Blocks.build() {
-        val program = intent.getStringExtra(EXTRA_PROGRAM)?.let { name -> Program.entries.find { it.name == name } } ?: Program.COMPUTER
-        badge(str(R.string.detail_badge))
-        eyebrow(program.category.label).apply { text = text.toString().uppercase() }
-        title(program.fullName)
-        intro(R.string.detail_institution)
-        infoCard(str(R.string.detail_field), str(R.string.detail_duration, str(R.string.detail_years, program.years)), Tone.BLUE)
-        card {
-            text(str(R.string.detail_targets), 19f, R.font.outfit_semibold)
-            intro(R.string.detail_targets_body, 14f)
-            pairs(listOf(
-                str(R.string.subject_math) to str(R.string.detail_your_target, "A"),
-                str(R.string.subject_bi) to str(R.string.detail_your_target, "B+"),
-            ))
+        val failed = state as? Load.Failed
+        if (failed?.notFound == true) {
+            title(R.string.detail_not_found_title)
+            intro(R.string.detail_not_found_body)
+            button(R.string.detail_back, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { openOnce(ExploreActivity::class.java) }
+            return
         }
+        if (waiting(state) { load() }) return
+        val s = (state as? Load.Ready)?.value ?: return
+        val p = s.programme
+        val d = s.details
+        val sample = s.requirements.any { it.isSample }
+
+        if (sample) badge(str(R.string.detail_badge))
+        val fields = s.reference.fieldsOf(p).map { it.label(english) }
+        eyebrow(R.string.explore_eyebrow).apply { text = (fields.firstOrNull() ?: str(levelName(p.studyLevel))).uppercase() }
+        val name = s.tr(p.name)
+        title(name, 28f)
+        if (name != p.name) intro(str(R.string.detail_official_name, p.name), 13f, top = 6)
+        intro(if (p.institutionId == null) str(R.string.catalogue_stream_provider) else s.reference.institution(p.institutionId)?.name.orEmpty())
+
+        val flags = listOf(
+            d.isStem to R.string.flag_stem, d.isTvet to R.string.flag_tvet, d.hasInterview to R.string.flag_interview,
+            d.bumiputeraOnly to R.string.flag_bumiputera, d.jointDegree to R.string.flag_joint_degree, d.feeder to R.string.flag_feeder,
+        ).filter { it.first }.map { ChipSpec(str(it.second), Tone.BLUE, semibold = true, sizeSp = 12f, padH = 9, padV = 5) }
+        if (flags.isNotEmpty()) chips(flags)
+
+        // The four facts students compare first.
+        card(Tone.BLUE, radius = 18, padding = 16, innerGap = 6) {
+            pairs(listOf(
+                str(R.string.detail_level) to str(levelName(p.studyLevel)),
+                str(R.string.detail_duration) to (p.durationSemesters?.let { str(R.string.detail_semesters, it, formatYears(it)) } ?: "—"),
+                str(R.string.detail_mode) to (d.studyMode?.let { modeName(it) } ?: "—"),
+                (p.averageMerit?.let { str(R.string.detail_merit_year, it.intakeYear) } ?: str(R.string.detail_merit)) to
+                    (p.averageMerit?.let { "%.2f".format(it.value) } ?: "—"),
+            ), sizeSp = 14f, top = 0)
+        }
+
+        requirements(s)
+
+        val info = listOf(
+            R.string.detail_info_code to d.programCode,
+            R.string.detail_info_internal_code to d.internalCode,
+            R.string.detail_info_faculty to d.faculty,
+            R.string.detail_info_nec to d.necCode?.let { code -> s.reference.necName(code)?.let { "$code · $it" } ?: code },
+            R.string.detail_info_fields to fields.joinToString(", ").takeIf { it.isNotEmpty() },
+            R.string.detail_info_campuses to d.campuses.joinToString(" · ").takeIf { it.isNotEmpty() },
+            R.string.detail_info_routes to p.entryRoutes.joinToString(", ") { routeName(it) }.takeIf { it.isNotEmpty() },
+        ).mapNotNull { (label, value) -> value?.let { str(label) to it } }
+        if (info.isNotEmpty()) {
+            card(radius = 18, padding = 16, innerGap = 6) {
+                text(str(R.string.detail_info_title), 17f, R.font.outfit_semibold)
+                pairs(info, sizeSp = 13f, top = 4)
+            }
+        }
+        if (d.careers.isNotEmpty()) {
+            card(radius = 18, padding = 16, innerGap = 6) {
+                text(str(R.string.detail_careers), 17f, R.font.outfit_semibold)
+                chips(d.careers.map { ChipSpec(it, Tone.BG, sizeSp = 12f, padH = 9, padV = 5) })
+            }
+        }
+        d.fees?.let { infoCard(str(R.string.detail_fees), it, radius = 18, titleSize = 17f) }
+        d.note?.let { infoCard(str(R.string.detail_note), it, radius = 18, titleSize = 17f) }
+        card(radius = 18, padding = 16, innerGap = 6) {
+            text(str(R.string.detail_source_title), 17f, R.font.outfit_semibold)
+            intro(if (sample) R.string.detail_source_sample else R.string.detail_source_published, 13f)
+            d.sourceUrl?.let { url -> button(R.string.detail_open_source, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED) { openLink(url) } }
+        }
+
         button(R.string.detail_try_merit, radius = 16, wrap = true) { openOnce(MeritLabActivity::class.java) }
         button(R.string.detail_compare, style = ButtonStyle.PLAIN, radius = 16, wrap = true) { openOnce(CompareActivity::class.java) }
+    }
+
+    /** Entry requirements per route, each sentence as the official source writes it (in English when translated). */
+    private fun Blocks.requirements(s: Shown) = card(radius = 18, padding = 16, innerGap = 8) {
+        text(str(R.string.detail_requirements), 17f, R.font.outfit_semibold)
+        if (s.requirements.any { it.isSample }) note(R.string.detail_source_sample, caution = true, top = 4)
+        if (s.requirements.isEmpty()) intro(R.string.detail_no_requirements, 14f, top = 4)
+        val translated = s.requirements.any { r -> r.lines.any { s.tr(it) != it } }
+        if (translated) intro(R.string.detail_translated, 12f, top = 4)
+        s.requirements.forEach { r ->
+            text(routeName(r.entryRoute), 15f, R.font.outfit_semibold, top = 12)
+            r.lines.forEach { line -> marked("•", s.tr(line).withoutSampleMark(), R.color.navy, 14f, top = 4) }
+        }
+    }
+
+    private fun openLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.detail_no_browser, Toast.LENGTH_SHORT).show()
+        }
     }
 }
 
