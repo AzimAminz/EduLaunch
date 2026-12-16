@@ -504,14 +504,29 @@
     </plurals>
 
     <string name="university_eyebrow">PROFIL INSTITUSI</string>
-    <string name="university_title">Universiti Contoh A</string>
-    <string name="university_intro">Data demonstrasi • Selangor • kampus dan program perlu disahkan.</string>
-    <string name="university_programs_title">Program berkaitan</string>
-    <string name="university_programs_body">Diploma Teknologi Komputer • lihat kategori calon dan syarat.</string>
-    <string name="university_info_title">Maklumat institusi</string>
-    <string name="university_info_body">Kampus, kemudahan, alamat dan pautan rasmi dipaparkan selepas pengesahan.</string>
-    <string name="university_programs">Lihat program &amp; syarat</string>
-    <string name="university_back">Kembali direktori</string>
+    <string name="university_list_title">Universiti &amp; institusi</string>
+    <string name="university_list_intro">Institusi yang menawarkan program dalam katalog.</string>
+    <string name="university_not_found">Institusi tidak dijumpai</string>
+    <string name="university_all">Semua universiti</string>
+    <string name="university_type">Jenis</string>
+    <string name="university_programmes">Program diterbitkan</string>
+    <string name="university_website">Laman web</string>
+    <string name="university_open_website">Buka laman web rasmi</string>
+    <string name="university_programmes_title">Program</string>
+    <string name="university_no_programmes">Belum ada program diterbitkan untuk institusi ini.</string>
+    <string name="university_see_all">Lihat semua %1$d di Teroka</string>
+    <string name="institution_type_public_university">Universiti awam</string>
+    <string name="institution_type_private_university">Universiti swasta</string>
+    <string name="institution_type_polytechnic">Politeknik</string>
+    <string name="institution_type_community_college">Kolej komuniti</string>
+    <string name="institution_type_matriculation_college">Kolej matrikulasi</string>
+    <string name="institution_type_vocational_college">Kolej vokasional</string>
+    <string name="institution_type_skills_institute">Institut kemahiran (ILKA, IKBN, ADTEC)</string>
+    <string name="institution_type_private_college">Kolej swasta</string>
+    <plurals name="university_count">
+        <item quantity="one">%1$d institusi</item>
+        <item quantity="other">%1$d institusi</item>
+    </plurals>
 
     <string name="evidence_eyebrow">SUMBER &amp; PENGESAHAN</string>
     <string name="evidence_title">Semak bukti sebelum membuat keputusan</string>

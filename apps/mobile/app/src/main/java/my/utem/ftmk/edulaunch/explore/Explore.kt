@@ -19,9 +19,11 @@ import kotlinx.coroutines.launch
 import my.utem.ftmk.edulaunch.R
 import my.utem.ftmk.edulaunch.data.ApiException
 import my.utem.ftmk.edulaunch.data.CatalogueApi
+import my.utem.ftmk.edulaunch.data.Institution
 import my.utem.ftmk.edulaunch.data.Programme
 import my.utem.ftmk.edulaunch.data.ProgrammeDetails
 import my.utem.ftmk.edulaunch.data.ProgrammeFilter
+import my.utem.ftmk.edulaunch.data.ProgrammePage
 import my.utem.ftmk.edulaunch.data.Reference
 import my.utem.ftmk.edulaunch.data.Requirement
 import my.utem.ftmk.edulaunch.data.withoutSampleMark
@@ -144,8 +146,12 @@ private fun Blocks.waiting(state: Load<*>, retry: () -> Unit): Boolean = when (s
 }
 
 /** "Universiti Contoh A · Diploma · 3 tahun": where, what level and how long, for a programme card. */
-private fun Blocks.programmeMeta(p: Programme, reference: Reference): String = listOfNotNull(
-    if (p.institutionId == null) str(R.string.catalogue_stream_provider) else reference.institution(p.institutionId)?.name,
+private fun Blocks.programmeMeta(p: Programme, reference: Reference, withInstitution: Boolean = true): String = listOfNotNull(
+    when {
+        !withInstitution -> null
+        p.institutionId == null -> str(R.string.catalogue_stream_provider)
+        else -> reference.institution(p.institutionId)?.name
+    },
     str(levelName(p.studyLevel)),
     p.durationSemesters?.let { str(R.string.catalogue_years, formatYears(it)) },
 ).joinToString("  ·  ")
@@ -392,7 +398,17 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
         val name = s.tr(p.name)
         title(name, 28f)
         if (name != p.name) intro(str(R.string.detail_official_name, p.name), 13f, top = 6)
-        intro(if (p.institutionId == null) str(R.string.catalogue_stream_provider) else s.reference.institution(p.institutionId)?.name.orEmpty())
+        val institution = s.reference.institution(p.institutionId)
+        if (institution == null) {
+            intro(str(R.string.catalogue_stream_provider))
+        } else {
+            // The institution's name opens its profile.
+            intro(institution.name).apply {
+                setTextColor(getColor(R.color.link))
+                paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+                clickable(this) { openUniversity(institution.id) }
+            }
+        }
 
         val flags = listOf(
             d.isStem to R.string.flag_stem, d.isTvet to R.string.flag_tvet, d.hasInterview to R.string.flag_interview,
@@ -456,14 +472,6 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
         s.requirements.forEach { r ->
             text(routeName(r.entryRoute), 15f, R.font.outfit_semibold, top = 12)
             r.lines.forEach { line -> marked("•", s.tr(line).withoutSampleMark(), R.color.navy, 14f, top = 4) }
-        }
-    }
-
-    private fun openLink(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.detail_no_browser, Toast.LENGTH_SHORT).show()
         }
     }
 }
@@ -579,23 +587,6 @@ class RecommendationsActivity : BlockActivity(Tab.EXPLORE, gap = 14) {
     }
 }
 
-/** M / Universiti Contoh A (sample institution profile). */
-val universityPage = FeaturePage(
-    eyebrow = R.string.university_eyebrow,
-    title = R.string.university_title,
-    intro = R.string.university_intro,
-    illustration = R.drawable.world_campus,
-    activeTab = Tab.EXPLORE,
-    details = listOf(
-        Detail(R.string.university_programs_title, R.string.university_programs_body),
-        Detail(R.string.university_info_title, R.string.university_info_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.university_programs, R.drawable.ic_arrow_right, Go.To(ProgramDetailActivity::class.java), iconAtEnd = true),
-        PageAction(R.string.university_back, R.drawable.ic_arrow_right, Go.To(ExploreActivity::class.java), iconAtEnd = true),
-    ),
-)
-
 /** M / Semak bukti sebelum membuat keputusan (sources behind a programme's requirements). */
 val evidencePage = FeaturePage(
     eyebrow = R.string.evidence_eyebrow,
@@ -613,5 +604,121 @@ val evidencePage = FeaturePage(
     ),
 )
 
-class UniversityActivity : FeaturePageActivity(universityPage)
 class EvidenceActivity : FeaturePageActivity(evidencePage)
+
+fun android.app.Activity.openUniversity(id: String) =
+    openOnce(UniversityActivity::class.java) { putExtra(EXTRA_INSTITUTION, id) }
+
+private fun Context.institutionType(type: String): String = when (type) {
+    "public_university" -> R.string.institution_type_public_university
+    "private_university" -> R.string.institution_type_private_university
+    "polytechnic" -> R.string.institution_type_polytechnic
+    "community_college" -> R.string.institution_type_community_college
+    "matriculation_college" -> R.string.institution_type_matriculation_college
+    "vocational_college" -> R.string.institution_type_vocational_college
+    "skills_institute" -> R.string.institution_type_skills_institute
+    "private_college" -> R.string.institution_type_private_college
+    else -> null
+}?.let(::getString) ?: type
+
+/**
+ * M / Profil institusi. Without an institution: every university and college in the catalogue. With one: what the
+ * catalogue knows about it (type, website) and its published programmes.
+ */
+class UniversityActivity : BlockActivity(Tab.EXPLORE) {
+    private class Shown(val reference: Reference, val programmes: ProgrammePage?, val names: (String) -> String)
+
+    private var state: Load<Shown> = Load.Loading
+    private val institutionId: String? get() = intent.getStringExtra(EXTRA_INSTITUTION)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        load()
+    }
+
+    private fun load() = loadInto({
+        val english = english
+        val id = institutionId
+        val reference = async { CatalogueApi.reference() }
+        val names = async { CatalogueApi.translator(english) }
+        val programmes = id?.let { CatalogueApi.programmes(ProgrammeFilter(institutionId = it)) }
+        val r = reference.await()
+        if (id != null && r.institution(id) == null) throw ApiException(404, "/institutions/$id")
+        Shown(r, programmes, names.await())
+    }) { state = it; rebuild() }
+
+    override fun Blocks.build() {
+        val failed = state as? Load.Failed
+        if (failed?.notFound == true) {
+            title(R.string.university_not_found)
+            button(R.string.university_all, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { openOnce(UniversityActivity::class.java) }
+            return
+        }
+        val s = (state as? Load.Ready)?.value
+        val institution = s?.reference?.institution(institutionId)
+        if (institution == null) list(s) else profile(institution, s)
+    }
+
+    /** Every institution, A to Z. */
+    private fun Blocks.list(s: Shown?) {
+        eyebrow(R.string.university_eyebrow)
+        title(R.string.university_list_title)
+        intro(s?.let { resources.getQuantityString(R.plurals.university_count, it.reference.institutions.size, it.reference.institutions.size) }
+            ?: str(R.string.university_list_intro))
+        if (waiting(state) { load() }) return
+        s ?: return
+        s.reference.institutions.sortedBy { it.name }.forEach { i ->
+            val meta = listOfNotNull(i.type.takeIf { it.isNotEmpty() }?.let { institutionType(it) }, i.shortName).joinToString("  ·  ")
+            infoCard(i.name, meta.takeIf { it.isNotEmpty() }, radius = 18, titleSize = 17f) { openUniversity(i.id) }
+        }
+    }
+
+    private fun Blocks.profile(institution: Institution, s: Shown) {
+        eyebrow(R.string.university_eyebrow).apply { if (institution.type.isNotEmpty()) text = institutionType(institution.type).uppercase() }
+        title(institution.name, 28f)
+        institution.shortName?.let { intro(it) }
+        illustration(R.drawable.world_campus)
+        val page = s.programmes
+        card(Tone.BLUE, radius = 18, padding = 16, innerGap = 6) {
+            pairs(listOfNotNull(
+                institution.type.takeIf { it.isNotEmpty() }?.let { str(R.string.university_type) to institutionType(it) },
+                page?.let { str(R.string.university_programmes) to it.total.toString() },
+                institution.websiteUrl?.let { str(R.string.university_website) to it.removePrefix("https://").removePrefix("http://").trimEnd('/') },
+            ), sizeSp = 14f, top = 0)
+        }
+        institution.websiteUrl?.let { url ->
+            button(R.string.university_open_website, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED, radius = 16) { openLink(url) }
+        }
+
+        text(str(R.string.university_programmes_title), 19f, R.font.outfit_semibold, top = 24)
+        if (page == null || page.items.isEmpty()) {
+            note(R.string.university_no_programmes)
+        } else {
+            val tones = listOf(Tone.BLUE, Tone.YELLOW, Tone.MINT)
+            page.items.forEachIndexed { i, p -> infoCard(s.names(p.name), programmeMeta(p, s.reference, withInstitution = false), tones[i % tones.size], radius = 18, titleSize = 17f) { openProgramme(p.id) } }
+            if (page.hasMore) {
+                button(str(R.string.university_see_all, page.total), R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED, radius = 16) {
+                    openOnce(ExploreActivity::class.java) { putExtra(EXTRA_INSTITUTION, institution.id) }
+                }
+            }
+        }
+        button(R.string.university_all, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.PLAIN, radius = 16) {
+            openOnce(UniversityActivity::class.java)
+        }
+    }
+}
+
+/** Opens a web link in the phone's browser; says so when there is none. */
+private fun android.app.Activity.openLink(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.detail_no_browser, Toast.LENGTH_SHORT).show()
+    }
+}

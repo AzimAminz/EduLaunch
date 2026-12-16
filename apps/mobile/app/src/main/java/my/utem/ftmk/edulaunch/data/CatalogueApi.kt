@@ -63,7 +63,8 @@ data class ProgrammePage(val items: List<Programme>, val total: Int, val page: I
     val hasMore: Boolean get() = page * pageSize < total
 }
 
-data class Institution(val id: String, val name: String, val shortName: String?)
+/** [type]: public_university, private_university, polytechnic, community_college, matriculation_college, vocational_college, skills_institute or private_college. */
+data class Institution(val id: String, val name: String, val shortName: String?, val type: String = "", val websiteUrl: String? = null)
 
 data class Field(val id: String, val name: String, val nameEn: String?) {
     fun label(english: Boolean) = if (english && nameEn != null) nameEn else name
@@ -222,7 +223,7 @@ fun parseRequirements(body: String): List<Requirement> = parseArray(body).map { 
     )
 }
 
-fun parseInstitutions(body: String) = parseArray(body).map { Institution(it.text("id")!!, it.text("name").orEmpty(), it.text("shortName")) }
+fun parseInstitutions(body: String) = parseArray(body).map { Institution(it.text("id")!!, it.text("name").orEmpty(), it.text("shortName"), it.text("type").orEmpty(), it.text("websiteUrl")) }
 fun parseFields(body: String) = parseArray(body).map { Field(it.text("id")!!, it.text("name").orEmpty(), it.text("nameEn")) }
 fun parseNecFields(body: String) = parseArray(body).map { NecField(it.text("code").orEmpty(), it.text("name").orEmpty()) }
 

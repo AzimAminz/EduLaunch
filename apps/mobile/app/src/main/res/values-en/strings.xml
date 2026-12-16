@@ -501,14 +501,29 @@
     </plurals>
 
     <string name="university_eyebrow">INSTITUTION PROFILE</string>
-    <string name="university_title">Sample University A</string>
-    <string name="university_intro">Demonstration data • Selangor • campuses and programmes still to be verified.</string>
-    <string name="university_programs_title">Related programmes</string>
-    <string name="university_programs_body">Diploma in Computer Technology • see applicant categories and requirements.</string>
-    <string name="university_info_title">Institution details</string>
-    <string name="university_info_body">Campuses, facilities, address and official links are shown once verified.</string>
-    <string name="university_programs">See programmes &amp; requirements</string>
-    <string name="university_back">Back to the directory</string>
+    <string name="university_list_title">Universities &amp; institutions</string>
+    <string name="university_list_intro">Institutions that offer programmes in the catalogue.</string>
+    <string name="university_not_found">Institution not found</string>
+    <string name="university_all">All universities</string>
+    <string name="university_type">Type</string>
+    <string name="university_programmes">Published programmes</string>
+    <string name="university_website">Website</string>
+    <string name="university_open_website">Open the official website</string>
+    <string name="university_programmes_title">Programmes</string>
+    <string name="university_no_programmes">No programmes have been published for this institution yet.</string>
+    <string name="university_see_all">See all %1$d in Explore</string>
+    <string name="institution_type_public_university">Public university</string>
+    <string name="institution_type_private_university">Private university</string>
+    <string name="institution_type_polytechnic">Polytechnic</string>
+    <string name="institution_type_community_college">Community college</string>
+    <string name="institution_type_matriculation_college">Matriculation college</string>
+    <string name="institution_type_vocational_college">Vocational college</string>
+    <string name="institution_type_skills_institute">Skills institute (ILKA, IKBN, ADTEC)</string>
+    <string name="institution_type_private_college">Private college</string>
+    <plurals name="university_count">
+        <item quantity="one">%1$d institution</item>
+        <item quantity="other">%1$d institutions</item>
+    </plurals>
 
     <string name="evidence_eyebrow">SOURCES &amp; VERIFICATION</string>
     <string name="evidence_title">Check the evidence before you decide</string>
