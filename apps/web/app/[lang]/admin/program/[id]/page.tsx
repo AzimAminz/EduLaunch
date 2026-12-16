@@ -4,12 +4,13 @@ import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { EntryRoutes } from '@edulaunch/contracts';
 import { ProgrammeChanges, ProgrammeDetails, type DetailNames } from '@/components/admin/programme-details';
+import { ProgrammeTranslations } from '@/components/admin/programme-translations';
 import { ProgrammeWorkflowPanel } from '@/components/admin/programme-workflow-panel';
 import { RouteTabs, type RouteTab } from '@/components/admin/route-tabs';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, LoadError, StatusChip, who } from '@/components/admin/ui';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail, type ProgrammeText } from '@/lib/admin/api';
 import { differencesFromEpanduan, draftFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
@@ -21,12 +22,13 @@ import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
 type Props = PageProps<'/[lang]/admin/program/[id]'>;
-const TABS = ['maklumat', 'syarat'] as const;
+const TABS = ['maklumat', 'syarat', 'bahasa'] as const;
 type Tab = (typeof TABS)[number];
 
 /**
  * One programme, read only: where it stands and the next action (status panel), a proposed change next to the
- * current version when there is one, and two tabs: details and entry requirements by route. Editing happens on its
+ * current version when there is one, and three tabs: details, entry requirements by route, and the official texts in
+ * BM and English. Editing happens on its
  * own page (`/sunting`).
  */
 export default async function AdminProgrammePage({ params, searchParams }: Props) {
@@ -82,10 +84,13 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
 
   let programme: ProgrammeDetail;
   let names: DetailNames;
+  // The texts are a help beside the programme: without them the rest of the page still opens.
+  let texts: ProgrammeText[] | null;
   try {
     const token = (await getAccessToken())!;
-    const [p, reference, nec, institutions] = await Promise.all([getProgrammeDetail(token, id), getReferenceData(), listNecFields(token), listInstitutions(token)]);
+    const [p, reference, nec, institutions, w] = await Promise.all([getProgrammeDetail(token, id), getReferenceData(), listNecFields(token), listInstitutions(token), getProgrammeTexts(token, id).catch(() => null)]);
     programme = p;
+    texts = w;
     names = {
       institutions: new Map(institutions.map((i) => [i.id, i.name])),
       fields: new Map(reference.fields.map((f) => [f.id, fieldName(f, locale)])),
@@ -159,6 +164,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         items={[
           { href: withFrom(base, from), label: t.programme.tabs.details, icon: 'info', current: tab === 'maklumat' },
           { href: requirementsHref, label: t.programme.tabs.requirements, icon: 'listChecks', current: tab === 'syarat', count: routesDone.done },
+          { href: withFrom(`${base}?tab=bahasa`, from), label: t.programme.tabs.languages, icon: 'languages', current: tab === 'bahasa', count: texts?.filter((x) => x.waiting).length || undefined, alert: true },
         ]}
       />
 
@@ -176,6 +182,8 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
             <ProgrammeDetails details={live} dict={dict} names={names} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
           </Card>
         </>
+      ) : tab === 'bahasa' ? (
+        texts ? <ProgrammeTranslations locale={locale} programmeId={id} texts={texts} routes={dict.requirements.routes} t={t.programme.languages} /> : <LoadError text={t.errors.generic} />
       ) : (
         <Requirements locale={locale} dict={dict} programme={programme} me={me} from={from} />
       )}

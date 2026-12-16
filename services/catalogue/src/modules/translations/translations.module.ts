@@ -1,16 +1,17 @@
 import {
-  Body, Controller, Get, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Put, Query,
+  Body, Controller, Get, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Put,
   type CallHandler, type ExecutionContext, type NestInterceptor, type OnApplicationBootstrap, type OnModuleDestroy,
 } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { DomainError } from '@edulaunch/ddd';
 import { CurrentCaller, DRIZZLE, Public, Roles, ZodPipe, type Caller, type Database } from '@edulaunch/nest-kit';
-import { and, asc, count, eq, exists, ilike, inArray, isNotNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, exists, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
 import { tap } from 'rxjs';
 import { z } from 'zod';
 import { env } from '../../config.js';
 import * as schema from '../../infrastructure/db/schema.js';
 import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+import { waits } from './waiting.js';
 
 const { programs, requirementConditions, requirements, subjects, translations } = schema;
 type Kind = (typeof translations.$inferSelect)['kind'];
@@ -120,27 +121,57 @@ export class Translations {
     return { added: fresh.length, updated };
   }
 
-  async list(q: { status?: 'missing' | 'pending' | 'approved' | 'rejected'; kind?: Kind; q?: string; page: number; pageSize: number }) {
-    const filters: Array<SQL | undefined> = [
-      q.status && eq(translations.status, q.status),
-      q.kind && eq(translations.kind, q.kind),
-      q.q ? or(ilike(translations.source, `%${q.q}%`), ilike(translations.translated, `%${q.q}%`)) : undefined,
-    ];
-    const where = and(...filters);
-    const [items, [total], counts] = await Promise.all([
+  /**
+   * Every official text of one programme (its name, then the sentences and headings of its current requirements, each
+   * once, in the order they are read) with its other language, and how many programmes share it: correcting a
+   * sentence corrects it for all of them.
+   */
+  async ofProgramme(programId: string) {
+    const [programme] = await this.db.select({ name: programs.name }).from(programs).where(eq(programs.id, programId));
+    if (!programme) throw new DomainError('not_found', 'No such programme');
+    const lines = await this.db
+      .select({ route: requirements.entryRoute, text: requirementConditions.officialText, section: requirementConditions.section })
+      .from(requirementConditions)
+      .innerJoin(requirements, eq(requirements.id, requirementConditions.requirementId))
+      .where(and(eq(requirements.programId, programId), ne(requirements.reviewStatus, 'archived')))
+      .orderBy(asc(requirements.entryRoute), asc(requirements.versionNo), asc(requirementConditions.part), asc(requirementConditions.orGroup), asc(requirementConditions.position));
+    const texts = new Map<string, { part: 'name' | 'sentence' | 'heading'; route: string | null }>([[programme.name, { part: 'name', route: null }]]);
+    for (const l of lines) if (l.text?.trim() && !texts.has(l.text)) texts.set(l.text, { part: 'sentence', route: l.route });
+    for (const l of lines) if (l.section?.trim() && !texts.has(l.section)) texts.set(l.section, { part: 'heading', route: l.route });
+
+    const sources = [...texts.keys()];
+    const use = (column: typeof requirementConditions.officialText | typeof requirementConditions.section) =>
       this.db
-        .select({ id: translations.id, kind: translations.kind, source: translations.source, sourceLanguage: translations.sourceLanguage, translated: translations.translated, method: translations.method, status: translations.status })
-        .from(translations)
-        .where(where)
-        // Text still without a translation comes first.
-        .orderBy(sql`array_position(array['pending','missing','rejected','approved'], ${translations.status}::text)`, asc(translations.kind), asc(translations.source))
-        .limit(q.pageSize)
-        .offset((q.page - 1) * q.pageSize),
-      this.db.select({ value: count() }).from(translations).where(where),
-      this.db.select({ status: translations.status, value: count() }).from(translations).groupBy(translations.status),
+        .select({ text: column, n: countDistinct(requirements.programId) })
+        .from(requirementConditions)
+        .innerJoin(requirements, eq(requirements.id, requirementConditions.requirementId))
+        .where(and(inArray(column, sources), ne(requirements.reviewStatus, 'archived')))
+        .groupBy(column);
+    const [rows, bySentence, byHeading, byName] = await Promise.all([
+      this.db.select().from(translations).where(inArray(translations.source, sources)),
+      use(requirementConditions.officialText),
+      use(requirementConditions.section),
+      this.db.select({ n: count() }).from(programs).where(eq(programs.name, programme.name)),
     ]);
-    const of = (s: string) => counts.find((c) => c.status === s)?.value ?? 0;
-    return { items, total: total?.value ?? 0, page: q.page, pageSize: q.pageSize, counts: { missing: of('missing'), pending: of('pending'), approved: of('approved'), rejected: of('rejected') } };
+    const row = new Map(rows.map((r) => [r.source, r]));
+    const used = { name: new Map([[programme.name, byName[0]?.n ?? 1]]), sentence: new Map(bySentence.map((u) => [u.text, u.n])), heading: new Map(byHeading.map((u) => [u.text, u.n])) };
+    return sources.map((source) => {
+      const { part, route } = texts.get(source)!;
+      const r = row.get(source);
+      return {
+        // Null for a moment after a change, until the next sync gives the text its row.
+        id: r?.id ?? null,
+        part,
+        route,
+        source,
+        sourceLanguage: r?.sourceLanguage ?? languageOf(source),
+        translated: r?.translated ?? null,
+        method: r?.method ?? null,
+        status: r?.status ?? ('missing' as const),
+        waiting: r ? waits(r) : true,
+        usedBy: (used[part] as Map<string | null, number>).get(source) ?? 1,
+      };
+    });
   }
 
   /**
@@ -225,13 +256,6 @@ export class TranslationSync implements NestInterceptor, OnApplicationBootstrap,
   }
 }
 
-const ListQuery = z.object({
-  status: z.enum(['missing', 'pending', 'approved', 'rejected']).optional(),
-  kind: z.enum(['programme_name', 'requirement']).optional(),
-  q: z.string().trim().max(100).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(20),
-});
 const DecideBody = z.discriminatedUnion('action', [
   z.object({ action: z.enum(['approve', 'reject', 'reset']) }),
   z.object({ action: z.literal('edit'), translated: z.string().trim().min(2).max(3000) }),
@@ -249,9 +273,9 @@ export class TranslationsController {
   }
 
   @Roles('admin')
-  @Get('admin/translations')
-  list(@Query(new ZodPipe(ListQuery)) q: z.infer<typeof ListQuery>) {
-    return this.translations.list(q);
+  @Get('admin/programmes/:id/translations')
+  ofProgramme(@Param('id', ParseUUIDPipe) id: string) {
+    return this.translations.ofProgramme(id);
   }
 
   @Roles('admin')

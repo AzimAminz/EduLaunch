@@ -341,7 +341,6 @@
       "dataGaps": "Data kurang",
       "resultReleases": "Notis keputusan",
       "careerDrafts": "Kerjaya",
-      "translations": "Terjemahan",
       "quality": "Kualiti data",
       "more": "Lagi",
       "account": "Akaun",
@@ -425,7 +424,8 @@
           "special_reading": "Syarat Khas sedang dibaca",
           "special_failed": "Syarat Khas gagal dibaca"
         }
-      }
+      },
+      "untranslated": "Belum diterjemah"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -635,7 +635,8 @@
       },
       "tabs": {
         "details": "Maklumat",
-        "requirements": "Syarat kemasukan"
+        "requirements": "Syarat kemasukan",
+        "languages": "BM / EN"
       },
       "changes": {
         "title": "Perubahan yang dicadangkan",
@@ -680,6 +681,42 @@
         "archive": "Diarkibkan.",
         "reopen": "Dibuka semula sebagai draf.",
         "unpublish": "Kembali menjadi draf."
+      },
+      "languages": {
+        "label": "Bahasa paparan",
+        "intro": {
+          "ms": "Seperti dibaca pelajar dalam Bahasa Melayu. Teks rasmi ada di bawah setiap terjemahan.",
+          "en": "Seperti dibaca pelajar dalam English. Teks rasmi ada di bawah setiap terjemahan."
+        },
+        "waiting": "{n} teks belum ada terjemahan. Pelajar nampak teks asal, dan program masih boleh diterbitkan.",
+        "groups": {
+          "waiting": "Belum ada terjemahan",
+          "name": "Nama program",
+          "route": "Syarat {route}",
+          "heading": "Tajuk bahagian"
+        },
+        "official": "Teks rasmi",
+        "corrected": "Dibetulkan admin",
+        "state": {
+          "queued": "Menunggu giliran. Diterjemah sendiri apabila model AI hidup.",
+          "refused": "Terjemahan AI mengubah nombor, gred atau nama, jadi tidak digunakan.",
+          "kept": "Anda memilih untuk mengekalkan teks asal."
+        },
+        "edit": "Betulkan",
+        "write": "Tulis",
+        "field": "Terjemahan {language}",
+        "shared": "Ayat ini digunakan oleh {n} program. Pembetulan terpakai pada semuanya.",
+        "again": "Terjemah semula",
+        "keep": "Kekalkan teks asal",
+        "cancel": "Batal",
+        "save": "Simpan",
+        "done": {
+          "save": "Terjemahan disimpan. Muncul pada halaman pelajar dalam kira-kira dua minit.",
+          "keep": "Pelajar akan nampak teks asal.",
+          "again": "Akan diterjemah semula sebentar lagi."
+        },
+        "error": "Tidak dapat disimpan. Cuba lagi.",
+        "allOfficial": "Semua teks dalam bahasa ini ialah teks rasmi, jadi tiada apa yang perlu dibetulkan."
       }
     },
     "institutions": {
@@ -1475,41 +1512,6 @@
         "nameDesc": "Nama Z–A",
         "programmes": "Program terbanyak"
       }
-    },
-    "translations": {
-      "title": "Terjemahan",
-      "intro": "Sistem menterjemah nama program dan ayat syarat secara automatik selepas data diambil: BM ke English, dan English ke BM jika sumbernya English. Glosari digunakan dahulu, kemudian model AI tempatan. Terjemahan yang mengubah nombor, gred atau nama subjek ditolak sendiri, dan pelajar nampak teks asal. Anda boleh membetulkan mana-mana terjemahan.",
-      "tabs": {
-        "all": "Semua",
-        "missing": "Dalam giliran",
-        "approved": "Dipaparkan",
-        "rejected": "Teks asal dikekalkan",
-        "pending": "Dalam giliran"
-      },
-      "search": "Cari teks BM atau English",
-      "empty": "Tiada teks dalam senarai ini.",
-      "kind": {
-        "programme_name": "Nama program",
-        "requirement": "Syarat"
-      },
-      "method": {
-        "rules": "Glosari",
-        "ai": "AI",
-        "admin": "Admin"
-      },
-      "none": "Tiada terjemahan. Pelajar nampak teks asal.",
-      "approve": "Paparkan",
-      "reject": "Guna teks asal",
-      "edit": "Ubah",
-      "save": "Simpan",
-      "cancel": "Batal",
-      "reset": "Terjemah semula",
-      "delay": "Perubahan mengambil masa kira-kira dua minit untuk muncul pada halaman pelajar.",
-      "errors": {
-        "generic": "Tidak dapat disimpan. Cuba lagi."
-      },
-      "how": "Bagaimana terjemahan dibuat",
-      "translation": "Terjemahan"
     },
     "find": {
       "open": "Cari",

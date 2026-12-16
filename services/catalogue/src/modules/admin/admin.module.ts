@@ -4,6 +4,7 @@ import { DRIZZLE, Roles, ZodPipe, type Database } from '@edulaunch/nest-kit';
 import { and, asc, count, desc, eq, exists, ilike, inArray, isNotNull, isNull, ne, notExists, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import * as schema from '../../infrastructure/db/schema.js';
+import { programmeWaits } from '../translations/waiting.js';
 
 const { programs, institutions, institutionSources, programFields, programPathways, programEntryRoutes, admissionStats, requirements, requirementConditions, conditionSubjects, conditionNecs, necFields } = schema;
 
@@ -107,6 +108,8 @@ export class AdminQueries {
     missingRequirements?: boolean;
     /** Published programmes with changes or requirement drafts not published yet. */
     withChanges?: boolean;
+    /** Programmes with text that has no wording in the other language yet. */
+    untranslated?: boolean;
     sort?: ProgrammeSort;
     direction?: 'asc' | 'desc';
     page: number;
@@ -117,6 +120,7 @@ export class AdminQueries {
     if (q.status) filters.push(eq(programs.publishStatus, q.status));
     if (q.institutionId) filters.push(eq(programs.institutionId, q.institutionId));
     if (q.withChanges) filters.push(this.hasChanges());
+    if (q.untranslated) filters.push(programmeWaits());
     // Programmes students can see but cannot be checked against: no published requirement on any route.
     if (q.missingRequirements) {
       filters.push(eq(programs.publishStatus, 'published'));
@@ -521,6 +525,7 @@ const ProgrammesQuery = z.object({
   institutionId: z.uuid().optional(),
   missingRequirements: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   withChanges: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  untranslated: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   sort: z.enum(ProgrammeSorts).optional(),
   direction: z.enum(['asc', 'desc']).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -545,6 +550,7 @@ export class AdminController {
       institutionId: q.institutionId,
       missingRequirements: q.missingRequirements,
       withChanges: q.withChanges,
+      untranslated: q.untranslated,
       sort: q.sort,
       direction: q.direction,
       page: q.page,

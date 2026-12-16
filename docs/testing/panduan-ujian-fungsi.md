@@ -133,7 +133,8 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
 | 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
-| 7.19 | Kualiti data, tab Terjemahan (`/ms/admin/terjemahan`) | Baca beberapa baris; ubah satu, simpan, kemudian tekan "Guna glosari" | Teks berubah dan kembali asal; halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
+| 7.19 | Halaman satu program, tab **BM / EN** | Tukar antara BM dan EN; tekan Betulkan pada satu ayat, ubah, simpan | Setiap terjemahan menunjukkan teks rasmi di bawahnya; jika ayat dikongsi, tertulis berapa program yang menggunakannya; "Dibetulkan admin" muncul selepas simpan, dan halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
+| 7.19a | Program, tapisan **Belum diterjemah** | Buka satu program dalam senarai itu, tab BM / EN, dan tulis terjemahan yang tiada | Teks itu keluar dari kumpulan "Belum ada terjemahan"; apabila semuanya siap, program keluar dari tapisan | [ ] |
 | 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tunggu sebentar, buka tab Terjemahan | Nama English dibuat sendiri (label AI); boleh diubah atau ditukar kepada teks asal. Padam draf itu selepas ujian | [ ] |
 
 ## 8. Admin: pelajar dan notis
