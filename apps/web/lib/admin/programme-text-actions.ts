@@ -16,15 +16,16 @@ async function token(locale: string): Promise<string> {
 
 const Decision = z.discriminatedUnion('action', [z.object({ action: z.enum(['approve', 'reject', 'reset']) }), z.object({ action: z.literal('edit'), translated: z.string().trim().min(2).max(3000) })]);
 
-/** An admin's correction of one text, from the page of a programme that uses it. */
-export async function decideText(locale: string, programmeId: string, id: string, decision: TranslationDecision): Promise<{ ok: boolean }> {
+/** An admin's correction of one text, from a page that shows it. */
+export async function decideText(locale: string, id: string, decision: TranslationDecision): Promise<{ ok: boolean }> {
   const parsed = Decision.safeParse(decision);
-  if (!parsed.success || !z.uuid().safeParse(id).success || !z.uuid().safeParse(programmeId).success) return { ok: false };
+  if (!parsed.success || !z.uuid().safeParse(id).success) return { ok: false };
   const t = await token(locale);
   try {
     await decideTranslation(t, id, parsed.data);
     updateTag('catalogue-translations');
-    revalidatePath(`/${isLocale(locale) ? locale : 'ms'}/admin/program/${programmeId}`);
+    // The programme's page, its edit page and its requirements all show the text.
+    revalidatePath('/[lang]/admin', 'layout');
     return { ok: true };
   } catch {
     return { ok: false };

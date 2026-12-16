@@ -143,7 +143,8 @@
     },
     "officialName": "Official name",
     "officialText": "Show the official text (Bahasa Melayu)",
-    "translatedNote": "This text was translated automatically. The original official text applies if there is any difference."
+    "translatedNote": "This text was translated automatically. The original official text applies if there is any difference.",
+    "officialNote": "Show the official text"
   },
   "requirements": {
     "atLeastGrade": "At least grade {grade}",
@@ -635,8 +636,7 @@
       },
       "tabs": {
         "details": "Details",
-        "requirements": "Entry requirements",
-        "languages": "BM / EN"
+        "requirements": "Entry requirements"
       },
       "changes": {
         "title": "Proposed change",
@@ -684,19 +684,8 @@
       },
       "languages": {
         "label": "Display language",
-        "intro": {
-          "ms": "As a student reads it in Bahasa Melayu. The official text is under each translation.",
-          "en": "As a student reads it in English. The official text is under each translation."
-        },
-        "waiting": "{n} texts have no translation yet. Students see the original text, and the programme can still be published.",
-        "groups": {
-          "waiting": "No translation yet",
-          "name": "Programme name",
-          "route": "Requirements: {route}",
-          "heading": "Section headings"
-        },
+        "waiting": "{n} texts here have no translation yet. Students see the original text.",
         "official": "Official text",
-        "corrected": "Corrected by admin",
         "state": {
           "queued": "In the queue. Translated by itself when the AI model is running.",
           "refused": "The AI translation changed a number, grade or name, so it is not used.",
@@ -705,7 +694,7 @@
         "edit": "Correct",
         "write": "Write",
         "field": "{language} translation",
-        "shared": "{n} programmes use this sentence. A correction applies to all of them.",
+        "shared": "{n} programmes use this text. A correction applies to all of them.",
         "again": "Translate again",
         "keep": "Keep the original",
         "cancel": "Cancel",
@@ -716,7 +705,19 @@
           "again": "It will be translated again shortly."
         },
         "error": "Could not save. Try again.",
-        "allOfficial": "Every text in this language is the official one, so there is nothing to correct."
+        "missing": "Not translated",
+        "officialIn": "Official text ({language})",
+        "editOfficial": "The official text. Change it here, then save the draft.",
+        "editTranslation": "Translations of the text already saved. New text appears here after the draft is saved.",
+        "nothingSaved": "No text saved yet.",
+        "parts": {
+          "name": "Programme name",
+          "career": "Career",
+          "fees": "Fees",
+          "note": "Note",
+          "sentence": "Requirement",
+          "heading": "Section heading"
+        }
       }
     },
     "institutions": {

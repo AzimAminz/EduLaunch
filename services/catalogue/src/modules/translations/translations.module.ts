@@ -5,15 +5,16 @@ import {
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { DomainError } from '@edulaunch/ddd';
 import { CurrentCaller, DRIZZLE, Public, Roles, ZodPipe, type Caller, type Database } from '@edulaunch/nest-kit';
-import { and, asc, count, countDistinct, eq, exists, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, countDistinct, eq, exists, inArray, isNotNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { tap } from 'rxjs';
 import { z } from 'zod';
 import { env } from '../../config.js';
 import * as schema from '../../infrastructure/db/schema.js';
-import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+import { nearestPairs, type Pair } from './examples.js';
+import { keepsFacts, languageOf, sameInBoth, translateProgrammeName, translateRequirement } from './rules.js';
 import { waits } from './waiting.js';
 
-const { programs, requirementConditions, requirements, subjects, translations } = schema;
+const { mascoOccupations, programs, requirementConditions, requirements, subjects, translations } = schema;
 type Kind = (typeof translations.$inferSelect)['kind'];
 
 /** When the model is not running, texts it should translate wait, and are tried again this often. */
@@ -22,6 +23,8 @@ const RETRY_MS = 10 * 60_000;
 const PROMPT: Record<Kind, (from: string, to: string) => string> = {
   programme_name: (from, to) => `Translate this Malaysian university programme name from ${from} to ${to}, the way Malaysian universities write it.`,
   requirement: (from, to) => `Translate this official university entry requirement from ${from} to ${to}.`,
+  career: (from, to) => `Translate this job title or line of work from ${from} to ${to}, the way Malaysian job lists write it.`,
+  detail: (from, to) => `Translate this official note about a university programme from ${from} to ${to}.`,
 };
 const LANGUAGE = { ms: 'Malay', en: 'English' } as const;
 const other = (l: 'ms' | 'en') => (l === 'ms' ? 'en' : 'ms');
@@ -29,7 +32,7 @@ const other = (l: 'ms' | 'en') => (l === 'ms' ? 'en' : 'ms');
 /** The free model on this machine (llama.cpp's llama-server, OpenAI-compatible). Only public catalogue text is sent. */
 @Injectable()
 export class LocalTranslator {
-  async translate(kind: Kind, text: string, from: 'ms' | 'en'): Promise<string> {
+  async translate(kind: Kind, text: string, from: 'ms' | 'en', examples: readonly Pair[] = []): Promise<string> {
     const to = LANGUAGE[other(from)];
     try {
       const res = await fetch(`${env.LLM_URL.replace(/\/$/, '')}/v1/chat/completions`, {
@@ -40,6 +43,7 @@ export class LocalTranslator {
           max_tokens: 700,
           messages: [
             { role: 'system', content: `${PROMPT[kind](LANGUAGE[from], to)} Keep every number, grade, abbreviation and name in brackets exactly as written. Add nothing and leave nothing out. Answer with the ${to} text only, on one line.` },
+            ...examples.flatMap((x) => [{ role: 'user', content: x[from] }, { role: 'assistant', content: x[other(from)] }]),
             { role: 'user', content: text },
           ],
         }),
@@ -69,6 +73,7 @@ export class Translations {
     const published = or(
       exists(this.db.select({ x: sql`1` }).from(programs).where(and(eq(programs.name, translations.source), eq(programs.publishStatus, 'published')))),
       inArray(translations.source, this.publishedSentences()),
+      inArray(translations.source, sql`(select unnest(${programs.careers} || array[${programs.fees}, ${programs.note}]) from ${programs} where ${programs.publishStatus} = 'published')`),
     );
     return this.db
       .select({ source: translations.source, sourceLanguage: translations.sourceLanguage, translated: translations.translated })
@@ -81,32 +86,44 @@ export class Translations {
   }
 
   /**
-   * Gives every programme name, requirement sentence and section heading in use a row. The rules fill what they can;
+   * Gives every programme name, career, note, fee text, requirement sentence and section heading in use a row. The rules fill what they can;
    * the rest is "missing". Rows an admin or the model wrote are left alone; rules rows follow the current glossary.
    */
   async sync(): Promise<{ added: number; updated: number }> {
-    const [names, texts, sections, known, rows] = await Promise.all([
-      this.db.selectDistinct({ text: programs.name }).from(programs),
+    const [programmes, texts, sections, known, rows, titles] = await Promise.all([
+      this.db.select({ name: programs.name, careers: programs.careers, fees: programs.fees, note: programs.note, pending: programs.pendingChanges }).from(programs),
       this.db.selectDistinct({ text: requirementConditions.officialText }).from(requirementConditions).where(isNotNull(requirementConditions.officialText)),
       this.db.selectDistinct({ text: requirementConditions.section }).from(requirementConditions).where(isNotNull(requirementConditions.section)),
       this.db.select({ name: subjects.name, nameEn: subjects.nameEn }).from(subjects).where(isNotNull(subjects.nameEn)),
       this.db.select().from(translations),
+      this.titles(),
     ]);
+    const title = { ms: new Map(titles.map((x) => [x.ms.toLowerCase(), x.en])), en: new Map(titles.map((x) => [x.en.toLowerCase(), x.ms])) };
     const subjectNames = new Map(known.map((s) => [s.name.toLowerCase(), s.nameEn!]));
     const wanted = new Map<string, Kind>();
     for (const r of [...texts, ...sections]) if (r.text?.trim()) wanted.set(r.text, 'requirement');
-    for (const r of names) wanted.set(r.text, 'programme_name');
+    // A change not published yet is translated too, so the admin can check it first.
+    for (const p of programmes.flatMap((x) => [x, ...(x.pending ? [x.pending as Partial<typeof x>] : [])])) {
+      for (const c of p.careers ?? []) if (c.trim()) wanted.set(c, 'career');
+      for (const d of [p.fees, p.note]) if (d?.trim()) wanted.set(d, 'detail');
+      if (p.name) wanted.set(p.name, 'programme_name');
+    }
 
     const existing = new Map(rows.map((r) => [r.source, r]));
     const fresh: Array<typeof translations.$inferInsert> = [];
     let updated = 0;
     for (const [source, kind] of wanted) {
       const row = existing.get(source);
-      if (row && row.method !== 'rules' && row.status !== 'missing') continue;
-      const sourceLanguage = languageOf(source);
-      // The glossary reads BM; a source in English goes to the model.
-      const translated = sourceLanguage === 'en' ? null : kind === 'programme_name' ? translateProgrammeName(source) : translateRequirement(source, subjectNames);
+      // One the checks refused is read again by the rules, in case the glossary has since learnt it.
+      const refused = row?.status === 'rejected' && !row.decidedBy;
+      if (row && row.method !== 'rules' && row.status !== 'missing' && !refused) continue;
+      const key = source.trim().toLowerCase();
+      const official = kind === 'career' ? (title.ms.get(key) ?? title.en.get(key) ?? null) : null;
+      const sourceLanguage = official ? (title.ms.has(key) ? 'ms' : 'en') : languageOf(source);
+      // MASCO's official titles for careers; the glossary reads BM. A source in English goes to the model.
+      const translated = official ?? (sourceLanguage === 'en' || kind === 'career' ? null : kind === 'programme_name' ? translateProgrammeName(source) : translateRequirement(source, subjectNames));
       const values = translated ? ({ sourceLanguage, translated, method: 'rules', status: 'approved' } as const) : ({ sourceLanguage, translated: null, method: null, status: 'missing' } as const);
+      if (refused && !translated) continue;
       if (!row) fresh.push({ kind, source, ...values });
       else if (row.translated !== values.translated || row.sourceLanguage !== sourceLanguage) {
         await this.db.update(translations).set({ ...values, updatedAt: new Date() }).where(eq(translations.id, row.id));
@@ -122,12 +139,15 @@ export class Translations {
   }
 
   /**
-   * Every official text of one programme (its name, then the sentences and headings of its current requirements, each
+   * Every official text of one programme (its name, fees, note and careers, then the sentences and headings of its current requirements, each
    * once, in the order they are read) with its other language, and how many programmes share it: correcting a
    * sentence corrects it for all of them.
    */
   async ofProgramme(programId: string) {
-    const [programme] = await this.db.select({ name: programs.name }).from(programs).where(eq(programs.id, programId));
+    const [programme] = await this.db
+      .select({ name: programs.name, careers: programs.careers, fees: programs.fees, note: programs.note, pending: programs.pendingChanges })
+      .from(programs)
+      .where(eq(programs.id, programId));
     if (!programme) throw new DomainError('not_found', 'No such programme');
     const lines = await this.db
       .select({ route: requirements.entryRoute, text: requirementConditions.officialText, section: requirementConditions.section })
@@ -135,7 +155,15 @@ export class Translations {
       .innerJoin(requirements, eq(requirements.id, requirementConditions.requirementId))
       .where(and(eq(requirements.programId, programId), ne(requirements.reviewStatus, 'archived')))
       .orderBy(asc(requirements.entryRoute), asc(requirements.versionNo), asc(requirementConditions.part), asc(requirementConditions.orGroup), asc(requirementConditions.position));
-    const texts = new Map<string, { part: 'name' | 'sentence' | 'heading'; route: string | null }>([[programme.name, { part: 'name', route: null }]]);
+    type Part = 'name' | 'career' | 'fees' | 'note' | 'sentence' | 'heading';
+    const texts = new Map<string, { part: Part; route: string | null }>();
+    const add = (part: Part, text: string | null | undefined) => text?.trim() && !texts.has(text) && texts.set(text, { part, route: null });
+    for (const p of [programme, (programme.pending ?? {}) as Partial<typeof programme>]) {
+      add('name', p.name);
+      add('fees', p.fees);
+      add('note', p.note);
+      for (const c of p.careers ?? []) add('career', c);
+    }
     for (const l of lines) if (l.text?.trim() && !texts.has(l.text)) texts.set(l.text, { part: 'sentence', route: l.route });
     for (const l of lines) if (l.section?.trim() && !texts.has(l.section)) texts.set(l.section, { part: 'heading', route: l.route });
 
@@ -147,14 +175,17 @@ export class Translations {
         .innerJoin(requirements, eq(requirements.id, requirementConditions.requirementId))
         .where(and(inArray(column, sources), ne(requirements.reviewStatus, 'archived')))
         .groupBy(column);
-    const [rows, bySentence, byHeading, byName] = await Promise.all([
+    const usedIn = (texts: SQL) => this.db.execute<{ text: string; n: number }>(sql`select x as text, count(distinct ${programs.id})::int as n from ${programs}, unnest(${texts}) x where ${inArray(sql`x`, sources)} group by x`);
+    const [rows, bySentence, byHeading, byDetail] = await Promise.all([
       this.db.select().from(translations).where(inArray(translations.source, sources)),
       use(requirementConditions.officialText),
       use(requirementConditions.section),
-      this.db.select({ n: count() }).from(programs).where(eq(programs.name, programme.name)),
+      usedIn(sql`${programs.careers} || array[${programs.name}, ${programs.fees}, ${programs.note}]`),
     ]);
     const row = new Map(rows.map((r) => [r.source, r]));
-    const used = { name: new Map([[programme.name, byName[0]?.n ?? 1]]), sentence: new Map(bySentence.map((u) => [u.text, u.n])), heading: new Map(byHeading.map((u) => [u.text, u.n])) };
+    const sentences = new Map(bySentence.map((u) => [u.text, u.n]));
+    const headings = new Map(byHeading.map((u) => [u.text, u.n]));
+    const details = new Map([...byDetail].map((u) => [u.text, u.n]));
     return sources.map((source) => {
       const { part, route } = texts.get(source)!;
       const r = row.get(source);
@@ -169,7 +200,7 @@ export class Translations {
         method: r?.method ?? null,
         status: r?.status ?? ('missing' as const),
         waiting: r ? waits(r) : true,
-        usedBy: (used[part] as Map<string | null, number>).get(source) ?? 1,
+        usedBy: (part === 'sentence' ? sentences : part === 'heading' ? headings : details).get(source) ?? 1,
       };
     });
   }
@@ -183,19 +214,35 @@ export class Translations {
     if (this.translating) return 0;
     this.translating = true;
     try {
-      const rows = await this.db.select().from(translations).where(eq(translations.status, 'missing')).orderBy(asc(translations.kind), asc(translations.source));
+      // What most pages show comes first; the long list of careers is last.
+      const order = sql`array_position(array['programme_name', 'requirement', 'detail', 'career'], ${translations.kind})`;
+      const rows = await this.db.select().from(translations).where(eq(translations.status, 'missing')).orderBy(order, asc(translations.source));
+      if (!rows.length) return 0;
+      const [titles, inUse] = await Promise.all([
+        this.titles(),
+        this.db.select().from(translations).where(and(eq(translations.status, 'approved'), isNotNull(translations.translated))),
+      ]);
+      const known = (kind: Kind): Pair[] => [
+        // Admin corrections first: they win when two examples are equally close.
+        ...inUse
+          .filter((x) => x.kind === kind && x.source !== x.translated)
+          .sort((a, b) => Number(b.method === 'admin') - Number(a.method === 'admin'))
+          .map((x) => (x.sourceLanguage === 'ms' ? { ms: x.source, en: x.translated! } : { ms: x.translated!, en: x.source })),
+        ...(kind === 'career' ? titles : []),
+      ];
+      const examples = new Map<Kind, Pair[]>();
       for (const [i, row] of rows.entries()) {
-        let translated: string;
+        if (!examples.has(row.kind)) examples.set(row.kind, known(row.kind));
+        let result: { sourceLanguage: 'ms' | 'en'; translated: string | null };
         try {
-          translated = await this.model.translate(row.kind, row.source, row.sourceLanguage);
+          result = await this.read(row, examples.get(row.kind)!);
         } catch (e) {
           this.log.warn(`${rows.length - i} texts wait for a translation: ${e instanceof Error ? e.message : String(e)}`);
           return rows.length - i;
         }
-        const ok = keepsFacts(row.source, translated, row.sourceLanguage);
         await this.db
           .update(translations)
-          .set(ok ? { translated, method: 'ai', status: 'approved', updatedAt: new Date() } : { status: 'rejected', method: 'ai', updatedAt: new Date() })
+          .set({ ...result, status: result.translated ? 'approved' : 'rejected', method: 'ai', updatedAt: new Date() })
           .where(and(eq(translations.id, row.id), eq(translations.status, 'missing')));
       }
       if (rows.length) this.log.log(`Translations: ${rows.length} read by the local model`);
@@ -203,6 +250,34 @@ export class Translations {
     } finally {
       this.translating = false;
     }
+  }
+
+  /** One text read by the model, paragraph by paragraph. `translated` is null when a number, grade or acronym was lost. */
+  async read(row: { kind: Kind; source: string; sourceLanguage: 'ms' | 'en' }, known: readonly Pair[]) {
+    const one = async (text: string, from: 'ms' | 'en') => (await this.model.translate(row.kind, text, from, nearestPairs(text, from, known))).trim();
+    const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    if (row.kind === 'career') {
+      // Job titles are too short to tell the language of. One that comes back unchanged is tried the other way; unchanged
+      // both ways, it is the same in both languages ("Animator 3D").
+      let from = row.sourceLanguage;
+      let out = await one(row.source, from);
+      if (same(out, row.source)) out = await one(row.source, (from = other(from)));
+      const kept = same(out, row.source) || keepsFacts(row.source, out, from);
+      return { sourceLanguage: same(out, row.source) ? row.sourceLanguage : from, translated: kept ? out : null };
+    }
+    const lines: string[] = [];
+    for (const line of row.source.split('\n')) {
+      const out = line.trim() ? await one(line.trim(), row.sourceLanguage) : '';
+      const kept = !line.trim() || keepsFacts(line.trim(), out, row.sourceLanguage) || (same(out, line) && sameInBoth(line));
+      if (!kept) return { sourceLanguage: row.sourceLanguage, translated: null };
+      lines.push(out);
+    }
+    return { sourceLanguage: row.sourceLanguage, translated: lines.join('\n') };
+  }
+
+  /** MASCO's job titles, official in both languages. */
+  private async titles(): Promise<Pair[]> {
+    return (await this.db.select({ ms: mascoOccupations.title, en: mascoOccupations.titleEn }).from(mascoOccupations).where(isNotNull(mascoOccupations.titleEn))) as Pair[];
   }
 
   async decide(caller: Caller, id: string, body: z.infer<typeof DecideBody>) {

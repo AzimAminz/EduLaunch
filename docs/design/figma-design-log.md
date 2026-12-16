@@ -688,8 +688,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 
 ## 32. Terjemahan disemak pada halaman program (16 Dis 2026)
 - **Halaman Terjemahan dibuang**, bersama tabnya dalam Kualiti data dan pautan dalam carian pantas. Ini menggantikan tab terjemahan dalam bahagian 28.
-- **Halaman program, tab BM / EN:** butang BM | EN menunjukkan nama dan ayat syarat seperti dibaca pelajar. Di bawah setiap terjemahan ada teks rasmi untuk dibandingkan. Teks yang belum diterjemah berada di atas, berlatar kuning, dengan sebabnya; bilangannya muncul pada tab.
-- Betulkan dibuka di tempat yang sama. Jika ayat dikongsi, tertulis "Ayat ini digunakan oleh N program". Pilihan lain: Kekalkan teks asal, Terjemah semula.
+- **Tiada tab berasingan.** Butang BM | EN berada di bawah tab Maklumat dan Syarat kemasukan, dan kandungan tab itu sendiri bertukar bahasa. Nota kuning memberitahu berapa teks belum diterjemah di situ.
+- **Pensel di sebelah terjemahan** membuka tetingkap: teks rasmi, ruang pembetulan, Terjemah semula, Kekalkan teks asal. Jika dikongsi, tertulis "Teks ini digunakan oleh N program". Teks yang belum diterjemah bertanda kuning.
+- **Halaman sunting (maklumat dan draf syarat):** butang BM | EN yang sama. Bahasa rasmi menunjukkan borang biasa; bahasa satu lagi menunjukkan senarai terjemahan untuk dibetulkan. Isian yang belum disimpan tidak hilang apabila bertukar.
+- Kerjaya, yuran dan catatan kini diterjemah juga, termasuk pada halaman pelajar; catatan yang diterjemah ada "Tunjuk teks rasmi".
 - **Senarai program:** tapisan "Belum diterjemah", hanya apabila ada.
 - Terjemahan yang belum ada tidak menghalang program diterbitkan.
 - Figma belum dikemas kini untuk skrin ini.

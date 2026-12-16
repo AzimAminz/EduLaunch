@@ -1,4 +1,4 @@
-import { keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+import { sameInBoth, keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
 
 describe('programme names', () => {
   it.each([
@@ -67,5 +67,21 @@ describe('texts in English', () => {
   it('keeps numbers and grades in both directions', () => {
     expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred C dalam Matematik.', 'en')).toBe(true);
     expect(keepsFacts('At least Grade C in Mathematics.', 'Sekurang-kurangnya Gred B dalam Matematik.', 'en')).toBe(false);
+  });
+});
+
+describe('keepsFacts on what a small model adds', () => {
+  it('refuses another script and brackets of its own', () => {
+    expect(keepsFacts('Calon mesti sihat tubuh badan.', 'Applicants must be healthy 身体健康.')).toBe(false);
+    expect(keepsFacts('Pegawai HALAL', 'Staff [HALAL]')).toBe(false);
+    expect(keepsFacts('Saintis [Perubatan]', 'Scientist [Medical]')).toBe(true);
+  });
+});
+
+describe('sameInBoth', () => {
+  it('accepts names, not sentences the model gave back untranslated', () => {
+    expect(sameInBoth('- Hepatitis B')).toBe(true);
+    expect(sameInBoth('- HIV / AIDS')).toBe(true);
+    expect(sameInBoth('Lulus dalam ujian')).toBe(false);
   });
 });

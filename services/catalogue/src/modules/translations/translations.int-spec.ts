@@ -14,10 +14,11 @@ const tag = `IT${randomUUID().slice(0, 8)}`;
 const [a, b] = [randomUUID(), randomUUID()];
 const shared = `Lulus temu duga ${tag}.`;
 const own = `Lulus ujian ${tag}.`;
+const job = `Jurulatih ${tag}`;
 const names = [`Diploma A ${tag}`, `Diploma B ${tag}`];
 
 beforeAll(async () => {
-  await db.insert(schema.programs).values([a, b].map((id, i) => ({ id, name: names[i]!, studyLevel: 'diploma' as const, publishStatus: 'draft' as const })));
+  await db.insert(schema.programs).values([a, b].map((id, i) => ({ id, name: names[i]!, careers: [job], studyLevel: 'diploma' as const, publishStatus: 'draft' as const })));
   for (const [programId, texts] of [[a, [shared, own]], [b, [shared]]] as const) {
     const requirementId = randomUUID();
     await db.insert(schema.requirements).values({ id: requirementId, programId, preparedBy: randomUUID(), entryRoute: 'spm', versionNo: 1 });
@@ -26,23 +27,40 @@ beforeAll(async () => {
   await db.insert(schema.translations).values([
     ...names.map((source) => ({ kind: 'programme_name' as const, source, translated: source, method: 'rules' as const, status: 'approved' as const })),
     { kind: 'requirement', source: shared, translated: `Pass an interview ${tag}.`, method: 'ai', status: 'approved' },
+    { kind: 'career', source: job, translated: `Trainer ${tag}`, method: 'ai', status: 'approved' },
     { kind: 'requirement', source: own, method: 'ai', status: 'rejected' },
   ]);
 });
 
 afterAll(async () => {
   await db.delete(schema.programs).where(inArray(schema.programs.id, [a, b]));
-  await db.delete(schema.translations).where(inArray(schema.translations.source, [...names, shared, own]));
+  await db.delete(schema.translations).where(inArray(schema.translations.source, [...names, job, shared, own]));
   await close();
 });
 
 const waiting = async () => (await queries.programmes({ query: tag, untranslated: true, page: 1, pageSize: 10 })).items.map((p) => p.id);
 
 describe('Translations of one programme (integration)', () => {
+  it('tries a job title the other way when it comes back unchanged, and refuses a text that lost a number', async () => {
+    const asked: string[] = [];
+    const model = {
+      translate: async (_kind: string, text: string, from: string) => {
+        asked.push(`${from}:${text}`);
+        return text === 'Field trainer' && from === 'en' ? 'Jurulatih lapangan' : text === 'Animator 3D' ? text : text === 'Field trainer' ? text : 'A diploma';
+      },
+    } as unknown as LocalTranslator;
+    const read = (kind: 'career' | 'programme_name', source: string) => new Translations(db, model).read({ kind, source, sourceLanguage: 'ms' }, []);
+    expect(await read('career', 'Field trainer')).toEqual({ sourceLanguage: 'en', translated: 'Jurulatih lapangan' });
+    expect(asked).toEqual(['ms:Field trainer', 'en:Field trainer']);
+    expect(await read('career', 'Animator 3D')).toEqual({ sourceLanguage: 'ms', translated: 'Animator 3D' });
+    expect(await read('programme_name', 'Diploma 2u2i')).toEqual({ sourceLanguage: 'ms', translated: null });
+  });
+
   it('lists its name and sentences in order, with how many programmes share each', async () => {
     const texts = await translations.ofProgramme(a);
     expect(texts.map((x) => [x.part, x.source, x.usedBy, x.waiting])).toEqual([
       ['name', names[0], 1, false],
+      ['career', job, 2, false],
       ['sentence', shared, 2, false],
       ['sentence', own, 1, true],
     ]);

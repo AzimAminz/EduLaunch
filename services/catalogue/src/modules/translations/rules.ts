@@ -200,14 +200,20 @@ const sorted = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).ma
  */
 export function keepsFacts(source: string, translated: string, from: 'ms' | 'en' = 'ms'): boolean {
   if (!translated || translated.includes('\n') || translated.toLowerCase() === source.toLowerCase()) return false;
+  // A small model sometimes slips into another script, or leaves brackets of its own around a word.
+  if (/[^\P{L}\p{Script=Latin}]/u.test(translated.replace(/[µα-ωΑ-Ω]/g, '')) || (/[[\]]/.test(translated) && !/[[\]]/.test(source))) return false;
   const ratio = translated.length / source.length;
-  if (ratio < 0.4 || ratio > 2.5) return false;
+  // A single word can grow a lot ("Guru", "Teacher"); a sentence cannot.
+  if (source.length > 20 ? ratio < 0.4 || ratio > 2.5 : ratio < 0.25 || ratio > 5) return false;
   if (sorted(source, /\d+(?:[.,]\d+)*/g) !== sorted(translated, /\d+(?:[.,]\d+)*/g)) return false;
   const grades = { ms: /\bgred\s+[A-G][+-]?/gi, en: /\bgrade\s+[A-G][+-]?/gi };
   if (sorted(source, grades[from]) !== sorted(translated, grades[from === 'ms' ? 'en' : 'ms'])) return false;
   const acronyms = [...source.matchAll(/\(([A-Z][A-Za-z]*[A-Z])\)/g)].map((m) => m[1]!).filter((a) => a !== 'PNGK' && a !== 'CGPA');
   return acronyms.every((a) => translated.includes(a));
 }
+
+/** A short name with no common Malay or English word in it ("Hepatitis B"), which reads the same in both languages. */
+export const sameInBoth = (text: string) => text.length <= 120 && text.toLowerCase().split(/[^a-z-]+/).every((w) => !MALAY.test(w) && !/^(?:sekurang|peringkat|pelajar|program|ujian|temu|duga|sihat|kesihatan)$/.test(w));
 
 const MALAY = /^(?:ijazah|sarjana|muda|asasi|sijil|aliran|dengan|kepujian|dan|atau|dalam|bagi|pada|di|yang|sains|kejuruteraan|pengajian|pengurusan|teknologi|pendidikan|gred|sekurang-kurangnya|mendapat|memiliki|mempunyai|lulus|calon|mata|pelajaran|matapelajaran|tidak)$/;
 const ENGLISH = /^(?:bachelor|master|foundation|certificate|stream|with|honours|hons|and|or|in|at|of|the|for|science|engineering|studies|management|technology|education|grade|least|obtain|have|pass|candidates?|subjects?|not)$/;

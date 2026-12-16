@@ -530,8 +530,8 @@ export const chooseCareers = (token: string, nec: string, chosen: string[]) => c
 const ProgrammeText = z.object({
   /** Null for a moment after a change, until the service gives the text its row. */
   id: z.uuid().nullable(),
-  part: z.enum(['name', 'sentence', 'heading']),
-  /** The first entry route that uses it; null for the programme's name. */
+  part: z.enum(['name', 'career', 'fees', 'note', 'sentence', 'heading']),
+  /** The first entry route that uses it; null for its details. */
   route: z.string().nullable(),
   /** The official text; the translation is in the other language. */
   source: z.string(),
@@ -547,7 +547,7 @@ const ProgrammeText = z.object({
 export type ProgrammeText = z.infer<typeof ProgrammeText>;
 export type TranslationDecision = { action: 'approve' | 'reject' | 'reset' } | { action: 'edit'; translated: string };
 
-/** A programme's name and requirement sentences with their other language. */
+/** A programme's name, careers, fees, note and requirement sentences with their other language. */
 export const getProgrammeTexts = (token: string, programmeId: string) => call(token, `/admin/programmes/${programmeId}/translations`, z.array(ProgrammeText));
 export const decideTranslation = (token: string, id: string, decision: TranslationDecision) => call(token, `/admin/translations/${id}`, z.object({ ok: z.boolean() }), send(decision, 'PUT'));
 

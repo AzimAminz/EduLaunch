@@ -332,6 +332,8 @@ const MEDSI = 'Malaysian Educators Selection Inventory (MEdSI)';
 
 /** Sentences that are always written the same way. Keys have no final full stop. */
 export const SENTENCES: Record<string, string> = {
+  'yuran pengajian adalah ditetapkan oleh pihak ua/ipta. maklumat yuran akan dipaparkan di dalam surat tawaran rasmi yang akan dikeluarkan oleh ua/ipta masing-masing':
+    'Tuition fees are set by each public university (UA/IPTA). Fee details will be shown in the Official Offer Letter issued by the public university (UA/IPTA)',
   'memiliki sijil pelajaran malaysia (spm) dengan mendapat sekurang-kurangnya:-': 'Hold the Sijil Pelajaran Malaysia (SPM) with at least:-',
   'lulus peperiksaan sijil tinggi persekolahan malaysia (stpm) dengan mendapat sekurang-kurangnya:-': 'Pass the Sijil Tinggi Persekolahan Malaysia (STPM) examination with at least:-',
   'lulus matrikulasi kpm / asasi sains um / asasi ukm / asasi uitm dengan mendapat sekurang-kurangnya:-': 'Pass KPM Matriculation / Asasi Sains UM / Asasi UKM / Asasi UiTM with at least:-',

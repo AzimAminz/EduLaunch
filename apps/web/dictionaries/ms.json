@@ -143,7 +143,8 @@
     },
     "officialName": "Nama rasmi",
     "officialText": "Lihat teks rasmi (Bahasa Melayu)",
-    "translatedNote": "Teks ini diterjemah secara automatik. Teks rasmi yang asal terpakai jika ada perbezaan."
+    "translatedNote": "Teks ini diterjemah secara automatik. Teks rasmi yang asal terpakai jika ada perbezaan.",
+    "officialNote": "Tunjuk teks rasmi"
   },
   "requirements": {
     "atLeastGrade": "Sekurang-kurangnya gred {grade}",
@@ -635,8 +636,7 @@
       },
       "tabs": {
         "details": "Maklumat",
-        "requirements": "Syarat kemasukan",
-        "languages": "BM / EN"
+        "requirements": "Syarat kemasukan"
       },
       "changes": {
         "title": "Perubahan yang dicadangkan",
@@ -684,19 +684,8 @@
       },
       "languages": {
         "label": "Bahasa paparan",
-        "intro": {
-          "ms": "Seperti dibaca pelajar dalam Bahasa Melayu. Teks rasmi ada di bawah setiap terjemahan.",
-          "en": "Seperti dibaca pelajar dalam English. Teks rasmi ada di bawah setiap terjemahan."
-        },
-        "waiting": "{n} teks belum ada terjemahan. Pelajar nampak teks asal, dan program masih boleh diterbitkan.",
-        "groups": {
-          "waiting": "Belum ada terjemahan",
-          "name": "Nama program",
-          "route": "Syarat {route}",
-          "heading": "Tajuk bahagian"
-        },
+        "waiting": "{n} teks di sini belum ada terjemahan. Pelajar nampak teks asal.",
         "official": "Teks rasmi",
-        "corrected": "Dibetulkan admin",
         "state": {
           "queued": "Menunggu giliran. Diterjemah sendiri apabila model AI hidup.",
           "refused": "Terjemahan AI mengubah nombor, gred atau nama, jadi tidak digunakan.",
@@ -705,7 +694,7 @@
         "edit": "Betulkan",
         "write": "Tulis",
         "field": "Terjemahan {language}",
-        "shared": "Ayat ini digunakan oleh {n} program. Pembetulan terpakai pada semuanya.",
+        "shared": "Teks ini digunakan oleh {n} program. Pembetulan terpakai pada semuanya.",
         "again": "Terjemah semula",
         "keep": "Kekalkan teks asal",
         "cancel": "Batal",
@@ -716,7 +705,19 @@
           "again": "Akan diterjemah semula sebentar lagi."
         },
         "error": "Tidak dapat disimpan. Cuba lagi.",
-        "allOfficial": "Semua teks dalam bahasa ini ialah teks rasmi, jadi tiada apa yang perlu dibetulkan."
+        "missing": "Belum diterjemah",
+        "officialIn": "Teks rasmi ({language})",
+        "editOfficial": "Teks rasmi. Ubah di sini, kemudian simpan draf.",
+        "editTranslation": "Terjemahan bagi teks yang sudah disimpan. Teks baharu muncul di sini selepas draf disimpan.",
+        "nothingSaved": "Belum ada teks yang disimpan.",
+        "parts": {
+          "name": "Nama program",
+          "career": "Kerjaya",
+          "fees": "Yuran",
+          "note": "Catatan",
+          "sentence": "Syarat",
+          "heading": "Tajuk bahagian"
+        }
       }
     },
     "institutions": {

@@ -9,9 +9,11 @@ import { CopyRequirement } from '@/components/admin/copy-requirement';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
+import { EditInTwoLanguages, LanguageSwitch, Wording } from '@/components/admin/wording';
 import { AdminHeading, Callout, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
-import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
 import { groupCategories } from '@/lib/admin/epanduan-text';
+import { shownLanguage, wordingIn } from '@/lib/admin/wording';
 import { linesFromRules } from '@/lib/admin/requirement-form';
 import { getReferenceData, localName } from '@/lib/catalogue/api';
 import { describeRequirement, type RequirementItem } from '@/lib/catalogue/requirements';
@@ -74,6 +76,10 @@ async function Requirement({ locale, dict, params, searchParams }: {
   ];
   const subjectNames = new Map(reference.subjects.map((s) => [s.id, localName(s, locale)]));
 
+  // Only the sentences and headings of this version.
+  const own = new Set(req.rules.flatMap((r) => [r.officialText, r.section]));
+  const texts = (await getProgrammeTexts((await getAccessToken())!, req.programmeId).catch(() => [])).filter((x) => own.has(x.source));
+
   const heading = (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <StatusChip status={req.status} t={t} />
@@ -99,31 +105,50 @@ async function Requirement({ locale, dict, params, searchParams }: {
             </div>
           </details>
         )}
-        <FreshOnNavigate>
-          <RequirementEditor
-            // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
-            key={req.updatedAt.getTime()}
-            locale={locale}
-            id={req.id}
-            programmeId={req.programmeId}
-            entryRoute={req.entryRoute}
-            initial={{ sourceUrl: req.sourceUrl ?? '', sourceCategory: req.sourceCategory, lines: linesFromRules(req.rules) }}
-            epanduan={epanduan}
-            autoFill={typeof sp.isi === 'string' ? sp.isi : null}
-            copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
-            subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
-            necFields={reference.necFields}
-            dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
-          />
-        </FreshOnNavigate>
+        <EditInTwoLanguages locale={locale} texts={texts} t={t.programme.languages}>
+          <FreshOnNavigate>
+            <RequirementEditor
+              // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
+              key={req.updatedAt.getTime()}
+              locale={locale}
+              id={req.id}
+              programmeId={req.programmeId}
+              entryRoute={req.entryRoute}
+              initial={{ sourceUrl: req.sourceUrl ?? '', sourceCategory: req.sourceCategory, lines: linesFromRules(req.rules) }}
+              epanduan={epanduan}
+              autoFill={typeof sp.isi === 'string' ? sp.isi : null}
+              copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
+              subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
+              necFields={reference.necFields}
+              dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
+            />
+          </FreshOnNavigate>
+        </EditInTwoLanguages>
       </>
     );
   }
 
   const note = req.status === 'published' ? t.requirement.notes.published : t.requirement.notes.archived;
+  const shown = shownLanguage(sp.bahasa, locale);
+  const shownDict = shown === locale ? dict : await getDictionary(shown);
+  const byText = new Map(texts.map((x) => [x.source, x]));
+  const here = `/${locale}/admin/syarat/${id}`;
   const lines = (
     <Card title={t.requirement.review.lines} icon="listChecks">
-      <RequirementLinesView rules={req.rules} subjectNames={subjectNames} necName={necNameOf(reference.necFields)} t={t.requirement} />
+      <LanguageSwitch
+        shown={shown}
+        hrefs={{ ms: withFrom(`${here}?bahasa=ms`, from), en: withFrom(`${here}?bahasa=en`, from) }}
+        waiting={texts.filter((x) => x.waiting).length}
+        t={t.programme.languages}
+      />
+      <RequirementLinesView
+        rules={req.rules}
+        subjectNames={new Map(reference.subjects.map((s) => [s.id, localName(s, shown)]))}
+        necName={necNameOf(reference.necFields)}
+        word={(source) => <Wording key={source} locale={locale} source={source} text={byText.get(source)} shown={shown} t={t.programme.languages} />}
+        heading={(text) => wordingIn(byText.get(text), text, shown)}
+        t={shownDict.admin.requirement}
+      />
     </Card>
   );
   return (
