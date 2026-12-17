@@ -15,11 +15,9 @@ import my.utem.ftmk.edulaunch.MainActivity
 import my.utem.ftmk.edulaunch.R
 import my.utem.ftmk.edulaunch.auth.AccountService
 import my.utem.ftmk.edulaunch.documents.DocumentsActivity
-import my.utem.ftmk.edulaunch.explore.CompareActivity
 import my.utem.ftmk.edulaunch.explore.EvidenceActivity
-import my.utem.ftmk.edulaunch.explore.ExploreActivity
-import my.utem.ftmk.edulaunch.explore.ProgramDetailActivity
 import my.utem.ftmk.edulaunch.roadmap.RoadmapVersionsActivity
+import my.utem.ftmk.edulaunch.merit.MeritStore
 import my.utem.ftmk.edulaunch.onboarding.LevelStore
 import my.utem.ftmk.edulaunch.ui.openFresh
 import my.utem.ftmk.edulaunch.ui.openOnce
@@ -78,24 +76,6 @@ val profilePage = FeaturePage(
         PageAction(R.string.profile_notifications, R.drawable.ic_arrow_right, Go.To(UpdatesActivity::class.java), iconAtEnd = true),
         PageAction(R.string.profile_privacy, R.drawable.ic_arrow_right, Go.To(PrivacyActivity::class.java), iconAtEnd = true),
         PageAction(R.string.profile_help, R.drawable.ic_action_help, Go.To(HelpActivity::class.java)),
-    ),
-)
-
-/** Figma: M / Pilihan yang anda simpan. */
-val savedPage = FeaturePage(
-    eyebrow = R.string.saved_eyebrow,
-    title = R.string.saved_title,
-    intro = R.string.saved_intro,
-    illustration = R.drawable.world_campus,
-    activeTab = Tab.EXPLORE,
-    details = listOf(
-        Detail(R.string.saved_sample_1_title, R.string.saved_sample_1_body),
-        Detail(R.string.saved_sample_2_title, R.string.saved_sample_2_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.saved_view_first, R.drawable.ic_arrow_right, Go.To(ProgramDetailActivity::class.java), iconAtEnd = true),
-        PageAction(R.string.saved_compare, R.drawable.ic_action_columns, Go.To(CompareActivity::class.java)),
-        PageAction(R.string.saved_explore, R.drawable.ic_action_compass, Go.To(ExploreActivity::class.java)),
     ),
 )
 
@@ -193,6 +173,7 @@ open class FeaturePageActivity(private val page: FeaturePage) : AppCompatActivit
             Go.SignOut -> lifecycleScope.launch {
                 AccountService.signOut()
                 LevelStore.clear(this@FeaturePageActivity)
+                MeritStore.clear(this@FeaturePageActivity)
                 openFresh(MainActivity::class.java)
             }
             Go.Soon -> showComingSoon(getString(action.text))
@@ -202,7 +183,6 @@ open class FeaturePageActivity(private val page: FeaturePage) : AppCompatActivit
 
 // One small class per page, so each has its own place in the back stack (and "Kembali profil" returns to the profile).
 class ProfileActivity : FeaturePageActivity(profilePage)
-class SavedActivity : FeaturePageActivity(savedPage)
 class UpdatesActivity : FeaturePageActivity(updatesPage)
 class PrivacyActivity : FeaturePageActivity(privacyPage)
 class HelpActivity : FeaturePageActivity(helpPage)

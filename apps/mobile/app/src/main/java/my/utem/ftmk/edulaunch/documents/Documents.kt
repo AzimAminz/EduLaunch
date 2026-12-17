@@ -74,6 +74,7 @@ import my.utem.ftmk.edulaunch.ui.Blocks
 import my.utem.ftmk.edulaunch.ui.ButtonStyle
 import my.utem.ftmk.edulaunch.ui.ChipSpec
 import my.utem.ftmk.edulaunch.ui.Tone
+import my.utem.ftmk.edulaunch.ui.enableWhen
 import my.utem.ftmk.edulaunch.ui.openOnce
 
 // Figma section "8 · Dokumen akademik". Choosing a file uses the phone's picker and checks that it can be opened (a
@@ -491,12 +492,6 @@ class ReviewReadingActivity : BlockActivity(activeTab = null, gap = 14, showTabs
             Toast.makeText(this, R.string.review_no_viewer, Toast.LENGTH_SHORT).show()
         }
     }
-}
-
-/** The button colours do not change when it is off, so it also fades. */
-private fun View.enableWhen(ready: Boolean) {
-    isEnabled = ready
-    alpha = if (ready) 1f else 0.45f
 }
 
 /** Saves the student's actual SPM results and says what went wrong when it could not; true when saved. */

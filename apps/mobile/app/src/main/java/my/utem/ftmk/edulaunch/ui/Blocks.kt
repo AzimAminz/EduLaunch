@@ -29,6 +29,7 @@ enum class Tone(@ColorRes val color: Int) {
     WHITE(R.color.white), BLUE(R.color.blue), YELLOW(R.color.yellow), MINT(R.color.mint),
     NAVY(R.color.navy), BG(R.color.bg), CREAM(R.color.cream), LINE(R.color.line), GREEN(R.color.green),
     MINT_SOFT(R.color.mint_soft), MINT_LINE(R.color.mint_line), MINT_CHIP(R.color.mint_chip), FADED(R.color.faded),
+    RED_SOFT(R.color.red_soft), MUTED(R.color.muted),
 }
 
 /** Button looks used across the mobile designs. */
@@ -59,6 +60,20 @@ class Blocks(val activity: AppCompatActivity, val column: LinearLayout, var gap:
     fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
     /** A string resource; with no [args], placeholders such as "%1${'$'}d" are left as they are (a caller fills them in). */
     fun str(@StringRes id: Int, vararg args: Any): String = if (args.isEmpty()) activity.getString(id) else activity.getString(id, *args)
+
+    /** A text shared with the website, with each {name} filled in. */
+    fun say(@StringRes id: Int, vararg values: Pair<String, Any?>): String = activity.say(id, *values)
+
+    /** A part that draws itself again on its own: [content] gets `redraw`, for when a choice inside it changes. */
+    fun live(innerGap: Int = gap, top: Int = gap, content: Blocks.(redraw: () -> Unit) -> Unit): LinearLayout {
+        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        fun draw() {
+            box.removeAllViews()
+            Blocks(activity, box, innerGap).content(::draw)
+        }
+        draw()
+        return add(box, top)
+    }
 
     /** Adds [view] [top] dp below the last block, full width unless [wrap]. */
     fun <T : View> add(view: T, top: Int = gap, wrap: Boolean = false): T {
@@ -543,4 +558,10 @@ class Blocks(val activity: AppCompatActivity, val column: LinearLayout, var gap:
         view.foreground = AppCompatResources.getDrawable(activity, ripple.resourceId)
         view.setOnClickListener { action() }
     }
+}
+
+/** A button that cannot be used yet looks faded. */
+fun View.enableWhen(on: Boolean) {
+    isEnabled = on
+    alpha = if (on) 1f else 0.4f
 }

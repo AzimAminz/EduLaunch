@@ -6,15 +6,10 @@ import android.content.Intent
 import androidx.core.net.toUri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.button.MaterialButton
-import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import my.utem.ftmk.edulaunch.R
 import my.utem.ftmk.edulaunch.data.ApiException
@@ -27,7 +22,6 @@ import my.utem.ftmk.edulaunch.data.ProgrammePage
 import my.utem.ftmk.edulaunch.data.Reference
 import my.utem.ftmk.edulaunch.data.Requirement
 import my.utem.ftmk.edulaunch.data.withoutSampleMark
-import my.utem.ftmk.edulaunch.home.AcademicProfileActivity
 import my.utem.ftmk.edulaunch.home.BlockActivity
 import my.utem.ftmk.edulaunch.home.Detail
 import my.utem.ftmk.edulaunch.home.FeaturePage
@@ -36,23 +30,14 @@ import my.utem.ftmk.edulaunch.home.Go
 import my.utem.ftmk.edulaunch.home.PageAction
 import my.utem.ftmk.edulaunch.home.SavedActivity
 import my.utem.ftmk.edulaunch.home.Tab
-import my.utem.ftmk.edulaunch.merit.MeritLabActivity
-import my.utem.ftmk.edulaunch.roadmap.RoadmapActivity
 import my.utem.ftmk.edulaunch.ui.Blocks
 import my.utem.ftmk.edulaunch.ui.ButtonStyle
 import my.utem.ftmk.edulaunch.ui.ChipSpec
 import my.utem.ftmk.edulaunch.ui.Tone
 import my.utem.ftmk.edulaunch.ui.openOnce
 
-// Figma section "4 · Teroka program". Explore, the filter and programme details read the published catalogue
-// through the gateway, like the website's /teroka. Recommendations, compare, university and evidence are still the
-// design's sample until their own parts are connected.
-
-/**
- * Sample programmes that other sample screens (home's top match, results saved) still point at. Opening one shows
- * the first published programme whose name contains [query].
- */
-enum class Program(val query: String) { COMPUTER("Komputer"), ENGINEERING("Kejuruteraan"), DESIGN("Multimedia") }
+// Figma section "4 · Teroka program". Everything here reads the published catalogue through the gateway, like the
+// website's /teroka; a programme's page adds the student's own check (OwnCheck.kt).
 
 private const val EXTRA_ID = "programmeId"
 private const val EXTRA_QUERY = "query"
@@ -60,103 +45,8 @@ private const val EXTRA_INSTITUTION = "institutionId"
 private const val EXTRA_FIELD = "fieldId"
 private const val EXTRA_LEVEL = "studyLevel"
 
-/** The catalogue's study levels, in the order students meet them. */
-private val studyLevels = listOf("form4_stream", "certificate", "skills", "foundation", "matriculation", "stpm", "diploma", "degree")
-
-@StringRes
-private fun levelName(level: String): Int = when (level) {
-    "form4_stream" -> R.string.study_level_form4_stream
-    "certificate" -> R.string.study_level_certificate
-    "skills" -> R.string.study_level_skills
-    "foundation" -> R.string.study_level_foundation
-    "matriculation" -> R.string.study_level_matriculation
-    "stpm" -> R.string.study_level_stpm
-    "diploma" -> R.string.study_level_diploma
-    else -> R.string.study_level_degree
-}
-
-/** The route's name ("Lepasan SPM"), or the raw code when the app does not know it yet. */
-private fun Context.routeName(route: String): String = when (route) {
-    "form3" -> R.string.route_form3
-    "spm" -> R.string.route_spm
-    "sijil" -> R.string.route_sijil
-    "svm" -> R.string.route_svm
-    "skm" -> R.string.route_skm
-    "stpm" -> R.string.route_stpm
-    "a_level" -> R.string.route_a_level
-    "matrikulasi" -> R.string.route_matrikulasi
-    "diploma" -> R.string.route_diploma
-    "dvm" -> R.string.route_dvm
-    "dkm" -> R.string.route_dkm
-    else -> null
-}?.let(::getString) ?: route
-
-private fun Context.modeName(mode: String): String = when (mode) {
-    "conventional" -> R.string.mode_conventional
-    "work_based" -> R.string.mode_work_based
-    "distance" -> R.string.mode_distance
-    else -> null
-}?.let(::getString) ?: mode
-
-private val Context.english: Boolean get() = resources.configuration.locales[0].language == "en"
-
-fun android.app.Activity.openProgram(program: Program) =
-    openOnce(ProgramDetailActivity::class.java) { putExtra(EXTRA_QUERY, program.query) }
-
 fun android.app.Activity.openProgramme(id: String) =
     openOnce(ProgramDetailActivity::class.java) { putExtra(EXTRA_ID, id) }
-
-/** A screen that reads the catalogue: what it shows while loading, after a failure, and once the answer is in. */
-private sealed interface Load<out T> {
-    data object Loading : Load<Nothing>
-    data class Failed(val offline: Boolean, val notFound: Boolean = false) : Load<Nothing>
-    data class Ready<T>(val value: T) : Load<T>
-}
-
-/** Runs [read] for a screen; failures become [Load.Failed] (no network, a missing programme, or anything else). */
-private fun <T> BlockActivity.loadInto(read: suspend CoroutineScope.() -> T, show: (Load<T>) -> Unit) {
-    show(Load.Loading)
-    lifecycleScope.launch {
-        val result = try {
-            Load.Ready(coroutineScope { read() })
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Load.Failed(offline = e is IOException, notFound = (e as? ApiException)?.status == 404)
-        }
-        show(result)
-    }
-}
-
-/** The loading line, or the failure note with "Cuba lagi"; true when the screen has nothing else to show. */
-private fun Blocks.waiting(state: Load<*>, retry: () -> Unit): Boolean = when (state) {
-    Load.Loading -> {
-        intro(R.string.catalogue_loading)
-        true
-    }
-    is Load.Failed -> {
-        card(Tone.CREAM, radius = 16, padding = 16, innerGap = 6) {
-            text(str(if (state.offline) R.string.catalogue_offline_title else R.string.catalogue_error_title), 16f, R.font.outfit_semibold)
-            intro(if (state.offline) R.string.catalogue_offline_body else R.string.catalogue_error_body, 14f)
-        }
-        button(R.string.catalogue_retry, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { retry() }
-        true
-    }
-    is Load.Ready -> false
-}
-
-/** "Universiti Contoh A · Diploma · 3 tahun": where, what level and how long, for a programme card. */
-private fun Blocks.programmeMeta(p: Programme, reference: Reference, withInstitution: Boolean = true): String = listOfNotNull(
-    when {
-        !withInstitution -> null
-        p.institutionId == null -> str(R.string.catalogue_stream_provider)
-        else -> reference.institution(p.institutionId)?.name
-    },
-    str(levelName(p.studyLevel)),
-    p.durationSemesters?.let { str(R.string.catalogue_years, formatYears(it)) },
-).joinToString("  ·  ")
-
-private fun formatYears(semesters: Int): String = if (semesters % 2 == 0) "${semesters / 2}" else "${semesters / 2}.5"
 
 /** M07 / Explore programs, and M / Hasil program ditapis once a chip or the filter narrows it. */
 class ExploreActivity : BlockActivity(Tab.EXPLORE) {
@@ -255,7 +145,7 @@ class ExploreActivity : BlockActivity(Tab.EXPLORE) {
         val r = results ?: return
         val tones = listOf(Tone.BLUE, Tone.YELLOW, Tone.MINT)
         r.items.forEachIndexed { i, p ->
-            infoCard(r.names(p.name), programmeMeta(p, r.reference), tones[i % tones.size]) { openProgramme(p.id) }
+            infoCard(r.names(p.name), activity.programmeMeta(p, r.reference), tones[i % tones.size]) { openProgramme(p.id) }
         }
         if (r.items.isEmpty()) {
             note(R.string.explore_none)
@@ -355,6 +245,10 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
 
     private var state: Load<Shown> = Load.Loading
 
+    /** The student's own check, read apart so the programme's facts never wait for it. */
+    private var own: Load<OwnCheck> = Load.Loading
+    private val programmeId: String get() = intent.getStringExtra(EXTRA_ID).orEmpty()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         load()
@@ -363,20 +257,34 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        findViewById<android.view.View>(R.id.scroll).scrollTo(0, 0)
         load()
     }
 
-    private fun load() = loadInto({
-        val english = english
-        val reference = async { CatalogueApi.reference() }
-        val tr = async { CatalogueApi.translator(english) }
-        // A sample programme from another screen opens the first published one with a matching name.
-        val id = intent.getStringExtra(EXTRA_ID)
-            ?: CatalogueApi.programmes(ProgrammeFilter(query = intent.getStringExtra(EXTRA_QUERY))).items.firstOrNull()?.id
-            ?: throw ApiException(404, "/programmes")
-        val (programme, details) = CatalogueApi.programme(id)
-        Shown(programme, details, CatalogueApi.requirements(id), reference.await(), tr.await())
-    }) { state = it; rebuild() }
+    /** Back from entering results or Merit Lab: the check may have changed. */
+    override fun onRestart() {
+        super.onRestart()
+        if (state is Load.Ready) loadOwn(quietly = true)
+    }
+
+    private fun load() {
+        val id = programmeId
+        loadInto({
+            if (id.isEmpty()) throw ApiException(404, "/programmes")
+            val english = english
+            val reference = async { CatalogueApi.reference() }
+            val tr = async { CatalogueApi.translator(english) }
+            val requirements = async { CatalogueApi.requirements(id) }
+            val (programme, details) = CatalogueApi.programme(id)
+            Shown(programme, details, requirements.await(), reference.await(), tr.await())
+        }) { if (id == programmeId) { state = it; rebuild() } }
+        loadOwn()
+    }
+
+    private fun loadOwn(quietly: Boolean = false) {
+        val id = programmeId
+        loadInto({ loadOwnCheck(this@ProgramDetailActivity, id) }, quietly) { if (id == programmeId) { own = it; rebuild() } }
+    }
 
     override fun Blocks.build() {
         val failed = state as? Load.Failed
@@ -427,6 +335,7 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
             ), sizeSp = 14f, top = 0)
         }
 
+        own(s)
         requirements(s)
 
         val info = listOf(
@@ -458,8 +367,20 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
             d.sourceUrl?.let { url -> button(R.string.detail_open_source, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED) { openLink(url) } }
         }
 
-        button(R.string.detail_try_merit, radius = 16, wrap = true) { openOnce(MeritLabActivity::class.java) }
         button(R.string.detail_compare, style = ButtonStyle.PLAIN, radius = 16, wrap = true) { openOnce(CompareActivity::class.java) }
+    }
+
+    /** Save, the eligibility check, other ways in, and the student's merit against the programme's average. */
+    private fun Blocks.own(s: Shown) {
+        val o = own.ready
+        if (o == null) {
+            card(radius = 18, padding = 16) { intro(R.string.elig_checking, 14f) }
+            return
+        }
+        o.saved?.let { saved -> saveButton(s.programme.id, saved) { o.saved = it } }
+        if (o.eligibility != null) eligibilityCard(s.programme.id, o.eligibility, o.subjects, s.tr) else note(R.string.personal_unavailable, caution = true)
+        o.pathways?.let { pathwaysCard(it, s.reference, s.tr) }
+        o.merit?.let { standingCard(it, s.programme.entryRoutes, s.programme.averageMerit) }
     }
 
     /** Entry requirements per route, each sentence as the official source writes it (in English when translated). */
@@ -476,117 +397,6 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
     }
 }
 
-/** M11 / Compare: the shortlist side by side. */
-class CompareActivity : BlockActivity(Tab.EXPLORE) {
-    override fun Blocks.build() {
-        eyebrow(R.string.compare_eyebrow)
-        title(R.string.compare_title)
-        intro(R.string.compare_intro)
-        for (option in listOf(R.string.compare_a, R.string.compare_b)) {
-            card {
-                text(str(option), 19f, R.font.outfit_semibold)
-                intro(R.string.compare_meta, 14f)
-                progress(0.8f)
-                pairs(listOf(
-                    str(R.string.compare_interest) to str(R.string.compare_high),
-                    str(R.string.compare_eligibility) to str(R.string.compare_not_checked),
-                ), font = R.font.outfit_regular, color = R.color.muted)
-            }
-        }
-        button(R.string.compare_roadmap, radius = 16, wrap = true) { openOnce(RoadmapActivity::class.java) }
-    }
-}
-
-private enum class Fit { ELIGIBLE, ALMOST, NOT_YET }
-
-private class Recommendation(
-    @StringRes val name: Int,
-    @StringRes val institution: Int,
-    val fit: Fit,
-    val highFit: Boolean,
-    val reasons: List<Int>,
-    val cautions: List<Int>,
-    val chance: Int,
-    @StringRes val chanceText: Int,
-    val program: Program?,
-)
-
-private val recommendations = listOf(
-    Recommendation(R.string.program_engineering_full, R.string.rec_eng_institution, Fit.ELIGIBLE, true,
-        listOf(R.string.rec_eng_r1, R.string.rec_eng_r2, R.string.rec_eng_r3), listOf(R.string.rec_eng_c1), 3, R.string.rec_eng_chance, Program.ENGINEERING),
-    Recommendation(R.string.program_computer_full, R.string.rec_cs_institution, Fit.ELIGIBLE, true,
-        listOf(R.string.rec_cs_r1, R.string.rec_cs_r2), emptyList(), 2, R.string.rec_cs_chance, Program.COMPUTER),
-    Recommendation(R.string.program_design_full, R.string.rec_design_institution, Fit.ALMOST, false,
-        listOf(R.string.rec_design_r1), listOf(R.string.rec_design_c1), 2, R.string.rec_design_chance, Program.DESIGN),
-    Recommendation(R.string.rec_med_full, R.string.rec_med_institution, Fit.NOT_YET, false,
-        emptyList(), listOf(R.string.rec_med_c1, R.string.rec_med_c2), 1, R.string.rec_med_chance, null),
-)
-
-/** M / Cadangan program · padanan AI: eligible first, with reasons, source and offer chance. */
-class RecommendationsActivity : BlockActivity(Tab.EXPLORE, gap = 14) {
-    private var tab = Fit.ELIGIBLE
-    private val saved = mutableSetOf<Int>()
-
-    override fun Blocks.build() {
-        eyebrow(R.string.rec_eyebrow, 11f)
-        title(R.string.rec_title, 26f, top = 6)
-        intro(R.string.rec_intro, 14f, top = 6)
-        val small = { text: Int -> ChipSpec(str(text), Tone.WHITE, sizeSp = 12f, padH = 9, padV = 5) }
-        chips(listOf(
-            small(R.string.rec_profile_level), small(R.string.rec_profile_subjects), small(R.string.rec_profile_interest),
-            ChipSpec(str(R.string.rec_profile_check), outlined = true, semibold = true, sizeSp = 12f, padH = 9, padV = 5) {
-                openOnce(AcademicProfileActivity::class.java)
-            },
-        ))
-        val tabs = listOf(Fit.ELIGIBLE to str(R.string.rec_tab_eligible, 12), Fit.ALMOST to str(R.string.rec_tab_almost, 5), Fit.NOT_YET to str(R.string.rec_tab_not_yet, 8))
-        chips(tabs.map { (fit, text) ->
-            ChipSpec(text, Tone.WHITE, selected = fit == tab, semibold = true, padH = 9, padV = 5) { tab = fit; rebuild() }
-        })
-        recommendations.filter { it.fit == tab }.forEach { programCard(it) }
-
-        card(Tone.BLUE, radius = 16, padding = 16, innerGap = 8) {
-            text(str(R.string.rec_how_title), 16f, R.font.outfit_semibold)
-            listOf(R.string.rec_how_1, R.string.rec_how_2, R.string.rec_how_3, R.string.rec_how_4).forEach { text(str(it), 13f) }
-            text(str(R.string.rec_how_note), 12f, R.font.outfit_medium)
-        }
-    }
-
-    private fun Blocks.programCard(rec: Recommendation) = card(radius = 16, padding = 16, innerGap = 8) {
-        val status = when (rec.fit) {
-            Fit.ELIGIBLE -> R.string.rec_status_eligible
-            Fit.ALMOST -> R.string.rec_status_almost
-            Fit.NOT_YET -> R.string.rec_status_not_yet
-        }
-        chips(listOf(
-            ChipSpec(str(status), if (rec.fit == Fit.ELIGIBLE) Tone.MINT else Tone.CREAM, semibold = true, sizeSp = 12f, padH = 9, padV = 5),
-            ChipSpec(str(if (rec.highFit) R.string.rec_fit_high else R.string.rec_fit_medium), Tone.BLUE, sizeSp = 12f, padH = 9, padV = 5),
-        ))
-        text(str(rec.name), 17f, R.font.outfit_semibold)
-        intro(rec.institution, 13f)
-        text(str(R.string.rec_why), 12f, R.font.outfit_semibold, R.color.muted)
-        rec.reasons.forEach { marked("✓", str(it), R.color.green) }
-        rec.cautions.forEach { marked("!", str(it), R.color.muted) }
-        text(str(R.string.rec_source), 11f, color = R.color.muted)
-        card(Tone.BG, radius = 10, padding = 12, paddingV = 9, innerGap = 3) {
-            val level = when (rec.chance) { 3 -> R.string.rec_chance_high; 2 -> R.string.rec_chance_medium; else -> R.string.rec_chance_low }
-            inline(
-                textView(str(R.string.rec_chance), 12f, R.font.outfit_semibold),
-                meter(rec.chance, fill = if (rec.chance == 3) Tone.GREEN else Tone.YELLOW),
-                textView(str(level), 12f, R.font.outfit_bold),
-            )
-            text(str(rec.chanceText), 11f, color = R.color.muted)
-        }
-        val save = button(str(if (rec.name in saved) R.string.rec_saved else R.string.rec_save), R.drawable.ic_action_bookmark, style = ButtonStyle.OUTLINED) {}
-        val requirements = button(R.string.rec_requirements, R.drawable.ic_arrow_right, iconAtEnd = true) { openOnce(EvidenceActivity::class.java) }
-        save.setOnClickListener { view ->
-            if (!saved.add(rec.name)) saved.remove(rec.name)
-            (view as MaterialButton).text = str(if (rec.name in saved) R.string.rec_saved else R.string.rec_save)
-        }
-        listOf(save, requirements).forEach { it.textSize = 15f; it.iconPadding = dp(6); it.setPadding(dp(4), 0, dp(4), 0) }
-        row(save, requirements)
-    }
-}
-
 /** M / Semak bukti sebelum membuat keputusan (sources behind a programme's requirements). */
 val evidencePage = FeaturePage(
     eyebrow = R.string.evidence_eyebrow,
@@ -599,7 +409,6 @@ val evidencePage = FeaturePage(
         Detail(R.string.evidence_when_title, R.string.evidence_when_body),
     ),
     actions = listOf(
-        PageAction(R.string.evidence_back, R.drawable.ic_arrow_right, Go.To(ProgramDetailActivity::class.java), iconAtEnd = true),
         PageAction(R.string.evidence_explore, R.drawable.ic_action_compass, Go.To(ExploreActivity::class.java)),
     ),
 )
@@ -701,7 +510,7 @@ class UniversityActivity : BlockActivity(Tab.EXPLORE) {
             note(R.string.university_no_programmes)
         } else {
             val tones = listOf(Tone.BLUE, Tone.YELLOW, Tone.MINT)
-            page.items.forEachIndexed { i, p -> infoCard(s.names(p.name), programmeMeta(p, s.reference, withInstitution = false), tones[i % tones.size], radius = 18, titleSize = 17f) { openProgramme(p.id) } }
+            page.items.forEachIndexed { i, p -> infoCard(s.names(p.name), activity.programmeMeta(p, s.reference, withInstitution = false), tones[i % tones.size], radius = 18, titleSize = 17f) { openProgramme(p.id) } }
             if (page.hasMore) {
                 button(str(R.string.university_see_all, page.total), R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED, radius = 16) {
                     openOnce(ExploreActivity::class.java) { putExtra(EXTRA_INSTITUTION, institution.id) }
@@ -715,7 +524,7 @@ class UniversityActivity : BlockActivity(Tab.EXPLORE) {
 }
 
 /** Opens a web link in the phone's browser; says so when there is none. */
-private fun android.app.Activity.openLink(url: String) {
+internal fun android.app.Activity.openLink(url: String) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (_: ActivityNotFoundException) {

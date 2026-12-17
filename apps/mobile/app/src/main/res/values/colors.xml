@@ -16,6 +16,9 @@
     <color name="mint_soft">#F0F7F4</color>
     <color name="mint_line">#BFE3D4</color>
     <color name="mint_chip">#E1F3EC</color>
+    <!-- Requirements not met: light red, with a red dark enough to read on it. -->
+    <color name="red_soft">#FDECEA</color>
+    <color name="red_dark">#9B2C2C</color>
     <color name="faded">#F7F9FC</color>
     <color name="link">#2F5BD3</color>
     <color name="connector">#C9D1DE</color>

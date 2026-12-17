@@ -11,6 +11,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -273,6 +274,8 @@ fun parseRecord(o: JsonObject) = AcademicRecord(
         semesterGpas = (o["semesterGpas"] as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull },
     ),
 )
+
+fun parseRecords(body: String): List<AcademicRecord> = Json.parseToJsonElement(body).jsonArray.map { parseRecord(it.jsonObject) }
 
 /** `GET me/records/current` answers `{ record: … }`, with null before the first save. */
 fun parseCurrentRecord(body: String): AcademicRecord? =

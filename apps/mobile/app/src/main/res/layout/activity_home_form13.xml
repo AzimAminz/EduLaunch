@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Student home for Form 1–3 (Figma: M / Dashboard · Tingkatan 1–3): choosing a Form 4 stream comes first.
-    The streams and progress are sample content from the design until the services provide them.
+    The streams and progress are filled in by HomeActivity from the student's own data.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -87,6 +87,7 @@
                         android:textSize="20sp" />
 
                     <TextView
+                        android:id="@+id/next_body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -103,12 +104,13 @@
                     android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_compare"
+                    android:id="@+id/button_all_streams"
                     style="@style/Edulaunch.Button"
                     android:layout_marginTop="14dp"
-                    android:text="@string/dash13_compare"
+                    android:text="@string/home_school_all"
                     app:cornerRadius="10dp"
-                    app:icon="@drawable/ic_action_columns" />
+                    app:icon="@drawable/ic_arrow_right"
+                    app:iconGravity="textEnd" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -159,21 +161,16 @@
                         tools:targetApi="p" />
 
                     <TextView
+                        android:id="@+id/progress_interest"
                         style="@style/Edulaunch.ProgressLine"
-                        android:text="@string/dash13_progress_quiz"
-                        app:drawableStartCompat="@drawable/ic_tick" />
+                        tools:text="@string/home_school_interest_done"
+                        tools:drawableStartCompat="@drawable/ic_tick" />
 
                     <TextView
+                        android:id="@+id/progress_grades"
                         style="@style/Edulaunch.ProgressLine"
-                        android:text="@string/dash13_progress_activities"
-                        app:drawableStartCompat="@drawable/ic_tick" />
-
-                    <TextView
-                        style="@style/Edulaunch.ProgressLine"
-                        android:fontFamily="@font/outfit_regular"
-                        android:text="@string/dash13_progress_grades"
-                        android:textColor="@color/muted"
-                        app:drawableStartCompat="@drawable/ic_dash" />
+                        tools:text="@string/home_school_results_todo"
+                        tools:drawableStartCompat="@drawable/ic_dash" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_fill_grades"
