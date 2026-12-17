@@ -284,17 +284,7 @@
 
     <!-- Sample subjects and options from the design, until the subject catalogue is read from the service. -->
     <string name="subject_bm">Bahasa Melayu</string>
-    <string name="subject_bi">Bahasa Inggeris</string>
     <string name="subject_math">Matematik</string>
-    <string name="subject_science">Sains</string>
-    <string name="subject_history">Sejarah</string>
-    <string name="subject_islamic">Pendidikan Islam</string>
-    <string name="subject_moral">Pendidikan Moral</string>
-    <string name="subject_add_math">Matematik Tambahan</string>
-    <string name="subject_physics">Fizik</string>
-    <string name="subject_chemistry">Kimia</string>
-    <string name="subject_biology">Biologi</string>
-    <string name="subject_economics">Ekonomi</string>
     <string name="category_language">Bahasa</string>
     <string name="category_humanities">Kemanusiaan</string>
     <string name="category_religion">Agama &amp; moral</string>
@@ -852,39 +842,48 @@
     <string name="docs_title">Tambah keputusan</string>
     <string name="docs_intro">Tiada keputusan? Gunakan sasaran gred dahulu.</string>
     <string name="docs_upload_title">Muat naik dokumen</string>
-    <string name="docs_upload_body">PDF / JPG / PNG • maksimum 10 MB</string>
+    <string name="docs_upload_body">PDF slip SPM daripada portal (maksimum 8 MB) atau gambar slip yang jelas (JPG / PNG)</string>
     <string name="docs_choose_file">Pilih fail</string>
     <string name="docs_consent_title">Persetujuan pemprosesan</string>
-    <string name="docs_consent_body">Semak bacaan setiap subjek sebelum disimpan. Dokumen boleh diurus daripada profil.</string>
+    <string name="docs_consent_body">Dibaca di pelayan EduLaunch sahaja dan fail tidak disimpan. Semak bacaan setiap subjek sebelum disimpan.</string>
     <string name="docs_manual">Isi secara manual</string>
 
     <string name="selected_eyebrow">DOKUMEN</string>
     <string name="selected_title">Slip dipilih</string>
-    <string name="selected_intro">Contoh fail demonstrasi</string>
-    <string name="selected_meta">%1$d halaman • %2$s</string>
+    <string name="selected_intro">Kami sedang membaca slip anda. Ini mungkin mengambil beberapa saat.</string>
     <string name="selected_consent_title">Persetujuan diberikan</string>
     <string name="selected_consent_body">Pemprosesan untuk profil akademik sahaja.</string>
     <string name="selected_reading">Membaca subjek dan gred…</string>
-    <string name="selected_read_done">Bacaan selesai.</string>
-    <string name="selected_see_reading">Lihat hasil bacaan</string>
 
     <string name="review_eyebrow">SEMAK BACAAN · 3/4</string>
     <string name="review_title">Kami dah isi %1$d subjek. Semak %2$d yang ditanda.</string>
-    <string name="review_title_done">Kami dah isi %1$d subjek. Semua sudah disemak.</string>
-    <string name="review_slip">Slip SPM 2025</string>
+    <string name="review_title_done">Kami dah isi %1$d subjek. Semak dengan slip anda.</string>
+    <string name="review_slip">Slip SPM %1$d</string>
     <string name="review_sure">✓ %1$d yakin</string>
     <string name="review_check">! %1$d perlu semak</string>
     <string name="review_view_file">Lihat fail</string>
     <string name="review_no_viewer">Tiada aplikasi untuk membuka fail ini.</string>
-    <string name="review_math_reason">Aksara kabur — A- atau A?</string>
-    <string name="review_art_reason">Dibaca “PEND. SENI VISUAL” — sahkan padanan</string>
     <string name="review_add">+ Tambah subjek yang tidak dibaca</string>
     <string name="review_confirm">Saya sahkan bacaan sepadan dengan slip.</string>
     <string name="review_save">Sahkan &amp; simpan %1$d subjek</string>
     <string name="review_manual">Isi manual sahaja</string>
     <string name="review_note">Bacaan tidak disimpan sebelum anda sahkan.</string>
-    <string name="subject_art">Pendidikan Seni Visual</string>
-    <string name="subject_principles_accounts">Prinsip Perakaunan</string>
+    <plurals name="selected_pages">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <string name="review_slip_no_year">Slip SPM</string>
+    <string name="review_row_right">Betul</string>
+    <string name="review_replaces">Menyimpan akan menggantikan keputusan SPM yang sudah ada dalam profil anda.</string>
+    <string name="slip_flag_low_confidence">Bacaan kurang jelas, semak gred</string>
+    <string name="slip_flag_no_grade">Gred tidak terbaca, pilih gred</string>
+    <string name="slip_flag_choose_grade">Pilih gred</string>
+    <string name="slip_flag_unknown_code">Kod subjek tidak dikenali</string>
+    <string name="slip_flag_name_differs">Dibaca “%1$s”, semak subjek</string>
+    <string name="slip_flag_not_in_list">Tiada dalam senarai subjek kami</string>
+    <string name="slip_error_size">Fail terlalu besar. Cuba gambar slip atau PDF yang lebih kecil daripada portal.</string>
+    <string name="slip_error_busy">Terlalu banyak slip dibaca. Cuba lagi dalam beberapa minit.</string>
+    <string name="slip_error_no_subjects">Tiada subjek SPM dapat dibaca. Cuba PDF daripada portal keputusan, atau ambil gambar dekat dengan cahaya terang supaya jadual subjek memenuhi skrin.</string>
+    <string name="slip_error_generic">Slip tidak dapat dibaca sekarang. Cuba lagi sebentar lagi atau isi secara manual.</string>
 
     <string name="saved_results_eyebrow">SELESAI</string>
     <string name="saved_results_title">Profil dikemas kini</string>
@@ -892,23 +891,6 @@
     <string name="saved_results_next_title">Langkah seterusnya</string>
     <string name="saved_results_next_body">Semak program, bandingkan pilihan dan bina laluan.</string>
     <string name="saved_results_check">Semak kelayakan</string>
-    <string name="top_updated">Baru dikemas kini · berdasarkan keputusan SPM anda</string>
-    <string name="top_title">Cadangan teratas untuk anda</string>
-    <string name="top_new_eligible">+3 program kini layak</string>
-    <string name="top_strongest">★ Padanan terkuat</string>
-    <string name="top_eligible">Layak</string>
-    <string name="top_chance_high">Peluang tinggi</string>
-    <string name="top_eng_meta">Universiti Contoh A · Asasi · 1 tahun</string>
-    <string name="top_eng_r1">Fizik A dan Matematik Tambahan A- melepasi syarat</string>
-    <string name="top_eng_r2">Minat Penyiasat &amp; Realistik sepadan bidang kejuruteraan</string>
-    <string name="top_eng_r3">Laluan terus ke Ijazah Kejuruteraan dalam roadmap anda</string>
-    <string name="top_others">Pilihan kuat lain</string>
-    <string name="top_cs_place">Politeknik Contoh</string>
-    <string name="top_matric">Matrikulasi Sains</string>
-    <string name="top_matric_place">Kolej Matrikulasi Contoh</string>
-    <string name="top_almost">Hampir layak</string>
-    <string name="top_see_all">Lihat semua 12 cadangan</string>
-    <string name="top_footer">Disusun oleh padanan AI selepas syarat rasmi disemak. Lihat sebab penuh dalam Cadangan program.</string>
 
     <string name="entry_eyebrow">SELEPAS SPM</string>
     <string name="entry_title">Keputusan anda,\npilihan lebih jelas.</string>

@@ -281,17 +281,7 @@
 
     <!-- Sample subjects and options from the design, until the subject catalogue is read from the service. -->
     <string name="subject_bm">Malay Language</string>
-    <string name="subject_bi">English</string>
     <string name="subject_math">Mathematics</string>
-    <string name="subject_science">Science</string>
-    <string name="subject_history">History</string>
-    <string name="subject_islamic">Islamic Education</string>
-    <string name="subject_moral">Moral Education</string>
-    <string name="subject_add_math">Additional Mathematics</string>
-    <string name="subject_physics">Physics</string>
-    <string name="subject_chemistry">Chemistry</string>
-    <string name="subject_biology">Biology</string>
-    <string name="subject_economics">Economics</string>
     <string name="category_language">Language</string>
     <string name="category_humanities">Humanities</string>
     <string name="category_religion">Religion &amp; morals</string>
@@ -847,39 +837,49 @@
     <string name="docs_title">Add results</string>
     <string name="docs_intro">No results yet? Use grade targets first.</string>
     <string name="docs_upload_title">Upload a document</string>
-    <string name="docs_upload_body">PDF / JPG / PNG • up to 10 MB</string>
+    <string name="docs_upload_body">The SPM slip PDF from the results portal (up to 8 MB) or a clear photo of the slip (JPG / PNG)</string>
     <string name="docs_choose_file">Choose file</string>
     <string name="docs_consent_title">Processing consent</string>
-    <string name="docs_consent_body">Check how each subject was read before saving. Documents can be managed from your profile.</string>
+    <string name="docs_consent_body">Read on EduLaunch’s own server only, and the file is not stored. Check how each subject was read before saving.</string>
     <string name="docs_manual">Fill in manually</string>
 
     <string name="selected_eyebrow">DOCUMENT</string>
     <string name="selected_title">Slip chosen</string>
-    <string name="selected_intro">Sample demonstration file</string>
-    <string name="selected_meta">%1$d pages • %2$s</string>
+    <string name="selected_intro">We are reading your slip. This can take a few seconds.</string>
     <string name="selected_consent_title">Consent given</string>
     <string name="selected_consent_body">Processed for your academic profile only.</string>
     <string name="selected_reading">Reading subjects and grades…</string>
-    <string name="selected_read_done">Reading finished.</string>
-    <string name="selected_see_reading">See what was read</string>
 
     <string name="review_eyebrow">CHECK READING · 3/4</string>
     <string name="review_title">We filled in %1$d subjects. Check the %2$d we flagged.</string>
-    <string name="review_title_done">We filled in %1$d subjects. All checked.</string>
-    <string name="review_slip">SPM 2025 slip</string>
+    <string name="review_title_done">We filled in %1$d subjects. Check them against your slip.</string>
+    <string name="review_slip">SPM %1$d slip</string>
     <string name="review_sure">✓ %1$d confident</string>
     <string name="review_check">! %1$d to check</string>
     <string name="review_view_file">View file</string>
     <string name="review_no_viewer">No app can open this file.</string>
-    <string name="review_math_reason">Blurry character — A- or A?</string>
-    <string name="review_art_reason">Read as “PEND. SENI VISUAL” — confirm the match</string>
     <string name="review_add">+ Add a subject that wasn’t read</string>
     <string name="review_confirm">I confirm the reading matches my slip.</string>
     <string name="review_save">Confirm &amp; save %1$d subjects</string>
     <string name="review_manual">Fill in manually instead</string>
     <string name="review_note">Nothing is saved until you confirm.</string>
-    <string name="subject_art">Visual Arts Education</string>
-    <string name="subject_principles_accounts">Principles of Accounts</string>
+    <plurals name="selected_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="review_slip_no_year">SPM slip</string>
+    <string name="review_row_right">It’s right</string>
+    <string name="review_replaces">Saving replaces the SPM results already in your profile.</string>
+    <string name="slip_flag_low_confidence">Unclear reading, check the grade</string>
+    <string name="slip_flag_no_grade">Grade not read, choose it</string>
+    <string name="slip_flag_choose_grade">Choose the grade</string>
+    <string name="slip_flag_unknown_code">Subject code not recognised</string>
+    <string name="slip_flag_name_differs">Read as “%1$s”, check the subject</string>
+    <string name="slip_flag_not_in_list">Not in our subject list</string>
+    <string name="slip_error_size">The file is too large. Try a photo of the slip, or a smaller PDF from the portal.</string>
+    <string name="slip_error_busy">Too many slips read. Try again in a few minutes.</string>
+    <string name="slip_error_no_subjects">No SPM subjects could be read. Try the PDF from the results portal, or take the photo close up in good light so the subject table fills the screen.</string>
+    <string name="slip_error_generic">The slip could not be read right now. Try again shortly or fill it in by hand.</string>
 
     <string name="saved_results_eyebrow">DONE</string>
     <string name="saved_results_title">Profile updated</string>
@@ -887,23 +887,6 @@
     <string name="saved_results_next_title">Next steps</string>
     <string name="saved_results_next_body">Check programmes, compare options and build a path.</string>
     <string name="saved_results_check">Check eligibility</string>
-    <string name="top_updated">Just updated · based on your SPM results</string>
-    <string name="top_title">Top recommendations for you</string>
-    <string name="top_new_eligible">+3 programmes now eligible</string>
-    <string name="top_strongest">★ Strongest match</string>
-    <string name="top_eligible">Eligible</string>
-    <string name="top_chance_high">High chance</string>
-    <string name="top_eng_meta">Sample University A · Foundation · 1 year</string>
-    <string name="top_eng_r1">Physics A and Additional Mathematics A- meet the requirements</string>
-    <string name="top_eng_r2">Investigator &amp; Realistic interests fit engineering</string>
-    <string name="top_eng_r3">A direct path to an Engineering degree in your roadmap</string>
-    <string name="top_others">Other strong options</string>
-    <string name="top_cs_place">Sample Polytechnic</string>
-    <string name="top_matric">Science Matriculation</string>
-    <string name="top_matric_place">Sample Matriculation College</string>
-    <string name="top_almost">Almost eligible</string>
-    <string name="top_see_all">See all 12 recommendations</string>
-    <string name="top_footer">Ordered by AI matching after official requirements are checked. See the full reasons in Programme recommendations.</string>
 
     <string name="entry_eyebrow">AFTER SPM</string>
     <string name="entry_title">Your results,\nclearer choices.</string>

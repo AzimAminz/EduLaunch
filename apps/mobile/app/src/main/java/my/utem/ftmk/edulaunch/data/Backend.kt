@@ -6,6 +6,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.createSupabaseClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
 import my.utem.ftmk.edulaunch.BuildConfig
 
 /**
@@ -24,5 +25,9 @@ object Backend {
     val auth: Auth get() = supabase.auth
 
     /** Calls to the gateway, signed with the student's access token (see ProfileApi). */
-    val http: HttpClient by lazy { HttpClient(OkHttp) }
+    val http: HttpClient by lazy {
+        HttpClient(OkHttp) {
+            install(HttpTimeout) // no limits of its own: lets a slow call (reading a slip) ask for more time
+        }
+    }
 }
