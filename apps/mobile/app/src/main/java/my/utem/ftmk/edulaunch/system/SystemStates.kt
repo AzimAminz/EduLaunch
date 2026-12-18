@@ -14,7 +14,7 @@ import my.utem.ftmk.edulaunch.home.FeaturePageActivity
 import my.utem.ftmk.edulaunch.home.Go
 import my.utem.ftmk.edulaunch.home.PageAction
 import my.utem.ftmk.edulaunch.home.Tab
-import my.utem.ftmk.edulaunch.roadmap.RoadmapSavedActivity
+import my.utem.ftmk.edulaunch.roadmap.RoadmapActivity
 import my.utem.ftmk.edulaunch.ui.Blocks
 import my.utem.ftmk.edulaunch.ui.ButtonStyle
 import my.utem.ftmk.edulaunch.ui.Tone
@@ -31,7 +31,7 @@ val requestFailedPage = FeaturePage(
         Detail(R.string.failed_options_title, R.string.failed_options_body),
     ),
     actions = listOf(
-        PageAction(R.string.failed_open_roadmap, R.drawable.ic_arrow_right, Go.To(RoadmapSavedActivity::class.java), iconAtEnd = true),
+        PageAction(R.string.failed_open_roadmap, R.drawable.ic_arrow_right, Go.To(RoadmapActivity::class.java), iconAtEnd = true),
         PageAction(R.string.failed_back_assistant, R.drawable.ic_arrow_right, Go.To(AskAiActivity::class.java), iconAtEnd = true),
     ),
 )
@@ -64,7 +64,7 @@ class OfflineActivity : BlockActivity(activeTab = null, gap = 10, showTabs = fal
         button(R.string.offline_retry, radius = 16, wrap = true) {
             if (isOnline()) finish() else Toast.makeText(activity, R.string.offline_still, Toast.LENGTH_SHORT).show()
         }
-        button(R.string.offline_saved_plan, style = ButtonStyle.PLAIN, radius = 16, wrap = true) { openOnce(RoadmapSavedActivity::class.java) }
+        button(R.string.offline_saved_plan, style = ButtonStyle.PLAIN, radius = 16, wrap = true) { openOnce(RoadmapActivity::class.java) }
     }
 
     private fun isOnline(): Boolean {

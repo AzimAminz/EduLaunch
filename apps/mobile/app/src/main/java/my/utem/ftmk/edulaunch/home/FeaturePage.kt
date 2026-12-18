@@ -14,9 +14,6 @@ import kotlinx.coroutines.launch
 import my.utem.ftmk.edulaunch.MainActivity
 import my.utem.ftmk.edulaunch.R
 import my.utem.ftmk.edulaunch.auth.AccountService
-import my.utem.ftmk.edulaunch.documents.DocumentsActivity
-import my.utem.ftmk.edulaunch.explore.EvidenceActivity
-import my.utem.ftmk.edulaunch.roadmap.RoadmapVersionsActivity
 import my.utem.ftmk.edulaunch.merit.MeritStore
 import my.utem.ftmk.edulaunch.onboarding.LevelStore
 import my.utem.ftmk.edulaunch.ui.openFresh
@@ -54,85 +51,6 @@ data class FeaturePage(
     val activeTab: Tab?,
     val details: List<Detail>,
     val actions: List<PageAction>,
-)
-
-private val backToProfile = PageAction(R.string.back_to_profile, R.drawable.ic_arrow_right, Go.To(ProfileActivity::class.java), iconAtEnd = true)
-
-/** Figma: M / Profil & perjalanan saya. Opened from the avatar in the top bar. */
-val profilePage = FeaturePage(
-    eyebrow = R.string.profile_eyebrow,
-    title = R.string.profile_title,
-    intro = R.string.profile_intro,
-    illustration = R.drawable.rimau_navigator,
-    activeTab = null,
-    details = listOf(
-        Detail(R.string.profile_academic_title, R.string.profile_academic_body),
-        Detail(R.string.profile_interests_title, R.string.profile_interests_body),
-        Detail(R.string.profile_roadmap_title, R.string.profile_roadmap_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.profile_manage_academic, R.drawable.ic_action_document, Go.To(AcademicProfileActivity::class.java)),
-        PageAction(R.string.profile_saved, R.drawable.ic_action_bookmark, Go.To(SavedActivity::class.java)),
-        PageAction(R.string.profile_notifications, R.drawable.ic_arrow_right, Go.To(UpdatesActivity::class.java), iconAtEnd = true),
-        PageAction(R.string.profile_privacy, R.drawable.ic_arrow_right, Go.To(PrivacyActivity::class.java), iconAtEnd = true),
-        PageAction(R.string.profile_help, R.drawable.ic_action_help, Go.To(HelpActivity::class.java)),
-    ),
-)
-
-/** Figma: M / Kemas kini yang berkaitan. Opened from the bell in the top bar. */
-val updatesPage = FeaturePage(
-    eyebrow = R.string.updates_eyebrow,
-    title = R.string.updates_title,
-    intro = R.string.updates_intro,
-    illustration = R.drawable.rimau_detective,
-    activeTab = Tab.HOME,
-    details = listOf(
-        Detail(R.string.updates_requirements_title, R.string.updates_requirements_body),
-        Detail(R.string.updates_roadmap_title, R.string.updates_roadmap_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.updates_check_evidence, R.drawable.ic_action_check, Go.To(EvidenceActivity::class.java)),
-        PageAction(R.string.updates_compare_roadmap, R.drawable.ic_action_columns, Go.To(RoadmapVersionsActivity::class.java)),
-        backToProfile,
-    ),
-)
-
-/** Figma: M / Privasi & tetapan. Logging out lives here. */
-val privacyPage = FeaturePage(
-    eyebrow = R.string.privacy_eyebrow,
-    title = R.string.privacy_title,
-    intro = R.string.privacy_intro,
-    illustration = R.drawable.world_documents,
-    activeTab = null,
-    details = listOf(
-        Detail(R.string.privacy_motion_title, R.string.privacy_motion_body),
-        Detail(R.string.privacy_notifications_title, R.string.privacy_notifications_body),
-        Detail(R.string.privacy_data_title, R.string.privacy_data_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.privacy_manage_documents, R.drawable.ic_action_document, Go.To(DocumentsActivity::class.java)),
-        backToProfile,
-        PageAction(R.string.home_sign_out, R.drawable.ic_action_log_out, Go.SignOut),
-    ),
-)
-
-/** Figma: M / Bantuan & maklumat. */
-val helpPage = FeaturePage(
-    eyebrow = R.string.help_eyebrow,
-    title = R.string.help_title,
-    intro = R.string.help_intro,
-    illustration = R.drawable.world_documents,
-    activeTab = null,
-    details = listOf(
-        Detail(R.string.help_guide_title, R.string.help_guide_body),
-        Detail(R.string.help_about_title, R.string.help_about_body),
-        Detail(R.string.help_terms_title, R.string.help_terms_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.help_contact, R.drawable.ic_action_message, Go.Soon),
-        backToProfile,
-        PageAction(R.string.help_report, R.drawable.ic_action_message, Go.Soon),
-    ),
 )
 
 /** Shows a [FeaturePage] in activity_feature, with the shared top bar and tabs. */
@@ -180,9 +98,3 @@ open class FeaturePageActivity(private val page: FeaturePage) : AppCompatActivit
         }
     }
 }
-
-// One small class per page, so each has its own place in the back stack (and "Kembali profil" returns to the profile).
-class ProfileActivity : FeaturePageActivity(profilePage)
-class UpdatesActivity : FeaturePageActivity(updatesPage)
-class PrivacyActivity : FeaturePageActivity(privacyPage)
-class HelpActivity : FeaturePageActivity(helpPage)

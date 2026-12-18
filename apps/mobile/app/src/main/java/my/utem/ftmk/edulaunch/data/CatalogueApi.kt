@@ -160,6 +160,15 @@ object CatalogueApi {
     /** Every official subject, all qualifications (a short list, kept for the app's run). */
     suspend fun subjects(): List<Subject> = subjects ?: parseSubjects(get("/subjects")).also { subjects = it }
 
+    /** Exploration activities that have content. */
+    suspend fun activities(): List<ActivitySummary> = parseActivities(get("/activities"))
+
+    /** One activity with its steps; [ApiException] 404 when it does not exist or has no content. */
+    suspend fun activity(id: String): ActivityDetail = parseActivity(get("/activities/$id"))
+
+    /** Careers MASCO 2020 links to a NEC field of study, with KESUMA's starting salaries. */
+    suspend fun careers(necCode: String): Careers = parseCareers(get("/careers?nec=$necCode"))
+
     private suspend fun get(path: String): String {
         val response = Backend.http.get("${BuildConfig.GATEWAY_URL}/api/catalogue$path") { accept(ContentType.Application.Json) }
         if (!response.status.isSuccess()) throw ApiException(response.status.value, path)

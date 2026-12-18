@@ -23,11 +23,6 @@ import my.utem.ftmk.edulaunch.data.Reference
 import my.utem.ftmk.edulaunch.data.Requirement
 import my.utem.ftmk.edulaunch.data.withoutSampleMark
 import my.utem.ftmk.edulaunch.home.BlockActivity
-import my.utem.ftmk.edulaunch.home.Detail
-import my.utem.ftmk.edulaunch.home.FeaturePage
-import my.utem.ftmk.edulaunch.home.FeaturePageActivity
-import my.utem.ftmk.edulaunch.home.Go
-import my.utem.ftmk.edulaunch.home.PageAction
 import my.utem.ftmk.edulaunch.home.SavedActivity
 import my.utem.ftmk.edulaunch.home.Tab
 import my.utem.ftmk.edulaunch.ui.Blocks
@@ -397,23 +392,9 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
     }
 }
 
-/** M / Semak bukti sebelum membuat keputusan (sources behind a programme's requirements). */
-val evidencePage = FeaturePage(
-    eyebrow = R.string.evidence_eyebrow,
-    title = R.string.evidence_title,
-    intro = R.string.evidence_intro,
-    illustration = R.drawable.world_documents,
-    activeTab = Tab.EXPLORE,
-    details = listOf(
-        Detail(R.string.evidence_status_title, R.string.evidence_status_body),
-        Detail(R.string.evidence_when_title, R.string.evidence_when_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.evidence_explore, R.drawable.ic_action_compass, Go.To(ExploreActivity::class.java)),
-    ),
-)
-
-class EvidenceActivity : FeaturePageActivity(evidencePage)
+/** Explore, showing only the programmes of one field. */
+fun android.app.Activity.openField(fieldId: String) =
+    openOnce(ExploreActivity::class.java) { putExtra(EXTRA_FIELD, fieldId) }
 
 fun android.app.Activity.openUniversity(id: String) =
     openOnce(UniversityActivity::class.java) { putExtra(EXTRA_INSTITUTION, id) }

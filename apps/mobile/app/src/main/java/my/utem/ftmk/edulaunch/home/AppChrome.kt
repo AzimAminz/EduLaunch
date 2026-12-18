@@ -44,7 +44,7 @@ enum class Tab(@IdRes val id: Int) {
 fun AppCompatActivity.setUpChrome(active: Tab?) {
     keepTabBarAboveNavigation()
 
-    findViewById<TextView>(R.id.notifications_badge).text = "3" // sample count until the notices are read
+    refreshNoticeBadge()
     findViewById<TextView>(R.id.button_profile).apply {
         text = initials(AccountService.signedInName, AccountService.signedInEmail)
         setOnClickListener { openOnce(ProfileActivity::class.java) }

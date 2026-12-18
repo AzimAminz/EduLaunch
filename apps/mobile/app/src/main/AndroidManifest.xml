@@ -93,9 +93,6 @@
         <activity
             android:name=".explore.UniversityActivity"
             android:exported="false" />
-        <activity
-            android:name=".explore.EvidenceActivity"
-            android:exported="false" />
 
         <!-- 5 · Kelayakan & Merit Lab -->
         <activity
@@ -124,25 +121,10 @@
         <activity
             android:name=".discover.ReflectionActivity"
             android:exported="false" />
-        <activity
-            android:name=".discover.NextOptionsActivity"
-            android:exported="false" />
 
         <!-- 7 · Roadmap -->
         <activity
             android:name=".roadmap.RoadmapActivity"
-            android:exported="false" />
-        <activity
-            android:name=".roadmap.BuildRoadmapActivity"
-            android:exported="false" />
-        <activity
-            android:name=".roadmap.GeneratingRoadmapActivity"
-            android:exported="false" />
-        <activity
-            android:name=".roadmap.RoadmapVersionsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".roadmap.RoadmapSavedActivity"
             android:exported="false" />
 
         <!-- 8 · Dokumen akademik -->
@@ -168,9 +150,6 @@
         <!-- 9 · Tanya AI bersumber -->
         <activity
             android:name=".ai.AskAiActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ai.AiBusyActivity"
             android:exported="false" />
 
         <!-- 10 · Keadaan sistem -->
