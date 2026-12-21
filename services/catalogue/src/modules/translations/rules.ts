@@ -1,3 +1,4 @@
+import { tidyOfficialText } from '@edulaunch/contracts';
 import { ARTS, HEADS, KEPT_SUBJECTS, LANGUAGES, LEVELS, MODIFIERS, PHRASES, SECTIONS, SENTENCES, SUBJECTS } from './glossary.js';
 
 /** Returns null whenever any part is not in the glossary: the rules never guess. */
@@ -110,12 +111,8 @@ function subject(name: string, names: SubjectNames): Translated {
 function subjectList(text: string, names: SubjectNames): Translated {
   const parts = tidy(text).split(/(\s*[;/]\s*)/);
   const out = parts.map((p, i) => (i % 2 ? (p.includes(';') ? '; ' : ' / ') : subject(p, names)));
-  // A very long official list was cut when it was stored: the half word at its end is shown as cut, not guessed.
-  if (text.length > CUT_LIST && out.at(-1) === null) out[out.length - 1] = '…';
   return out.every(Boolean) ? out.join('') : null;
 }
-
-const CUT_LIST = 1300;
 
 type Pattern = [RegExp, (m: RegExpExecArray, names: SubjectNames) => Translated];
 /** Joins the parts of a sentence; null when one of them could not be translated. */
@@ -153,10 +150,21 @@ const PATTERNS: Pattern[] = [
   [/^Minimum Sijil Gred (\d) (.+)$/, (m) => `At least a Grade ${m[1]} certificate from ${m[2]}`],
   [/^Sijil (.+) sekurang-kurangnya Gred (\d)(;?)$/, (m) => `${m[1]} certificate, at least Grade ${m[2]}${m[3]}`],
   [
-    /^Calon yang berjaya untuk mengikuti program (Sarjana Muda .+? \(.+?\)) \((\w+)\) dengan Kepujian akan mengikuti SALAH SATU minor yang akan ditetapkan oleh universiti seperti Amalan Bengkel Mesin\/ Pemesinan Industri\/ Kimpalan\/ Automotif\/ Penyejukan dan Penyaman Udara$/,
+    /^Calon yang berjaya untuk mengikuti program (Sarjana Muda .+? \(.+?\)) \((\w+)\) dengan Kepujian akan mengikuti SALAH SATU minor yang akan ditetapkan oleh universiti seperti Amalan Bengkel Mesin \/ Pemesinan Industri \/ Kimpalan \/ Automotif \/ Penyejukan dan Penyaman Udara$/,
     (m) =>
       say('Candidates accepted into the ', translateProgrammeName(`${m[1]} dengan Kepujian`), ` programme (${m[2]}) will take ONE minor set by the university, such as Machine Workshop Practice / Industrial Machining / Welding / Automotive / Refrigeration and Air Conditioning`),
   ],
+  [
+    new RegExp(`^Mendapat sekurang-kurangnya (JAYYID(?: JIDDAN)?)(?: dalam mana-mana ${COUNT} mata pelajaran)? pada peringkat STAM$`),
+    (m) => `Obtain at least ${m[1]}${m[2] ? ` in any ${count(m[2], m[3]!)} ${subjectsWord(m[3]!)}` : ''} at STAM level`,
+  ],
+  [
+    new RegExp(`^Mendapat sekurang-kurangnya Gred ${GRADE} dalam mana-mana ${COUNT} mata pelajaran selain di ?atas${AT}$`),
+    (m) => say(`Obtain at least Grade ${m[1]} in any ${count(m[2]!, m[3]!)} ${subjectsWord(m[3]!)} other than the above`, level(m[4])),
+  ],
+  [new RegExp(`^Gred ${GRADE} dalam mata pelajaran ([^:;.]+?)${AT}$`), (m, n) => say(`Grade ${m[1]} in `, subjectList(m[2]!, n), level(m[3]))],
+  [/^Sijil (.+) Gred (\d)$/, (m) => `${m[1]} certificate, Grade ${m[2]}`],
+  [/^(Gred) (\d) (Associated Board .+)$/, (m) => `Grade ${m[2]} from the ${m[3]}`],
   // Sample data
   [new RegExp(`^Sekurang-kurangnya ${GRADE} dalam (.+)$`), (m, n) => say(`At least ${m[1]} in `, subject(m[2]!, n))],
   [new RegExp(`^Pelajar digalakkan memperoleh sekurang-kurangnya ${GRADE} dalam (.+)$`), (m, n) => say(`Students are encouraged to obtain at least ${m[1]} in `, subject(m[2]!, n))],
@@ -164,6 +172,8 @@ const PATTERNS: Pattern[] = [
 ];
 
 const SAMPLE = '[Contoh] ';
+/** The glossary's sentences, laid out as they are stored. */
+const KNOWN_SENTENCES = Object.fromEntries(Object.entries(SENTENCES).map(([ms, en]) => [tidyOfficialText(ms).toLowerCase(), en]));
 
 /** One official requirement sentence or section heading; null when the rules cannot read all of it. */
 export function translateRequirement(text: string, names: SubjectNames = new Map()): Translated {
@@ -173,12 +183,18 @@ export function translateRequirement(text: string, names: SubjectNames = new Map
   if (heading) return heading;
   const stop = full.endsWith('.') ? '.' : '';
   const body = stop ? full.slice(0, -1) : full;
-  const fixed = own(SENTENCES, body.toLowerCase());
+  const fixed = own(KNOWN_SENTENCES, body.toLowerCase());
   if (fixed) return fixed + stop;
   for (const [pattern, write] of PATTERNS) {
     const m = pattern.exec(body);
     const out = m && write(m, names);
     if (out) return out + stop;
+  }
+  // Several sentences run together (a note).
+  const sentences = full.split(/(?<=[a-z]{2}\.) (?=[A-Z])/);
+  if (sentences.length > 1) {
+    const parts = sentences.map((x) => translateRequirement(x, names));
+    if (parts.every(Boolean)) return parts.join(' ');
   }
   // Two official sentences stored as one line of alternatives.
   const either = full.split(' ATAU ');
@@ -187,6 +203,16 @@ export function translateRequirement(text: string, names: SubjectNames = new Map
     if (parts.every(Boolean)) return parts.join(' OR ');
   }
   return null;
+}
+
+/** A text of several lines (a note with its bullets), when the rules can read every one of them. */
+export function everyLine(text: string, read: (line: string) => Translated): Translated {
+  const lines = text.split('\n').map((line) => {
+    const [, mark = '', words = ''] = /^([•-] )?(.*)$/.exec(line.trim())!;
+    const out = words && read(words);
+    return out === null ? null : mark + out;
+  });
+  return lines.every((x) => x !== null) ? lines.join('\n') : null;
 }
 
 // --- Checks on what the model wrote --------------------------------------------------------------------------------
@@ -200,14 +226,20 @@ const sorted = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).ma
  */
 export function keepsFacts(source: string, translated: string, from: 'ms' | 'en' = 'ms'): boolean {
   if (!translated || translated.includes('\n') || translated.toLowerCase() === source.toLowerCase()) return false;
+  // A small model sometimes slips into another script, or leaves brackets of its own around a word.
+  if (/[^\P{L}\p{Script=Latin}]/u.test(translated.replace(/[µα-ωΑ-Ω]/g, '')) || (/[[\]]/.test(translated) && !/[[\]]/.test(source))) return false;
   const ratio = translated.length / source.length;
-  if (ratio < 0.4 || ratio > 2.5) return false;
+  // A single word can grow a lot ("Guru", "Teacher"); a sentence cannot.
+  if (source.length > 20 ? ratio < 0.4 || ratio > 2.5 : ratio < 0.25 || ratio > 5) return false;
   if (sorted(source, /\d+(?:[.,]\d+)*/g) !== sorted(translated, /\d+(?:[.,]\d+)*/g)) return false;
   const grades = { ms: /\bgred\s+[A-G][+-]?/gi, en: /\bgrade\s+[A-G][+-]?/gi };
   if (sorted(source, grades[from]) !== sorted(translated, grades[from === 'ms' ? 'en' : 'ms'])) return false;
   const acronyms = [...source.matchAll(/\(([A-Z][A-Za-z]*[A-Z])\)/g)].map((m) => m[1]!).filter((a) => a !== 'PNGK' && a !== 'CGPA');
   return acronyms.every((a) => translated.includes(a));
 }
+
+/** A short name with no common Malay or English word in it ("Hepatitis B"), which reads the same in both languages. */
+export const sameInBoth = (text: string) => text.length <= 120 && text.toLowerCase().split(/[^a-z-]+/).every((w) => !MALAY.test(w) && !/^(?:sekurang|peringkat|pelajar|program|ujian|temu|duga|sihat|kesihatan)$/.test(w));
 
 const MALAY = /^(?:ijazah|sarjana|muda|asasi|sijil|aliran|dengan|kepujian|dan|atau|dalam|bagi|pada|di|yang|sains|kejuruteraan|pengajian|pengurusan|teknologi|pendidikan|gred|sekurang-kurangnya|mendapat|memiliki|mempunyai|lulus|calon|mata|pelajaran|matapelajaran|tidak)$/;
 const ENGLISH = /^(?:bachelor|master|foundation|certificate|stream|with|honours|hons|and|or|in|at|of|the|for|science|engineering|studies|management|technology|education|grade|least|obtain|have|pass|candidates?|subjects?|not)$/;

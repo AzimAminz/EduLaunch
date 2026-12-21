@@ -19,7 +19,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 /**
  * Programme list (Figma A5): search, filter by institution, status or "no published requirements", sort by a column,
- * page through, open a programme. Everything lives in the address (`?institusi=…&status=…&syarat=tiada|ubah&q=…&susun=…`),
+ * page through, open a programme. Everything lives in the address (`?institusi=…&status=…&syarat=tiada|ubah|bahasa&q=…&susun=…`),
  * so a filtered, sorted page can be linked to.
  */
 export default async function AdminProgrammesPage({ params, searchParams }: PageProps<'/[lang]/admin/program'>) {
@@ -46,26 +46,27 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
   const institutionId = z.uuid().safeParse(first(sp.institusi)).data;
   const missing = first(sp.syarat) === 'tiada';
   const changed = first(sp.syarat) === 'ubah';
+  const untranslated = first(sp.syarat) === 'bahasa';
   const list = readListParams<Sort>(sp, ProgrammeSorts, 'name');
   const base = `/${locale}/admin/program`;
 
   let page, institutions, counts, publish;
   try {
     const token = (await getAccessToken())!;
-    const total = (q: { status?: ReviewStatus; missingRequirements?: boolean; withChanges?: boolean }) => listProgrammes(token, { query, institutionId, ...q, page: 1, pageSize: 1 }).then((r) => r.total);
+    const total = (q: { status?: ReviewStatus; missingRequirements?: boolean; withChanges?: boolean; untranslated?: boolean }) => listProgrammes(token, { query, institutionId, ...q, page: 1, pageSize: 1 }).then((r) => r.total);
     [page, institutions, counts] = await Promise.all([
-      listProgrammes(token, { query, status, institutionId, missingRequirements: missing, withChanges: changed, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }),
+      listProgrammes(token, { query, status, institutionId, missingRequirements: missing, withChanges: changed, untranslated, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }),
       listAdminInstitutions(token),
       // How many each status would show with the current search and institution.
-      Promise.all([total({}), total({ missingRequirements: true }), total({ withChanges: true }), ...ReviewStatus.options.map((s) => total({ status: s }))]),
+      Promise.all([total({}), total({ missingRequirements: true }), total({ withChanges: true }), total({ untranslated: true }), ...ReviewStatus.options.map((s) => total({ status: s }))]),
     ]);
-    // The whole list can be published from here too, except in the view of programmes without requirements.
-    publish = missing ? null : await publishList(token, page.items, { query, institutionId, status: changed ? 'published' : status });
+    // The whole list can be published from here too, except in the views of programmes without requirements or translations.
+    publish = missing || untranslated ? null : await publishList(token, page.items, { query, institutionId, status: changed ? 'published' : status });
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const [everything = 0, withoutRequirements = 0, withChanges = 0, ...byStatus] = counts;
-  const filters: Filters = { q: query || undefined, status, institusi: institutionId, syarat: missing ? 'tiada' : changed ? 'ubah' : undefined };
+  const [everything = 0, withoutRequirements = 0, withChanges = 0, withoutTranslation = 0, ...byStatus] = counts;
+  const filters: Filters = { q: query || undefined, status, institusi: institutionId, syarat: missing ? 'tiada' : changed ? 'ubah' : untranslated ? 'bahasa' : undefined };
 
   /** The current address with some filters or the sort changed; a new filter or sort goes back to page 1. */
   const href = (change: Filters, next: ListParams<Sort> = { ...list, page: 1 }) => {
@@ -77,15 +78,16 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
   const last = Math.max(1, Math.ceil(page.total / page.pageSize));
   if (list.page > last) redirect(href({}, { ...list, page: last }));
   const here = href({}, list);
-  const filtered = !!(query || status || institutionId || missing || changed);
+  const filtered = !!(query || status || institutionId || missing || changed || untranslated);
   const pills = [
-    { label: t.programmes.all, count: everything, current: !status && !missing && !changed, href: href({ status: undefined, syarat: undefined }) },
+    { label: t.programmes.all, count: everything, current: !status && !missing && !changed && !untranslated, href: href({ status: undefined, syarat: undefined }) },
     // Empty statuses are left out, unless it is the one being looked at.
     ...ReviewStatus.options
-      .map((s, n) => ({ label: t.status[s], count: byStatus[n] ?? 0, current: status === s && !missing && !changed, href: href({ status: s, syarat: undefined }), tone: STATUS_TONE[s] }))
+      .map((s, n) => ({ label: t.status[s], count: byStatus[n] ?? 0, current: status === s && !missing && !changed && !untranslated, href: href({ status: s, syarat: undefined }), tone: STATUS_TONE[s] }))
       .filter((p) => p.count > 0 || p.current),
     ...(withChanges > 0 || changed ? [{ label: t.programmes.changeBadge, count: withChanges, current: changed, href: href({ status: undefined, syarat: 'ubah' }), tone: 'warn' as const }] : []),
     ...(withoutRequirements > 0 || missing ? [{ label: t.programmes.missingRequirements, count: withoutRequirements, current: missing, href: href({ status: undefined, syarat: 'tiada' }), tone: 'warn' as const }] : []),
+    ...(withoutTranslation > 0 || untranslated ? [{ label: t.programmes.untranslated, count: withoutTranslation, current: untranslated, href: href({ status: undefined, syarat: 'bahasa' }), tone: 'warn' as const }] : []),
   ];
 
   return (

@@ -4,8 +4,9 @@ import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
+import { EditInTwoLanguages } from '@/components/admin/wording';
 import { AdminHeading, ButtonLink, Callout, Card, LoadError } from '@/components/admin/ui';
-import { AdminApiError, getProgrammeDetail, listInstitutions, listNecFields, type ProgrammeDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getProgrammeTexts, listInstitutions, listNecFields, type ProgrammeDetail } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { fieldName, getReferenceData } from '@/lib/catalogue/api';
@@ -42,14 +43,14 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
   let rest;
   try {
     const token = (await getAccessToken())!;
-    const [p, ...others] = await Promise.all([getProgrammeDetail(token, id), listInstitutions(token), getReferenceData(), listNecFields(token)]);
+    const [p, ...others] = await Promise.all([getProgrammeDetail(token, id), listInstitutions(token), getReferenceData(), listNecFields(token), getProgrammeTexts(token, id).catch(() => [])]);
     programme = p;
     rest = others;
   } catch (err) {
     if (err instanceof AdminApiError && (err.status === 404 || err.status === 400)) notFound();
     return <LoadError text={t.errors.generic} />;
   }
-  const [institutions, reference, nec] = rest;
+  const [institutions, reference, nec, texts] = rest;
   const from = readFrom(sp.dari, locale);
   const back = withFrom(`/${locale}/admin/program/${id}`, from);
   const crumbs = [
@@ -84,30 +85,35 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
 
   const published = programme.status === 'published';
   const values = { id: programme.id, ...(programme.pendingChanges ?? programme) };
+  const own = new Set([values.name, values.fees, values.note, ...(values.careers ?? [])]);
   return (
     <>
       {heading}
-      <Card className="max-w-[820px]">
-        {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
-        <FreshOnNavigate>
-          <ProgrammeForm
-            // The form starts from the stored values; after a save it starts again from the new ones.
-            key={programme.updatedAt.getTime()}
-            locale={locale}
-            t={t}
-            levels={dict.levels}
-            noMatches={dict.directory.noMatches}
-            institutions={institutions.map((i) => ({ value: i.id, label: i.name, keywords: i.shortName ? [i.shortName] : [] }))}
-            fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))}
-            necFields={necOptions(nec)}
-            mode={published ? 'change' : 'draft'}
-            values={values}
-            routeNames={dict.requirements.routes}
-            admission={{ entryRouteRows: programme.entryRouteRows, averageMerit: programme.averageMerit }}
-            cancelHref={back}
-          />
-        </FreshOnNavigate>
-      </Card>
+      <div className="max-w-[820px]">
+        <EditInTwoLanguages locale={locale} texts={texts.filter((x) => own.has(x.source))} t={t.programme.languages}>
+          <Card>
+            {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
+            <FreshOnNavigate>
+              <ProgrammeForm
+                // The form starts from the stored values; after a save it starts again from the new ones.
+                key={programme.updatedAt.getTime()}
+                locale={locale}
+                t={t}
+                levels={dict.levels}
+                noMatches={dict.directory.noMatches}
+                institutions={institutions.map((i) => ({ value: i.id, label: i.name, keywords: i.shortName ? [i.shortName] : [] }))}
+                fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))}
+                necFields={necOptions(nec)}
+                mode={published ? 'change' : 'draft'}
+                values={values}
+                routeNames={dict.requirements.routes}
+                admission={{ entryRouteRows: programme.entryRouteRows, averageMerit: programme.averageMerit }}
+                cancelHref={back}
+              />
+            </FreshOnNavigate>
+          </Card>
+        </EditInTwoLanguages>
+      </div>
     </>
   );
 }

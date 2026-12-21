@@ -6,3 +6,4 @@ export * from './epanduan.js';
 export * from './merit-subjects.js';
 export * from './merit.js';
 export * from './nec.js';
+export * from './official-text.js';

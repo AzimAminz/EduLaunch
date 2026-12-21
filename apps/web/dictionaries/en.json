@@ -143,7 +143,8 @@
     },
     "officialName": "Official name",
     "officialText": "Show the official text (Bahasa Melayu)",
-    "translatedNote": "This text was translated automatically. The original official text applies if there is any difference."
+    "translatedNote": "This text was translated automatically. The original official text applies if there is any difference.",
+    "officialNote": "Show the official text"
   },
   "requirements": {
     "atLeastGrade": "At least grade {grade}",
@@ -341,7 +342,6 @@
       "dataGaps": "Missing data",
       "resultReleases": "Result notices",
       "careerDrafts": "Careers",
-      "translations": "Translations",
       "quality": "Data quality",
       "more": "More",
       "account": "Account",
@@ -425,7 +425,8 @@
           "special_reading": "Syarat Khas is being read",
           "special_failed": "Syarat Khas could not be read"
         }
-      }
+      },
+      "untranslated": "Not translated"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -680,6 +681,43 @@
         "archive": "Archived.",
         "reopen": "Reopened as a draft.",
         "unpublish": "Back to a draft."
+      },
+      "languages": {
+        "label": "Display language",
+        "waiting": "{n} texts here have no translation yet. Students see the original text.",
+        "official": "Official text",
+        "state": {
+          "queued": "In the queue. Translated by itself when the AI model is running.",
+          "refused": "The AI translation changed a number, grade or name, so it is not used.",
+          "kept": "You chose to keep the original text."
+        },
+        "edit": "Correct",
+        "write": "Write",
+        "field": "{language} translation",
+        "shared": "{n} programmes use this text. A correction applies to all of them.",
+        "again": "Translate again",
+        "keep": "Keep the original",
+        "cancel": "Cancel",
+        "save": "Save",
+        "done": {
+          "save": "Translation saved. It appears on student pages in about two minutes.",
+          "keep": "Students will see the original text.",
+          "again": "It will be translated again shortly."
+        },
+        "error": "Could not save. Try again.",
+        "missing": "Not translated",
+        "officialIn": "Official text ({language})",
+        "editOfficial": "The official text. Change it here, then save the draft.",
+        "editTranslation": "Translations of the text already saved. New text appears here after the draft is saved.",
+        "nothingSaved": "No text saved yet.",
+        "parts": {
+          "name": "Programme name",
+          "career": "Career",
+          "fees": "Fees",
+          "note": "Note",
+          "sentence": "Requirement",
+          "heading": "Section heading"
+        }
       }
     },
     "institutions": {
@@ -1475,41 +1513,6 @@
         "nameDesc": "Name Z–A",
         "programmes": "Most programmes"
       }
-    },
-    "translations": {
-      "title": "Translations",
-      "intro": "The system translates programme names and requirement sentences by itself after data is fetched: BM to English, and English to BM when the source is in English. The glossary goes first, then the local AI model. A translation that changes a number, grade or subject name is rejected by itself and students see the original text. You can correct any translation.",
-      "tabs": {
-        "all": "All",
-        "missing": "In the queue",
-        "approved": "Shown",
-        "rejected": "Original text kept",
-        "pending": "In the queue"
-      },
-      "search": "Search BM or English text",
-      "empty": "No text in this list.",
-      "kind": {
-        "programme_name": "Programme name",
-        "requirement": "Requirement"
-      },
-      "method": {
-        "rules": "Glossary",
-        "ai": "AI",
-        "admin": "Admin"
-      },
-      "none": "No translation. Students see the original text.",
-      "approve": "Show",
-      "reject": "Keep the original",
-      "edit": "Edit",
-      "save": "Save",
-      "cancel": "Cancel",
-      "reset": "Translate again",
-      "delay": "Changes take about two minutes to appear on student pages.",
-      "errors": {
-        "generic": "Could not save. Try again."
-      },
-      "how": "How translations are made",
-      "translation": "Translation"
     },
     "find": {
       "open": "Search",

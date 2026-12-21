@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError, createEvent } from '@edulaunch/ddd';
-import { Events, NEC_CODE, isEntryRoute, type RequirementPart, type RequirementRuleDto, type ConditionType } from '@edulaunch/contracts';
+import { Events, NEC_CODE, isEntryRoute, type RequirementPart, type RequirementRuleDto, type ConditionType, tidyOfficialText } from '@edulaunch/contracts';
 
 export type ReviewStatus = 'draft' | 'in_review' | 'returned' | 'published' | 'archived';
 
@@ -182,7 +182,7 @@ export class Requirement extends AggregateRoot<string, RequirementProps> {
     }
     this.props.rules = rules.map((r) => ({
       ...r,
-      officialText: r.officialText!.trim(),
+      officialText: tidyOfficialText(r.officialText!),
       section: r.section?.trim() || null,
       subjectIds: [...new Set(r.subjectIds)],
       // NEC fields belong to related-field lines only.

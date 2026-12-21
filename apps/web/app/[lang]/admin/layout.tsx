@@ -50,7 +50,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         { href: `${base}/institusi`, label: t.nav.institutions, icon: 'building', bar: true },
         // A requirement belongs to its programme.
         { href: `${base}/program`, also: [`${base}/syarat`], label: t.nav.programmes, icon: 'programme', bar: true },
-        { href: `${base}/data-belum-lengkap`, also: [`${base}/draf-kerjaya`, `${base}/terjemahan`], label: t.nav.quality, icon: 'pulse' },
+        { href: `${base}/data-belum-lengkap`, also: [`${base}/draf-kerjaya`], label: t.nav.quality, icon: 'pulse' },
       ],
     },
   ];
@@ -64,7 +64,6 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         { href: `${base}/institusi?tambah=1`, label: t.find.addInstitution, icon: 'plus' },
         { href: `${base}/pengumuman-keputusan?tambah=1`, label: t.find.addNotice, icon: 'plus' },
         { href: `${base}/draf-kerjaya`, label: t.nav.careerDrafts, icon: 'briefcase' },
-        { href: `${base}/terjemahan`, label: t.nav.translations, icon: 'languages' },
       ]}
       account={{ name: account.name, email: account.email, tag: t.superAdmin.tag }}
       t={{ nav: t.nav, find: t.find, consoleName: t.consoleName }}

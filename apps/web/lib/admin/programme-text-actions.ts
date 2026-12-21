@@ -14,20 +14,18 @@ async function token(locale: string): Promise<string> {
   return t;
 }
 
-function refresh() {
-  updateTag('catalogue-translations');
-  revalidatePath('/[lang]/admin/terjemahan', 'page');
-}
-
 const Decision = z.discriminatedUnion('action', [z.object({ action: z.enum(['approve', 'reject', 'reset']) }), z.object({ action: z.literal('edit'), translated: z.string().trim().min(2).max(3000) })]);
 
-export async function decide(locale: string, id: string, decision: TranslationDecision): Promise<{ ok: boolean }> {
+/** An admin's correction of one text, from a page that shows it. */
+export async function decideText(locale: string, id: string, decision: TranslationDecision): Promise<{ ok: boolean }> {
   const parsed = Decision.safeParse(decision);
   if (!parsed.success || !z.uuid().safeParse(id).success) return { ok: false };
   const t = await token(locale);
   try {
     await decideTranslation(t, id, parsed.data);
-    refresh();
+    updateTag('catalogue-translations');
+    // The programme's page, its edit page and its requirements all show the text.
+    revalidatePath('/[lang]/admin', 'layout');
     return { ok: true };
   } catch {
     return { ok: false };

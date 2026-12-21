@@ -7,10 +7,12 @@ import { ProgrammeChanges, ProgrammeDetails, type DetailNames } from '@/componen
 import { ProgrammeWorkflowPanel } from '@/components/admin/programme-workflow-panel';
 import { RouteTabs, type RouteTab } from '@/components/admin/route-tabs';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
+import { LanguageSwitch, Wording } from '@/components/admin/wording';
 import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, LoadError, StatusChip, who } from '@/components/admin/ui';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, getProgrammeDetail, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail } from '@/lib/admin/api';
+import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail, type ProgrammeText } from '@/lib/admin/api';
 import { differencesFromEpanduan, draftFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
+import { shownLanguage, wordingIn } from '@/lib/admin/wording';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { readiness } from '@/lib/admin/readiness';
@@ -26,7 +28,8 @@ type Tab = (typeof TABS)[number];
 
 /**
  * One programme, read only: where it stands and the next action (status panel), a proposed change next to the
- * current version when there is one, and two tabs: details and entry requirements by route. Editing happens on its
+ * current version when there is one, and two tabs: details and entry requirements by route, both readable in BM or
+ * English (`?bahasa=en`), where a translation is corrected on the spot. Editing happens on its
  * own page (`/sunting`).
  */
 export default async function AdminProgrammePage({ params, searchParams }: Props) {
@@ -79,16 +82,22 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   // Set by the requirement editor after saving: what was just done.
   const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'terbit' ? 'published' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
   const t = dict.admin;
+  // The programme's own words are read in this language; the panel around them stays in the admin's.
+  const shown = shownLanguage(sp.bahasa, locale);
+  const shownDict = shown === locale ? dict : await getDictionary(shown);
 
   let programme: ProgrammeDetail;
   let names: DetailNames;
+  // The texts are a help beside the programme: without them the rest of the page still opens.
+  let texts: ProgrammeText[];
   try {
     const token = (await getAccessToken())!;
-    const [p, reference, nec, institutions] = await Promise.all([getProgrammeDetail(token, id), getReferenceData(), listNecFields(token), listInstitutions(token)]);
+    const [p, reference, nec, institutions, w] = await Promise.all([getProgrammeDetail(token, id), getReferenceData(), listNecFields(token), listInstitutions(token), getProgrammeTexts(token, id).catch(() => [])]);
     programme = p;
+    texts = w;
     names = {
       institutions: new Map(institutions.map((i) => [i.id, i.name])),
-      fields: new Map(reference.fields.map((f) => [f.id, fieldName(f, locale)])),
+      fields: new Map(reference.fields.map((f) => [f.id, fieldName(f, shown)])),
       nec: new Map(nec.map((n) => [n.code, n.name])),
     };
   } catch (err) {
@@ -108,7 +117,15 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   });
   const items = readiness(programme);
   const editHref = withFrom(`${base}/sunting`, from);
-  const requirementsHref = withFrom(`${base}?tab=syarat`, from);
+  const asked = shown === locale ? '' : `bahasa=${shown}`;
+  const href = (tab: Tab, bahasa = asked) => {
+    const q = [tab === 'syarat' && 'tab=syarat', bahasa].filter(Boolean).join('&');
+    return withFrom(q ? `${base}?${q}` : base, from);
+  };
+  const requirementsHref = href('syarat');
+  const byText = new Map(texts.map((x) => [x.source, x]));
+  const word = (source: string, chip = false) => <Wording key={source} locale={locale} source={source} text={byText.get(source)} shown={shown} chip={chip} t={t.programme.languages} />;
+  const inTab = texts.filter((x) => (tab === 'syarat') === (x.part === 'sentence' || x.part === 'heading'));
   // The checklist is for a programme on its way to students; a live one is past it.
   const ready =
     workflow.message === 'draft'
@@ -126,7 +143,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         // Back to the list the admin came from (page, sort and filter kept), or to the programme's institution.
         crumbs={crumbs}
         current={programme.programCode ?? undefined}
-        title={programme.name}
+        title={wordingIn(byText.get(programme.name), programme.name, shown)}
         intro={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <StatusChip status={programme.status} t={t} />
@@ -157,10 +174,12 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
       <AdminTabs
         label={programme.name}
         items={[
-          { href: withFrom(base, from), label: t.programme.tabs.details, icon: 'info', current: tab === 'maklumat' },
+          { href: href('maklumat'), label: t.programme.tabs.details, icon: 'info', current: tab === 'maklumat' },
           { href: requirementsHref, label: t.programme.tabs.requirements, icon: 'listChecks', current: tab === 'syarat', count: routesDone.done },
         ]}
       />
+
+      <LanguageSwitch shown={shown} hrefs={{ ms: href(tab, 'bahasa=ms'), en: href(tab, 'bahasa=en') }} waiting={inTab.filter((x) => x.waiting).length} t={t.programme.languages} />
 
       {tab === 'maklumat' ? (
         <>
@@ -173,11 +192,11 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
             </Suspense>
           )}
           <Card>
-            <ProgrammeDetails details={live} dict={dict} names={names} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
+            <ProgrammeDetails details={live} dict={shownDict} names={names} word={word} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
           </Card>
         </>
       ) : (
-        <Requirements locale={locale} dict={dict} programme={programme} me={me} from={from} />
+        <Requirements locale={locale} dict={dict} programme={programme} me={me} from={from} shown={shown} shownDict={shownDict} word={word} heading={(text) => wordingIn(byText.get(text), text, shown)} />
       )}
     </>
   );
@@ -187,7 +206,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
  * Entry requirements by route (the routes the programme takes from its source, and any with requirements): where
  * each stands, its stored lines, and the ePanduan text it is written from (see RouteTabs).
  */
-async function Requirements({ locale, dict, programme, me, from }: { locale: Locale; dict: Dictionary; programme: ProgrammeDetail; me: string; from: string | null }) {
+async function Requirements({ locale, dict, programme, me, from, ...view }: { locale: Locale; dict: Dictionary; programme: ProgrammeDetail; me: string; from: string | null } & InLanguage) {
   const t = dict.admin;
   const r = t.programme.requirements;
   const m = t.institutions.import;
@@ -209,7 +228,7 @@ async function Requirements({ locale, dict, programme, me, from }: { locale: Loc
   const labels = m.categories as Record<string, string>;
   // A tab per requirement: per route (in route order), one per group of ePanduan categories with the same text.
   const slots = requirementSlots(EntryRoutes, categories, special, programme.requirements);
-  const lines = await storedLines(slots.map((slot) => targetOf(slot.versions)?.id).filter((x): x is string => !!x), dict, locale);
+  const lines = await storedLines(slots.map((slot) => targetOf(slot.versions)?.id).filter((x): x is string => !!x), view);
   const tabs: RouteTab[] = slots.map((slot) => {
     const published = slot.versions.find((v) => v.status === 'published');
     const open = slot.versions.find((v) => OPEN.has(v.status));
@@ -249,18 +268,26 @@ async function Requirements({ locale, dict, programme, me, from }: { locale: Loc
   return <RouteTabs locale={locale} programId={programme.id} tabs={tabs} addHref={withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat`, from)} t={r} m={m} moreLabel={t.moreActions} errors={t.errors} />;
 }
 
+/** The language the requirements are read in, and how their official sentences are shown in it. */
+interface InLanguage {
+  shown: Locale;
+  shownDict: Dictionary;
+  word: (text: string) => ReactNode;
+  heading: (text: string) => string;
+}
+
 /** The version a route opens: the one in progress, else the published one. */
 const targetOf = (versions: ProgrammeDetail['requirements']) => versions.find((v) => OPEN.has(v.status)) ?? versions.find((v) => v.status === 'published');
 
 /** The stored lines of each requirement, ready to show. One that cannot be read is left out (its ePanduan text shows instead). */
-async function storedLines(ids: string[], dict: Dictionary, locale: Locale): Promise<Map<string, ReactNode>> {
+async function storedLines(ids: string[], { shown, shownDict, word, heading }: InLanguage): Promise<Map<string, ReactNode>> {
   if (ids.length === 0) return new Map();
   const token = (await getAccessToken())!;
   const [reference, ...details] = await Promise.all([getReferenceData(), ...ids.map((id) => getRequirementDetail(token, id).catch(() => null))]);
-  const subjects = new Map(reference.subjects.map((x) => [x.id, localName(x, locale)]));
+  const subjects = new Map(reference.subjects.map((x) => [x.id, localName(x, shown)]));
   const nec = new Map(reference.necFields.map((x) => [x.code, x.name]));
   const necName = (code: string) => (nec.has(code) ? `${code} ${nec.get(code)}` : code);
-  return new Map(details.flatMap((d) => (d?.rules.length ? [[d.id, <RequirementLinesView key={d.id} rules={d.rules} subjectNames={subjects} necName={necName} t={dict.admin.requirement} />] as const] : [])));
+  return new Map(details.flatMap((d) => (d?.rules.length ? [[d.id, <RequirementLinesView key={d.id} rules={d.rules} subjectNames={subjects} necName={necName} word={word} heading={heading} t={shownDict.admin.requirement} />] as const] : [])));
 }
 
 /**

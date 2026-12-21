@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PendingDetails } from '@/lib/admin/api';
 import { changedFields } from '@/lib/admin/programme-workflow';
 import { averageGroup } from '@/lib/merit/compare';
@@ -84,7 +85,14 @@ const CAREERS_SHOWN = 8;
  * The programme's details, read only: the figures an admin checks first as tiles, its features as chips, then the
  * rest as a short list. What is not filled in is named once at the end instead of filling the page with dashes.
  */
-export function ProgrammeDetails({ details, dict, names, admission }: { details: PendingDetails; dict: Dictionary; names: DetailNames; admission?: AdmissionFacts }) {
+export function ProgrammeDetails({ details, dict, names, admission, word = (text) => text }: {
+  details: PendingDetails;
+  dict: Dictionary;
+  names: DetailNames;
+  admission?: AdmissionFacts;
+  /** Shows an official text (name, career, fees, note) in the language being read. */
+  word?: (text: string, chip?: boolean) => ReactNode;
+}) {
   const p = dict.admin.programme;
   const m = p.merit;
   const show = shows(dict, names);
@@ -111,15 +119,11 @@ export function ProgrammeDetails({ details, dict, names, admission }: { details:
         },
         { icon: 'mapPin', label: label.campuses, value: details.campuses?.length ? String(details.campuses.length) : null },
       ];
-  const rows = (stream ? (['fieldIds'] as const) : (['necCode', 'fieldIds', 'faculty', 'campuses', 'programCode', 'internalCode', 'fees', 'note'] as const)).map((key) => ({ key, text: show[key]!(details[key]) }));
+  const rows = (stream ? (['name', 'fieldIds'] as const) : (['name', 'necCode', 'fieldIds', 'faculty', 'campuses', 'programCode', 'internalCode', 'fees', 'note'] as const)).map((key) => ({ key, text: show[key]!(details[key]) }));
   const empty = p.values.none;
   const missing = [...rows.filter((r) => r.text === empty).map((r) => label[r.key]), ...(stream || details.careers?.length ? [] : [label.careers]), ...(stream || details.sourceUrl ? [] : [label.sourceUrl])];
   const careers = details.careers ?? [];
-  const chip = (text: string) => (
-    <li key={text} className="rounded-full bg-idle-soft px-2.5 py-1 text-[13px] text-idle-ink">
-      {text}
-    </li>
-  );
+  const chip = (text: string) => <li key={text}>{word(text, true)}</li>;
 
   return (
     <div className="flex flex-col gap-5">
@@ -161,7 +165,7 @@ export function ProgrammeDetails({ details, dict, names, admission }: { details:
           .map((r) => (
             <div key={r.key} className={`flex min-w-0 flex-col gap-0.5 ${r.text.length > 120 ? 'md:col-span-2' : ''}`}>
               <dt className="text-[12px] font-medium text-muted">{label[r.key]}</dt>
-              <dd className="break-words text-sm font-medium leading-relaxed">{r.text}</dd>
+              <dd className="break-words text-sm font-medium leading-relaxed">{r.key === 'name' || r.key === 'fees' || r.key === 'note' ? word(r.text) : r.text}</dd>
             </div>
           ))}
         {!stream && careers.length > 0 && (

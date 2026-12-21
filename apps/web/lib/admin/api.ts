@@ -87,6 +87,8 @@ export interface ProgrammeQuery {
   missingRequirements?: boolean;
   /** Published programmes with changes or requirement drafts students do not see yet. */
   withChanges?: boolean;
+  /** Programmes with text that has no wording in the other language yet. */
+  untranslated?: boolean;
   sort?: ProgrammeSort;
   direction?: 'asc' | 'desc';
   page?: number;
@@ -100,6 +102,7 @@ export function listProgrammes(token: string, q: ProgrammeQuery) {
   if (q.institutionId) params.set('institutionId', q.institutionId);
   if (q.missingRequirements) params.set('missingRequirements', 'true');
   if (q.withChanges) params.set('withChanges', 'true');
+  if (q.untranslated) params.set('untranslated', 'true');
   if (q.sort) params.set('sort', q.sort);
   if (q.direction) params.set('direction', q.direction);
   params.set('page', String(q.page ?? 1));
@@ -524,32 +527,28 @@ export const prepareCareerDrafts = (token: string) => call(token, '/admin/career
 /** The careers students see for a field; none keeps the nearest field's. */
 export const chooseCareers = (token: string, nec: string, chosen: string[]) => call(token, `/admin/career-drafts/${nec}`, z.object({ chosen: z.number() }), send({ chosen }, 'PUT'));
 
-const TranslationRow = z.object({
-  id: z.uuid(),
-  kind: z.enum(['programme_name', 'requirement']),
+const ProgrammeText = z.object({
+  /** Null for a moment after a change, until the service gives the text its row. */
+  id: z.uuid().nullable(),
+  part: z.enum(['name', 'career', 'fees', 'note', 'sentence', 'heading']),
+  /** The first entry route that uses it; null for its details. */
+  route: z.string().nullable(),
+  /** The official text; the translation is in the other language. */
   source: z.string(),
-  /** The official text's language; the translation is in the other one. */
   sourceLanguage: z.enum(['ms', 'en']),
   translated: z.string().nullable(),
   method: z.enum(['rules', 'ai', 'admin']).nullable(),
   status: z.enum(['missing', 'pending', 'approved', 'rejected']),
+  /** No wording in the other language yet, and no admin chose to keep the official text. */
+  waiting: z.boolean(),
+  /** How many programmes use the same text: one correction changes it for all of them. */
+  usedBy: z.number(),
 });
-export type TranslationRow = z.infer<typeof TranslationRow>;
-export type TranslationStatus = TranslationRow['status'];
-const TranslationsPage = z.object({
-  items: z.array(TranslationRow),
-  total: z.number(),
-  page: z.number(),
-  pageSize: z.number(),
-  counts: z.object({ missing: z.number(), pending: z.number(), approved: z.number(), rejected: z.number() }),
-});
+export type ProgrammeText = z.infer<typeof ProgrammeText>;
 export type TranslationDecision = { action: 'approve' | 'reject' | 'reset' } | { action: 'edit'; translated: string };
 
-/** Programme names and requirement sentences in the other language (BM to English, English to BM). */
-export function listTranslations(token: string, q: { status?: TranslationStatus; query?: string; page: number; pageSize: number }) {
-  const params = new URLSearchParams({ page: String(q.page), pageSize: String(q.pageSize), ...(q.status && { status: q.status }), ...(q.query && { q: q.query }) });
-  return call(token, `/admin/translations?${params}`, TranslationsPage);
-}
+/** A programme's name, careers, fees, note and requirement sentences with their other language. */
+export const getProgrammeTexts = (token: string, programmeId: string) => call(token, `/admin/programmes/${programmeId}/translations`, z.array(ProgrammeText));
 export const decideTranslation = (token: string, id: string, decision: TranslationDecision) => call(token, `/admin/translations/${id}`, z.object({ ok: z.boolean() }), send(decision, 'PUT'));
 
 const ProspectusRun = z.object({
