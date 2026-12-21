@@ -32,22 +32,6 @@ export const unreadNotificationCount = (token: string) => call(token, '/me/notif
 export const markAllNotificationsRead = (token: string) => call(token, '/me/notifications/read-all', z.object({ ok: z.boolean() }), { method: 'POST' });
 export const markNotificationRead = (token: string, id: string) => call(token, `/me/notifications/${encodeURIComponent(id)}/read`, z.object({ ok: z.boolean() }), { method: 'POST' });
 
-/** A question a student sent to the EduLaunch team, and the answer once an admin closes it. */
-const Ticket = z.object({
-  id: z.uuid(),
-  userId: z.uuid(),
-  category: z.enum(['wrong_data', 'account', 'other']),
-  programId: z.uuid().nullable(),
-  message: z.string(),
-  assignedAdminId: z.uuid().nullable(),
-  adminReply: z.string().nullable(),
-  status: z.enum(['open', 'in_progress', 'closed']),
-  closedAt: z.coerce.date().nullable(),
-  createdAt: z.coerce.date().optional(),
-});
-export type Ticket = z.infer<typeof Ticket>;
-export type TicketCategory = Ticket['category'];
-
 /** A refused request with the service's error code (e.g. too_many_open). */
 export class EngagementError extends Error {
   constructor(
@@ -58,11 +42,11 @@ export class EngagementError extends Error {
   }
 }
 
-/** A POST to the engagement service; `token` is null only for the public contact form. */
-async function send<T extends z.ZodType>(token: string | null, path: string, schema: T, body?: unknown): Promise<z.infer<T>> {
+/** A POST to the engagement service. */
+async function send<T extends z.ZodType>(token: string, path: string, schema: T, body?: unknown): Promise<z.infer<T>> {
   const res = await fetch(`${GATEWAY_URL}/api/engagement${path}`, {
     method: 'POST',
-    headers: { accept: 'application/json', 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify(body ?? {}),
     cache: 'no-store',
   });
@@ -75,34 +59,6 @@ async function send<T extends z.ZodType>(token: string | null, path: string, sch
   }
   return schema.parse(await res.json());
 }
-
-export const openTicket = (token: string, body: { category: TicketCategory; programId: string | null; message: string }) => send(token, '/tickets', Ticket, body);
-export const myTickets = (token: string) => call(token, '/tickets/mine', z.array(Ticket));
-/** Admin: questions still open (oldest first) and those answered in the last 30 days. */
-export const ticketQueue = (token: string) => call(token, '/tickets/queue', z.array(Ticket));
-export const closedTickets = (token: string) => call(token, '/tickets/closed', z.array(Ticket));
-export const claimTicket = (token: string, id: string) => send(token, `/tickets/${encodeURIComponent(id)}/claim`, Ticket);
-export const closeTicket = (token: string, id: string, reply: string) => send(token, `/tickets/${encodeURIComponent(id)}/close`, Ticket, { reply });
-
-/** A message from the public contact form, which anyone can send without an account. */
-const ContactMessage = z.object({
-  id: z.uuid(),
-  name: z.string(),
-  email: z.string(),
-  category: z.enum(['usage', 'data', 'privacy', 'other']),
-  message: z.string(),
-  handledBy: z.uuid().nullable(),
-  createdAt: z.coerce.date(),
-  handledAt: z.coerce.date().nullable(),
-});
-export type ContactMessage = z.infer<typeof ContactMessage>;
-export type ContactCategory = ContactMessage['category'];
-
-export const sendContactMessage = (body: { name: string; email: string; category: ContactCategory; message: string; website: string }) =>
-  send(null, '/contact', z.object({ received: z.boolean() }), body);
-/** New messages (oldest first) and those handled in the last 30 days. */
-export const listContactMessages = (token: string) => call(token, '/contact', z.object({ open: z.array(ContactMessage), handled: z.array(ContactMessage) }));
-export const markContactHandled = (token: string, id: string) => send(token, `/contact/${encodeURIComponent(id)}/handled`, ContactMessage);
 
 /** An official result-release date an admin recorded; students still waiting for those results are told on the day. */
 const ResultRelease = z.object({

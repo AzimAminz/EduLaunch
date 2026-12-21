@@ -379,14 +379,7 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
     );
   }
   return (
-    <div className="flex flex-col gap-2">
-      <EligibilityResult locale={lang} answer={answer.state === 'checked' ? { ...answer, toConfirm: answer.toConfirm.map(tr) } : answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
-      <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
-        <Link href={`/${lang}/bantuan?program=${programId}#tanya`} className="text-sm font-semibold text-muted hover:text-navy hover:underline">
-          {dict.detail.reportWrong}
-        </Link>
-      </div>
-    </div>
+    <EligibilityResult locale={lang} answer={answer.state === 'checked' ? { ...answer, toConfirm: answer.toConfirm.map(tr) } : answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
   );
 }
 

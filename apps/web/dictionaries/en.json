@@ -29,7 +29,6 @@
     "documents": "Academic documents",
     "askAi": "Ask AI with sources",
     "updates": "Updates",
-    "help": "Help",
     "toggleSidebar": "Toggle sidebar",
     "settings": "Settings"
   },
@@ -130,7 +129,6 @@
       "wayIn": "After SPM, you can get here through foundation, matriculation, STPM or a diploma first.",
       "otherRoutes": "Other routes' requirements ({count})"
     },
-    "reportWrong": "Report wrong information",
     "masco": {
       "title": "Careers by MASCO",
       "narrow": "No occupation is linked to this exact field; these are careers for the closest field.",
@@ -271,7 +269,7 @@
       "avatarType": "Choose a JPEG, PNG or WebP picture.",
       "avatarFailed": "The picture could not be uploaded. Try again.",
       "confirmWord": "Type DELETE to confirm.",
-      "deleteFailed": "The account could not be deleted right now. Try again shortly, or contact us."
+      "deleteFailed": "The account could not be deleted right now. Try again shortly."
     }
   },
   "onboarding": {
@@ -338,7 +336,6 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "support": "Support",
       "dataGaps": "Missing data",
       "resultReleases": "Result notices",
       "careerDrafts": "Careers",
@@ -1340,45 +1337,6 @@
     "superAdmin": {
       "tag": "Super admin"
     },
-    "support": {
-      "title": "Support",
-      "tabs": {
-        "open": "Students",
-        "answered": "Answered",
-        "contact": "Contact form"
-      },
-      "empty": {
-        "open": "No questions waiting for an answer.",
-        "answered": "No questions answered in the last 30 days.",
-        "contact": "No new contact messages."
-      },
-      "handledBy": "handled by {who}",
-      "answeredBy": "Answered by {who}",
-      "programme": "Open programme",
-      "take": "Take it",
-      "reply": "Answer to the student",
-      "replyPlaceholder": "What was done, or the answer to this question.",
-      "answer": "Send answer",
-      "sending": "Sending…",
-      "otherAdmin": "Another admin is handling this question.",
-      "errors": {
-        "short": "Write an answer of at least 5 characters.",
-        "taken": "Another admin has taken this question.",
-        "generic": "Could not save. Please try again."
-      },
-      "contact": {
-        "replyByEmail": "Reply by e-mail",
-        "markHandled": "Mark as answered",
-        "marking": "Saving…",
-        "handledBy": "Answered by {who}",
-        "handled": "Answered (last 30 days)",
-        "subject": "EduLaunch reply: your question",
-        "taken": "Another admin has already marked this message.",
-        "marked": "Marked as answered."
-      },
-      "sent": "Answer sent. The student is notified.",
-      "back": "All messages"
-    },
     "dataGaps": {
       "tabs": {
         "semua": "To fix",
@@ -1531,7 +1489,6 @@
     "home": {
       "hello": "Hi, {name}",
       "finding": {
-        "questions": "{count} unanswered questions",
         "drafts": "{count} programmes to check and publish",
         "changes": "{count} programmes have unpublished changes",
         "gaps": "{count} programmes lack data",
@@ -1539,8 +1496,6 @@
         "careers": "{count} fields have new career proposals"
       },
       "act": {
-        "questions": "Answer students",
-        "contact": "Answer messages",
         "drafts": "Check & publish",
         "changes": "Publish changes",
         "gaps": "Complete data",
@@ -2736,8 +2691,7 @@
       "empty": "No updates for now.",
       "unavailable": "Updates could not be loaded right now.",
       "requirementChanged": "Entry requirements for {programme} have been updated",
-      "aProgramme": "a programme you saved",
-      "ticketReplied": "Your question to EduLaunch has been answered"
+      "aProgramme": "a programme you saved"
     },
     "school": {
       "title": "Next step: choose your Form 4 stream",
@@ -2806,16 +2760,11 @@
         "title": "Entry requirements for {programme} have been updated",
         "body": "Check the latest requirements and where you stand on the programme page."
       },
-      "ticketReplied": {
-        "title": "Your question has been answered",
-        "body": "Read the EduLaunch team's answer on the Help page."
-      },
       "resultsReleased": {
         "title": "{exam} {year} results are out",
         "body": "Enter your actual results to check your eligibility and latest recommendations."
       }
     },
-    "openHelp": "Read the answer",
     "openResults": "Enter results",
     "exams": {
       "spm": "SPM",
@@ -2845,76 +2794,6 @@
     "legend": "Yellow marks where the programmes differ.",
     "pick": "Choose programmes to compare (up to {max})",
     "update": "Compare"
-  },
-  "help": {
-    "title": "Help",
-    "intro": "Short answers about EduLaunch, and how to ask our team.",
-    "loading": "Loading…",
-    "faqTitle": "Common questions",
-    "faq": [
-      {
-        "q": "How is my eligibility checked?",
-        "a": "Each programme's official entry requirements, taken from official sources and checked by an admin before they are published, are compared with the results in your profile. The check is a guide only; admission is decided by the institution."
-      },
-      {
-        "q": "Where does programme information come from?",
-        "a": "From official sources such as ePanduan (Ministry of Higher Education) and the institutions' own sites. Each programme page shows its source. If you find something wrong, report it with the form below."
-      },
-      {
-        "q": "How is my merit worked out?",
-        "a": "With the ePanduan merit calculator formula for your route. It is an estimate, not an official score. Form 4–5 students see a target merit from their target grades."
-      },
-      {
-        "q": "What does offer chance mean?",
-        "a": "It compares your merit with the published average merit of a past intake for that programme. It is not a promise of an offer and is not shown when the data does not match your qualification."
-      },
-      {
-        "q": "What is the Interest Quest?",
-        "a": "An interest test based on the O*NET Mini Interest Profiler: 30 work activities that give a three-letter interest code (RIASEC). Interests show what you like, not what you can do."
-      },
-      {
-        "q": "When do I get notices?",
-        "a": "When the entry requirements of a programme you saved are updated, and when your question to us is answered. Requirement change notices can be turned off in Settings › Notifications."
-      },
-      {
-        "q": "How do I download or delete my data?",
-        "a": "In Settings › Privacy & data you can download your data as a JSON file or delete your account completely."
-      }
-    ],
-    "askTitle": "Ask us",
-    "askIntro": "We reply on this page, and you get a notice in Updates.",
-    "mineTitle": "My questions",
-    "mineEmpty": "You have not sent any questions yet.",
-    "mineUnavailable": "Your questions could not be loaded right now.",
-    "reply": "Answer from the EduLaunch team",
-    "status": {
-      "open": "Received",
-      "in_progress": "Being looked at",
-      "closed": "Answered"
-    },
-    "form": {
-      "category": "Type of question",
-      "categories": {
-        "wrong_data": "Wrong programme information",
-        "account": "My account",
-        "other": "Something else"
-      },
-      "programme": "Programme",
-      "pickProgramme": "Choose a programme",
-      "programmeHint": "This list shows your saved programmes. For another programme, open its page and press Report wrong information.",
-      "message": "Your question",
-      "placeholder": "Describe your question in a sentence or two.",
-      "placeholderData": "What is wrong? For example: the Mathematics requirement should be B, not C, according to the university's site.",
-      "send": "Send",
-      "sending": "Sending…",
-      "sent": "Question sent.",
-      "errors": {
-        "short": "Describe your question in at least 10 characters.",
-        "programme": "Choose the programme whose information is wrong.",
-        "tooMany": "You already have 5 unanswered questions. Please wait for an answer first.",
-        "generic": "Your question could not be sent. Please try again shortly."
-      }
-    }
   },
   "roadmap": {
     "eyebrow": "FUTURE MAP",
@@ -3117,7 +2996,6 @@
       "label": "Main navigation",
       "home": "Home",
       "about": "About us",
-      "contact": "Contact",
       "signIn": "Log in",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
@@ -3397,7 +3275,6 @@
     "faq": {
       "title": "Frequently asked questions",
       "intro": "Can't find an answer?",
-      "contact": "Contact us",
       "more": "See all questions",
       "items": [
         {
@@ -3435,7 +3312,6 @@
       "guide": "Guide & FAQ",
       "company": "EduLaunch",
       "about": "About us",
-      "contact": "Contact us",
       "legal": "Legal",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
@@ -3502,7 +3378,7 @@
           },
           {
             "q": "What if programme information is wrong?",
-            "a": "After logging in, report it through Help with a link to the programme. An admin will check the official source and correct it."
+            "a": "Programme information is taken from official sources, and an admin checks it again from time to time. Always confirm with the institution's official site before you apply."
           },
           {
             "q": "How do I delete my data?",
@@ -3534,8 +3410,7 @@
             "body": [
               "Account: your name and e-mail address.",
               "Education profile: your level, exam results, CGPA, MUET and other details you enter.",
-              "Portal use: interest assessment answers, saved programmes, your roadmap and questions to the support team.",
-              "Contact form: the name, e-mail and message you send."
+              "Portal use: interest assessment answers, saved programmes and your roadmap."
             ]
           },
           {
@@ -3569,15 +3444,13 @@
             "title": "Your rights",
             "body": [
               "View and correct your details in Profile and Academic documents.",
-              "Download all your data or delete your account in Settings.",
-              "For other questions about your data, use the Contact us form."
+              "Download all your data or delete your account in Settings."
             ]
           },
           {
             "title": "How long we keep it",
             "body": [
-              "Account data is kept until you delete your account.",
-              "Contact form messages are deleted 90 days after they are answered."
+              "Account data is kept until you delete your account."
             ]
           },
           {
@@ -3639,42 +3512,6 @@
             ]
           }
         ]
-      },
-      "contact": {
-        "kicker": "Support",
-        "title": "Contact us",
-        "intro": "Send a question about using the system or about programme information.",
-        "name": "Name",
-        "namePlaceholder": "Full name",
-        "email": "E-mail",
-        "emailPlaceholder": "name@example.com",
-        "category": "Category",
-        "categoryPlaceholder": "Choose a category",
-        "categories": {
-          "usage": "Using the system",
-          "data": "Programme information",
-          "privacy": "Privacy & data",
-          "other": "Other"
-        },
-        "message": "Message",
-        "messagePlaceholder": "Describe your question",
-        "messageHint": "At least 10 characters, at most 2000.",
-        "trap": "Leave this field empty",
-        "send": "Send question",
-        "sending": "Sending…",
-        "sent": "Thank you. Your message has been received, and we will reply to your e-mail.",
-        "sendAnother": "Send another message",
-        "errors": {
-          "invalid": "Check your name, e-mail, category and message.",
-          "tooMany": "You have sent several messages today. We will reply to those first.",
-          "busy": "The contact form is busy today. Please try again tomorrow.",
-          "generic": "The message could not be sent. Please try again shortly."
-        },
-        "help": {
-          "title": "Already have an account?",
-          "body": "Log in and send your question through Help — the answer appears in your account. Do not include identity card numbers or slips in your message.",
-          "cta": "Log in"
-        }
       }
     }
   },

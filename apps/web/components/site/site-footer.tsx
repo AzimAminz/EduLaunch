@@ -10,7 +10,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
   const t = dict.site.footer;
   const columns = [
     { title: t.resources, links: [{ href: `/${locale}#cara-berfungsi`, label: t.howItWorks }, { href: `/${locale}/${SITE_PAGES.guide}`, label: t.guide }] },
-    { title: t.company, links: [{ href: `/${locale}/${SITE_PAGES.about}`, label: t.about }, { href: `/${locale}/${SITE_PAGES.contact}`, label: t.contact }] },
+    { title: t.company, links: [{ href: `/${locale}/${SITE_PAGES.about}`, label: t.about }] },
     { title: t.legal, links: [{ href: `/${locale}/${SITE_PAGES.privacy}`, label: t.privacy }, { href: `/${locale}/${SITE_PAGES.terms}`, label: t.terms }] },
   ];
   return (

@@ -38,15 +38,13 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, questions, contact, releases, institutions, recent, statuses, careerFields, epanduan } = data;
+  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
 
   // In the order they matter: people waiting first, then unfinished work, then data to complete.
   const actions: Array<{ label: string; count: number; href: string; icon: AdminIconName; tone: Tone }> = [
-    { label: h.act.questions, count: questions?.length ?? 0, href: `${base}/sokongan`, icon: 'message' as const, tone: 'info' as const },
-    { label: h.act.contact, count: contact?.open.length ?? 0, href: `${base}/sokongan?tab=contact`, icon: 'mail' as const, tone: 'info' as const },
     { label: h.act.drafts, count: unpublished.drafts, href: `${base}/program?status=draft`, icon: 'checkCircle' as const, tone: 'ok' as const },
     { label: h.act.changes, count: unpublished.changes, href: `${base}/program?syarat=ubah`, icon: 'eyeOff' as const, tone: 'warn' as const },
     { label: h.act.gaps, count: toFix, href: `${base}/data-belum-lengkap`, icon: 'pulse' as const, tone: 'warn' as const },
@@ -54,19 +52,17 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   ].filter((a) => a.count > 0);
 
   const updates = epanduan?.institutions ?? [];
-  const finding = questions?.length
-    ? format(h.finding.questions, { count: questions.length })
-    : unpublished.drafts
-      ? format(h.finding.drafts, { count: unpublished.drafts })
-      : unpublished.changes
-        ? format(h.finding.changes, { count: unpublished.changes })
-        : toFix
-          ? format(h.finding.gaps, { count: toFix })
-          : careerFields
-            ? format(h.finding.careers, { count: careerFields })
-            : updates.length
-              ? h.epanduan.title
-              : h.finding.clear;
+  const finding = unpublished.drafts
+    ? format(h.finding.drafts, { count: unpublished.drafts })
+    : unpublished.changes
+      ? format(h.finding.changes, { count: unpublished.changes })
+      : toFix
+        ? format(h.finding.gaps, { count: toFix })
+        : careerFields
+          ? format(h.finding.careers, { count: careerFields })
+          : updates.length
+            ? h.epanduan.title
+            : h.finding.clear;
 
   const updateText = (u: (typeof updates)[number]) =>
     [u.fresh && format(h.epanduan.fresh, { n: u.fresh }), u.changed && format(h.epanduan.changed, { n: u.changed }), u.missing && format(h.epanduan.missing, { n: u.missing })].filter(Boolean).join(' · ');

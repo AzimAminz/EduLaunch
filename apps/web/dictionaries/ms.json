@@ -29,7 +29,6 @@
     "documents": "Dokumen akademik",
     "askAi": "Tanya AI bersumber",
     "updates": "Kemas kini",
-    "help": "Bantuan",
     "toggleSidebar": "Togol sidebar",
     "settings": "Tetapan"
   },
@@ -130,7 +129,6 @@
       "wayIn": "Selepas SPM, anda boleh masuk ke program ini melalui Asasi, Matrikulasi, STPM atau Diploma dahulu.",
       "otherRoutes": "Syarat laluan lain ({count})"
     },
-    "reportWrong": "Laporkan maklumat salah",
     "masco": {
       "title": "Kerjaya mengikut MASCO",
       "narrow": "Tiada pekerjaan dipautkan terus kepada bidang ini; ini kerjaya bagi bidang yang paling hampir.",
@@ -271,7 +269,7 @@
       "avatarType": "Pilih gambar JPEG, PNG atau WebP.",
       "avatarFailed": "Gambar tidak dapat dimuat naik. Cuba lagi.",
       "confirmWord": "Taip PADAM untuk mengesahkan.",
-      "deleteFailed": "Akaun tidak dapat dipadam sekarang. Cuba lagi sebentar, atau hubungi kami."
+      "deleteFailed": "Akaun tidak dapat dipadam sekarang. Cuba lagi sebentar."
     }
   },
   "onboarding": {
@@ -338,7 +336,6 @@
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
-      "support": "Sokongan",
       "dataGaps": "Data kurang",
       "resultReleases": "Notis keputusan",
       "careerDrafts": "Kerjaya",
@@ -1340,45 +1337,6 @@
     "superAdmin": {
       "tag": "Super admin"
     },
-    "support": {
-      "title": "Sokongan",
-      "tabs": {
-        "open": "Pelajar",
-        "answered": "Dijawab",
-        "contact": "Borang hubungi"
-      },
-      "empty": {
-        "open": "Tiada pertanyaan menunggu jawapan.",
-        "answered": "Tiada pertanyaan dijawab dalam 30 hari lepas.",
-        "contact": "Tiada mesej hubungan baharu."
-      },
-      "handledBy": "diuruskan oleh {who}",
-      "answeredBy": "Dijawab oleh {who}",
-      "programme": "Buka program",
-      "take": "Ambil",
-      "reply": "Jawapan kepada pelajar",
-      "replyPlaceholder": "Apa yang telah dibuat atau jawapan kepada pertanyaan ini.",
-      "answer": "Hantar jawapan",
-      "sending": "Menghantar…",
-      "otherAdmin": "Admin lain sedang menguruskan pertanyaan ini.",
-      "errors": {
-        "short": "Tulis jawapan sekurang-kurangnya 5 aksara.",
-        "taken": "Admin lain sudah mengambil pertanyaan ini.",
-        "generic": "Tidak dapat disimpan. Cuba lagi."
-      },
-      "contact": {
-        "replyByEmail": "Balas melalui e-mel",
-        "markHandled": "Tanda sudah dibalas",
-        "marking": "Menyimpan…",
-        "handledBy": "Dibalas oleh {who}",
-        "handled": "Dibalas (30 hari lepas)",
-        "subject": "Balasan EduLaunch: pertanyaan anda",
-        "taken": "Admin lain sudah menandakan mesej ini.",
-        "marked": "Ditanda sudah dibalas."
-      },
-      "sent": "Jawapan dihantar. Pelajar dimaklumkan.",
-      "back": "Semua mesej"
-    },
     "dataGaps": {
       "tabs": {
         "semua": "Perlu dibetulkan",
@@ -1531,7 +1489,6 @@
     "home": {
       "hello": "Hai, {name}",
       "finding": {
-        "questions": "{count} pertanyaan belum dijawab",
         "drafts": "{count} program sedia untuk disemak dan diterbitkan",
         "changes": "{count} program ada perubahan belum diterbitkan",
         "gaps": "{count} program kurang data",
@@ -1539,8 +1496,6 @@
         "careers": "{count} bidang ada cadangan kerjaya baharu"
       },
       "act": {
-        "questions": "Jawab pelajar",
-        "contact": "Balas mesej",
         "drafts": "Semak & terbitkan",
         "changes": "Terbitkan perubahan",
         "gaps": "Lengkapkan data",
@@ -2736,8 +2691,7 @@
       "empty": "Tiada kemas kini buat masa ini.",
       "unavailable": "Kemas kini tidak dapat dimuatkan sekarang.",
       "requirementChanged": "Syarat kemasukan {programme} telah dikemas kini",
-      "aProgramme": "program yang anda simpan",
-      "ticketReplied": "Pertanyaan anda kepada EduLaunch telah dijawab"
+      "aProgramme": "program yang anda simpan"
     },
     "school": {
       "title": "Langkah seterusnya: pilih aliran Tingkatan 4",
@@ -2806,16 +2760,11 @@
         "title": "Syarat kemasukan {programme} telah dikemas kini",
         "body": "Semak syarat terkini dan status kelayakan anda di halaman program."
       },
-      "ticketReplied": {
-        "title": "Pertanyaan anda telah dijawab",
-        "body": "Baca jawapan pasukan EduLaunch di halaman Bantuan."
-      },
       "resultsReleased": {
         "title": "Keputusan {exam} {year} sudah diumumkan",
         "body": "Masukkan keputusan sebenar anda untuk menyemak kelayakan dan cadangan terkini."
       }
     },
-    "openHelp": "Baca jawapan",
     "openResults": "Masukkan keputusan",
     "exams": {
       "spm": "SPM",
@@ -2845,76 +2794,6 @@
     "legend": "Kuning menandakan perbezaan antara program.",
     "pick": "Pilih program untuk dibandingkan (maksimum {max})",
     "update": "Bandingkan"
-  },
-  "help": {
-    "title": "Bantuan",
-    "intro": "Jawapan ringkas tentang EduLaunch, dan cara bertanya kepada pasukan kami.",
-    "loading": "Memuatkan…",
-    "faqTitle": "Soalan lazim",
-    "faq": [
-      {
-        "q": "Bagaimana kelayakan saya disemak?",
-        "a": "Syarat kemasukan rasmi setiap program, yang diambil daripada sumber rasmi dan disemak oleh admin sebelum diterbitkan, dibandingkan dengan keputusan dalam profil anda. Semakan ini panduan sahaja; keputusan kemasukan ditentukan oleh institusi."
-      },
-      {
-        "q": "Dari mana datangnya maklumat program?",
-        "a": "Daripada sumber rasmi seperti ePanduan (Kementerian Pendidikan Tinggi) dan laman institusi. Halaman setiap program menunjukkan sumbernya. Jika anda menemui maklumat yang salah, laporkan melalui borang di bawah."
-      },
-      {
-        "q": "Bagaimana merit saya dikira?",
-        "a": "Menggunakan formula kalkulator merit ePanduan untuk laluan anda. Ia anggaran, bukan markah rasmi. Pelajar Tingkatan 4–5 melihat merit sasaran daripada sasaran gred mereka."
-      },
-      {
-        "q": "Apakah maksud peluang tawaran?",
-        "a": "Ia membandingkan merit anda dengan purata merit pengambilan lepas yang diterbitkan untuk program itu. Ia bukan jaminan tawaran dan tidak dipaparkan jika data tidak sepadan dengan kelayakan anda."
-      },
-      {
-        "q": "Apakah Quest Minat?",
-        "a": "Penilaian minat berdasarkan O*NET Mini Interest Profiler: 30 aktiviti kerja yang memberi kod minat tiga huruf (RIASEC). Minat menunjukkan apa yang anda suka, bukan apa yang anda mampu."
-      },
-      {
-        "q": "Bilakah saya menerima notis?",
-        "a": "Apabila syarat kemasukan program yang anda simpan dikemas kini, dan apabila pertanyaan anda kepada kami dijawab. Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi."
-      },
-      {
-        "q": "Bagaimana saya memuat turun atau memadam data saya?",
-        "a": "Di Tetapan › Privasi & data, anda boleh memuat turun data anda dalam fail JSON atau memadam akaun anda sepenuhnya."
-      }
-    ],
-    "askTitle": "Tanya kami",
-    "askIntro": "Kami membalas di halaman ini, dan anda akan menerima notis di Kemas kini.",
-    "mineTitle": "Pertanyaan saya",
-    "mineEmpty": "Anda belum menghantar sebarang pertanyaan.",
-    "mineUnavailable": "Pertanyaan anda tidak dapat dimuatkan sekarang.",
-    "reply": "Jawapan pasukan EduLaunch",
-    "status": {
-      "open": "Diterima",
-      "in_progress": "Sedang disemak",
-      "closed": "Dijawab"
-    },
-    "form": {
-      "category": "Jenis pertanyaan",
-      "categories": {
-        "wrong_data": "Maklumat program salah",
-        "account": "Akaun saya",
-        "other": "Lain-lain"
-      },
-      "programme": "Program",
-      "pickProgramme": "Pilih program",
-      "programmeHint": "Senarai ini menunjukkan program yang anda simpan. Untuk program lain, buka halamannya dan tekan Laporkan maklumat salah.",
-      "message": "Pertanyaan anda",
-      "placeholder": "Terangkan pertanyaan anda dalam satu atau dua ayat.",
-      "placeholderData": "Apa yang salah? Contoh: syarat Matematik sepatutnya B, bukan C, menurut laman universiti.",
-      "send": "Hantar",
-      "sending": "Menghantar…",
-      "sent": "Pertanyaan dihantar.",
-      "errors": {
-        "short": "Terangkan pertanyaan anda dalam sekurang-kurangnya 10 aksara.",
-        "programme": "Pilih program yang maklumatnya salah.",
-        "tooMany": "Anda sudah ada 5 pertanyaan yang belum dijawab. Sila tunggu jawapan dahulu.",
-        "generic": "Pertanyaan tidak dapat dihantar. Cuba lagi sebentar lagi."
-      }
-    }
   },
   "roadmap": {
     "eyebrow": "PETA MASA DEPAN",
@@ -3117,7 +2996,6 @@
       "label": "Navigasi utama",
       "home": "Utama",
       "about": "Tentang kami",
-      "contact": "Hubungi",
       "signIn": "Log masuk",
       "openMenu": "Buka menu",
       "closeMenu": "Tutup menu",
@@ -3397,7 +3275,6 @@
     "faq": {
       "title": "Soalan lazim",
       "intro": "Tidak jumpa jawapan?",
-      "contact": "Hubungi kami",
       "more": "Lihat semua soalan",
       "items": [
         {
@@ -3435,7 +3312,6 @@
       "guide": "Panduan & FAQ",
       "company": "EduLaunch",
       "about": "Tentang kami",
-      "contact": "Hubungi kami",
       "legal": "Undang-undang",
       "privacy": "Dasar privasi",
       "terms": "Terma penggunaan",
@@ -3502,7 +3378,7 @@
           },
           {
             "q": "Bagaimana jika maklumat program salah?",
-            "a": "Selepas log masuk, laporkan melalui Bantuan dengan pautan program. Admin akan menyemak sumber rasmi dan membetulkannya."
+            "a": "Maklumat program diambil daripada sumber rasmi, dan admin menyemaknya semula dari semasa ke semasa. Sentiasa sahkan dengan laman rasmi institusi sebelum memohon."
           },
           {
             "q": "Bagaimana memadam data saya?",
@@ -3534,8 +3410,7 @@
             "body": [
               "Akaun: nama dan alamat e-mel.",
               "Profil pendidikan: tahap, keputusan peperiksaan, PNGK, MUET dan maklumat lain yang anda masukkan.",
-              "Penggunaan portal: jawapan penilaian minat, program yang disimpan, roadmap dan soalan kepada pasukan sokongan.",
-              "Borang hubungi: nama, e-mel dan mesej yang anda hantar."
+              "Penggunaan portal: jawapan penilaian minat, program yang disimpan dan roadmap."
             ]
           },
           {
@@ -3569,15 +3444,13 @@
             "title": "Hak anda",
             "body": [
               "Lihat dan betulkan maklumat anda di Profil dan Dokumen akademik.",
-              "Muat turun semua data anda atau padam akaun anda di Tetapan.",
-              "Untuk soalan lain tentang data anda, gunakan borang Hubungi kami."
+              "Muat turun semua data anda atau padam akaun anda di Tetapan."
             ]
           },
           {
             "title": "Tempoh simpanan",
             "body": [
-              "Data akaun disimpan sehingga anda memadam akaun.",
-              "Mesej borang hubungi dipadam 90 hari selepas dijawab."
+              "Data akaun disimpan sehingga anda memadam akaun."
             ]
           },
           {
@@ -3639,42 +3512,6 @@
             ]
           }
         ]
-      },
-      "contact": {
-        "kicker": "Sokongan",
-        "title": "Hubungi kami",
-        "intro": "Hantar pertanyaan tentang penggunaan sistem atau maklumat program.",
-        "name": "Nama",
-        "namePlaceholder": "Nama penuh",
-        "email": "E-mel",
-        "emailPlaceholder": "nama@contoh.com",
-        "category": "Kategori",
-        "categoryPlaceholder": "Pilih kategori",
-        "categories": {
-          "usage": "Penggunaan sistem",
-          "data": "Maklumat program",
-          "privacy": "Privasi & data",
-          "other": "Lain-lain"
-        },
-        "message": "Mesej",
-        "messagePlaceholder": "Terangkan pertanyaan anda",
-        "messageHint": "Sekurang-kurangnya 10 aksara, maksimum 2000.",
-        "trap": "Jangan isi medan ini",
-        "send": "Hantar pertanyaan",
-        "sending": "Menghantar…",
-        "sent": "Terima kasih. Mesej anda telah diterima, dan kami akan membalas ke e-mel anda.",
-        "sendAnother": "Hantar mesej lain",
-        "errors": {
-          "invalid": "Semak nama, e-mel, kategori dan mesej anda.",
-          "tooMany": "Anda telah menghantar beberapa mesej hari ini. Kami akan membalasnya dahulu.",
-          "busy": "Borang hubungi sibuk hari ini. Cuba lagi esok.",
-          "generic": "Mesej tidak dapat dihantar. Cuba lagi sebentar."
-        },
-        "help": {
-          "title": "Sudah ada akaun?",
-          "body": "Log masuk dan hantar soalan melalui Bantuan — jawapan akan muncul dalam akaun anda. Jangan sertakan nombor kad pengenalan atau slip dalam mesej.",
-          "cta": "Log masuk"
-        }
       }
     }
   },

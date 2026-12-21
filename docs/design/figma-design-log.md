@@ -696,3 +696,11 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Senarai program:** tapisan "Belum diterjemah", hanya apabila ada.
 - Terjemahan yang belum ada tidak menghalang program diterbitkan.
 - Figma belum dikemas kini untuk skrin ini.
+
+## 33. Sokongan, Bantuan dan Hubungi dibuang (21 Dis 2026)
+
+- Dibuang: halaman admin Sokongan (soalan pelajar dan mesej hubungan), halaman pelajar Bantuan, pautan "Laporkan maklumat salah" pada halaman program, notis "pertanyaan dijawab", dan halaman awam Hubungi kami.
+- Menu admin, menu pelajar, header dan footer awam tidak lagi memaparkan pautan ini. FAQ di laman utama kekal.
+- Aplikasi Android: skrin Bantuan dan butang Bantuan dalam "Semua alat" dan Profil dibuang.
+- Servis engagement: jadual `support_ticket` dan `contact_message` dipadam (migration `0003_drop_support`).
+- Figma belum dikemas kini untuk perubahan ini.

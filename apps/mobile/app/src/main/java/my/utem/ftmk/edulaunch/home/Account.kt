@@ -38,8 +38,6 @@ import my.utem.ftmk.edulaunch.data.NoticePrefs
 import my.utem.ftmk.edulaunch.data.Notice
 import my.utem.ftmk.edulaunch.data.ProfileApi
 import my.utem.ftmk.edulaunch.data.Subject
-import my.utem.ftmk.edulaunch.data.TOO_MANY_OPEN
-import my.utem.ftmk.edulaunch.data.Ticket
 import my.utem.ftmk.edulaunch.data.exportMyData
 import my.utem.ftmk.edulaunch.data.merit
 import my.utem.ftmk.edulaunch.documents.DocumentsActivity
@@ -143,13 +141,11 @@ class UpdatesActivity : BlockActivity(Tab.HOME, gap = 12) {
         val exam = when (n.exam) { "spm" -> R.string.updates_exams_spm; "stpm" -> R.string.updates_exams_stpm; else -> R.string.updates_exams_matriculation }
         val title = when {
             n.type == "requirement_changed" -> say(R.string.updates_types_requirement_changed_title, "programme" to (n.programmeId?.let { s.names[it] } ?: str(R.string.updates_a_programme)))
-            n.type == "ticket_replied" -> str(R.string.updates_types_ticket_replied_title)
             released -> say(R.string.updates_types_results_released_title, "exam" to str(exam), "year" to n.year.orEmpty())
             else -> n.message
         }
         val body = when {
             n.type == "requirement_changed" -> R.string.updates_types_requirement_changed_body
-            n.type == "ticket_replied" -> R.string.updates_types_ticket_replied_body
             released -> R.string.updates_types_results_released_body
             else -> null
         }
@@ -158,7 +154,6 @@ class UpdatesActivity : BlockActivity(Tab.HOME, gap = 12) {
         body?.let { intro(it, 14f, top = 2) }
         noticeTime(n.createdAt)?.let { text(it, 12f, color = R.color.muted, top = 2) }
         val open: Pair<Int, () -> Unit>? = when {
-            n.type == "ticket_replied" -> R.string.updates_open_help to { openOnce(HelpActivity::class.java) }
             n.type == "results_released" -> R.string.updates_open_results to { openOnce(AcademicProfileActivity::class.java) }
             n.programmeId != null && n.programmeId in s.names -> R.string.updates_view to { openProgramme(n.programmeId) }
             else -> null
@@ -368,7 +363,6 @@ class ProfileActivity : BlockActivity(activeTab = null, gap = 14) {
                 Triple(R.string.profile_saved, R.drawable.ic_action_bookmark) { openOnce(SavedActivity::class.java) },
                 Triple(R.string.updates_title, R.drawable.ic_arrow_right) { openOnce(UpdatesActivity::class.java) },
                 Triple(R.string.settings_title, R.drawable.ic_arrow_right) { openOnce(PrivacyActivity::class.java) },
-                Triple(R.string.help_title, R.drawable.ic_action_help) { openOnce(HelpActivity::class.java) },
                 Triple(R.string.privacy_manage_documents, R.drawable.ic_action_document) { openOnce(DocumentsActivity::class.java) },
             ).forEach { (label, icon, go) ->
                 button(label, icon, style = ButtonStyle.PLAIN, radius = 12, top = 0) { go() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }
@@ -728,134 +722,4 @@ fun ageOf(dateOfBirth: String, today: Calendar = Calendar.getInstance()): Int {
     val month = today.get(Calendar.MONTH) + 1
     if (month < m || (month == m && today.get(Calendar.DAY_OF_MONTH) < d)) age -= 1
     return age
-}
-
-// ---- Help ----
-
-/** Figma: M / Bantuan & maklumat, as the website's "Bantuan": common questions, ask the team, and the answers. */
-class HelpActivity : BlockActivity(activeTab = null, gap = 12) {
-    private class Shown(val tickets: List<Ticket>?, val programmes: List<Pair<String, String>>, val names: Map<String, String>)
-
-    private var state: Load<Shown> = Load.Loading
-    private val openFaq = mutableSetOf<Int>()
-    private var category = 2 // wrong_data, account, other
-    private var programme: Int? = null
-    private var message = ""
-    private var sending = false
-    private var result: Pair<Boolean, Int>? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        load()
-    }
-
-    private fun load(quietly: Boolean = false) = loadInto({
-        val english = english
-        val tickets = optional { EngagementApi.tickets() }
-        val saved = optional { ProfileApi.savedProgrammes().map { it.programmeId } }
-        val tr = CatalogueApi.translator(english)
-        val ids = (saved.await().orEmpty() + tickets.await().orEmpty().mapNotNull { it.programmeId }).distinct()
-        val names = ids.map { id -> optional { id to tr(CatalogueApi.programme(id).first.name) } }.mapNotNull { it.await() }.toMap()
-        Shown(tickets.await(), saved.await().orEmpty().mapNotNull { id -> names[id]?.let { id to it } }, names)
-    }, quietly) { state = it; rebuild() }
-
-    override fun Blocks.build() {
-        eyebrow(R.string.help_eyebrow)
-        title(R.string.help_title)
-        intro(R.string.help_intro)
-        text(str(R.string.help_faq_title), 20f, R.font.outfit_bold, top = 16)
-        card(radius = 18, padding = 6, innerGap = 0) {
-            faq.forEachIndexed { i, (q, a) ->
-                val open = i in openFaq
-                val question = textView((if (open) "−  " else "+  ") + str(q), 15f, R.font.outfit_semibold).apply {
-                    minHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(10), dp(8), dp(10), dp(8))
-                }
-                clickable(question) { if (!openFaq.add(i)) openFaq.remove(i); rebuild() }
-                add(question, 0)
-                if (open) add(textView(str(a), 14f, color = R.color.muted).apply { setPadding(dp(10), 0, dp(10), dp(10)) }, 0)
-            }
-        }
-        if (waiting(state, R.string.help_loading) { load() }) return
-        val s = state.ready ?: return
-        askForm(s)
-        mine(s)
-    }
-
-    private fun Blocks.askForm(s: Shown) = card(radius = 18, padding = 16, innerGap = 8) {
-        text(str(R.string.help_ask_title), 19f, R.font.outfit_bold)
-        intro(R.string.help_ask_intro, 14f, top = 0)
-        val categories = listOf(R.string.help_form_categories_wrong_data, R.string.help_form_categories_account, R.string.help_form_categories_other)
-        dropdown(R.string.help_form_category, categories.map(::str), category) { category = it; result = null; rebuild() }
-        if (category == 0) {
-            dropdown(R.string.help_form_programme, s.programmes.map { it.second }, programme, placeholder = str(R.string.help_form_pick_programme)) { programme = it }
-            text(str(R.string.help_form_programme_hint), 12f, color = R.color.muted, top = 2)
-        }
-        val box = textField(R.string.help_form_message, message, hint = str(if (category == 0) R.string.help_form_placeholder_data else R.string.help_form_placeholder),
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        box.filters = arrayOf(InputFilter.LengthFilter(2000))
-        box.minLines = 3
-        box.gravity = Gravity.TOP or Gravity.START
-        box.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(e: android.text.Editable?) { message = e?.toString().orEmpty() }
-        })
-        result?.let { (ok, text) -> text(str(text), 14f, R.font.outfit_semibold, if (ok) R.color.green else R.color.red_dark) }
-        button(if (sending) R.string.help_form_sending else R.string.help_form_send, R.drawable.ic_action_message, radius = 12) { send(s) }.enableWhen(!sending)
-    }
-
-    private fun Blocks.mine(s: Shown) {
-        text(str(R.string.help_mine_title), 20f, R.font.outfit_bold, top = 16)
-        val tickets = s.tickets
-        when {
-            tickets == null -> card(radius = 18, padding = 16) { intro(R.string.help_mine_unavailable, 14f) }
-            tickets.isEmpty() -> card(radius = 18, padding = 16) { intro(R.string.help_mine_empty, 14f) }
-            else -> tickets.forEach { t ->
-                card(radius = 18, padding = 16, innerGap = 6) {
-                    val (status, tone) = when (t.status) {
-                        "closed" -> R.string.help_status_closed to Tone.MINT_CHIP
-                        "in_progress" -> R.string.help_status_in_progress to Tone.CREAM
-                        else -> R.string.help_status_open to Tone.BG
-                    }
-                    val cat = when (t.category) { "wrong_data" -> R.string.help_form_categories_wrong_data; "account" -> R.string.help_form_categories_account; else -> R.string.help_form_categories_other }
-                    inline(chip(ChipSpec(str(status), tone, semibold = true, sizeSp = 12f, padH = 9, padV = 4)),
-                        textView(listOfNotNull(str(cat), activity.shortDate(t.createdAt)).joinToString(" · "), 12f, color = R.color.muted), top = 0)
-                    t.programmeId?.let { s.names[it] }?.let { text(it, 14f, R.font.outfit_semibold) }
-                    text(t.message, 14f)
-                    t.reply?.let { reply ->
-                        card(Tone.BLUE, radius = 12, padding = 12, innerGap = 4) {
-                            text(listOfNotNull(str(R.string.help_reply), activity.shortDate(t.closedAt)).joinToString(" · "), 12f, R.font.outfit_semibold, R.color.link)
-                            text(reply, 14f)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun send(s: Shown) {
-        val text = message.trim()
-        val programmeId = if (category == 0) programme?.let { s.programmes.getOrNull(it)?.first } else null
-        val problem = when {
-            text.length < 10 -> R.string.help_form_errors_short
-            category == 0 && programmeId == null -> R.string.help_form_errors_programme
-            else -> null
-        }
-        if (problem != null) { result = false to problem; rebuild(); return }
-        sending = true; result = null; rebuild()
-        lifecycleScope.launch {
-            val failed = attempt { EngagementApi.openTicket(listOf("wrong_data", "account", "other")[category], programmeId, text) }
-            sending = false
-            result = if (failed == null) true to R.string.help_form_sent
-            else false to if ((failed as? ApiException)?.code == TOO_MANY_OPEN) R.string.help_form_errors_too_many else R.string.help_form_errors_generic
-            if (failed == null) { message = ""; programme = null; load(quietly = true) } else rebuild()
-        }
-    }
-
-    private val faq = listOf(
-        R.string.help_faq_1_q to R.string.help_faq_1_a, R.string.help_faq_2_q to R.string.help_faq_2_a, R.string.help_faq_3_q to R.string.help_faq_3_a,
-        R.string.help_faq_4_q to R.string.help_faq_4_a, R.string.help_faq_5_q to R.string.help_faq_5_a, R.string.help_faq_6_q to R.string.help_faq_6_a,
-        R.string.help_faq_7_q to R.string.help_faq_7_a,
-    )
 }

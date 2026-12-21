@@ -23,7 +23,7 @@ It works on the web and on mobile, with the same account.
 | Who | What they do |
 |---|---|
 | **Student** | Adds results, takes the interest test, explores programmes, sees recommendations, plans a study path, asks questions. |
-| **Admin** | Keeps the information correct: universities, programmes, entry requirements, merit formulas and official sources. Answers support tickets. |
+| **Admin** | Keeps the information correct: universities, programmes, entry requirements, merit formulas and official sources. |
 
 There are no parent, guardian or counsellor accounts. Students under 18 tick a box to confirm a parent or guardian agreed before they upload documents.
 
@@ -152,11 +152,10 @@ Most admins are not IT staff, so the admin console is built to be learned withou
 - Admin Aina opens the draft and sees the old version, the new version and the source quote side by side.
 - If it is right, Aina publishes it. She can also select many drafts and publish them together; incomplete ones stay as drafts with the reason.
 
-### Scenario 10: A student reports wrong data
-- A student taps "Report wrong data" on a programme page.
-- A ticket opens, linked to that programme.
+### Scenario 10: Programme data changes at the source
+- The weekly ePanduan check finds that a programme's official page has changed.
 - An admin checks the official source, fixes the record as a new draft and publishes it.
-- The student is told when the ticket is closed.
+- Students who saved that programme are told that its requirements changed.
 
 ### Scenario 11: Adding past admission data
 - An admin enters last year's lowest and average merit for a programme, with the official source.

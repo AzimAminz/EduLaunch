@@ -31,7 +31,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
 | 1.1 | `/ms` | Buka laman utama, tatal ke bawah | Laman pendaratan dipaparkan; tiada sebutan UPU atau PTPTN; footer hanya pautan awam | [ ] |
-| 1.2 | `/ms/tentang`, `/ms/panduan`, `/ms/hubungi`, `/ms/privasi`, `/ms/terma` | Buka setiap satu | Setiap halaman dipaparkan tanpa ralat | [ ] |
+| 1.2 | `/ms/tentang`, `/ms/panduan`, `/ms/privasi`, `/ms/terma` | Buka setiap satu | Setiap halaman dipaparkan tanpa ralat | [ ] |
 | 1.3 | Mana-mana halaman | Tukar BM ke EN | Teks bertukar ke Bahasa Inggeris; alamat bertukar ke `/en/...` | [ ] |
 | 1.4 | `/ms/tiada-halaman-ini` | Buka alamat yang tidak wujud | Halaman "tidak dijumpai" dengan butang kembali | [ ] |
 
@@ -83,12 +83,11 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 5.9 | `/ms/roadmap` | Buka roadmap, pilih program sasaran | Pokok laluan ikut tahap; panel butiran; kerjaya bagi bidang sasaran | [ ] |
 | 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
 
-## 6. Bantuan, notifikasi, tetapan dan aplikasi
+## 6. Notifikasi, tetapan dan aplikasi
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 6.1 | `/ms/bantuan` | Hantar soalan sokongan | Soalan tersimpan; muncul di admin Sokongan (8.3) | [ ] |
-| 6.2 | `/ms/kemas-kini` | Selepas admin menjawab (8.3) | Notis jawapan; lencana belum dibaca pada menu | [ ] |
+| 6.2 | `/ms/kemas-kini` | Selepas admin menerbitkan perubahan syarat program yang disimpan | Notis perubahan; lencana belum dibaca pada menu | [ ] |
 | 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
 | 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
 | 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
@@ -100,7 +99,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -145,7 +144,7 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 |---|---|---|---|---|
 | 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
 | 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
-| 8.3 | `/ms/admin/sokongan` | Pilih soalan dari 6.1, tekan Ambil, kemudian hantar jawapan | Pelajar menerima notis (6.2) | [ ] |
+| 8.3 | `/ms/admin/sokongan`, `/ms/bantuan`, `/ms/hubungi` | Buka setiap satu | Halaman tidak dijumpai (ciri Sokongan dibuang); tiada pautan Sokongan, Bantuan atau Hubungi di menu dan footer | [ ] |
 | 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
 
 ## 9. Keselamatan dan ralat

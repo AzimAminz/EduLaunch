@@ -6,6 +6,8 @@ export default defineConfig({
     globals: true,
     include: ['src/**/*.int-spec.ts'],
     fileParallelism: false,
+    // The service has no integration tests now; keep the shared command from failing.
+    passWithNoTests: true,
     testTimeout: 20_000,
   },
 });

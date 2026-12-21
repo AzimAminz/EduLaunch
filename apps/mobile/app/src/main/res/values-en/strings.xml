@@ -139,7 +139,6 @@
     <string name="tool_ask_ai">Ask AI</string>
     <string name="tool_documents">Documents</string>
     <string name="tool_privacy">Privacy</string>
-    <string name="tool_help">Help</string>
 
     <!-- Profile pages (Figma section 3 · Utama & profil). The cards show sample content until the services provide it. -->
 
@@ -149,7 +148,6 @@
 
     <string name="privacy_manage_documents">Manage academic documents</string>
 
-    <string name="help_eyebrow">HELP</string>
 
     <!-- 3.1 · Academic profile by level -->
     <string name="academic_change_level">Change education level</string>
@@ -1224,11 +1222,8 @@
     <string name="updates_note">Requirement change and results notices can be turned off in Settings › Notifications.</string>
     <string name="updates_types_requirement_changed_title">Entry requirements for {programme} have been updated</string>
     <string name="updates_types_requirement_changed_body">Check the latest requirements and where you stand on the programme page.</string>
-    <string name="updates_types_ticket_replied_title">Your question has been answered</string>
-    <string name="updates_types_ticket_replied_body">Read the EduLaunch team\'s answer on the Help page.</string>
     <string name="updates_types_results_released_title">{exam} {year} results are out</string>
     <string name="updates_types_results_released_body">Enter your actual results to check your eligibility and latest recommendations.</string>
-    <string name="updates_open_help">Read the answer</string>
     <string name="updates_open_results">Enter results</string>
     <string name="updates_exams_spm">SPM</string>
     <string name="updates_exams_stpm">STPM</string>
@@ -1291,50 +1286,6 @@
     <string name="settings_privacy_delete_what_3">You can sign up again with the same e-mail, but the old data does not come back.</string>
     <string name="settings_privacy_confirm_word_label">Type DELETE to confirm</string>
     <string name="settings_privacy_delete_button">Delete my account</string>
-    <string name="help_title">Help</string>
-    <string name="help_intro">Short answers about EduLaunch, and how to ask our team.</string>
-    <string name="help_loading">Loading…</string>
-    <string name="help_faq_title">Common questions</string>
-    <string name="help_faq_1_q">How is my eligibility checked?</string>
-    <string name="help_faq_1_a">Each programme\'s official entry requirements, taken from official sources and checked by an admin before they are published, are compared with the results in your profile. The check is a guide only; admission is decided by the institution.</string>
-    <string name="help_faq_2_q">Where does programme information come from?</string>
-    <string name="help_faq_2_a">From official sources such as ePanduan (Ministry of Higher Education) and the institutions\' own sites. Each programme page shows its source. If you find something wrong, report it with the form below.</string>
-    <string name="help_faq_3_q">How is my merit worked out?</string>
-    <string name="help_faq_3_a">With the ePanduan merit calculator formula for your route. It is an estimate, not an official score. Form 4–5 students see a target merit from their target grades.</string>
-    <string name="help_faq_4_q">What does offer chance mean?</string>
-    <string name="help_faq_4_a">It compares your merit with the published average merit of a past intake for that programme. It is not a promise of an offer and is not shown when the data does not match your qualification.</string>
-    <string name="help_faq_5_q">What is the Interest Quest?</string>
-    <string name="help_faq_5_a">An interest test based on the O*NET Mini Interest Profiler: 30 work activities that give a three-letter interest code (RIASEC). Interests show what you like, not what you can do.</string>
-    <string name="help_faq_6_q">When do I get notices?</string>
-    <string name="help_faq_6_a">When the entry requirements of a programme you saved are updated, and when your question to us is answered. Requirement change notices can be turned off in Settings › Notifications.</string>
-    <string name="help_faq_7_q">How do I download or delete my data?</string>
-    <string name="help_faq_7_a">In Settings › Privacy &amp; data you can download your data as a JSON file or delete your account completely.</string>
-    <string name="help_ask_title">Ask us</string>
-    <string name="help_ask_intro">We reply on this page, and you get a notice in Updates.</string>
-    <string name="help_mine_title">My questions</string>
-    <string name="help_mine_empty">You have not sent any questions yet.</string>
-    <string name="help_mine_unavailable">Your questions could not be loaded right now.</string>
-    <string name="help_reply">Answer from the EduLaunch team</string>
-    <string name="help_status_open">Received</string>
-    <string name="help_status_in_progress">Being looked at</string>
-    <string name="help_status_closed">Answered</string>
-    <string name="help_form_category">Type of question</string>
-    <string name="help_form_categories_wrong_data">Wrong programme information</string>
-    <string name="help_form_categories_account">My account</string>
-    <string name="help_form_categories_other">Something else</string>
-    <string name="help_form_programme">Programme</string>
-    <string name="help_form_pick_programme">Choose a programme</string>
-    <string name="help_form_programme_hint">This list shows your saved programmes. For another programme, open its page and press Report wrong information.</string>
-    <string name="help_form_message">Your question</string>
-    <string name="help_form_placeholder">Describe your question in a sentence or two.</string>
-    <string name="help_form_placeholder_data">What is wrong? For example: the Mathematics requirement should be B, not C, according to the university\'s site.</string>
-    <string name="help_form_send">Send</string>
-    <string name="help_form_sending">Sending…</string>
-    <string name="help_form_sent">Question sent.</string>
-    <string name="help_form_errors_short">Describe your question in at least 10 characters.</string>
-    <string name="help_form_errors_programme">Choose the programme whose information is wrong.</string>
-    <string name="help_form_errors_too_many">You already have 5 unanswered questions. Please wait for an answer first.</string>
-    <string name="help_form_errors_generic">Your question could not be sent. Please try again shortly.</string>
     <string name="profile_eyebrow">PERSONAL SPACE</string>
     <string name="profile_title">My profile</string>
     <string name="profile_intro">Your education level, results and merit in one place.</string>

@@ -64,9 +64,6 @@
         <activity
             android:name=".home.PrivacyActivity"
             android:exported="false" />
-        <activity
-            android:name=".home.HelpActivity"
-            android:exported="false" />
 
         <!-- Academic profile by level (Figma section 3.1 · Profil akademik ikut tahap). -->
         <activity

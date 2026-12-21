@@ -176,12 +176,11 @@ of change); `seen_at`.
 
 **job_run**: when a weekly job last finished. `name`; `finished_at`.
 
-### Notifications and support (`engagement`)
+### Notifications (`engagement`)
 
 **notification**: `account_id`; `program_id`; `notification_type`; `message`; `read_at`.
 
-**support_ticket**: `account_id`; `assigned_admin_id`; `program_id`; `category`; `message`; `admin_reply`;
-`ticket_status`; `closed_at`.
+Support tickets and contact-form messages were removed on 21 Dec 2026 (migration `0003_drop_support`).
 
 ## Changes from the earlier design (November 2026)
 

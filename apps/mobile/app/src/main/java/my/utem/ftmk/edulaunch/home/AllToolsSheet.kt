@@ -70,7 +70,6 @@ private val groups = listOf(
     ToolGroup(R.string.tools_group_account, listOf(
         Tool(R.string.tool_documents, R.drawable.ic_tool_file),
         Tool(R.string.tool_privacy, R.drawable.ic_tool_shield),
-        Tool(R.string.tool_help, R.drawable.ic_tool_help),
     )),
 )
 

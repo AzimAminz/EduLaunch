@@ -17,7 +17,7 @@ export interface SignedInUser {
 }
 
 /** The public website: open to everyone, signed in or not. */
-export const SITE_PAGES = { about: 'tentang', guide: 'panduan', privacy: 'privasi', terms: 'terma', contact: 'hubungi' } as const;
+export const SITE_PAGES = { about: 'tentang', guide: 'panduan', privacy: 'privasi', terms: 'terma' } as const;
 
 /** Pages anyone may open. Everything else is the private portal (every sidebar page) and needs a session. */
 const PUBLIC = new Set(['log-masuk', 'daftar', 'lupa-kata-laluan', 'semak-emel', 'auth', ...Object.values(SITE_PAGES)]);
