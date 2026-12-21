@@ -723,3 +723,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Ayat ringkas: "Semua beres. Tiada apa perlu dibuat di sini." apabila tiada kerja; nota merit satu baris sahaja.
 - **Kad "Tentang institusi"** menggabungkan maklumat, import ePanduan terakhir dan sumber rasmi (dahulu tiga kad). "Baca semula syarat" di bawahnya.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 36. Tab Kualiti institusi digabung ke Ringkasan (22 Dis 2026)
+
+- Tab **Kualiti** dibuang. Tab institusi kini: Ringkasan, Program, Import, Tetapan. Alamat lama `?tab=data` membuka Ringkasan pada senarai syarat.
+- Angka kelima di atas: **Syarat bermasalah** (merah jika ada, hijau jika tiada, "—" jika semakan tidak dapat dimuat).
+- Kad "Perlu perhatian" mendapat tab **Syarat bermasalah** (hanya jika ada): setiap baris ialah program dan laluan masuk, dengan masalahnya (tiada syarat, Syarat Khas gagal atau belum dibaca, diterbitkan tanpa Syarat Khas) dan butang Buka ke tab Syarat program. 5 baris sehalaman.
+- Butang "betulkan sekali gus" (Baca Syarat Khas, Cipta draf syarat, Tambah Syarat Khas) dipaparkan dalam tab itu, hanya yang ada kerja.
+- Kad "Diterbitkan" hijau hanya apabila semua program diterbitkan; jika belum, kelabu.
+- Figma belum dikemas kini untuk perubahan ini.

@@ -16,8 +16,7 @@ import { FilterSelect } from '@/components/admin/filter-select';
 import { ProgrammeTable } from '@/components/admin/programme-table';
 import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
-import { PartsLegend, StackBar } from '@/components/admin/charts';
-import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
+import { AdminHeading, AdminTabs, ButtonLink, Card, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
@@ -30,13 +29,11 @@ import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/local
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { PageSkeleton } from '@/components/ui/skeleton';
 
-const TABS = ['ringkasan', 'program', 'import', 'data', 'tetapan'] as const;
+const TABS = ['ringkasan', 'program', 'import', 'tetapan'] as const;
 type Tab = (typeof TABS)[number];
 type Props = PageProps<'/[lang]/admin/institusi/[id]'>;
 type Sort = (typeof ProgrammeSorts)[number];
-/** Rows of "needs action" shown before the rest is unfolded. */
-const SHOWN_TODO = 10;
-const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'rotate', data: 'pulse', tetapan: 'sliders' };
+const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 'programme', import: 'rotate', tetapan: 'sliders' };
 
 /**
  * An institution's profile, the home of its data: summary, programmes (added by hand now, found from its sources
@@ -60,7 +57,8 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   if (!z.uuid().safeParse(id).success) notFound();
   await requireRole(locale, 'admin');
   const sp = await searchParams;
-  // The sources now live in Settings; their old address still opens them.
+  // The sources now live in Settings, and the old "Kualiti" tab is the summary's requirements list; old addresses still work.
+  if (sp.tab === 'data') sp.fokus = 'syarat';
   const tab: Tab = sp.tab === 'sumber' ? 'tetapan' : (TABS.find((x) => x === sp.tab) ?? 'ringkasan');
   const list = readListParams<Sort>(sp, ProgrammeSorts, 'name');
   const query = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim().slice(0, 100) ?? '';
@@ -85,7 +83,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   }
   const base = `/${locale}/admin/institusi/${id}`;
   const types: Record<string, string> = i.types;
-  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, data: i.tabs.data, tetapan: i.tabs.settings };
+  const tabLabel: Record<Tab, string> = { ringkasan: i.tabs.summary, program: i.tabs.programmes, import: i.tabs.import, tetapan: i.tabs.settings };
   const tabCount: Partial<Record<Tab, number>> = { program: institution.programmes };
   /** A tab's address; `dari` stays so the breadcrumb still returns to the list the admin came from. */
   const tabHref = (key: Tab, extra: Array<[string, string]> = []) => {
@@ -168,7 +166,6 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
           {sp.jenis === 'pdf' ? <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} /> : <ImportTab locale={locale} dict={dict} institution={institution} />}
         </>
       )}
-      {tab === 'data' && <DataTab locale={locale} dict={dict} institution={institution} />}
       {tab === 'tetapan' && (
         <div className="grid items-start gap-4 xl:grid-cols-2">
           <Card title={i.settingsTitle} icon="building">
@@ -198,7 +195,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
  * to check and publish, published programmes with newer drafts, published ones students cannot yet check against), and the facts
  * an admin checks the data against: the institution itself, its last ePanduan read and its official sources.
  */
-const FOCUS = ['data', 'ubah', 'draf'] as const;
+const FOCUS = ['syarat', 'data', 'ubah', 'draf'] as const;
 type Focus = (typeof FOCUS)[number];
 /** Rows per page in "Perlu perhatian": the card keeps one height however much there is. */
 const PAGE = 5;
@@ -218,47 +215,54 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
   const page = Math.max(1, Number(one(sp.hal)) || 1);
   const gap = DataGaps.find((x) => x === one(sp.jenis));
 
-  let gaps, changes, draft, run;
+  let gaps, changes, draft, run, report;
   try {
     const token = (await getAccessToken())!;
     const wanted = one(sp.fokus);
     const at = (f: Focus) => (wanted === f ? page : 1);
     const few = (f: Focus) => ({ institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: at(f), pageSize: PAGE });
-    [gaps, changes, draft, run] = await Promise.all([
+    [gaps, changes, draft, run, report] = await Promise.all([
       // Published programmes of this institution with empty data, merit (not in the ePanduan fetch) included.
       getDataGaps(token).then((d) => d.items.filter((r) => r.institutionId === institution.id && r.gaps.length > 0)),
       listProgrammes(token, { ...few('ubah'), withChanges: true }),
       listProgrammes(token, { ...few('draf'), status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
+      // Entry requirements route by route (missing, Syarat Khas not read); the summary still shows without them.
+      loadCatalogueData(token, institution.id).catch(() => null),
     ]);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
   const now = new Date().getTime();
   const admin = `/${locale}/admin`;
-  const counts: Record<Focus, number> = { data: gaps.length, ubah: changes.total, draf: draft.total };
+  const slots = report?.slots.filter((x) => x.issues.length > 0) ?? [];
+  const reading = report?.slots.filter((x) => x.special === 'pending').length ?? 0;
+  const routes: Record<string, string> = dict.requirements.routes;
+  const d = i.data;
+  const counts: Record<Focus, number> = { syarat: slots.length, data: gaps.length, ubah: changes.total, draf: draft.total };
   const asked = FOCUS.find((f) => f === one(sp.fokus));
   const focus: Focus | undefined = asked && counts[asked] > 0 ? asked : FOCUS.find((f) => counts[f] > 0);
   const focusHref = (f: Focus, extra: Extra = []) => `${tabHref('ringkasan', [['fokus', f], ...extra])}#perhatian`;
   // Red only when something can be fixed now; blue when all that is empty is merit, which ePanduan does not publish.
   const onlyMerit = gaps.length > 0 && gaps.every((r) => r.gaps.every(notFetched));
   const tiles: Array<{ label: string; value: ReactNode; tone: Tone; href: string; icon: AdminIconName }> = [
-    { label: s.statPublished, value: <>{institution.published}<span className="text-[15px] font-semibold text-muted">/{institution.programmes}</span></>, tone: 'ok', href: tabHref('program'), icon: 'check' },
+    { label: s.statPublished, value: <>{institution.published}<span className="text-[15px] font-semibold text-muted">/{institution.programmes}</span></>, tone: institution.published === institution.programmes ? 'ok' : 'idle', href: tabHref('program'), icon: institution.published === institution.programmes ? 'check' : 'programme' },
     { label: s.statData, value: gaps.length, tone: gaps.length === 0 ? 'ok' : onlyMerit ? 'info' : 'bad', href: focusHref('data'), icon: gaps.length === 0 ? 'check' : onlyMerit ? 'info' : 'alert' },
+    { label: s.statRequirements, value: report ? slots.length : '—', tone: !report ? 'idle' : slots.length ? 'bad' : 'ok', href: focusHref('syarat'), icon: !report ? 'listChecks' : slots.length ? 'listChecks' : 'check' },
     { label: s.statChanges, value: changes.total, tone: changes.total ? 'warn' : 'ok', href: focusHref('ubah'), icon: changes.total ? 'eyeOff' : 'check' },
     { label: s.statDrafts, value: draft.total, tone: draft.total ? 'info' : 'ok', href: focusHref('draf'), icon: draft.total ? 'pencil' : 'check' },
   ];
 
   // The rows of the open tab, one page of them.
   const shownGaps = gap ? gaps.filter((r) => r.gaps.includes(gap)) : gaps;
-  const total = focus === 'data' ? shownGaps.length : focus === 'ubah' ? changes.total : focus === 'draf' ? draft.total : 0;
+  const total = focus === 'syarat' ? slots.length : focus === 'data' ? shownGaps.length : focus === 'ubah' ? changes.total : focus === 'draf' ? draft.total : 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const current = Math.min(page, pages);
   const pageHref = (n: number) => focusHref(focus!, [...(gap && focus === 'data' ? [['jenis', gap] as [string, string]] : []), ...(n > 1 ? [['hal', String(n)] as [string, string]] : [])]);
   const kinds = DataGaps.map((k) => [k, gaps.filter((r) => r.gaps.includes(k)).length] as const).filter(([, n]) => n > 0);
 
-  const programmeRow = (id: string, name: string, side: ReactNode, action?: ReactNode) => (
-    <li key={id} className="flex min-h-[52px] items-center gap-3 border-t border-[#edf0f5] px-4 py-2 first:border-t-0 sm:px-5">
+  const programmeRow = (id: string, name: string, side: ReactNode, action?: ReactNode, key = id) => (
+    <li key={key} className="flex min-h-[52px] items-center gap-3 border-t border-[#edf0f5] px-4 py-2 first:border-t-0 sm:px-5">
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href={withFrom(`${admin}/program/${id}`, here)} className="truncate text-sm font-medium hover:underline">
           {name}
@@ -269,7 +273,19 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
     </li>
   );
   const rows =
-    focus === 'data'
+    focus === 'syarat'
+      ? slots.slice((current - 1) * PAGE, current * PAGE).map((x) =>
+          programmeRow(
+            x.programId,
+            `${x.programmeName} · ${routes[x.route] ?? x.route}`,
+            <span className="text-bad-ink">{x.issues.map((k) => d.labels[k]).join(' · ')}</span>,
+            <Link href={withFrom(`${admin}/program/${x.programId}?tab=syarat`, here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
+              {s.open}
+            </Link>,
+            `${x.programId}|${x.route}|${x.category}`,
+          ),
+        )
+      : focus === 'data'
       ? shownGaps.slice((current - 1) * PAGE, current * PAGE).map((r) =>
           programmeRow(
             r.programmeId,
@@ -327,7 +343,7 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
   return (
     <div className="flex flex-col gap-4">
       {/* Four numbers: what is live, and the three kinds of work, each opening its list below. */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {tiles.map((x) => (
           <li key={x.label}>
             <Link href={x.href} className={`group flex h-full items-center gap-3 rounded-[14px] border border-line bg-white p-4 transition-colors duration-150 hover:border-navy/30 ${focusRing}`}>
@@ -371,6 +387,25 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
                     ))}
                   </ul>
                 )}
+                {focus === 'syarat' && report && (
+                  <>
+                    {reading > 0 && (
+                      <p className="flex items-center gap-2 text-[13px] text-info-ink">
+                        <AdminIcon name="spinner" size={15} className="shrink-0 animate-spin motion-reduce:animate-none" />
+                        {format(d.reading, { count: reading })}
+                      </p>
+                    )}
+                    {/* Only the bulk fixes that have something to do. */}
+                    <CatalogueDataActions
+                      compact
+                      locale={locale}
+                      institutionId={institution.id}
+                      counts={{ read_special: report.issues.special_failed + report.issues.special_unread, create_drafts: report.issues.missing, add_special: report.issues.without_special }}
+                      t={d}
+                      errors={t.errors}
+                    />
+                  </>
+                )}
                 {focus === 'data' && (gap ? notFetched(gap) : onlyMerit) && (
                   <p className="flex items-start gap-2 text-[13px] text-info-ink">
                     <AdminIcon name="info" size={15} className="mt-0.5 shrink-0" />
@@ -382,7 +417,7 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
               <div className="flex items-center justify-between gap-3 border-t border-[#edf0f5] px-4 py-2.5 text-[13px] text-muted sm:px-5">
                 <span className="tabular-nums">{format(s.range, { from: (current - 1) * PAGE + 1, to: Math.min(current * PAGE, total), total })}</span>
                 <span className="flex items-center gap-1">
-                  {focus !== 'data' && (
+                  {(focus === 'ubah' || focus === 'draf') && (
                     <Link href={focus === 'draf' ? `${tabHref('program')}&status=draft` : `${admin}/program?institusi=${institution.id}&syarat=ubah`} className="mr-2 font-semibold text-info hover:underline">
                       {s.seeAll}
                     </Link>
@@ -513,82 +548,3 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
   );
 }
 
-/**
- * How complete the institution's catalogue data is: every route of every programme with a requirement published,
- * a draft or missing, and whether its Syarat Khas has been read; the bulk fixes; and the programmes still to see to.
- */
-async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail }) {
-  const t = dict.admin.institutions.data;
-  let report;
-  try {
-    report = await loadCatalogueData((await getAccessToken())!, institution.id);
-  } catch {
-    return <LoadError text={dict.admin.errors.generic} />;
-  }
-  const routes: Record<string, string> = dict.requirements.routes;
-  const pendingSpecial = report.slots.filter((s) => s.special === 'pending').length;
-  const todo = report.slots.filter((s) => s.issues.length > 0 || s.state === 'draft');
-  const total = report.slots.length;
-  const parts = [
-    { label: t.states.published, value: report.states.published, tone: 'ok' as const },
-    { label: t.states.draft, value: report.states.draft, tone: 'idle' as const },
-    { label: t.states.missing, value: report.states.missing, tone: 'warn' as const },
-  ];
-  const row = (s: (typeof todo)[number]) => (
-    <li key={`${s.programId}|${s.route}|${s.category}`} className="flex flex-col gap-1.5 border-t border-[#edf0f5] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <Link href={`/${locale}/admin/program/${s.programId}?tab=syarat`} className="min-w-0 text-sm hover:underline">
-        <span className="font-semibold">{s.programmeName}</span>
-        <span className="text-muted"> · {routes[s.route] ?? s.route}</span>
-      </Link>
-      <span className="flex shrink-0 flex-wrap gap-1.5">
-        {s.issues.map((x) => (
-          <Chip key={x} tone={x === 'special_failed' ? 'bad' : 'warn'}>
-            {t.labels[x]}
-          </Chip>
-        ))}
-        {s.state === 'draft' && <Chip tone="idle">{t.labels.draft}</Chip>}
-      </span>
-    </li>
-  );
-  return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-4">
-        <Card title={t.title} action={<span className="text-sm text-muted">{format(t.intro, { total, published: report.states.published })}</span>}>
-          <StackBar thick label={t.title} parts={parts} />
-          <PartsLegend parts={parts} />
-          {pendingSpecial > 0 && (
-            <Callout tone="info" icon="spinner">
-              {format(t.reading, { count: pendingSpecial })}
-            </Callout>
-          )}
-          {report.withoutEpanduan > 0 && <p className="text-[13px] text-muted">{format(t.withoutEpanduan, { count: report.withoutEpanduan })}</p>}
-        </Card>
-        {todo.length === 0 ? (
-          <EmptyState done text={t.allDone} />
-        ) : (
-          <Card flush title={t.listTitle} action={<Count n={todo.length} alert />}>
-            <ul>{todo.slice(0, SHOWN_TODO).map(row)}</ul>
-            {todo.length > SHOWN_TODO && (
-              <details className="group">
-                <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 border-t border-[#edf0f5] text-[13px] font-semibold text-info hover:bg-bg group-open:hidden">
-                  {format(t.showAll, { n: todo.length - SHOWN_TODO })}
-                  <AdminIcon name="chevronDown" size={14} />
-                </summary>
-                <ul>{todo.slice(SHOWN_TODO).map(row)}</ul>
-              </details>
-            )}
-          </Card>
-        )}
-      </div>
-      <Card title={t.fixTitle} icon="listChecks">
-        <CatalogueDataActions
-          locale={locale}
-          institutionId={institution.id}
-          counts={{ read_special: report.issues.special_failed + report.issues.special_unread, create_drafts: report.issues.missing, add_special: report.issues.without_special }}
-          t={t}
-          errors={dict.admin.errors}
-        />
-      </Card>
-    </div>
-  );
-}

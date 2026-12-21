@@ -765,8 +765,7 @@
         "programmes": "Program",
         "sources": "Sumber rasmi",
         "settings": "Tetapan",
-        "import": "Import",
-        "data": "Kualiti"
+        "import": "Import"
       },
       "summary": {
         "nothingYet": "Belum ada program. Import dari ePanduan atau tambah sendiri.",
@@ -784,6 +783,7 @@
         "statDrafts": "Draf",
         "attention": "Perlu perhatian",
         "focus": {
+          "syarat": "Syarat bermasalah",
           "data": "Data kosong",
           "ubah": "Menunggu diterbitkan",
           "draf": "Draf"
@@ -796,7 +796,9 @@
         "next": "Halaman seterusnya",
         "seeAll": "Buka semua",
         "allClear": "Semua beres. Tiada apa perlu dibuat di sini.",
-        "sourcesCount": "{count} sumber"
+        "sourcesCount": "{count} sumber",
+        "statRequirements": "Syarat bermasalah",
+        "open": "Buka"
       },
       "sourcesTitle": "Sumber rasmi",
       "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya.",
@@ -981,16 +983,7 @@
       },
       "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
       "data": {
-        "title": "Syarat kemasukan",
-        "intro": "{published} daripada {total} diterbitkan",
-        "states": {
-          "published": "Diterbitkan",
-          "draft": "Draf",
-          "missing": "Tiada syarat"
-        },
-        "withoutEpanduan": "{count} program tiada dalam bacaan ePanduan; syaratnya ditulis sendiri.",
         "reading": "Syarat Khas sedang dibaca untuk {count} syarat.",
-        "fixTitle": "Betulkan sekali gus",
         "working": "Sedang dijalankan…",
         "actions": {
           "read_special": {
@@ -1014,17 +1007,13 @@
           "create_drafts": "{count} draf dicipta, {updated} draf dikemas kini.",
           "add_special": "{count} draf versi baharu dicipta. {failed} gagal."
         },
-        "listTitle": "Perlu tindakan",
-        "allDone": "Semua syarat lengkap dan diterbitkan.",
         "labels": {
           "missing": "Tiada syarat",
           "special_failed": "Syarat Khas gagal dibaca",
           "special_unread": "Syarat Khas belum dibaca",
           "without_special": "Diterbitkan tanpa Syarat Khas",
           "draft": "Draf"
-        },
-        "nothingToFix": "Tiada yang perlu dibetulkan.",
-        "showAll": "Tunjuk {n} lagi"
+        }
       },
       "prospectus": {
         "title": "Prospektus PDF",

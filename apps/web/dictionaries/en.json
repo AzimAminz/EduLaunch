@@ -765,8 +765,7 @@
         "programmes": "Programmes",
         "sources": "Official sources",
         "settings": "Settings",
-        "import": "Import",
-        "data": "Quality"
+        "import": "Import"
       },
       "summary": {
         "nothingYet": "No programmes yet. Import from ePanduan or add one.",
@@ -784,6 +783,7 @@
         "statDrafts": "Drafts",
         "attention": "Needs attention",
         "focus": {
+          "syarat": "Requirement issues",
           "data": "Empty data",
           "ubah": "Waiting to publish",
           "draf": "Drafts"
@@ -796,7 +796,9 @@
         "next": "Next page",
         "seeAll": "Open all",
         "allClear": "All clear. Nothing to do here.",
-        "sourcesCount": "{count} sources"
+        "sourcesCount": "{count} sources",
+        "statRequirements": "Requirement issues",
+        "open": "Open"
       },
       "sourcesTitle": "Official sources",
       "sourcesIntro": "Where this institution publishes its programmes and requirements.",
@@ -981,16 +983,7 @@
       },
       "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
       "data": {
-        "title": "Entry requirements",
-        "intro": "{published} of {total} published",
-        "states": {
-          "published": "Published",
-          "draft": "Draft",
-          "missing": "No requirement"
-        },
-        "withoutEpanduan": "{count} programmes are not in the ePanduan reading; write their requirements by hand.",
         "reading": "Reading Syarat Khas for {count} requirements.",
-        "fixTitle": "Fix in bulk",
         "working": "Working…",
         "actions": {
           "read_special": {
@@ -1014,17 +1007,13 @@
           "create_drafts": "{count} drafts created, {updated} drafts updated.",
           "add_special": "{count} new version drafts created. {failed} failed."
         },
-        "listTitle": "Needs action",
-        "allDone": "Every requirement is complete and published.",
         "labels": {
           "missing": "No requirement",
           "special_failed": "Syarat Khas failed",
           "special_unread": "Syarat Khas not read",
           "without_special": "Published without Syarat Khas",
           "draft": "Draft"
-        },
-        "nothingToFix": "Nothing to fix.",
-        "showAll": "Show {n} more"
+        }
       },
       "prospectus": {
         "title": "Prospectus PDF",
