@@ -714,3 +714,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - "Baca semula syarat dari ePanduan" kini di tab Ringkasan dan hanya membaca program universiti itu.
 - Menu admin: "Kualiti data" menjadi "Kerjaya" (terus ke halaman cadangan kerjaya). Kad Kesihatan data di Utama membawa ke senarai Institusi.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 35. Tab Ringkasan institusi direka semula (22 Dis 2026)
+
+- **Empat angka di atas:** Diterbitkan (contoh 48/48), Data kosong, Menunggu diterbitkan, Draf. Setiap satu ada ikon dan warna sendiri: hijau = beres, merah = data kosong yang boleh diisi sekarang, biru = hanya merit (tiada dalam ePanduan), kuning = menunggu diterbitkan. Tekan angka untuk buka senarainya.
+- **Satu kad "Perlu perhatian"** dengan tab: Data kosong, Menunggu diterbitkan, Draf (hanya yang ada kerja). Setiap halaman 5 baris dengan anak panah sebelum/seterusnya, jadi halaman tidak memanjang walaupun ada ratusan program. Tab Data kosong boleh ditapis ikut jenis apabila ada lebih dari satu jenis.
+- Setiap baris: nama program, satu baris kecil (jenis data yang kosong, atau bila dikemas kini), dan butang "Isi".
+- Ayat ringkas: "Semua beres. Tiada apa perlu dibuat di sini." apabila tiada kerja; nota merit satu baris sahaja.
+- **Kad "Tentang institusi"** menggabungkan maklumat, import ePanduan terakhir dan sumber rasmi (dahulu tiga kad). "Baca semula syarat" di bawahnya.
+- Figma belum dikemas kini untuk perubahan ini.

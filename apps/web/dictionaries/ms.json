@@ -769,25 +769,34 @@
         "data": "Kualiti"
       },
       "summary": {
-        "todo": "Perlu tindakan",
-        "viewAll": "Semua {count}",
-        "allDone": "Semuanya sudah diterbitkan.",
         "nothingYet": "Belum ada program. Import dari ePanduan atau tambah sendiri.",
         "about": "Tentang institusi",
         "edit": "Sunting",
         "lastImport": "Import ePanduan",
-        "openImport": "Buka",
         "noCode": "Kod ePanduan belum ditetapkan.",
         "neverImported": "Belum pernah diimport.",
         "importRunning": "Sedang membaca ePanduan sekarang.",
         "importFailed": "Bacaan terakhir gagal {when}.",
-        "importDone": "{found} program dijumpai, {when}.",
-        "manage": "Urus",
         "add": "Tambah",
-        "noSources": "Belum ada sumber.",
-        "drafts": "Draf untuk disemak dan diterbitkan",
-        "noWebsite": "Laman web",
-        "changes": "Perubahan belum diterbitkan"
+        "statPublished": "Diterbitkan",
+        "statData": "Data kosong",
+        "statChanges": "Menunggu diterbitkan",
+        "statDrafts": "Draf",
+        "attention": "Perlu perhatian",
+        "focus": {
+          "data": "Data kosong",
+          "ubah": "Menunggu diterbitkan",
+          "draf": "Draf"
+        },
+        "allGaps": "Semua",
+        "meritNote": "Merit tidak diterbitkan dalam ePanduan. Isi hanya jika universiti ada menerbitkannya.",
+        "fill": "Isi",
+        "range": "{from}–{to} daripada {total}",
+        "prev": "Halaman sebelum",
+        "next": "Halaman seterusnya",
+        "seeAll": "Buka semua",
+        "allClear": "Semua beres. Tiada apa perlu dibuat di sini.",
+        "sourcesCount": "{count} sumber"
       },
       "sourcesTitle": "Sumber rasmi",
       "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya.",
@@ -1366,8 +1375,7 @@
           "failed": "gagal dibaca, cuba lagi"
         }
       },
-      "notFetched": "{gap} (tiada dalam ePanduan)",
-      "notFetchedNote": "Data bertanda biru tiada dalam ePanduan. Isi sendiri dalam Sunting jika ada sumber rasmi lain, contohnya laman universiti."
+      "notFetched": "{gap} (tiada dalam ePanduan)"
     },
     "resultReleases": {
       "title": "Notis keputusan",

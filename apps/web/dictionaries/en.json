@@ -769,25 +769,34 @@
         "data": "Quality"
       },
       "summary": {
-        "todo": "Needs action",
-        "viewAll": "All {count}",
-        "allDone": "Everything is published.",
         "nothingYet": "No programmes yet. Import from ePanduan or add one.",
         "about": "About the institution",
         "edit": "Edit",
         "lastImport": "ePanduan import",
-        "openImport": "Open",
         "noCode": "No ePanduan code set.",
         "neverImported": "Not imported yet.",
         "importRunning": "Reading ePanduan now.",
         "importFailed": "The last read failed {when}.",
-        "importDone": "{found} programmes found, {when}.",
-        "manage": "Manage",
         "add": "Add",
-        "noSources": "No sources yet.",
-        "drafts": "Drafts to check and publish",
-        "noWebsite": "Website",
-        "changes": "Changes not published"
+        "statPublished": "Published",
+        "statData": "Empty data",
+        "statChanges": "Waiting to publish",
+        "statDrafts": "Drafts",
+        "attention": "Needs attention",
+        "focus": {
+          "data": "Empty data",
+          "ubah": "Waiting to publish",
+          "draf": "Drafts"
+        },
+        "allGaps": "All",
+        "meritNote": "ePanduan does not publish merit. Fill it in only if the university publishes it.",
+        "fill": "Fill in",
+        "range": "{from}–{to} of {total}",
+        "prev": "Previous page",
+        "next": "Next page",
+        "seeAll": "Open all",
+        "allClear": "All clear. Nothing to do here.",
+        "sourcesCount": "{count} sources"
       },
       "sourcesTitle": "Official sources",
       "sourcesIntro": "Where this institution publishes its programmes and requirements.",
@@ -1366,8 +1375,7 @@
           "failed": "could not be read, try again"
         }
       },
-      "notFetched": "{gap} (not in ePanduan)",
-      "notFetchedNote": "Data marked blue is not in ePanduan. Fill it in under Edit if another official source has it, such as the university's site."
+      "notFetched": "{gap} (not in ePanduan)"
     },
     "resultReleases": {
       "title": "Result notices",

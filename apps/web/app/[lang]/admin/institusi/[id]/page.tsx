@@ -17,11 +17,12 @@ import { ProgrammeTable } from '@/components/admin/programme-table';
 import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { PartsLegend, StackBar } from '@/components/admin/charts';
-import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, STATUS_TONE, buttonClass, timeAgo } from '@/components/admin/ui';
+import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type DataGapsAnswer, type InstitutionDetail } from '@/lib/admin/api';
+import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
 import { fixHref, notFetched } from '@/lib/admin/data-gaps';
+import { DataGaps } from '@/lib/admin/api';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -118,7 +119,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
       />
       <AdminTabs label={institution.name} items={TABS.map((key) => ({ href: tabHref(key), label: tabLabel[key], icon: TAB_ICON[key], current: key === tab, count: tabCount[key] }))} />
 
-      {tab === 'ringkasan' && <Summary locale={locale} dict={dict} institution={institution} here={here} tabHref={tabHref} />}
+      {tab === 'ringkasan' && <Summary locale={locale} dict={dict} institution={institution} here={here} tabHref={tabHref} sp={sp} />}
       {tab === 'program' && programmes && publish && (
         <>
           <ListToolbar
@@ -197,38 +198,95 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
  * to check and publish, published programmes with newer drafts, published ones students cannot yet check against), and the facts
  * an admin checks the data against: the institution itself, its last ePanduan read and its official sources.
  */
-async function Summary({ locale, dict, institution, here, tabHref }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail; here: string; tabHref: (key: Tab) => string }) {
+const FOCUS = ['data', 'ubah', 'draf'] as const;
+type Focus = (typeof FOCUS)[number];
+/** Rows per page in "Perlu perhatian": the card keeps one height however much there is. */
+const PAGE = 5;
+type Extra = Array<[string, string]>;
+
+/**
+ * Ringkasan: four numbers to read at a glance, one "needs attention" card with a tab per kind of work and five rows a
+ * page (so the page never grows long), and the institution's facts in one card beside it.
+ */
+async function Summary({ locale, dict, institution, here, tabHref, sp }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail; here: string; tabHref: (key: Tab, extra?: Extra) => string; sp: Awaited<Props['searchParams']> }) {
   const t = dict.admin;
   const s = t.institutions.summary;
   const i = t.institutions;
+  const g = t.dataGaps;
   const types: Record<string, string> = i.types;
-  const programmesTab = (status?: string) => tabHref('program') + (status ? `&status=${status}` : '');
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const page = Math.max(1, Number(one(sp.hal)) || 1);
+  const gap = DataGaps.find((x) => x === one(sp.jenis));
 
   let gaps, changes, draft, run;
   try {
     const token = (await getAccessToken())!;
-    const few = { institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
+    const wanted = one(sp.fokus);
+    const at = (f: Focus) => (wanted === f ? page : 1);
+    const few = (f: Focus) => ({ institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: at(f), pageSize: PAGE });
     [gaps, changes, draft, run] = await Promise.all([
-      // Published programmes of this institution with missing data, merit (not in the ePanduan fetch) included.
-      getDataGaps(token).then((g) => g.items.filter((r) => r.institutionId === institution.id && r.gaps.length > 0)),
-      listProgrammes(token, { ...few, withChanges: true }),
-      listProgrammes(token, { ...few, status: 'draft' }),
+      // Published programmes of this institution with empty data, merit (not in the ePanduan fetch) included.
+      getDataGaps(token).then((d) => d.items.filter((r) => r.institutionId === institution.id && r.gaps.length > 0)),
+      listProgrammes(token, { ...few('ubah'), withChanges: true }),
+      listProgrammes(token, { ...few('draf'), status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
     ]);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
   const now = new Date().getTime();
-  const parts = [
-    { label: t.status.published, value: institution.published, tone: STATUS_TONE.published, href: programmesTab('published') },
-    { label: t.status.draft, value: institution.open, tone: STATUS_TONE.draft, href: programmesTab('draft') },
-    ...(institution.archived ? [{ label: t.status.archived, value: institution.archived, tone: STATUS_TONE.archived, href: programmesTab('archived') }] : []),
-  ];
-  const groups = [
-    { title: s.drafts, icon: 'pencil' as const, tone: 'info' as const, rows: draft.items, total: draft.total, href: programmesTab('draft') },
-    { title: s.changes, icon: 'eyeOff' as const, tone: 'warn' as const, rows: changes.items, total: changes.total, href: programmesTab('published') },
-  ].filter((g) => g.total > 0);
   const admin = `/${locale}/admin`;
+  const counts: Record<Focus, number> = { data: gaps.length, ubah: changes.total, draf: draft.total };
+  const asked = FOCUS.find((f) => f === one(sp.fokus));
+  const focus: Focus | undefined = asked && counts[asked] > 0 ? asked : FOCUS.find((f) => counts[f] > 0);
+  const focusHref = (f: Focus, extra: Extra = []) => `${tabHref('ringkasan', [['fokus', f], ...extra])}#perhatian`;
+  // Red only when something can be fixed now; blue when all that is empty is merit, which ePanduan does not publish.
+  const onlyMerit = gaps.length > 0 && gaps.every((r) => r.gaps.every(notFetched));
+  const tiles: Array<{ label: string; value: ReactNode; tone: Tone; href: string; icon: AdminIconName }> = [
+    { label: s.statPublished, value: <>{institution.published}<span className="text-[15px] font-semibold text-muted">/{institution.programmes}</span></>, tone: 'ok', href: tabHref('program'), icon: 'check' },
+    { label: s.statData, value: gaps.length, tone: gaps.length === 0 ? 'ok' : onlyMerit ? 'info' : 'bad', href: focusHref('data'), icon: gaps.length === 0 ? 'check' : onlyMerit ? 'info' : 'alert' },
+    { label: s.statChanges, value: changes.total, tone: changes.total ? 'warn' : 'ok', href: focusHref('ubah'), icon: changes.total ? 'eyeOff' : 'check' },
+    { label: s.statDrafts, value: draft.total, tone: draft.total ? 'info' : 'ok', href: focusHref('draf'), icon: draft.total ? 'pencil' : 'check' },
+  ];
+
+  // The rows of the open tab, one page of them.
+  const shownGaps = gap ? gaps.filter((r) => r.gaps.includes(gap)) : gaps;
+  const total = focus === 'data' ? shownGaps.length : focus === 'ubah' ? changes.total : focus === 'draf' ? draft.total : 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+  const current = Math.min(page, pages);
+  const pageHref = (n: number) => focusHref(focus!, [...(gap && focus === 'data' ? [['jenis', gap] as [string, string]] : []), ...(n > 1 ? [['hal', String(n)] as [string, string]] : [])]);
+  const kinds = DataGaps.map((k) => [k, gaps.filter((r) => r.gaps.includes(k)).length] as const).filter(([, n]) => n > 0);
+
+  const programmeRow = (id: string, name: string, side: ReactNode, action?: ReactNode) => (
+    <li key={id} className="flex min-h-[52px] items-center gap-3 border-t border-[#edf0f5] px-4 py-2 first:border-t-0 sm:px-5">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Link href={withFrom(`${admin}/program/${id}`, here)} className="truncate text-sm font-medium hover:underline">
+          {name}
+        </Link>
+        <span className="truncate text-[12px] text-muted">{side}</span>
+      </div>
+      {action}
+    </li>
+  );
+  const rows =
+    focus === 'data'
+      ? shownGaps.slice((current - 1) * PAGE, current * PAGE).map((r) =>
+          programmeRow(
+            r.programmeId,
+            r.programmeName,
+            r.gaps.map((x, n) => (
+              <span key={x} className={notFetched(x) ? 'text-info' : 'text-bad-ink'}>
+                {n > 0 && <span className="text-muted"> · </span>}
+                {g.gaps[x]}
+              </span>
+            )),
+            <Link href={withFrom(fixHref(r.gaps.find((x) => !notFetched(x)) ?? r.gaps[0]!, r.programmeId, admin), here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
+              {s.fill}
+            </Link>,
+          ),
+        )
+      : (focus === 'ubah' ? changes : focus === 'draf' ? draft : null)?.items.map((p) => programmeRow(p.id, p.name, timeAgo(p.updatedAt, now, t))) ?? [];
+
   const dash = <span className="text-muted">—</span>;
   const facts: Array<[string, ReactNode]> = [
     [i.type, types[institution.type] ?? institution.type],
@@ -244,91 +302,132 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
       ),
     ],
     [i.epanduanCode, institution.epanduanCode ?? dash],
+    [
+      s.lastImport,
+      <Link key="import" href={tabHref('import')} className="text-info hover:underline">
+        {!institution.epanduanCode
+          ? s.noCode
+          : !run
+            ? s.neverImported
+            : run.status === 'running'
+              ? s.importRunning
+              : run.status === 'failed'
+                ? format(s.importFailed, { when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })
+                : timeAgo(run.finishedAt ?? run.startedAt, now, t)}
+      </Link>,
+    ],
+    [
+      i.tabs.sources,
+      <Link key="sources" href={tabHref('tetapan')} className="text-info hover:underline">
+        {institution.sources.length ? format(s.sourcesCount, { count: institution.sources.length }) : s.add}
+      </Link>,
+    ],
   ];
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-4">
-        {institution.programmes + institution.archived > 0 && (
-          <Card title={i.tabs.programmes} action={<span className="text-sm text-muted">{format(t.home.publishedOf, { published: institution.published, total: institution.programmes })}</span>}>
-            <StackBar thick label={i.tabs.programmes} parts={parts} />
-            <PartsLegend parts={parts} />
-          </Card>
-        )}
-        {gaps.length > 0 && <Gaps rows={gaps} t={t} admin={admin} here={here} />}
-        {groups.length === 0 ? (
-          gaps.length === 0 && (
-            <EmptyState done={institution.programmes > 0} icon={institution.programmes === 0 ? 'programme' : undefined} text={institution.programmes === 0 ? s.nothingYet : s.allDone} action={institution.programmes === 0 ? <ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink> : undefined} />
-          )
-        ) : (
-          <Card flush title={s.todo}>
-            {groups.map((g) => (
-              <div key={g.title} className="border-t border-[#edf0f5] px-4 py-3 sm:px-5">
-                <div className="flex items-center gap-2.5 pb-1">
-                  <IconTile icon={g.icon} tone={g.tone} size="sm" />
-                  <h3 className="flex-1 text-sm font-semibold">
-                    {g.title} <span className="font-normal tabular-nums text-muted">{g.total}</span>
-                  </h3>
-                  {g.total > g.rows.length && <MoreLink href={g.href}>{format(s.viewAll, { count: g.total })}</MoreLink>}
-                </div>
-                <ul className="sm:pl-[42px]">
-                  {g.rows.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
-                      <Link href={withFrom(`/${locale}/admin/program/${p.id}`, here)} className="min-w-0 truncate py-1.5 hover:underline">
-                        {p.name}
-                      </Link>
-                      <span className="flex-none text-[13px] tabular-nums text-muted">{timeAgo(p.updatedAt, now, t)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </Card>
-        )}
-        {institution.epanduanCode && institution.programmes > 0 && <RereadRequirements locale={locale} t={t.dataGaps.reread} errors={t.errors} institutionId={institution.id} />}
-      </div>
+    <div className="flex flex-col gap-4">
+      {/* Four numbers: what is live, and the three kinds of work, each opening its list below. */}
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((x) => (
+          <li key={x.label}>
+            <Link href={x.href} className={`group flex h-full items-center gap-3 rounded-[14px] border border-line bg-white p-4 transition-colors duration-150 hover:border-navy/30 ${focusRing}`}>
+              <IconTile icon={x.icon} tone={x.tone} size="sm" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[24px] font-bold leading-none tracking-[-0.02em] tabular-nums">{x.value}</span>
+                <span className="mt-1 text-[13px] leading-snug text-muted">{x.label}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-      <div className="flex min-w-0 flex-col gap-4">
-        <Card title={s.lastImport} icon="rotate" action={<MoreLink href={tabHref('import')}>{s.openImport}</MoreLink>}>
-          <p className="text-sm">
-            {!institution.epanduanCode
-              ? s.noCode
-              : !run
-                ? s.neverImported
-                : run.status === 'running'
-                  ? s.importRunning
-                  : run.status === 'failed'
-                    ? format(s.importFailed, { when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })
-                    : format(s.importDone, { found: run.found, when: timeAgo(run.finishedAt ?? run.startedAt, now, t) })}
-          </p>
-        </Card>
-        <Card title={s.about} icon="building" action={<MoreLink href={tabHref('tetapan')}>{s.edit}</MoreLink>}>
-          <dl className="flex flex-col">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
-                <dt className="flex-none text-muted">{label}</dt>
-                <dd className="min-w-0 text-right font-medium">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
-        <Card title={i.tabs.sources} icon="link" action={<MoreLink href={tabHref('tetapan')}>{institution.sources.length ? s.manage : s.add}</MoreLink>}>
-          {institution.sources.length === 0 ? (
-            <p className="text-sm text-muted">{s.noSources}</p>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {institution.programmes === 0 ? (
+            <EmptyState icon="programme" text={s.nothingYet} action={<ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink>} />
+          ) : !focus ? (
+            <EmptyState done text={s.allClear} />
           ) : (
-            <ul className="flex flex-col gap-1.5 text-sm">
-              {institution.sources.slice(0, 4).map((src) => (
-                <li key={src.id} className="truncate">
-                  <a href={src.url} target="_blank" rel="noreferrer" className="text-info hover:underline">
-                    {src.label ?? src.url.replace(/^https?:\/\//, '')}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <section id="perhatian" className="flex min-w-0 scroll-mt-4 flex-col rounded-[14px] border border-line bg-white">
+              <div className="flex flex-col gap-3 px-4 pb-3 pt-4 sm:px-5">
+                <h2 className="text-[15px] font-semibold">{s.attention}</h2>
+                <FilterPills
+                  label={s.attention}
+                  items={FOCUS.filter((f) => counts[f] > 0).map((f) => ({ href: focusHref(f), label: s.focus[f], count: counts[f], current: f === focus }))}
+                />
+                {focus === 'data' && kinds.length > 1 && (
+                  <ul className="flex flex-wrap gap-1.5" aria-label={g.title}>
+                    {[[undefined, gaps.length] as const, ...kinds].map(([k, n]) => (
+                      <li key={k ?? 'all'}>
+                        <Link
+                          href={focusHref('data', k ? [['jenis', k]] : [])}
+                          aria-current={k === gap ? 'true' : undefined}
+                          className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold ${focusRing} ${k === gap ? 'bg-navy/10 text-navy' : 'text-muted hover:bg-bg'}`}
+                        >
+                          {k ? g.gaps[k] : s.allGaps}
+                          <span className="tabular-nums">{n}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {focus === 'data' && (gap ? notFetched(gap) : onlyMerit) && (
+                  <p className="flex items-start gap-2 text-[13px] text-info-ink">
+                    <AdminIcon name="info" size={15} className="mt-0.5 shrink-0" />
+                    {s.meritNote}
+                  </p>
+                )}
+              </div>
+              <ul className="border-t border-[#edf0f5]">{rows}</ul>
+              <div className="flex items-center justify-between gap-3 border-t border-[#edf0f5] px-4 py-2.5 text-[13px] text-muted sm:px-5">
+                <span className="tabular-nums">{format(s.range, { from: (current - 1) * PAGE + 1, to: Math.min(current * PAGE, total), total })}</span>
+                <span className="flex items-center gap-1">
+                  {focus !== 'data' && (
+                    <Link href={focus === 'draf' ? `${tabHref('program')}&status=draft` : `${admin}/program?institusi=${institution.id}&syarat=ubah`} className="mr-2 font-semibold text-info hover:underline">
+                      {s.seeAll}
+                    </Link>
+                  )}
+                  {pages > 1 && (
+                    <>
+                      <PageStep href={current > 1 ? pageHref(current - 1) : null} label={s.prev} icon="arrowLeft" />
+                      <PageStep href={current < pages ? pageHref(current + 1) : null} label={s.next} icon="arrowRight" />
+                    </>
+                  )}
+                </span>
+              </div>
+            </section>
           )}
-        </Card>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card title={s.about} icon="building" action={<MoreLink href={tabHref('tetapan')}>{s.edit}</MoreLink>}>
+            <dl className="flex flex-col">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 border-t border-[#edf0f5] py-2 text-sm first:border-t-0">
+                  <dt className="flex-none text-muted">{label}</dt>
+                  <dd className="min-w-0 text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+          {institution.epanduanCode && institution.programmes > 0 && <RereadRequirements locale={locale} t={t.dataGaps.reread} errors={t.errors} institutionId={institution.id} />}
+        </div>
       </div>
     </div>
+  );
+}
+
+/** A previous or next page arrow; greyed out at either end. */
+function PageStep({ href, label, icon }: { href: string | null; label: string; icon: AdminIconName }) {
+  const box = 'flex size-8 items-center justify-center rounded-[8px] border border-line';
+  return href ? (
+    <Link href={href} aria-label={label} className={`${box} text-navy hover:border-navy/30 ${focusRing}`}>
+      <AdminIcon name={icon} size={15} />
+    </Link>
+  ) : (
+    <span aria-hidden className={`${box} text-[#c3cad6]`}>
+      <AdminIcon name={icon} size={15} />
+    </span>
   );
 }
 
@@ -491,48 +590,5 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
         />
       </Card>
     </div>
-  );
-}
-
-/** Published programmes of this institution missing data students need, each with a button to the page that fills it. */
-function Gaps({ rows, t, admin, here }: { rows: DataGapsAnswer['items']; t: Dictionary['admin']; admin: string; here: string }) {
-  const g = t.dataGaps;
-  const row = (r: DataGapsAnswer['items'][number]) => {
-    const shown = r.gaps;
-    const fix = fixHref(shown[0]!, r.programmeId, admin);
-    return (
-      <li key={r.programmeId} className="flex items-center gap-3 border-t border-[#edf0f5] px-4 py-2.5 first:border-t-0 sm:px-5">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Link href={withFrom(`${admin}/program/${r.programmeId}`, here)} className="truncate text-sm hover:underline">
-            {r.programmeName}
-          </Link>
-          <span className="flex flex-wrap gap-1.5">
-            {shown.map((gap) => (
-              <Chip key={gap} tone={notFetched(gap) ? 'info' : 'warn'} icon={notFetched(gap) ? 'info' : undefined} title={g.why[gap]}>
-                {notFetched(gap) ? format(g.notFetched, { gap: g.gaps[gap] }) : g.gaps[gap]}
-              </Chip>
-            ))}
-          </span>
-        </div>
-        <Link href={withFrom(fix, here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
-          {g.fix}
-        </Link>
-      </li>
-    );
-  };
-  return (
-    <Card flush title={g.title} icon="alert" action={<Count n={rows.length} alert />}>
-      {rows.some((r) => r.gaps.some(notFetched)) && <p className="border-b border-[#edf0f5] px-4 pb-3 text-[13px] text-muted sm:px-5">{g.notFetchedNote}</p>}
-      <ul>{rows.slice(0, SHOWN_TODO).map(row)}</ul>
-      {rows.length > SHOWN_TODO && (
-        <details className="group">
-          <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 border-t border-[#edf0f5] text-[13px] font-semibold text-info hover:bg-bg group-open:hidden">
-            {format(t.institutions.data.showAll, { n: rows.length - SHOWN_TODO })}
-            <AdminIcon name="chevronDown" size={14} />
-          </summary>
-          <ul className="border-t border-[#edf0f5]">{rows.slice(SHOWN_TODO).map(row)}</ul>
-        </details>
-      )}
-    </Card>
   );
 }
