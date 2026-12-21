@@ -1,6 +1,7 @@
 package my.utem.ftmk.edulaunch.auth
 
 import android.util.Log
+import io.github.jan.supabase.auth.SignOutScope
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.exceptions.RestException
@@ -36,6 +37,8 @@ object AccountService {
     }
 
     val signedInEmail: String? get() = auth.currentUserOrNull()?.email
+
+    val signedInId: String? get() = auth.currentUserOrNull()?.id
 
     /** The name given at sign-up (full_name in the account's metadata), if any. */
     val signedInName: String?
@@ -89,6 +92,50 @@ object AccountService {
     suspend fun signOut() {
         if (attempt { auth.signOut() } != null) auth.clearSession()
     }
+
+    // ---- Settings (apps/web/lib/settings/actions.ts) ----
+
+    /** Checks the signed-in account's password, as the website does before a change that needs it. */
+    suspend fun checkPassword(password: String): AuthError? {
+        val email = signedInEmail ?: return AuthError.GENERIC
+        return attempt {
+            auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }
+    }
+
+    /** The name kept in the sign-in account (shown in the app and in our e-mails). */
+    suspend fun updateName(name: String): AuthError? = attempt { auth.updateUser { data { put("full_name", name.trim()) } } }
+
+    /** Sends a confirmation link to the new address; the change applies once it is opened. */
+    suspend fun changeEmail(email: String, locale: String): AuthError? = attempt {
+        auth.updateUser(redirectUrl = "${BuildConfig.WEB_URL}/$locale/tetapan?bahagian=log-masuk") { this.email = email.trim().lowercase() }
+    }
+
+    /** Sets a new password (after [checkPassword]); [SAME_PASSWORD] when it is the old one. */
+    suspend fun changePassword(newPassword: String): String? = try {
+        auth.updateUser { password = newPassword }
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: AuthRestException) {
+        Log.w(TAG, "Supabase Auth refused the new password", e)
+        if ((e.errorCode?.value ?: e.error) == SAME_PASSWORD) SAME_PASSWORD else authErrorFor(e.errorCode?.value ?: e.error).name
+    } catch (e: Exception) {
+        Log.w(TAG, "Password change failed", e)
+        if (e is IOException) AuthError.NETWORK.name else AuthError.GENERIC.name
+    }
+
+    /** Signs out every other browser and phone; this one stays signed in. */
+    suspend fun signOutOtherDevices(): AuthError? = attempt { auth.signOut(SignOutScope.OTHERS) }
+
+    /** Keeps the app's language in the account, so our e-mails use it too. */
+    suspend fun setLocale(locale: String) = rememberLocale(locale)
+
+    /** Supabase's code for "the new password is the old one". */
+    const val SAME_PASSWORD = "same_password"
 
     private suspend fun rememberLocale(locale: String) {
         val saved = auth.currentUserOrNull()?.userMetadata?.get("locale")?.jsonPrimitive?.content

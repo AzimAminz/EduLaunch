@@ -1,244 +1,450 @@
 package my.utem.ftmk.edulaunch.discover
 
+import android.os.Bundle
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import my.utem.ftmk.edulaunch.R
+import my.utem.ftmk.edulaunch.data.ANSWER_MAX
+import my.utem.ftmk.edulaunch.data.ApiException
+import my.utem.ftmk.edulaunch.data.InterestResult
+import my.utem.ftmk.edulaunch.data.InterestTest
+import my.utem.ftmk.edulaunch.data.ProfileApi
 import my.utem.ftmk.edulaunch.explore.ExploreActivity
-import my.utem.ftmk.edulaunch.home.AcademicProfileActivity
+import my.utem.ftmk.edulaunch.explore.Load
+import my.utem.ftmk.edulaunch.explore.english
+import my.utem.ftmk.edulaunch.explore.loadInto
+import my.utem.ftmk.edulaunch.explore.ready
+import my.utem.ftmk.edulaunch.explore.waiting
 import my.utem.ftmk.edulaunch.home.BlockActivity
-import my.utem.ftmk.edulaunch.home.Detail
-import my.utem.ftmk.edulaunch.home.FeaturePage
-import my.utem.ftmk.edulaunch.home.FeaturePageActivity
-import my.utem.ftmk.edulaunch.home.Go
-import my.utem.ftmk.edulaunch.home.PageAction
-import my.utem.ftmk.edulaunch.roadmap.BuildRoadmapActivity
+import my.utem.ftmk.edulaunch.system.SessionExpiredActivity
 import my.utem.ftmk.edulaunch.ui.Blocks
 import my.utem.ftmk.edulaunch.ui.ButtonStyle
+import my.utem.ftmk.edulaunch.ui.ChipSpec
 import my.utem.ftmk.edulaunch.ui.Tone
+import my.utem.ftmk.edulaunch.ui.enableWhen
 import my.utem.ftmk.edulaunch.ui.openOnce
+import my.utem.ftmk.edulaunch.ui.shortDate
 
-// Figma section "6 · Kenali diri": the interest quiz, its result, short field experiences and a reflection.
-// The questions and scores are the design's sample until the assessment service is connected.
+// Figma section "6 · Kenali diri", working as the website's "Penilaian minat" does: the O*NET Mini Interest Profiler
+// (30 activities, each answered from "strongly dislike" to "strongly like"), saved answer by answer so another device
+// carries on in place; the profile service works the result out (the three strongest of the six Holland types), and
+// that result feeds the programme recommendations.
 
-private val questions = listOf(R.string.quiz_q1, R.string.quiz_q2, R.string.quiz_q3, R.string.quiz_q4, R.string.quiz_q5, R.string.quiz_q6)
-private val answers = listOf(R.string.quiz_strongly_agree, R.string.quiz_agree, R.string.quiz_disagree_a_bit, R.string.quiz_disagree)
+/** Opens the test again over an earlier result (the result stays until the new one is worked out). */
+const val EXTRA_RETAKE = "retake"
+private const val EXTRA_FRESH = "fresh"
+private const val PER_LEVEL = 6
 
-/** M04 / Psychometric question and M04b (an answer picked): one statement at a time. */
+/** M04 / Psychometric question and M04b (an answer picked): one activity at a time. */
 class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false) {
-    private var index = 0
-    private var picked: Int? = null
+    private enum class Save { IDLE, SAVING, SAVED, ERROR }
+
+    private var state: Load<InterestTest> = Load.Loading
+    private val answers = mutableMapOf<String, Int>()
+    private var flags = listOf<String>()
+    private var current = 0
+    private var started = false
+    private var review = false
+    private var save = Save.IDLE
+
+    /** Saves run one after another, so the last one written is the last one made. */
+    private var lastSave: Job? = null
+    private var advance: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    private fun load() = loadInto({ ProfileApi.interestTest() }) { loaded ->
+        state = loaded
+        val test = loaded.ready
+        if (test != null) {
+            if (test.result != null && !intent.getBooleanExtra(EXTRA_RETAKE, false)) {
+                openOnce(InterestResultActivity::class.java); finish(); return@loadInto
+            }
+            answers.clear(); answers.putAll(test.answers)
+            flags = test.flags
+            current = test.current.coerceIn(0, (test.questions.size - 1).coerceAtLeast(0))
+            started = answers.isNotEmpty()
+        }
+        rebuild()
+    }
 
     override fun Blocks.build() {
-        badge(str(R.string.quiz_badge, index + 1, questions.size), Tone.BLUE)
-        progress((index + 1f) / questions.size)
+        if (waiting(state, R.string.interest_loading, R.string.interest_load_error) { load() }) return
+        val test = state.ready ?: return
+        if (test.questions.isEmpty()) {
+            card(Tone.CREAM, radius = 16, padding = 16) { intro(R.string.interest_unavailable, 14f) }
+            return
+        }
+        when {
+            !started -> start(test)
+            review -> review(test)
+            else -> question(test)
+        }
+    }
+
+    /** "Interest Quest": what it is, before the first answer. */
+    private fun Blocks.start(test: InterestTest) {
         eyebrow(R.string.quiz_eyebrow)
-        title(questions[index])
-        intro(R.string.quiz_hint)
+        title(R.string.interest_game_title)
+        intro(R.string.interest_game_start_line)
+        picture(R.drawable.rimau_detective, 120)
+        chips(listOf(R.string.interest_game_facts_1, R.string.interest_game_facts_2, R.string.interest_game_facts_3).map {
+            ChipSpec(if (it == R.string.interest_game_facts_1) str(it).replace("30", test.questions.size.toString()) else str(it), Tone.BLUE, semibold = true, sizeSp = 12f)
+        })
+        button(R.string.interest_game_start, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16, top = 20) { started = true; rebuild() }
+        source()
+    }
+
+    private fun Blocks.question(test: InterestTest) {
+        val total = test.questions.size
+        val levels = (total + PER_LEVEL - 1) / PER_LEVEL
+        val question = test.questions[current]
+        val answered = test.questions.count { it.id in answers }
+        chips(listOf(
+            ChipSpec(say(R.string.interest_game_level, "n" to current / PER_LEVEL + 1, "of" to levels), Tone.YELLOW, semibold = true, sizeSp = 12f),
+            ChipSpec(say(R.string.interest_game_answered, "count" to answered, "total" to total), Tone.BLUE, semibold = true, sizeSp = 12f),
+        ))
+        progress(answered.toFloat() / total)
+        eyebrow(R.string.interest_game_question).text = say(R.string.interest_game_question, "n" to current + 1)
+        title(question.label(activity.english), 26f)
+        intro(R.string.interest_game_prompt)
         picture(R.drawable.rimau_detective, 75)
-        answers.forEachIndexed { i, answer ->
-            button(answer, style = ButtonStyle.PLAIN, radius = 16) { picked = i; rebuild() }.apply {
+        val scale = listOf(R.string.interest_game_scale_5, R.string.interest_game_scale_4, R.string.interest_game_scale_3, R.string.interest_game_scale_2, R.string.interest_game_scale_1)
+        // Strongest liking first, as the design lists the answers; the value saved is the service's 0–4.
+        scale.forEachIndexed { i, label ->
+            val value = ANSWER_MAX - i
+            val picked = answers[question.id] == value
+            button(label, style = ButtonStyle.PLAIN, radius = 16) { choose(test, value) }.apply {
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 setPadding(dp(16), 0, dp(16), 0)
-                isSelected = picked == i
-                if (picked == i) {
+                isSelected = picked
+                if (picked) {
                     backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.yellow))
                     strokeWidth = dp(2)
                     setStrokeColorResource(R.color.navy)
                 }
             }
         }
-        button(R.string.quiz_next, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) {
-            if (index < questions.lastIndex) {
-                index++; picked = null; rebuild()
-                (blocks.column.parent as? android.widget.ScrollView)?.scrollTo(0, 0)
-            } else {
-                openOnce(DiscoveringActivity::class.java); finish()
+        val back = button(R.string.interest_game_back, style = ButtonStyle.OUTLINED, radius = 14) { goTo(current - 1) }.apply { enableWhen(current > 0) }
+        val skip = button(R.string.interest_game_skip, style = ButtonStyle.OUTLINED, radius = 14) {
+            if (current < total - 1) goTo(current + 1) else { review = true; rebuild() }
+        }
+        row(back, skip)
+        val flagged = question.id in flags
+        button(if (flagged) R.string.interest_game_flagged else R.string.interest_game_flag, R.drawable.ic_action_bookmark, style = ButtonStyle.PLAIN, radius = 14, top = 6) {
+            flags = if (flagged) flags - question.id else flags + question.id
+            persist(null)
+            rebuild()
+        }.isSelected = flagged
+        button(R.string.interest_game_review, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.PLAIN, radius = 14, top = 0) { review = true; rebuild() }
+        saveLine()
+    }
+
+    /** Every question at a glance: the empty and flagged ones open with a tap, then "See my result". */
+    private fun Blocks.review(test: InterestTest) {
+        val total = test.questions.size
+        val answered = test.questions.count { it.id in answers }
+        val done = answered == total
+        eyebrow(R.string.quiz_eyebrow)
+        title(if (done) R.string.interest_game_review_done else R.string.interest_game_review_open, 26f)
+        intro(say(R.string.interest_game_answered, "count" to answered, "total" to total))
+        progress(answered.toFloat() / total)
+        val open = test.questions.withIndex().filter { (_, q) -> q.id !in answers || q.id in flags }
+        if (open.isNotEmpty()) card(radius = 18, padding = 14, innerGap = 6) {
+            text(str(R.string.interest_game_map_title), 16f, R.font.outfit_semibold)
+            open.forEach { (i, q) ->
+                val label = say(R.string.interest_game_question, "n" to i + 1) + " · " +
+                    str(if (q.id in answers) R.string.interest_game_flagged else R.string.interest_game_open)
+                button(label, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.PLAIN, radius = 12, top = 0) { review = false; goTo(i, force = true) }
+                    .apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }
             }
-        }.isEnabled = picked != null
+        }
+        button(R.string.interest_game_finish, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.YELLOW, radius = 16, top = 18) { finishTest() }
+            .enableWhen(done)
+        if (!done) intro(R.string.interest_game_incomplete, 13f)
+        button(R.string.interest_game_review_back, style = ButtonStyle.OUTLINED, radius = 16) { review = false; rebuild() }
+        saveLine()
+    }
+
+    private fun Blocks.saveLine() {
+        val text = when (save) {
+            Save.IDLE -> return
+            Save.SAVING -> R.string.interest_game_saving
+            Save.SAVED -> R.string.interest_game_saved
+            Save.ERROR -> R.string.interest_game_save_error
+        }
+        text(str(text), 12f, color = if (save == Save.ERROR) R.color.red else R.color.muted)
+    }
+
+    private fun Blocks.source() = text(str(R.string.interest_source_short), 11f, color = R.color.muted, top = 24)
+
+    private fun choose(test: InterestTest, value: Int) {
+        val question = test.questions[current]
+        answers[question.id] = value
+        val next = if (current + 1 < test.questions.size && test.questions[current + 1].id !in answers) current + 1 else test.nextOpen(current, answers)
+        current = next ?: current
+        persist(question.id to value)
+        rebuild()
+        // A short pause so the picked answer shows before the next activity.
+        advance?.cancel()
+        advance = lifecycleScope.launch {
+            delay(300)
+            if (next == null) review = true
+            rebuild()
+            scrollTop()
+        }
+    }
+
+    private fun goTo(index: Int, force: Boolean = false) {
+        val test = state.ready ?: return
+        if (index !in test.questions.indices || (index == current && !force)) return
+        advance?.cancel()
+        current = index
+        persist(null)
+        rebuild()
+        scrollTop()
+    }
+
+    private fun scrollTop() = (blocks.column.parent as? android.widget.ScrollView)?.scrollTo(0, 0)
+
+    /** Saves an answer (if any) and where the student is now, after the saves before it. */
+    private fun persist(answer: Pair<String, Int>?) {
+        val previous = lastSave
+        val at = current
+        val flagged = flags
+        save = Save.SAVING
+        lastSave = lifecycleScope.launch {
+            previous?.join()
+            save = try {
+                ProfileApi.saveInterest(answer, at, flagged)
+                Save.SAVED
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if ((e as? ApiException)?.status == 401) openOnce(SessionExpiredActivity::class.java)
+                Save.ERROR
+            }
+            if (advance?.isActive != true) rebuild()
+        }
+    }
+
+    private fun finishTest() {
+        lifecycleScope.launch {
+            lastSave?.join()
+            openOnce(DiscoveringActivity::class.java)
+            finish()
+        }
     }
 }
 
-/** M05 / Discovering results, then M05b / Loading · reveal, then the result. */
+/** M05 / Discovering results, then M05b / Loading · reveal: the result is worked out by the profile service. */
 class DiscoveringActivity : BlockActivity(activeTab = null, showTabs = false) {
     private var revealed = false
+    private var failed: Boolean? = null // null while working; true after a failure
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        submit()
+    }
+
+    private fun submit() {
+        failed = null; revealed = false; rebuild()
+        lifecycleScope.launch {
+            val started = System.currentTimeMillis()
+            try {
+                ProfileApi.submitInterestTest()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                when ((e as? ApiException)?.status) {
+                    401 -> openOnce(SessionExpiredActivity::class.java)
+                    422 -> {
+                        // Some answers are still empty: back to the test.
+                        Toast.makeText(this@DiscoveringActivity, R.string.interest_game_incomplete, Toast.LENGTH_LONG).show()
+                        openOnce(QuizActivity::class.java) { putExtra(EXTRA_RETAKE, true) }
+                        finish()
+                        return@launch
+                    }
+                }
+                failed = true; rebuild(); return@launch
+            }
+            // The design's short reveal, but never longer than it needs.
+            delay((1200 - (System.currentTimeMillis() - started)).coerceAtLeast(0))
+            revealed = true; rebuild()
+            delay(900)
+            openOnce(InterestResultActivity::class.java) { putExtra(EXTRA_FRESH, true) }
+            finish()
+        }
+    }
 
     override fun Blocks.build() {
         eyebrow(R.string.discover_eyebrow)
         title(R.string.discover_title)
         intro(R.string.discover_intro)
         picture(if (revealed) R.drawable.rimau_scientist else R.drawable.rimau_detective, 280)
-        progress(if (revealed) 0.97f else 0.7f)
-        badge(str(R.string.discover_badge))
+        if (failed == true) {
+            card(Tone.CREAM, radius = 16, padding = 16) { intro(R.string.interest_game_save_error, 14f) }
+            button(R.string.catalogue_retry, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { submit() }
+            return
+        }
+        progress(if (revealed) 1f else 0.7f)
         text(str(R.string.discover_note), 14f, color = R.color.muted)
     }
-
-    override fun onResume() {
-        super.onResume()
-        val column = blocks.column
-        column.postDelayed({ revealed = true; rebuild() }, 1500)
-        column.postDelayed({ openOnce(InterestResultActivity::class.java); finish() }, 3000)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        blocks.column.handler?.removeCallbacksAndMessages(null)
-    }
 }
 
-/** M06 / Interest result. */
-class InterestResultActivity : BlockActivity(activeTab = null, gap = 9) {
+/** M06 / Interest result: the three-letter code, what each type means, all six scores, and where to go next. */
+class InterestResultActivity : BlockActivity(activeTab = null, gap = 12) {
+    private var state: Load<InterestTest> = Load.Loading
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        load()
+    }
+
+    private fun load() = loadInto({ ProfileApi.interestTest() }) { state = it; rebuild() }
+
     override fun Blocks.build() {
-        eyebrow(R.string.result_eyebrow)
-        title(R.string.result_title)
-        intro(R.string.result_intro)
-        picture(R.drawable.rimau_cheer, 236)
-        card {
-            text(str(R.string.result_pattern), 19f, R.font.outfit_semibold)
-            listOf(R.string.riasec_investigative to 0.88f, R.string.riasec_realistic to 0.72f, R.string.riasec_social to 0.48f).forEach { (name, score) ->
-                text(str(name), 13f)
-                progress(score)
-            }
+        if (waiting(state, R.string.interest_loading, R.string.interest_load_error) { load() }) return
+        val test = state.ready ?: return
+        val result = test.result ?: run {
+            eyebrow(R.string.result_eyebrow)
+            title(R.string.interest_title)
+            intro(R.string.home_next_title)
+            button(R.string.interest_game_start, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16) { openOnce(QuizActivity::class.java); finish() }
+            return
         }
-        button(R.string.result_try, radius = 16, wrap = true) { openOnce(FieldDiscoveryActivity::class.java) }
-        text(str(R.string.result_note), 12f, color = R.color.muted)
+        val fresh = intent.getBooleanExtra(EXTRA_FRESH, false)
+        val takenOn = activity.shortDate(result.completedAt)
+        if (test.answeredSinceResult > 0) {
+            linkBanner(R.drawable.ic_refresh, str(R.string.interest_result_retaking_title),
+                say(R.string.interest_result_retaking_body, "count" to test.answeredSinceResult, "total" to test.questions.size) + " " + str(R.string.interest_result_retaking_action) + " →",
+                Tone.CREAM) { openOnce(QuizActivity::class.java) { putExtra(EXTRA_RETAKE, true) } }
+        }
+        headline(result, fresh, takenOn)
+        result.top.forEachIndexed { i, type -> typeCard(type, i == 0) }
+        allSix(result)
+        button(R.string.interest_result_explore, R.drawable.ic_action_compass, radius = 16, top = 18) { openOnce(ExploreActivity::class.java) }
+        button(R.string.result_try, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED, radius = 16) { openOnce(FieldDiscoveryActivity::class.java) }
+        button(R.string.interest_result_retake, R.drawable.ic_refresh, style = ButtonStyle.PLAIN, radius = 16) { confirmRetake(takenOn) }
+        text(str(R.string.interest_source_short), 11f, color = R.color.muted, top = 16)
     }
-}
 
-/** The three short experiences. */
-enum class Experience(
-    @StringRes val cardTitle: Int,
-    @StringRes val cardBody: Int,
-    @DrawableRes val picture: Int,
-    val tone: Tone,
-    @StringRes val title: Int,
-    @StringRes val intro: Int,
-    val steps: List<Int>,
-) {
-    LOGIC(R.string.field_logic_title, R.string.field_logic_body, R.drawable.world_technology, Tone.BLUE,
-        R.string.exp_logic_title, R.string.exp_logic_intro, listOf(R.string.exp_logic_1, R.string.exp_logic_2, R.string.exp_logic_3)),
-    SPACE(R.string.field_space_title, R.string.field_space_body, R.drawable.world_design, Tone.YELLOW,
-        R.string.exp_space_title, R.string.exp_space_intro, listOf(R.string.exp_space_1, R.string.exp_space_2, R.string.exp_space_3)),
-    HELP(R.string.field_help_title, R.string.field_help_body, R.drawable.rimau_cheer, Tone.MINT,
-        R.string.exp_help_title, R.string.exp_help_intro, listOf(R.string.exp_help_1, R.string.exp_help_2, R.string.exp_help_3)),
-}
+    /** The navy headline: "Quest complete!" or "Your interest code", the three letters, and where they point. */
+    private fun Blocks.headline(result: InterestResult, fresh: Boolean, takenOn: String?) = card(Tone.NAVY, radius = 18, padding = 18, innerGap = 10) {
+        add(LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ImageView(activity).apply {
+                setImageResource(if (fresh) R.drawable.rimau_cheer else R.drawable.rimau_scientist)
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(64), dp(64)))
+            addView(textView(str(if (fresh) R.string.interest_result_quest_done else R.string.interest_result_code_label).uppercase(), 18f, R.font.outfit_bold, R.color.yellow),
+                LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
+        }, 0)
+        val letters = LinearLayout(activity)
+        result.top.forEachIndexed { i, type ->
+            letters.addView(textView(type.toString(), 34f, R.font.outfit_bold, if (i == 0) R.color.navy else R.color.white).apply {
+                gravity = Gravity.CENTER
+                background = rounded(if (i == 0) Tone.YELLOW else Tone.BLUE, 6).apply { if (i > 0) setColor(0xFF2F5BD3.toInt()) }
+            }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { if (i > 0) marginStart = dp(8) })
+        }
+        letters.contentDescription = result.code
+        add(letters)
+        val names = result.top.map { str(typeName(it)) }
+        text(say(R.string.interest_result_headline, "a" to names.getOrElse(0) { "" }, "b" to names.getOrElse(1) { "" }, "c" to names.getOrElse(2) { "" }),
+            20f, R.font.outfit_semibold, R.color.white)
+        takenOn?.let { text(say(R.string.interest_result_completed_on, "date" to it), 13f, color = R.color.faded) }
+    }
 
-/** M17 / Guided field discovery: pick one of three short experiences. */
-class FieldDiscoveryActivity : BlockActivity(activeTab = null, showTabs = false) {
-    override fun Blocks.build() {
-        eyebrow(R.string.field_eyebrow)
-        title(R.string.field_title)
-        intro(R.string.field_intro)
-        Experience.entries.forEachIndexed { i, exp ->
-            val box = card(exp.tone, onClick = { openOnce(ExperienceActivity::class.java) { putExtra("experience", exp.name) } }) {
-                val texts = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-                Blocks(activity, texts, 9).apply {
-                    text(str(exp.cardTitle), 19f, R.font.outfit_semibold)
-                    intro(exp.cardBody, 14f)
-                    badge(str(R.string.field_activity, i + 1), exp.tone)
+    private fun Blocks.typeCard(type: Char, first: Boolean) = card(radius = 18, padding = 16, innerGap = 8) {
+        val letter = textView(type.toString(), 22f, R.font.outfit_bold).apply {
+            gravity = Gravity.CENTER
+            background = rounded(if (first) Tone.YELLOW else Tone.BLUE, 6)
+        }
+        val names = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        names.addView(textView(str(typeName(type)), 17f, R.font.outfit_semibold))
+        names.addView(textView(str(typeText(type, TypeText.TAGLINE)), 13f, color = R.color.muted))
+        add(LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(letter, LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(names, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+        }, 0)
+        chips(typeFields(type).map { ChipSpec(str(it), Tone.BG, sizeSp = 13f) })
+        intro(typeText(type, TypeText.BODY), 14f)
+    }
+
+    /** All six as bars out of 20, highest first; the three of the code in navy. */
+    private fun Blocks.allSix(result: InterestResult) = card(radius = 18, padding = 16, innerGap = 6) {
+        text(str(R.string.interest_result_all_title), 17f, R.font.outfit_semibold)
+        result.ordered.forEach { type ->
+            val score = result.scores[type] ?: 0
+            inline(textView(str(typeName(type)), 14f, R.font.outfit_semibold), textView("$score / 20", 14f, color = R.color.muted), top = 6)
+            progress(score / 20f, if (type in result.top) Tone.NAVY else Tone.MUTED, top = 2)
+        }
+        text(str(R.string.interest_result_note), 13f, color = R.color.muted, top = 10)
+    }
+
+    private fun confirmRetake(takenOn: String?) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.interest_result_retake_title)
+            .setMessage(takenOn?.let { say(R.string.interest_result_retake_body, "date" to it) } ?: getString(R.string.interest_result_retake_body_no_date))
+            .setNegativeButton(R.string.interest_result_retake_cancel, null)
+            .setPositiveButton(R.string.interest_result_retake_confirm) { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        ProfileApi.restartInterestTest()
+                        openOnce(QuizActivity::class.java) { putExtra(EXTRA_RETAKE, true) }
+                        finish()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if ((e as? ApiException)?.status == 401) openOnce(SessionExpiredActivity::class.java)
+                        else Toast.makeText(this@InterestResultActivity, R.string.interest_game_save_error, Toast.LENGTH_SHORT).show()
+                    }
                 }
-                add(LinearLayout(activity).apply {
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-                    addView(ImageView(activity).apply {
-                        setImageResource(exp.picture)
-                        importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }, LinearLayout.LayoutParams(dp(112), dp(112)))
-                }, 0)
             }
-            box.contentDescription = str(exp.cardTitle)
-        }
-        text(str(R.string.field_note), 12f, color = R.color.muted)
+            .show()
     }
+
+    private fun say(id: Int, vararg values: Pair<String, Any?>) = blocks.say(id, *values)
 }
 
-/** M18 / Hands-on, M18b / Creative and M18c / Community exploration: put the missing step in place. */
-class ExperienceActivity : BlockActivity(activeTab = null, showTabs = false) {
-    private var placed = false
+private enum class TypeText { TAGLINE, BODY }
 
-    override fun Blocks.build() {
-        val exp = Experience.entries.find { it.name == intent.getStringExtra("experience") } ?: Experience.LOGIC
-        eyebrow(R.string.exp_eyebrow).text = str(R.string.exp_eyebrow, exp.ordinal + 1)
-        title(exp.title)
-        intro(exp.intro)
-        progress(if (placed) 1f else 0.33f)
-        card(Tone.NAVY, radius = 24, padding = 18, innerGap = 12) {
-            exp.steps.forEachIndexed { i, step ->
-                val missing = i == 1 && !placed
-                val number = String.format(java.util.Locale.US, "%02d", i + 1)
-                val row = LinearLayout(activity).apply {
-                    setBackgroundColor(getColor(if (missing) R.color.yellow else R.color.white))
-                    setPadding(dp(15), dp(15), dp(15), dp(15))
-                    addView(textView(if (missing) "?" else number, 12f, R.font.outfit_medium).apply {
-                        background = rounded(if (missing) Tone.WHITE else Tone.BLUE, 12)
-                        setPadding(dp(9), dp(9), dp(9), dp(9))
-                    }, LinearLayout.LayoutParams(dp(90), -2))
-                    addView(textView(str(step), 15f, R.font.outfit_medium), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
-                }
-                if (missing) {
-                    row.contentDescription = str(R.string.exp_place_step, number) + ": " + str(step)
-                    clickable(row) { placed = true; rebuild() }
-                }
-                add(row)
-            }
-        }
-        button(R.string.exp_done, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.YELLOW, radius = 16) {
-            openOnce(ReflectionActivity::class.java)
-        }
-        button(R.string.exp_other, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.PLAIN, radius = 16) {
-            openOnce(FieldDiscoveryActivity::class.java)
-        }
-        text(str(R.string.exp_note), 12f, color = R.color.muted)
-    }
+private fun typeName(type: Char) = when (type) {
+    'R' -> R.string.riasec_r
+    'I' -> R.string.riasec_i
+    'A' -> R.string.riasec_a
+    'S' -> R.string.riasec_s
+    'E' -> R.string.riasec_e
+    else -> R.string.riasec_c
 }
 
-/** M / Bagaimana pengalaman tadi? */
-class ReflectionActivity : BlockActivity(activeTab = null) {
-    private var choice = 0
-
-    override fun Blocks.build() {
-        eyebrow(R.string.reflect_eyebrow)
-        title(R.string.reflect_title)
-        intro(R.string.reflect_intro, 16f)
-        illustration(R.drawable.rimau_artist)
-        listOf(
-            R.string.reflect_again_title to R.string.reflect_again_body,
-            R.string.reflect_unsure_title to R.string.reflect_unsure_body,
-            R.string.reflect_other_title to R.string.reflect_other_body,
-        ).forEachIndexed { i, (title, body) ->
-            val chosen = i == choice
-            card(if (chosen) Tone.BLUE else Tone.WHITE, radius = 14, innerGap = 10, stroke = if (chosen) Tone.NAVY else null, onClick = { choice = i; rebuild() }) {
-                text(str(title), 19f, R.font.outfit_semibold)
-                intro(body, 15f)
-            }.apply {
-                isSelected = chosen
-                if (chosen) (background as android.graphics.drawable.GradientDrawable).setStroke(dp(2), getColor(R.color.navy))
-            }
-        }
-        button(if (choice == 0) R.string.reflect_choose_again else R.string.reflect_continue, R.drawable.ic_refresh) {
-            openOnce(NextOptionsActivity::class.java)
-        }
-        button(R.string.reflect_other_activity, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.OUTLINED) {
-            openOnce(FieldDiscoveryActivity::class.java)
-        }
-    }
+private fun typeText(type: Char, what: TypeText) = when (type) {
+    'R' -> if (what == TypeText.TAGLINE) R.string.interest_types_r_tagline else R.string.interest_types_r_body
+    'I' -> if (what == TypeText.TAGLINE) R.string.interest_types_i_tagline else R.string.interest_types_i_body
+    'A' -> if (what == TypeText.TAGLINE) R.string.interest_types_a_tagline else R.string.interest_types_a_body
+    'S' -> if (what == TypeText.TAGLINE) R.string.interest_types_s_tagline else R.string.interest_types_s_body
+    'E' -> if (what == TypeText.TAGLINE) R.string.interest_types_e_tagline else R.string.interest_types_e_body
+    else -> if (what == TypeText.TAGLINE) R.string.interest_types_c_tagline else R.string.interest_types_c_body
 }
 
-/** M / Pilihan untuk diteroka seterusnya. */
-val nextOptionsPage = FeaturePage(
-    eyebrow = R.string.next_eyebrow, title = R.string.next_title, intro = R.string.next_intro,
-    illustration = R.drawable.world_technology, activeTab = null,
-    details = listOf(
-        Detail(R.string.next_tech_title, R.string.next_tech_body),
-        Detail(R.string.next_design_title, R.string.next_design_body),
-    ),
-    actions = listOf(
-        PageAction(R.string.next_check_programs, R.drawable.ic_check_circle, Go.To(ExploreActivity::class.java)),
-        PageAction(R.string.next_build_roadmap, R.drawable.ic_tab_route, Go.To(BuildRoadmapActivity::class.java)),
-        PageAction(R.string.next_edit_academic, R.drawable.ic_action_pencil, Go.To(AcademicProfileActivity::class.java)),
-    ),
-)
+private fun typeFields(type: Char) = when (type) {
+    'R' -> listOf(R.string.interest_types_r_fields_1, R.string.interest_types_r_fields_2, R.string.interest_types_r_fields_3, R.string.interest_types_r_fields_4, R.string.interest_types_r_fields_5)
+    'I' -> listOf(R.string.interest_types_i_fields_1, R.string.interest_types_i_fields_2, R.string.interest_types_i_fields_3, R.string.interest_types_i_fields_4, R.string.interest_types_i_fields_5)
+    'A' -> listOf(R.string.interest_types_a_fields_1, R.string.interest_types_a_fields_2, R.string.interest_types_a_fields_3, R.string.interest_types_a_fields_4, R.string.interest_types_a_fields_5)
+    'S' -> listOf(R.string.interest_types_s_fields_1, R.string.interest_types_s_fields_2, R.string.interest_types_s_fields_3, R.string.interest_types_s_fields_4, R.string.interest_types_s_fields_5)
+    'E' -> listOf(R.string.interest_types_e_fields_1, R.string.interest_types_e_fields_2, R.string.interest_types_e_fields_3, R.string.interest_types_e_fields_4, R.string.interest_types_e_fields_5)
+    else -> listOf(R.string.interest_types_c_fields_1, R.string.interest_types_c_fields_2, R.string.interest_types_c_fields_3, R.string.interest_types_c_fields_4, R.string.interest_types_c_fields_5)
+}
 
-class NextOptionsActivity : FeaturePageActivity(nextOptionsPage)
