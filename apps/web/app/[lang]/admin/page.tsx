@@ -6,7 +6,7 @@ import { PartsLegend, Ring, StackBar, percent } from '@/components/admin/charts'
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram, MoreLink, STATUS_TONE, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { DataGaps, INFO_ONLY_GAPS, type ReviewStatus } from '@/lib/admin/api';
-import { GAP_TABS, rowsFor, type GapTab } from '@/lib/admin/data-gaps';
+import { toFixCount } from '@/lib/admin/data-gaps';
 import { loadOverview } from '@/lib/admin/overview';
 import { withFrom } from '@/lib/admin/trail';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -41,13 +41,13 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
-  const toFix = gaps ? rowsFor(gaps.items, 'semua').length : 0;
+  const toFix = gaps ? toFixCount(gaps.items) : 0;
 
   // In the order they matter: people waiting first, then unfinished work, then data to complete.
   const actions: Array<{ label: string; count: number; href: string; icon: AdminIconName; tone: Tone }> = [
     { label: h.act.drafts, count: unpublished.drafts, href: `${base}/program?status=draft`, icon: 'checkCircle' as const, tone: 'ok' as const },
     { label: h.act.changes, count: unpublished.changes, href: `${base}/program?syarat=ubah`, icon: 'eyeOff' as const, tone: 'warn' as const },
-    { label: h.act.gaps, count: toFix, href: `${base}/data-belum-lengkap`, icon: 'pulse' as const, tone: 'warn' as const },
+    { label: h.act.gaps, count: toFix, href: `${base}/institusi`, icon: 'pulse' as const, tone: 'warn' as const },
     { label: h.act.careers, count: careerFields, href: `${base}/draf-kerjaya`, icon: 'briefcase' as const, tone: 'info' as const },
   ].filter((a) => a.count > 0);
 
@@ -75,7 +75,6 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   const published = statuses?.published ?? 0;
   const healthy = Math.max(0, published - toFix);
   const health = percent(healthy, published);
-  const gapTab = (gap: (typeof DataGaps)[number]) => (Object.keys(GAP_TABS) as GapTab[]).find((k) => GAP_TABS[k] === gap)!;
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
   const next = (releases ?? []).filter((r) => !r.sentAt && r.releaseDate >= today).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
@@ -218,7 +217,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
                       const info = INFO_ONLY_GAPS.includes(gap);
                       return (
                         <li key={gap}>
-                          <Link href={`${base}/data-belum-lengkap?jenis=${gapTab(gap)}`} className={`flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-sm hover:bg-bg ${focusRing}`}>
+                          <Link href={`${base}/institusi`} className={`flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-sm hover:bg-bg ${focusRing}`}>
                             <AdminIcon name={n === 0 ? 'check' : info ? 'info' : 'alert'} size={15} className={n === 0 ? 'text-ok' : info ? 'text-muted' : 'text-warn'} />
                             <span className={`min-w-0 flex-1 truncate ${n === 0 ? 'text-muted' : ''}`}>{t.dataGaps.gaps[gap]}</span>
                             <span className={`tabular-nums ${n === 0 ? 'text-muted' : 'font-semibold'}`}>{n}</span>

@@ -723,13 +723,15 @@ async function rereadProgramme(
   return out;
 }
 
-/** Reads every programme's requirements again from ePanduan, institution by institution (see rereadProgramme). */
+/** Reads programmes' requirements again from ePanduan, institution by institution (see rereadProgramme); only one
+ * institution's when the form names it. */
 export async function rereadFromEpanduan(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const token = await adminToken(localeOf(form));
   const summary: RereadSummary = { programmes: 0, created: 0, refilled: 0, same: 0, skipped: [] };
   try {
-    const [institutions, reading] = await Promise.all([api.listInstitutions(token), subjectsForReading()]);
-    for (const institution of institutions) {
+    const only = text(form, 'institutionId');
+    const [all, reading] = await Promise.all([api.listInstitutions(token), subjectsForReading()]);
+    for (const institution of only ? all.filter((i) => i.id === only) : all) {
       const programmes = (await api.listInstitutionProgrammes(token, institution.id)).filter((p) => p.programCode && p.status !== 'archived');
       if (programmes.length === 0) continue;
       const codes = programmes.map((p) => p.programCode!);

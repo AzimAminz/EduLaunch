@@ -704,3 +704,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Aplikasi Android: skrin Bantuan dan butang Bantuan dalam "Semua alat" dan Profil dibuang.
 - Servis engagement: jadual `support_ticket` dan `contact_message` dipadam (migration `0003_drop_support`).
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 34. Data belum lengkap dipindah ke halaman universiti (22 Dis 2026)
+
+- Halaman admin "Data belum lengkap" (`/admin/data-belum-lengkap`) dibuang.
+- **Senarai Institusi:** kad universiti menunjukkan lencana kuning dengan bilangan program diterbitkan yang datanya belum lengkap (tiada bidang NEC, NEC terlalu umum, tiada syarat, tiada tempoh). Tiada lencana apabila semuanya lengkap.
+- **Institusi, tab Ringkasan:** kad "Data belum lengkap" menyenaraikan program itu dengan jenis kekurangan dan butang Betulkan. Ia menggantikan kumpulan "Diterbitkan tanpa syarat". Purata merit tidak dikira kerana ePanduan tidak menerbitkannya untuk semua program.
+- "Baca semula syarat dari ePanduan" kini di tab Ringkasan dan hanya membaca program universiti itu.
+- Menu admin: "Kualiti data" menjadi "Kerjaya" (terus ke halaman cadangan kerjaya). Kad Kesihatan data di Utama membawa ke senarai Institusi.
+- Figma belum dikemas kini untuk perubahan ini.

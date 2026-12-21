@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { CareerFields, CheckNow } from '@/components/admin/career-drafts';
-import { QualityTabs } from '@/components/admin/quality-tabs';
 import { AdminHeading, EmptyState, Explain, IconTile, LoadError, timeAgo } from '@/components/admin/ui';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { getCareerDrafts, type CareerDraftsAnswer } from '@/lib/admin/api';
@@ -20,9 +19,8 @@ export default async function CareerDraftsPage({ params }: PageProps<'/[lang]/ad
   const dict = await getDictionary(lang);
   return (
     <>
-      <AdminHeading title={dict.admin.nav.quality} />
+      <AdminHeading title={dict.admin.nav.careerDrafts} />
       <Suspense fallback={<PageSkeleton label={dict.meta.loading} />}>
-        <QualityTabs locale={lang} dict={dict} current="careers" />
         <Drafts locale={lang} dict={dict} />
       </Suspense>
     </>

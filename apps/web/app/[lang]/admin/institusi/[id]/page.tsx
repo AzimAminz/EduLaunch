@@ -5,6 +5,7 @@ import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { EpanduanCategories, SharedEpanduanCodes } from '@edulaunch/contracts';
 import { EpanduanImport } from '@/components/admin/epanduan-import';
+import { RereadRequirements } from '@/components/admin/reread-requirements';
 import { CatalogueDataActions } from '@/components/admin/catalogue-data-actions';
 import { loadCatalogueData } from '@/lib/admin/catalogue-data';
 import { InstitutionDangerZone } from '@/components/admin/institution-danger-zone';
@@ -16,10 +17,11 @@ import { ProgrammeTable } from '@/components/admin/programme-table';
 import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { PartsLegend, StackBar } from '@/components/admin/charts';
-import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, STATUS_TONE, timeAgo } from '@/components/admin/ui';
+import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, STATUS_TONE, buttonClass, timeAgo } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, ProgrammeSorts, ReviewStatus, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
+import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type DataGapsAnswer, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
+import { fixHref, fixable } from '@/lib/admin/data-gaps';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -200,15 +202,15 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
   const s = t.institutions.summary;
   const i = t.institutions;
   const types: Record<string, string> = i.types;
-  const programmesTab = (status?: string, missing?: boolean) =>
-    missing ? `/${locale}/admin/program?institusi=${institution.id}&syarat=tiada` : tabHref('program') + (status ? `&status=${status}` : '');
+  const programmesTab = (status?: string) => tabHref('program') + (status ? `&status=${status}` : '');
 
-  let missing, changes, draft, run;
+  let gaps, changes, draft, run;
   try {
     const token = (await getAccessToken())!;
     const few = { institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
-    [missing, changes, draft, run] = await Promise.all([
-      listProgrammes(token, { ...few, missingRequirements: true }),
+    [gaps, changes, draft, run] = await Promise.all([
+      // Published programmes of this institution with something to fix (average merit alone is information only).
+      getDataGaps(token).then((g) => g.items.filter((r) => r.institutionId === institution.id && fixable(r.gaps).length > 0)),
       listProgrammes(token, { ...few, withChanges: true }),
       listProgrammes(token, { ...few, status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
@@ -225,8 +227,8 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
   const groups = [
     { title: s.drafts, icon: 'pencil' as const, tone: 'info' as const, rows: draft.items, total: draft.total, href: programmesTab('draft') },
     { title: s.changes, icon: 'eyeOff' as const, tone: 'warn' as const, rows: changes.items, total: changes.total, href: programmesTab('published') },
-    { title: s.missing, icon: 'alert' as const, tone: 'warn' as const, rows: missing.items, total: missing.total, href: programmesTab(undefined, true) },
   ].filter((g) => g.total > 0);
+  const admin = `/${locale}/admin`;
   const dash = <span className="text-muted">—</span>;
   const facts: Array<[string, ReactNode]> = [
     [i.type, types[institution.type] ?? institution.type],
@@ -253,8 +255,11 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
             <PartsLegend parts={parts} />
           </Card>
         )}
+        {gaps.length > 0 && <Gaps rows={gaps} t={t} admin={admin} here={here} />}
         {groups.length === 0 ? (
-          <EmptyState done={institution.programmes > 0} icon={institution.programmes === 0 ? 'programme' : undefined} text={institution.programmes === 0 ? s.nothingYet : s.allDone} action={institution.programmes === 0 ? <ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink> : undefined} />
+          gaps.length === 0 && (
+            <EmptyState done={institution.programmes > 0} icon={institution.programmes === 0 ? 'programme' : undefined} text={institution.programmes === 0 ? s.nothingYet : s.allDone} action={institution.programmes === 0 ? <ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink> : undefined} />
+          )
         ) : (
           <Card flush title={s.todo}>
             {groups.map((g) => (
@@ -280,6 +285,7 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
             ))}
           </Card>
         )}
+        {institution.epanduanCode && institution.programmes > 0 && <RereadRequirements locale={locale} t={t.dataGaps.reread} errors={t.errors} institutionId={institution.id} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
@@ -485,5 +491,49 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
         />
       </Card>
     </div>
+  );
+}
+
+/** Published programmes of this institution missing data students need, each with a button to the page that fills it. */
+function Gaps({ rows, t, admin, here }: { rows: DataGapsAnswer['items']; t: Dictionary['admin']; admin: string; here: string }) {
+  const g = t.dataGaps;
+  const row = (r: DataGapsAnswer['items'][number]) => {
+    const shown = fixable(r.gaps);
+    const fix = shown.map((gap) => fixHref(gap, r.programmeId, admin)).find(Boolean);
+    return (
+      <li key={r.programmeId} className="flex items-center gap-3 border-t border-[#edf0f5] px-4 py-2.5 first:border-t-0 sm:px-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Link href={withFrom(`${admin}/program/${r.programmeId}`, here)} className="truncate text-sm hover:underline">
+            {r.programmeName}
+          </Link>
+          <span className="flex flex-wrap gap-1.5">
+            {shown.map((gap) => (
+              <Chip key={gap} tone="warn" title={g.why[gap]}>
+                {g.gaps[gap]}
+              </Chip>
+            ))}
+          </span>
+        </div>
+        {fix && (
+          <Link href={withFrom(fix, here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
+            {g.fix}
+          </Link>
+        )}
+      </li>
+    );
+  };
+  return (
+    <Card flush title={g.title} icon="alert" action={<Count n={rows.length} alert />}>
+      <ul>{rows.slice(0, SHOWN_TODO).map(row)}</ul>
+      {rows.length > SHOWN_TODO && (
+        <details className="group">
+          <summary className="flex h-11 cursor-pointer list-none items-center justify-center gap-1.5 border-t border-[#edf0f5] text-[13px] font-semibold text-info hover:bg-bg group-open:hidden">
+            {format(t.institutions.data.showAll, { n: rows.length - SHOWN_TODO })}
+            <AdminIcon name="chevronDown" size={14} />
+          </summary>
+          <ul className="border-t border-[#edf0f5]">{rows.slice(SHOWN_TODO).map(row)}</ul>
+        </details>
+      )}
+    </Card>
   );
 }

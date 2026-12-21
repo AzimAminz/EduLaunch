@@ -2,11 +2,13 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { InstitutionForm } from '@/components/admin/institution-form';
+import { AdminIcon } from '@/components/admin/icons';
 import { StackBar } from '@/components/admin/charts';
 import { FilterSelect } from '@/components/admin/filter-select';
 import { AdminHeading, Card, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
-import { listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
+import { getDataGaps, listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
+import { gapsByInstitution } from '@/lib/admin/data-gaps';
 import { listParamEntries, pageOf, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -53,9 +55,11 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
   const list = readListParams<Sort>(sp, SORTS, 'name', DEFAULT_SIZE);
   const base = `/${locale}/admin/institusi`;
 
-  let rows;
+  let rows, gaps;
   try {
-    rows = await listAdminInstitutions((await getAccessToken())!);
+    const token = (await getAccessToken())!;
+    // Missing data is a hint on each card; the list still shows when it cannot be read.
+    [rows, gaps] = await Promise.all([listAdminInstitutions(token), getDataGaps(token).then((g) => gapsByInstitution(g.items)).catch(() => null)]);
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
@@ -116,6 +120,16 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
                   <RowLink href={withFrom(`${base}/${row.id}`, here)}>{row.name}</RowLink>
                   <p className="truncate text-[13px] text-muted">{[types[row.type] ?? row.type, row.state].filter(Boolean).join(' · ')}</p>
                 </div>
+                {(gaps?.get(row.id)?.length ?? 0) > 0 && (
+                  <span
+                    title={format(i.gapsBadge, { count: gaps!.get(row.id)!.length })}
+                    className="inline-flex flex-none items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-semibold tabular-nums text-warn-ink"
+                  >
+                    <AdminIcon name="alert" size={13} />
+                    {gaps!.get(row.id)!.length}
+                    <span className="sr-only">{format(i.gapsBadge, { count: gaps!.get(row.id)!.length })}</span>
+                  </span>
+                )}
               </div>
               <div className="mt-auto flex flex-col gap-2">
                 {row.programmes > 0 ? (

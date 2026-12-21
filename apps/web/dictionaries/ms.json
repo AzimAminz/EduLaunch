@@ -336,10 +336,8 @@
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
-      "dataGaps": "Data kurang",
       "resultReleases": "Notis keputusan",
       "careerDrafts": "Kerjaya",
-      "quality": "Kualiti data",
       "more": "Lagi",
       "account": "Akaun",
       "close": "Tutup"
@@ -772,7 +770,6 @@
       },
       "summary": {
         "todo": "Perlu tindakan",
-        "missing": "Diterbitkan tanpa syarat",
         "viewAll": "Semua {count}",
         "allDone": "Semuanya sudah diterbitkan.",
         "nothingYet": "Belum ada program. Import dari ePanduan atau tambah sendiri.",
@@ -1051,7 +1048,8 @@
         },
         "choose": "Pilih fail PDF"
       },
-      "sortBy": "Susun ikut"
+      "sortBy": "Susun ikut",
+      "gapsBadge": "{count} program data belum lengkap"
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",
@@ -1338,14 +1336,7 @@
       "tag": "Super admin"
     },
     "dataGaps": {
-      "tabs": {
-        "semua": "Perlu dibetulkan",
-        "tiada-nec": "Tiada bidang NEC",
-        "nec-umum": "NEC tiada kerjaya",
-        "tiada-syarat": "Tiada syarat",
-        "tiada-tempoh": "Tiada tempoh",
-        "merit": "Tiada merit"
-      },
+      "title": "Data belum lengkap",
       "gaps": {
         "no_nec": "Tiada bidang NEC",
         "nec_no_careers": "NEC terlalu umum",
@@ -1361,8 +1352,6 @@
         "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan merit program ini. Tiada tindakan diperlukan."
       },
       "fix": "Betulkan",
-      "empty": "Tiada program dengan masalah ini.",
-      "emptyAll": "Tiada apa-apa untuk dibetulkan.",
       "reread": {
         "title": "Baca semula syarat dari ePanduan",
         "intro": "Perubahan menjadi draf. Suntingan admin tidak diganti.",

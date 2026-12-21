@@ -322,6 +322,7 @@ const DataGapsAnswer = z.object({
     z.object({
       programmeId: z.uuid(),
       programmeName: z.string(),
+      institutionId: z.uuid().nullable(),
       institutionName: z.string().nullable(),
       studyLevel: z.string(),
       necCode: z.string().nullable(),

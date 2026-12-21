@@ -336,10 +336,8 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "dataGaps": "Missing data",
       "resultReleases": "Result notices",
       "careerDrafts": "Careers",
-      "quality": "Data quality",
       "more": "More",
       "account": "Account",
       "close": "Close"
@@ -772,7 +770,6 @@
       },
       "summary": {
         "todo": "Needs action",
-        "missing": "Published without requirements",
         "viewAll": "All {count}",
         "allDone": "Everything is published.",
         "nothingYet": "No programmes yet. Import from ePanduan or add one.",
@@ -1051,7 +1048,8 @@
         },
         "choose": "Choose a PDF file"
       },
-      "sortBy": "Sort by"
+      "sortBy": "Sort by",
+      "gapsBadge": "{count} programmes with missing data"
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",
@@ -1338,14 +1336,7 @@
       "tag": "Super admin"
     },
     "dataGaps": {
-      "tabs": {
-        "semua": "To fix",
-        "tiada-nec": "No NEC field",
-        "nec-umum": "NEC without careers",
-        "tiada-syarat": "No requirement",
-        "tiada-tempoh": "No duration",
-        "merit": "No merit"
-      },
+      "title": "Missing data",
       "gaps": {
         "no_nec": "No NEC field",
         "nec_no_careers": "NEC too general",
@@ -1361,8 +1352,6 @@
         "no_merit": "Information only: ePanduan does not publish merit for these programmes. No action needed."
       },
       "fix": "Fix",
-      "empty": "No programme has this problem.",
-      "emptyAll": "Nothing to fix.",
       "reread": {
         "title": "Read requirements again from ePanduan",
         "intro": "Changes become drafts. Admin edits are never replaced.",

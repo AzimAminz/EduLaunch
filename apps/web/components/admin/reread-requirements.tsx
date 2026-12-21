@@ -11,9 +11,9 @@ import { IconText, IconTile, buttonClass } from './ui';
 /**
  * "Read requirements again from ePanduan": after the reader improves, requirements read by the old one are read
  * again into drafts (published ones get a new version; untouched drafts are refilled). Nothing is published; the
- * drafts wait in the programme list to be published.
+ * drafts wait in the programme list to be published. With `institutionId`, only that institution's programmes.
  */
-export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: Dictionary['admin']['dataGaps']['reread']; errors: Dictionary['admin']['errors'] }) {
+export function RereadRequirements({ locale, t, errors, institutionId }: { locale: Locale; t: Dictionary['admin']['dataGaps']['reread']; errors: Dictionary['admin']['errors']; institutionId?: string }) {
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(rereadFromEpanduan, {});
   const r = state.reread;
   return (
@@ -28,6 +28,7 @@ export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: D
         </div>
         <form onSubmit={onSubmit} className="shrink-0">
           <input type="hidden" name="locale" value={locale} />
+          {institutionId && <input type="hidden" name="institutionId" value={institutionId} />}
           <button type="submit" disabled={pending} className={buttonClass('secondary', 'sm')}>
             <IconText icon="rotate" busy={pending}>
               {pending ? t.running : t.button}
@@ -47,7 +48,7 @@ export function RereadRequirements({ locale, t, errors }: { locale: Locale; t: D
             <span>{format(t.done, { programmes: r.programmes, created: r.created, refilled: r.refilled, same: r.same })}</span>
           </p>
           {(r.created > 0 || r.refilled > 0) && (
-            <Link href={`/${locale}/admin/program?syarat=ubah`} className="self-start font-semibold underline">
+            <Link href={`/${locale}/admin/program?syarat=ubah${institutionId ? `&institusi=${institutionId}` : ''}`} className="self-start font-semibold underline">
               {t.toInbox}
             </Link>
           )}

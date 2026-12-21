@@ -32,6 +32,7 @@ export type DataGap = (typeof DataGaps)[number];
 export interface DataGapRow {
   programmeId: string;
   programmeName: string;
+  institutionId: string | null;
   institutionName: string | null;
   studyLevel: string;
   necCode: string | null;
@@ -74,6 +75,7 @@ export class AdminQueries {
       .select({
         programmeId: programs.id,
         programmeName: programs.name,
+        institutionId: programs.institutionId,
         institutionName: institutions.name,
         studyLevel: programs.studyLevel,
         necCode: programs.necCode,
@@ -96,7 +98,7 @@ export class AdminQueries {
       const gaps = DataGaps.filter((g) => flags[g]);
       if (!gaps.length) continue;
       for (const g of gaps) counts[g] += 1;
-      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, gaps });
+      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionId: r.institutionId, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, gaps });
     }
     return { items, counts };
   }

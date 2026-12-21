@@ -99,7 +99,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -115,14 +115,14 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ku
 | 7.6 | Institusi, tab Import | Tekan butang cari program (institusi dengan kod) | Bacaan bermula; selepas selesai, draf program dan syarat dibuat sendiri ("Menyediakan draf"), kemudian "Membaca Syarat Khas". Tekan "Semak & terbitkan" | [ ] |
 | 7.6a | Institusi, tab Import | Tekan "Semak semula" selepas siap | Program bertanda Sama; Syarat Khas yang dibaca dalam 30 hari lepas tidak dibaca semula | [ ] |
 | 7.6b | Institusi, tab Import, ketika ePanduan kosong | Tekan butang cari program | Mesej bahawa ePanduan tidak menyenaraikan program sekarang; data sedia ada tidak berubah | [ ] |
-| 7.7 | Kualiti data (`/ms/admin/data-belum-lengkap`) | Tekan setiap kad | Program dengan jurang data dan butang Betulkan | [ ] |
-| 7.8 | `/ms/admin/data-belum-lengkap` | "Baca semula" (syarat dari ePanduan) | Draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
+| 7.7 | `/ms/admin/institusi` | Lihat kad setiap universiti | Kad universiti yang ada program diterbitkan dengan data belum lengkap menunjukkan lencana kuning dengan bilangannya; tab Ringkasan universiti itu menyenaraikan program tersebut dengan butang Betulkan | [ ] |
+| 7.8 | Institusi, tab Ringkasan | "Baca semula" (syarat dari ePanduan) | Hanya program universiti itu dibaca; draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
 | 7.9 | Institusi, tab Import, bahagian **Prospektus PDF** (perlu `pnpm ai:start`) | Muat naik PDF prospektus rasmi (maksimum 20 MB) dengan pautan sumber | "Sedang dibaca", kemudian senarai program dengan petikan dan nombor halaman; program yang sudah ada bertanda "Sudah dalam katalog" | [ ] |
 | 7.10 | Senarai prospektus | Tekan "Tambah sebagai draf" | Borang program dibuka dengan nama, tahap, tempoh dan sumber sudah diisi | [ ] |
 | 7.11 | Prospektus PDF | Muat naik fail yang sama sekali lagi | Mesej "Fail yang sama sudah dibaca" | [ ] |
 | 7.12 | Prospektus PDF | Muat naik PDF imbasan (tiada teks) atau fail bukan PDF | Mesej ralat yang jelas; tiada bacaan dimulakan | [ ] |
 | 7.13 | Prospektus PDF tanpa `pnpm ai:start` | Muat naik PDF baharu | Bacaan gagal dengan mesej "Model AI tempatan tidak berjalan" | [ ] |
-| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
+| 7.14 | Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
 | 7.15 | Tab Kerjaya | Tekan Ubah pada satu bidang, tanda atau buang tanda beberapa kerjaya, tekan "Simpan N kerjaya" | Pengesahan muncul; "Pelajar nampak" berubah | [ ] |
 | 7.15a | `/ms/admin` | Selepas import program dalam bidang yang tiada kerjaya di eMASCO, tunggu semakan mingguan atau tekan "Semak sekarang" | Kad "Pilih kerjaya" muncul di Utama; hilang selepas anda memilih atau menekan "Guna bidang terdekat" | [ ] |
 | 7.15b | Tab Kerjaya dengan beberapa bidang baharu | Tanda kerjaya pada bidang yang terbuka, kemudian cari atau tapis sebelum menyimpan; padam carian; simpan | Tanda tidak hilang; selepas simpan, bidang seterusnya terbuka sendiri dan bilangan pada tapisan berubah | [ ] |
@@ -130,7 +130,7 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ku
 | 7.15c | Tab Kerjaya, lebih daripada satu bidang menunggu | Tekan "Guna bidang terdekat untuk semua N", sahkan | Semua bidang itu menunjukkan "Kerjaya bidang terdekat"; bidang yang sudah dipilih tidak berubah; mana-mana boleh diubah semula | [ ] |
 | 7.15d | `/ms/admin`, kad "Kemas kini di ePanduan" (perlu `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env`) | Tekan satu institusi; kembali dan tekan butang sembunyi | Tab Import dibuka dengan program baharu atau berubah; selepas disembunyikan, institusi itu hilang dari kad dan hanya muncul semula apabila ada kemas kini lain | [ ] |
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
-| 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
+| 7.17 | Institusi, tab Ringkasan, "Data belum lengkap" | Selepas 7.15 | Program bidang itu tidak lagi bertanda "NEC terlalu umum" | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
 | 7.19 | Halaman satu program, butang **BM / EN** pada Maklumat dan Syarat kemasukan | Tukar antara BM dan EN; pada EN, tekan pensel di sebelah satu teks, ubah, simpan | Nama, kerjaya, catatan dan syarat bertukar bahasa di tempatnya; tetingkap menunjukkan teks rasmi dan berapa program yang menggunakannya; pembetulan terus kelihatan, dan halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
 | 7.19a | Program, tapisan **Belum diterjemah** | Buka satu program, pilih EN dan tulis terjemahan pada teks bertanda kuning | Tanda kuning hilang; apabila semuanya siap, program keluar dari tapisan | [ ] |

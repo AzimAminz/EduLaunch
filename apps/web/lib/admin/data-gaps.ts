@@ -1,22 +1,24 @@
 import type { DataGap } from './api';
 
 /**
- * The "Data belum lengkap" list: one tab for everything an admin can fix, one per gap, and average merit as
- * information only. Each fixable gap opens the page where it is filled in (edits still go through review).
+ * Missing data on published programmes, shown where it is fixed: a count on each institution's card and the list on
+ * its summary. Each fixable gap opens the page where it is filled in; average merit is information only.
  */
-export const GAP_TABS = { semua: null, 'tiada-nec': 'no_nec', 'nec-umum': 'nec_no_careers', 'tiada-syarat': 'no_requirement', 'tiada-tempoh': 'no_duration', merit: 'no_merit' } as const satisfies Record<string, DataGap | null>;
-export type GapTab = keyof typeof GAP_TABS;
-
-export const isGapTab = (value: unknown): value is GapTab => typeof value === 'string' && value in GAP_TABS;
-
 const INFO: readonly DataGap[] = ['no_merit'];
 export const fixable = (gaps: readonly DataGap[]) => gaps.filter((g) => !INFO.includes(g));
 
-/** The rows a tab shows: "semua" lists programmes with something to fix; a gap's tab lists programmes with that gap. */
-export function rowsFor<R extends { gaps: DataGap[] }>(items: R[], tab: GapTab): R[] {
-  const gap = GAP_TABS[tab];
-  return gap ? items.filter((i) => i.gaps.includes(gap)) : items.filter((i) => fixable(i.gaps).length > 0);
+/** Programmes with something an admin can fix, by institution. */
+export function gapsByInstitution<R extends { institutionId: string | null; gaps: DataGap[] }>(items: R[]): Map<string, R[]> {
+  const out = new Map<string, R[]>();
+  for (const item of items) {
+    if (!item.institutionId || fixable(item.gaps).length === 0) continue;
+    out.set(item.institutionId, [...(out.get(item.institutionId) ?? []), item]);
+  }
+  return out;
 }
+
+/** How many programmes have something to fix. */
+export const toFixCount = (items: Array<{ gaps: DataGap[] }>) => items.filter((i) => fixable(i.gaps).length > 0).length;
 
 /** Where a gap is filled in: the requirement wizard for a missing requirement, the programme form otherwise. */
 export function fixHref(gap: DataGap, programmeId: string, base: string): string | null {
