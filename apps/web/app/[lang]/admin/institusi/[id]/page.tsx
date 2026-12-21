@@ -21,7 +21,7 @@ import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, Count, EmptyS
 import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type DataGapsAnswer, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
-import { fixHref, fixable } from '@/lib/admin/data-gaps';
+import { fixHref, notFetched } from '@/lib/admin/data-gaps';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -209,8 +209,8 @@ async function Summary({ locale, dict, institution, here, tabHref }: { locale: L
     const token = (await getAccessToken())!;
     const few = { institutionId: institution.id, sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
     [gaps, changes, draft, run] = await Promise.all([
-      // Published programmes of this institution with something to fix (average merit alone is information only).
-      getDataGaps(token).then((g) => g.items.filter((r) => r.institutionId === institution.id && fixable(r.gaps).length > 0)),
+      // Published programmes of this institution with missing data, merit (not in the ePanduan fetch) included.
+      getDataGaps(token).then((g) => g.items.filter((r) => r.institutionId === institution.id && r.gaps.length > 0)),
       listProgrammes(token, { ...few, withChanges: true }),
       listProgrammes(token, { ...few, status: 'draft' }),
       institution.epanduanCode ? latestEpanduanRun(token, institution.epanduanCode).then((r) => r.run).catch(() => null) : Promise.resolve(null),
@@ -498,8 +498,8 @@ async function DataTab({ locale, dict, institution }: { locale: Locale; dict: Di
 function Gaps({ rows, t, admin, here }: { rows: DataGapsAnswer['items']; t: Dictionary['admin']; admin: string; here: string }) {
   const g = t.dataGaps;
   const row = (r: DataGapsAnswer['items'][number]) => {
-    const shown = fixable(r.gaps);
-    const fix = shown.map((gap) => fixHref(gap, r.programmeId, admin)).find(Boolean);
+    const shown = r.gaps;
+    const fix = fixHref(shown[0]!, r.programmeId, admin);
     return (
       <li key={r.programmeId} className="flex items-center gap-3 border-t border-[#edf0f5] px-4 py-2.5 first:border-t-0 sm:px-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -508,22 +508,21 @@ function Gaps({ rows, t, admin, here }: { rows: DataGapsAnswer['items']; t: Dict
           </Link>
           <span className="flex flex-wrap gap-1.5">
             {shown.map((gap) => (
-              <Chip key={gap} tone="warn" title={g.why[gap]}>
-                {g.gaps[gap]}
+              <Chip key={gap} tone={notFetched(gap) ? 'info' : 'warn'} icon={notFetched(gap) ? 'info' : undefined} title={g.why[gap]}>
+                {notFetched(gap) ? format(g.notFetched, { gap: g.gaps[gap] }) : g.gaps[gap]}
               </Chip>
             ))}
           </span>
         </div>
-        {fix && (
-          <Link href={withFrom(fix, here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
-            {g.fix}
-          </Link>
-        )}
+        <Link href={withFrom(fix, here)} className={`${buttonClass('secondary', 'sm')} shrink-0`}>
+          {g.fix}
+        </Link>
       </li>
     );
   };
   return (
     <Card flush title={g.title} icon="alert" action={<Count n={rows.length} alert />}>
+      {rows.some((r) => r.gaps.some(notFetched)) && <p className="border-b border-[#edf0f5] px-4 pb-3 text-[13px] text-muted sm:px-5">{g.notFetchedNote}</p>}
       <ul>{rows.slice(0, SHOWN_TODO).map(row)}</ul>
       {rows.length > SHOWN_TODO && (
         <details className="group">

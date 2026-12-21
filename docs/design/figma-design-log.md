@@ -708,8 +708,9 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 ## 34. Data belum lengkap dipindah ke halaman universiti (22 Dis 2026)
 
 - Halaman admin "Data belum lengkap" (`/admin/data-belum-lengkap`) dibuang.
-- **Senarai Institusi:** kad universiti menunjukkan lencana kuning dengan bilangan program diterbitkan yang datanya belum lengkap (tiada bidang NEC, NEC terlalu umum, tiada syarat, tiada tempoh). Tiada lencana apabila semuanya lengkap.
-- **Institusi, tab Ringkasan:** kad "Data belum lengkap" menyenaraikan program itu dengan jenis kekurangan dan butang Betulkan. Ia menggantikan kumpulan "Diterbitkan tanpa syarat". Purata merit tidak dikira kerana ePanduan tidak menerbitkannya untuk semua program.
+- **Senarai Institusi:** kad universiti yang ada data kosong diletak paling atas, berbingkai merah lembut, dengan bulatan merah bernombor di penjuru (bilangan program diterbitkan yang datanya kosong). Kad itu menyenaraikan data mana yang kosong dan berapa program: tiada bidang NEC, NEC terlalu umum, tiada syarat, tiada tempoh, dan tiada purata merit.
+- Data yang tiada dalam ePanduan (purata merit) ditanda biru dengan "(tiada dalam ePanduan)"; admin boleh mengisinya dalam Sunting jika ada sumber rasmi lain.
+- **Institusi, tab Ringkasan:** kad "Data belum lengkap" menyenaraikan program itu dengan jenis kekurangan dan butang Betulkan. Ia menggantikan kumpulan "Diterbitkan tanpa syarat".
 - "Baca semula syarat dari ePanduan" kini di tab Ringkasan dan hanya membaca program universiti itu.
 - Menu admin: "Kualiti data" menjadi "Kerjaya" (terus ke halaman cadangan kerjaya). Kad Kesihatan data di Utama membawa ke senarai Institusi.
 - Figma belum dikemas kini untuk perubahan ini.

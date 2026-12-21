@@ -1049,7 +1049,7 @@
         "choose": "Pilih fail PDF"
       },
       "sortBy": "Susun ikut",
-      "gapsBadge": "{count} program data belum lengkap"
+      "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)"
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",
@@ -1349,7 +1349,7 @@
         "nec_no_careers": "eMASCO tiada pekerjaan untuk kod ini atau bidang terdekatnya. Pilih kod yang lebih khusus.",
         "no_requirement": "Pelajar tidak dapat menyemak kelayakan untuk program ini.",
         "no_duration": "Tempoh pengajian tidak dipaparkan kepada pelajar.",
-        "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan merit program ini. Tiada tindakan diperlukan."
+        "no_merit": "Tiada dalam ePanduan: ePanduan tidak menerbitkan merit program ini. Isi dalam Sunting jika ada sumber rasmi lain."
       },
       "fix": "Betulkan",
       "reread": {
@@ -1365,7 +1365,9 @@
           "special_not_read": "Syarat Khas belum dibaca",
           "failed": "gagal dibaca, cuba lagi"
         }
-      }
+      },
+      "notFetched": "{gap} (tiada dalam ePanduan)",
+      "notFetchedNote": "Data bertanda biru tiada dalam ePanduan. Isi sendiri dalam Sunting jika ada sumber rasmi lain, contohnya laman universiti."
     },
     "resultReleases": {
       "title": "Notis keputusan",

@@ -1049,7 +1049,7 @@
         "choose": "Choose a PDF file"
       },
       "sortBy": "Sort by",
-      "gapsBadge": "{count} programmes with missing data"
+      "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)"
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",
@@ -1349,7 +1349,7 @@
         "nec_no_careers": "eMASCO has no occupation for this code or its nearest field. Choose a more specific code.",
         "no_requirement": "Students cannot check whether they qualify for this programme.",
         "no_duration": "The duration is not shown to students.",
-        "no_merit": "Information only: ePanduan does not publish merit for these programmes. No action needed."
+        "no_merit": "Not in ePanduan: ePanduan does not publish a merit for this programme. Fill it in under Edit if another official source has it."
       },
       "fix": "Fix",
       "reread": {
@@ -1365,7 +1365,9 @@
           "special_not_read": "Syarat Khas not read yet",
           "failed": "could not be read, try again"
         }
-      }
+      },
+      "notFetched": "{gap} (not in ePanduan)",
+      "notFetchedNote": "Data marked blue is not in ePanduan. Fill it in under Edit if another official source has it, such as the university's site."
     },
     "resultReleases": {
       "title": "Result notices",
