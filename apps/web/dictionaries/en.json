@@ -370,7 +370,8 @@
         "status": "Status",
         "actions": "Actions",
         "updated": "Updated",
-        "merit": "Merit"
+        "merit": "Merit",
+        "code": "Code"
       },
       "noRequirements": "No requirements",
       "openDrafts": "+{count} draft",
@@ -421,7 +422,19 @@
           "special_failed": "Syarat Khas could not be read"
         }
       },
-      "untranslated": "Not translated"
+      "untranslated": "Not translated",
+      "searchHereCode": "Search name, programme code or NEC code",
+      "allLevels": "All levels",
+      "allCampuses": "All campuses",
+      "allFaculties": "All faculties",
+      "allRequirements": "All requirements",
+      "campus": "Campus",
+      "faculty": "Faculty",
+      "requirementFilter": {
+        "none": "No requirements",
+        "drafts": "Has requirement drafts",
+        "published": "Requirements published"
+      }
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -1403,11 +1416,13 @@
     },
     "pagination": {
       "label": "List pages",
-      "range": "{from}–{to} of {total}",
+      "range": "Showing {from}–{to} of {total}",
       "previous": "Previous page",
       "next": "Next page",
       "page": "Page {page}",
-      "perPage": "Rows per page"
+      "perPage": "Rows per page",
+      "jump": "Go to page",
+      "go": "Go"
     },
     "sort": {
       "label": "Sort",

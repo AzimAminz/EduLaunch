@@ -59,7 +59,7 @@ export function PickPage({ label }: { label: string }) {
 export function PublishSelection({ locale, filters, page, total, t, errors, children }: {
   locale: Locale;
   /** The list's filters, which "all" means everything under. */
-  filters: { institutionId?: string; status?: string; q?: string };
+  filters: { institutionId?: string; status?: string; q?: string; level?: string; campus?: string; faculty?: string; requirements?: string };
   /** Programmes on this page that are ready to publish. */
   page: string[];
   /** Unpublished programmes under the filters, on every page. */
@@ -100,6 +100,10 @@ export function PublishSelection({ locale, filters, page, total, t, errors, chil
         <input type="hidden" name="institutionId" value={filters.institutionId ?? ''} />
         <input type="hidden" name="status" value={filters.status ?? ''} />
         <input type="hidden" name="q" value={filters.q ?? ''} />
+        <input type="hidden" name="level" value={filters.level ?? ''} />
+        <input type="hidden" name="campus" value={filters.campus ?? ''} />
+        <input type="hidden" name="faculty" value={filters.faculty ?? ''} />
+        <input type="hidden" name="requirements" value={filters.requirements ?? ''} />
         {everything && <input type="hidden" name="all" value="1" />}
         {!everything && [...picked].map((id) => <input key={id} type="hidden" name="ids" value={id} />)}
       </form>

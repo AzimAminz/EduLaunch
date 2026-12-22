@@ -370,7 +370,8 @@
         "status": "Status",
         "actions": "Tindakan",
         "updated": "Dikemas kini",
-        "merit": "Merit"
+        "merit": "Merit",
+        "code": "Kod"
       },
       "noRequirements": "Tiada syarat",
       "openDrafts": "+{count} draf",
@@ -421,7 +422,19 @@
           "special_failed": "Syarat Khas gagal dibaca"
         }
       },
-      "untranslated": "Belum diterjemah"
+      "untranslated": "Belum diterjemah",
+      "searchHereCode": "Cari nama, kod program atau kod NEC",
+      "allLevels": "Semua peringkat",
+      "allCampuses": "Semua kampus",
+      "allFaculties": "Semua fakulti",
+      "allRequirements": "Semua syarat",
+      "campus": "Kampus",
+      "faculty": "Fakulti",
+      "requirementFilter": {
+        "none": "Tiada syarat",
+        "drafts": "Ada draf syarat",
+        "published": "Syarat diterbitkan"
+      }
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -1403,11 +1416,13 @@
     },
     "pagination": {
       "label": "Halaman senarai",
-      "range": "{from}–{to} daripada {total}",
+      "range": "Menunjukkan {from}–{to} daripada {total}",
       "previous": "Halaman sebelumnya",
       "next": "Halaman seterusnya",
       "page": "Halaman {page}",
-      "perPage": "Baris setiap halaman"
+      "perPage": "Baris setiap halaman",
+      "jump": "Pergi ke halaman",
+      "go": "Pergi"
     },
     "sort": {
       "label": "Susun",

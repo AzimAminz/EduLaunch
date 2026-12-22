@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
-import { EpanduanCategories, SharedEpanduanCodes } from '@edulaunch/contracts';
+import { EpanduanCategories, SharedEpanduanCodes, StudyLevel } from '@edulaunch/contracts';
 import { EpanduanImport } from '@/components/admin/epanduan-import';
 import { RereadRequirements } from '@/components/admin/reread-requirements';
 import { CatalogueDataActions } from '@/components/admin/catalogue-data-actions';
@@ -18,7 +18,7 @@ import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { AdminHeading, AdminTabs, ButtonLink, Card, EmptyState, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
+import { AdminApiError, ProgrammeSorts, RequirementFilters, ReviewStatus, getDataGaps, getProgrammeFacets, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
 import { fixHref, notFetched } from '@/lib/admin/data-gaps';
 import { campusSummary, placeOf } from '@/lib/admin/campuses';
@@ -40,6 +40,9 @@ const TAB_ICON: Record<Tab, AdminIconName> = { ringkasan: 'dashboard', program: 
  * An institution's profile, the home of its data: summary, programmes (added by hand now, found from its sources
  * later), official sources, and settings with the delete.
  */
+const FILTER_KEYS = ['q', 'peringkat', 'kampus', 'fakulti', 'status', 'syarat'] as const;
+type FilterKey = (typeof FILTER_KEYS)[number];
+
 export default async function InstitutionPage({ params, searchParams }: Props) {
   const lang = await rootLang();
   if (!isLocale(lang)) notFound();
@@ -63,7 +66,13 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   const tab: Tab = sp.tab === 'sumber' ? 'tetapan' : (TABS.find((x) => x === sp.tab) ?? 'ringkasan');
   const list = readListParams<Sort>(sp, ProgrammeSorts, 'name');
   const query = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim().slice(0, 100) ?? '';
-  const status = ReviewStatus.safeParse(Array.isArray(sp.status) ? sp.status[0] : sp.status).data;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const status = ReviewStatus.safeParse(one(sp.status)).data;
+  // The programme tab's filters, by their Malay names in the address.
+  const level = StudyLevel.safeParse(one(sp.peringkat)).data;
+  const campus = one(sp.kampus)?.trim().slice(0, 160) || undefined;
+  const faculty = one(sp.fakulti)?.trim().slice(0, 160) || undefined;
+  const requirements = z.enum(RequirementFilters).safeParse(one(sp.syarat)).data;
   const from = readFrom(sp.dari, locale);
   const t = dict.admin;
   const i = t.institutions;
@@ -71,13 +80,16 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
   let institution: InstitutionDetail;
   let programmes;
   let publish;
+  let facets;
+  const filters = { query, institutionId: id, status, level, campus, faculty, requirements };
   try {
     const token = (await getAccessToken())!;
-    [institution, programmes] = await Promise.all([
+    [institution, programmes, facets] = await Promise.all([
       getInstitutionDetail(token, id),
-      tab === 'program' ? listProgrammes(token, { institutionId: id, query, status, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }) : null,
+      tab === 'program' ? listProgrammes(token, { ...filters, sort: list.sort, direction: list.direction, page: list.page, pageSize: list.pageSize }) : null,
+      tab === 'program' ? getProgrammeFacets(token, id) : null,
     ]);
-    if (programmes) publish = await publishList(token, programmes.items, { query, institutionId: id, status });
+    if (programmes) publish = await publishList(token, programmes.items, filters);
   } catch (err) {
     if (err instanceof AdminApiError && err.status === 404) notFound();
     return <LoadError text={t.errors.generic} />;
@@ -92,11 +104,22 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
     return qs ? `${base}?${qs}` : base;
   };
   /** The programme tab's address with a search, filter, sort or page; the defaults are left out. */
-  const programmeHref = (p: ListParams<Sort>, change: { q?: string; status?: string } = {}) => {
-    const q = 'q' in change ? change.q : query;
-    const st = 'status' in change ? change.status : status;
-    return tabHref('program', [...(q ? [['q', q] as [string, string]] : []), ...(st ? [['status', st] as [string, string]] : []), ...listParamEntries(p, 'name')]);
-  };
+  const current: Record<FilterKey, string | undefined> = { q: query || undefined, status, peringkat: level, kampus: campus, fakulti: faculty, syarat: requirements };
+  const filterEntries = (change: Partial<Record<FilterKey, string | undefined>> = {}) =>
+    FILTER_KEYS.flatMap((k) => {
+      const v = k in change ? change[k] : current[k];
+      return v ? [[k, v] as [string, string]] : [];
+    });
+  const programmeHref = (p: ListParams<Sort>, change: Partial<Record<FilterKey, string | undefined>> = {}) => tabHref('program', [...filterEntries(change), ...listParamEntries(p, 'name')]);
+  const filtered = FILTER_KEYS.some((k) => current[k]);
+  /** One dropdown of the filter row: "all" first, then each value with how many programmes have it. */
+  const filterSelect = (key: FilterKey, label: string, all: string, options: Array<{ value: string; label: string }>) => (
+    <FilterSelect
+      label={label}
+      value={current[key] ?? ''}
+      options={[{ value: '', label: all, href: programmeHref({ ...list, page: 1 }, { [key]: undefined }) }, ...options.map((o) => ({ ...o, href: programmeHref({ ...list, page: 1 }, { [key]: o.value }) }))]}
+    />
+  );
   // A page past the end goes to the last page.
   if (programmes && list.page > 1 && programmes.items.length === 0) redirect(programmeHref({ ...list, page: Math.max(1, Math.ceil(programmes.total / programmes.pageSize)) }));
   const here = tab === 'program' ? programmeHref(list) : tabHref(tab);
@@ -124,20 +147,24 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
           <ListToolbar
             action={base}
             query={query}
-            placeholder={t.programmes.searchHere}
-            keep={[['tab', 'program'], ...(status ? [['status', status] as [string, string]] : []), ...(from ? [['dari', from] as [string, string]] : []), ...listParamEntries({ ...list, page: 1 }, 'name')]}
+            placeholder={t.programmes.searchHereCode}
+            many
+            keep={[['tab', 'program'], ...filterEntries({ q: undefined }), ...(from ? [['dari', from] as [string, string]] : []), ...listParamEntries({ ...list, page: 1 }, 'name')]}
           >
-            <FilterSelect
-              label={t.programmes.columns.status}
-              value={status ?? ''}
-              options={[
-                { value: '', label: t.programmes.allStatus, href: programmeHref({ ...list, page: 1 }, { status: undefined }) },
-                ...ReviewStatus.options.map((s) => ({ value: s, label: t.status[s], href: programmeHref({ ...list, page: 1 }, { status: s }) })),
-              ]}
-            />
+            {facets && facets.levels.length > 1 && filterSelect('peringkat', t.programmes.columns.level, t.programmes.allLevels, facets.levels.map((f) => ({ value: f.value, label: `${(dict.levels as Record<string, string>)[f.value] ?? f.value} (${f.count})` })))}
+            {facets && facets.campuses.length > 1 && filterSelect('kampus', t.programmes.campus, t.programmes.allCampuses, facets.campuses.map((f) => ({ value: f.value, label: `${f.value} (${f.count})` })))}
+            {/* Faculty is shown once some programme has one. */}
+            {facets && facets.faculties.length > 0 && filterSelect('fakulti', t.programmes.faculty, t.programmes.allFaculties, facets.faculties.map((f) => ({ value: f.value, label: `${f.value} (${f.count})` })))}
+            {filterSelect('status', t.programmes.columns.status, t.programmes.allStatus, ReviewStatus.options.map((s) => ({ value: s, label: t.status[s] })))}
+            {filterSelect('syarat', t.programmes.columns.requirements, t.programmes.allRequirements, RequirementFilters.map((r) => ({ value: r, label: t.programmes.requirementFilter[r] })))}
+            {filtered && (
+              <Link href={tabHref('program', listParamEntries({ ...list, page: 1 }, 'name'))} className={`inline-flex h-10 items-center rounded-[10px] px-2 text-sm font-semibold text-info-ink underline-offset-2 hover:underline ${focusRing}`}>
+                {t.programmes.clearFilters}
+              </Link>
+            )}
           </ListToolbar>
           {/* Another filter starts a new selection; another page keeps it. */}
-          <PublishSelection key={`${status}|${query}`} locale={locale} filters={{ institutionId: id, status, q: query }} page={publish.page} total={publish.total} t={t.programmes.publish} errors={t.errors}>
+          <PublishSelection key={filterEntries().map((e) => e.join('=')).join('&')} locale={locale} filters={{ institutionId: id, status, q: query, level, campus, faculty, requirements }} page={publish.page} total={publish.total} t={t.programmes.publish} errors={t.errors}>
           <div className="flex flex-col gap-3">
             <ProgrammeTable
               holds={publish.holds}
@@ -147,7 +174,8 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
               now={new Date().getTime()}
               from={here}
               showInstitution={false}
-              empty={query || status ? t.programmes.noMatches : i.noProgrammesYet}
+              layout="institution"
+              empty={filtered ? t.programmes.noMatches : i.noProgrammesYet}
               sort={{ sort: list.sort, direction: list.direction, href: (sort, direction) => programmeHref({ ...list, sort, direction, page: 1 }) }}
             />
             <Pagination page={programmes.page} pageSize={programmes.pageSize} total={programmes.total} href={(page) => programmeHref({ ...list, page })} sizeHref={(pageSize) => programmeHref({ ...list, pageSize, page: 1 })} t={t.pagination} />

@@ -387,7 +387,18 @@ export async function publishMany(_prev: AdminFormState, form: FormData): Promis
   if (!all && ids.size === 0) return { error: 'generic' };
   try {
     // Ticked rows may come from several searches, so the filters only say what "all" means.
-    const filters: api.ProgrammeQuery = { query: (all && text(form, 'q')) || undefined, institutionId: z.uuid().safeParse(text(form, 'institutionId')).data };
+    const filters: api.ProgrammeQuery = {
+      query: (all && text(form, 'q')) || undefined,
+      institutionId: z.uuid().safeParse(text(form, 'institutionId')).data,
+      ...(all
+        ? {
+            level: StudyLevel.safeParse(text(form, 'level')).data,
+            campus: text(form, 'campus').slice(0, 160) || undefined,
+            faculty: text(form, 'faculty').slice(0, 160) || undefined,
+            requirements: z.enum(api.RequirementFilters).safeParse(text(form, 'requirements')).data,
+          }
+        : {}),
+    };
     const status = all ? api.ReviewStatus.safeParse(text(form, 'status')).data : undefined;
     // What can be published at all: drafts, and published programmes with something newer.
     const kinds: api.ProgrammeQuery[] = [...(status !== 'published' ? [{ status: 'draft' as const }] : []), ...(status !== 'draft' ? [{ withChanges: true }] : [])];

@@ -770,3 +770,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Jadual Import tidak lagi mengulang semua program (itu kerja tab Program). Tapisan hanya Baharu, Berubah dan Tiada di ePanduan; program yang sama ditulis sebagai satu ayat dengan pautan "Lihat di tab Program".
 - Universiti ePanduan mendapat semula prospektus PDF sebagai bahagian lipat "Cara lain: prospektus PDF" di bawah, untuk program yang tiada dalam ePanduan. Institusi luar ePanduan masih hanya memaparkan prospektus PDF.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 41. Tab Program institusi: kod dan kampus, tapisan di atas, halaman lebih jelas (23 Dis 2026)
+
+- Lajur jadual: Kod (boleh disusun), Program (nama, dengan kampus dan fakulti kecil di bawah), Peringkat, Syarat, Status. Merit dan Dikemas kini dibuang daripada senarai ini (ada di halaman program). Halaman Program global kekal seperti dahulu.
+- Carian meliputi nama program, kod program, kod NEC dan nama bidang NEC (nama NEC dalam bahasa Inggeris).
+- Tapisan dropdown dalam satu baris di atas jadual, setiap pilihan dengan bilangan program: Peringkat, Kampus, Fakulti (hanya bila ada program yang diisi fakultinya; kini semuanya kosong), Status, Syarat (tiada, ada draf, diterbitkan); pautan "Kosongkan tapisan" bila ada tapisan. Di telefon tapisan dua sebaris.
+- Halaman di bawah sahaja: "Menunjukkan 1–20 daripada 72" (untuk semua senarai admin) dan "Pergi ke halaman" bila lebih daripada 5 halaman.
+- Pilih semua dan Terbitkan mengikut tapisan yang sama.
+- Figma belum dikemas kini untuk perubahan ini.

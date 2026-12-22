@@ -73,10 +73,16 @@ const ProgrammeRow = z.object({
   openDrafts: z.number(),
   /** The newest average merit from ePanduan, when it shows one. */
   averageMerit: z.object({ intakeYear: z.number(), value: z.number() }).nullable().default(null),
+  /** Campuses as ePanduan writes them ("Gombak, Selangor"). */
+  campuses: z.array(z.string()).default([]),
+  faculty: z.string().nullable().default(null),
 });
 export type ProgrammeRow = z.infer<typeof ProgrammeRow>;
 
-export const ProgrammeSorts = ['name', 'institution', 'level', 'status', 'updated'] as const;
+export const ProgrammeSorts = ['name', 'code', 'institution', 'level', 'status', 'updated'] as const;
+/** Requirements of a programme: none written, drafts waiting, or at least one published. */
+export const RequirementFilters = ['none', 'drafts', 'published'] as const;
+export type RequirementFilter = (typeof RequirementFilters)[number];
 export type ProgrammeSort = (typeof ProgrammeSorts)[number];
 
 export interface ProgrammeQuery {
@@ -89,6 +95,10 @@ export interface ProgrammeQuery {
   withChanges?: boolean;
   /** Programmes with text that has no wording in the other language yet. */
   untranslated?: boolean;
+  level?: StudyLevel;
+  campus?: string;
+  faculty?: string;
+  requirements?: RequirementFilter;
   sort?: ProgrammeSort;
   direction?: 'asc' | 'desc';
   page?: number;
@@ -103,12 +113,21 @@ export function listProgrammes(token: string, q: ProgrammeQuery) {
   if (q.missingRequirements) params.set('missingRequirements', 'true');
   if (q.withChanges) params.set('withChanges', 'true');
   if (q.untranslated) params.set('untranslated', 'true');
+  if (q.level) params.set('level', q.level);
+  if (q.campus) params.set('campus', q.campus);
+  if (q.faculty) params.set('faculty', q.faculty);
+  if (q.requirements) params.set('requirements', q.requirements);
   if (q.sort) params.set('sort', q.sort);
   if (q.direction) params.set('direction', q.direction);
   params.set('page', String(q.page ?? 1));
   params.set('pageSize', String(q.pageSize ?? 20));
   return call(token, `/admin/programmes?${params}`, z.object({ items: z.array(ProgrammeRow), total: z.number(), page: z.number(), pageSize: z.number() }));
 }
+
+/** What one institution's programmes can be filtered by (levels, campuses, faculties), with how many each. */
+const Facet = z.array(z.object({ value: z.string(), count: z.number() }));
+export const getProgrammeFacets = (token: string, institutionId: string) =>
+  call(token, `/admin/programmes/facets?institutionId=${encodeURIComponent(institutionId)}`, z.object({ levels: Facet, campuses: Facet, faculties: Facet }));
 
 const RequirementVersion = z.object({
   id: z.uuid(),

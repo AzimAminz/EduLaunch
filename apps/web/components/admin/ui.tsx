@@ -4,6 +4,7 @@ import type { ReviewStatus } from '@/lib/admin/api';
 import type { Crumb } from '@/lib/admin/trail';
 import { format, type Dictionary } from '@/lib/i18n/locale';
 import { AdminIcon, type AdminIconName } from './icons';
+import { PageJump } from './page-jump';
 import { RetryButton } from './retry-button';
 import { ScrollToCurrent } from './scroll-to-current';
 
@@ -340,6 +341,9 @@ export function LoadError({ text }: { text: string }) {
  * Arrows with nowhere to go are dimmed. `href(page)` and `sizeHref(size)` keep the list's filters and sort.
  */
 /** A step in a list: a link when the list lives in the address, a button when it lives on the page. */
+const JUMP_PAGE = 987654321;
+const JUMP_MARKER = '__page__';
+
 function PageStep({ to, ...rest }: { to: string | (() => void); className: string; children: ReactNode; 'aria-label'?: string; 'aria-current'?: 'page' | 'true' }) {
   return typeof to === 'string' ? <Link href={to} {...rest} /> : <button type="button" onClick={to} {...rest} />;
 }
@@ -366,6 +370,9 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
+  // A long list also takes a page number, when its pages are addresses.
+  const target = pages > 5 ? href(JUMP_PAGE) : null;
+  const jump = typeof target === 'string' ? target.replace(String(JUMP_PAGE), JUMP_MARKER) : null;
   const cell = 'inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-[13px] tabular-nums';
   const arrow = (target: number | null, icon: 'arrowLeft' | 'arrowRight', aria: string) =>
     target === null ? (
@@ -415,6 +422,7 @@ export function Pagination({
             {arrow(page < pages ? page + 1 : null, 'arrowRight', t.next)}
           </div>
         )}
+        {jump && <PageJump template={jump} marker={JUMP_MARKER} page={page} pages={pages} label={t.jump} go={t.go} />}
       </div>
     </nav>
   );
@@ -476,12 +484,13 @@ export function timeAgo(date: Date, now: number, t: AdminDict): string {
 
 /**
  * A list's search: one field that searches on Enter, keeping the list's other settings (`keep`) as hidden fields.
- * Filters and other controls go in `children`, on the same row.
+ * Filters and other controls go in `children`, on the same row. `many`: several filters, which wrap under a search that
+ * keeps its width, two to a row on a phone.
  */
-export function ListToolbar({ action, query, placeholder, keep = [], children }: { action: string; query: string; placeholder: string; keep?: Array<[string, string]>; children?: ReactNode }) {
+export function ListToolbar({ action, query, placeholder, keep = [], many = false, children }: { action: string; query: string; placeholder: string; keep?: Array<[string, string]>; many?: boolean; children?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <form action={action} role="search" className="min-w-0 flex-1 sm:max-w-[420px]">
+    <div className={`flex flex-col gap-2 sm:flex-row sm:items-center ${many ? 'sm:flex-wrap' : ''}`}>
+      <form action={action} role="search" className={`min-w-0 flex-1 sm:max-w-[420px] ${many ? 'sm:min-w-[300px]' : ''}`}>
         {keep.map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
@@ -494,7 +503,7 @@ export function ListToolbar({ action, query, placeholder, keep = [], children }:
           {placeholder}
         </button>
       </form>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className={many ? 'grid grid-cols-2 items-center gap-2 *:min-w-0 [&_select]:w-full sm:flex sm:flex-wrap sm:[&_select]:w-auto' : 'flex flex-wrap items-center gap-2'}>{children}</div>}
     </div>
   );
 }
