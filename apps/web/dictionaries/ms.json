@@ -971,11 +971,9 @@
         "referenceIntro": "Teks syarat seperti yang tertulis di ePanduan JPT bagi setiap kategori calon. Salin ayat yang berkaitan sebagai bukti semasa menulis syarat.",
         "noRequirementText": "ePanduan belum ada teks syarat untuk program ini. Buka tab Import pada institusinya dan tekan \"Semak semula\" untuk membacanya.",
         "draftsRefreshed": "Syarat Khas sudah dibaca: {updated} draf dikemas kini, {created} draf baharu.",
-        "pdf": "Prospektus PDF",
         "how": "Bagaimana ini berfungsi?",
         "categoriesCount": "{count} kategori calon",
         "meritShort": "merit {value}",
-        "showMore": "Tunjuk {n} lagi",
         "openReview": "Semak & terbitkan",
         "nothingMissing": "Semua program katalog masih ada di ePanduan.",
         "columns": {
@@ -983,7 +981,23 @@
           "status": "Status"
         },
         "preparing": "Menyediakan draf: {done} daripada {total} program",
-        "readingSpecial": "Membaca Syarat Khas: {done} daripada {total}"
+        "readingSpecial": "Membaca Syarat Khas: {done} daripada {total}",
+        "steps": {
+          "heading": "Program dari ePanduan",
+          "read": "Baca ePanduan",
+          "review": "Semak perubahan",
+          "reviewLater": "Selepas bacaan siap.",
+          "reviewShared": "Kod ini dikongsi beberapa kolej: tanda program kolej ini dalam jadual, kemudian tekan Terima.",
+          "reviewNone": "Tiada perubahan. Semua {n} program sama dengan ePanduan.",
+          "reviewSome": "{new} baharu · {changed} berubah · {missing} tiada lagi di ePanduan",
+          "drafts": "Draf di tab Program",
+          "draftsWait": "Anda tidak perlu menunggu di sini; Syarat Khas masuk ke draf dengan sendiri.",
+          "draftsReady": "Draf sedia untuk disemak dan diterbitkan.",
+          "draftsLater": "Dibuat sendiri selepas bacaan.",
+          "code": "Kod",
+          "name": "Nama program",
+          "level": "Peringkat"
+        }
       },
       "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
       "data": {
@@ -1024,8 +1038,8 @@
         "intro": "AI tempatan membaca PDF rasmi dan mencadangkan program, setiap satu dengan petikan dan nombor halaman. Cadangan tanpa petikan dalam PDF dibuang. Peringkat ditentukan daripada nama program, dan tempoh hanya diambil jika tertulis dalam petikan.",
         "file": "Fail PDF",
         "fileHint": "Maks 20 MB, bukan imbasan",
-        "sourceUrl": "Pautan rasmi PDF (pilihan)",
-        "sourceUrlHint": "Laman rasmi tempat PDF ini diterbitkan.",
+        "sourceUrl": "Pautan rasmi PDF",
+        "sourceUrlHint": "Wajib. Alamat laman rasmi institusi tempat PDF ini diterbitkan (bermula https://), supaya setiap program boleh disemak.",
         "upload": "Baca prospektus",
         "uploading": "Memuat naik…",
         "source": "Sumber",
@@ -1040,7 +1054,7 @@
         "errors": {
           "file": "Pilih satu fail PDF.",
           "too_large": "Fail melebihi 20 MB.",
-          "source_url": "Pautan mesti bermula dengan https://.",
+          "source_url": "Tulis pautan rasmi PDF ini, bermula dengan https://.",
           "not_pdf": "Fail ini bukan PDF.",
           "no_text": "PDF ini tiada lapisan teks (imbasan), jadi tidak dapat dibaca.",
           "unchanged": "Fail yang sama sudah dibaca untuk institusi ini.",
@@ -1048,7 +1062,22 @@
           "unreadable_pdf": "PDF ini tidak dapat dibaca.",
           "generic": "Tidak dapat memulakan bacaan. Cuba lagi."
         },
-        "choose": "Pilih fail PDF"
+        "choose": "Pilih fail PDF",
+        "how": "Bagaimana ini berfungsi?",
+        "steps": {
+          "upload": "Muat naik prospektus",
+          "uploadAgain": "Muat naik prospektus baharu",
+          "uploadHint": "PDF prospektus rasmi institusi, dengan pautan laman rasmi tempat ia diterbitkan.",
+          "read": "AI membaca PDF",
+          "readLater": "Selepas PDF dimuat naik.",
+          "add": "Tambah program",
+          "addLater": "Selepas PDF dibaca.",
+          "addSome": "{n} program belum ada dalam katalog. Tekan Tambah pada setiap satu untuk menyemak dan menyimpannya.",
+          "addNone": "Semua program yang ditemui sudah ada dalam katalog.",
+          "inEpanduan": "Institusi ini sebenarnya ada dalam ePanduan?",
+          "programme": "Program dan petikan dari PDF",
+          "level": "Peringkat"
+        }
       },
       "sortBy": "Susun ikut",
       "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)",

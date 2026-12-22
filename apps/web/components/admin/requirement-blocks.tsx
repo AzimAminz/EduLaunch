@@ -48,7 +48,7 @@ export function RequirementBlocks({ blocks, action, empty }: { blocks: TextBlock
               {block.subjects.length > 0 && (
                 <ul className="flex flex-wrap gap-1">
                   {block.subjects.map((s) => (
-                    <li key={s} className="rounded-full bg-idle-soft px-2 py-0.5 text-[12px] text-idle-ink">
+                    <li key={s} className="rounded-[8px] bg-idle-soft px-2 py-0.5 text-[12px] text-idle-ink">
                       {s}
                     </li>
                   ))}

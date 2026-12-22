@@ -10,9 +10,11 @@ import { acceptable, type ImportRow, type ImportStatus } from '@/lib/admin/epand
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { Meter } from './charts';
-import { FoundDetails, categoryLabel } from './epanduan-details';
+import { FoundDetailsBody, categoryLabel } from './epanduan-details';
+import { ImportSteps, type Step } from './import-steps';
+import { Modal } from '@/components/ui/modal';
 import { AdminIcon } from './icons';
-import { Callout, Card, Chip, EmptyState, Explain, IconText, IconTile, RowLink, buttonClass, listStyle, type Tone } from './ui';
+import { Callout, Card, Chip, EmptyState, Explain, IconText, Pagination, RowLink, buttonClass, focusRing, listStyle, type Tone } from './ui';
 
 export interface RunSummary {
   status: 'running' | 'done' | 'failed';
@@ -44,7 +46,8 @@ interface Props {
 }
 
 type Filter = 'all' | ImportStatus | 'missing';
-const STEP = 25;
+/** Programmes per page of the table. */
+const PAGE = 20;
 /** Programmes saved per request, so the admin sees progress and a cut connection loses little. */
 const BATCH = 10;
 /** Remembers, on this device, that the read was started here and its programmes should become drafts by themselves. */
@@ -99,7 +102,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   );
   // Nothing is ticked for a shared code (Politeknik, Kolej Komuniti): the admin picks this college's programmes.
   const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
-  const [shown, setShown] = useState(STEP);
+  const [pageNo, setPageNo] = useState(1);
+  const [detail, setDetail] = useState<ImportRow['found'] | null>(null);
 
   // While a read (or Syarat Khas for accepted programmes) is running, only a few numbers are asked for every few
   // seconds (pages read, panels left). The whole tab is loaded again once, when the reading ends, so the page stays
@@ -194,70 +198,116 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       : run.status === 'failed'
         ? format(m.failed, { reason: failureReason(run.error, m.reasons) })
         : format(m.lastRun, { when: run.when, pages: run.pagesRead, found: run.found });
+  const s = m.steps;
+  const toReview = counts.new + counts.changed;
+  const finished = run?.status === 'done';
+  const readStep: Step = {
+    title: s.read,
+    state: running ? 'current' : run?.status === 'failed' ? 'bad' : finished ? 'done' : 'current',
+    body: (
+      <>
+        <p className={run?.status === 'failed' ? 'text-bad-ink' : undefined}>{status}</p>
+        {running && currentCategory && (
+          <div className="mt-2 flex flex-col gap-1.5">
+            <Meter value={categoryIndex} max={run.categoryCount} label={m.running} />
+            <p>{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: categoryIndex, total: run.categoryCount })}</p>
+          </div>
+        )}
+      </>
+    ),
+    action: (
+      <form
+        onSubmit={(event) => {
+          if (!shared) localStorage.setItem(autoKey(institutionId), '1');
+          onStart(event);
+        }}
+      >
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="code" value={code} />
+        <button type="submit" disabled={starting || running || accepting} className={buttonClass(run ? 'secondary' : 'primary', 'sm')}>
+          <IconText icon={run ? 'rotate' : 'search'} busy={starting || running}>
+            {run ? m.again : m.start}
+          </IconText>
+        </button>
+      </form>
+    ),
+  };
+  const reviewStep: Step = {
+    title: s.review,
+    state: !finished ? 'todo' : shared || toReview > 0 || accepting ? 'current' : 'done',
+    body: !finished ? (
+      <p>{s.reviewLater}</p>
+    ) : shared ? (
+      <p>{s.reviewShared}</p>
+    ) : toReview + counts.missing === 0 ? (
+      <p>{format(s.reviewNone, { n: rows.length })}</p>
+    ) : (
+      <p>{format(s.reviewSome, { new: counts.new, changed: counts.changed, missing: counts.missing })}</p>
+    ),
+  };
+  const draftStep: Step = {
+    title: s.drafts,
+    state: progress || readingSpecial ? 'current' : finished && toReview === 0 && !shared ? 'done' : 'todo',
+    body: progress ? (
+      <div className="flex flex-col gap-1.5" role="status">
+        <Meter value={progress.done} max={progress.total} label={m.title} />
+        <p>{format(m.preparing, progress)}</p>
+      </div>
+    ) : readingSpecial ? (
+      <div className="flex flex-col gap-1.5" role="status">
+        <Meter value={specialDone} max={specialTotal} label={m.title} />
+        <p>{format(m.readingSpecial, { done: specialDone, total: specialTotal })}</p>
+        <p>{s.draftsWait}</p>
+      </div>
+    ) : (
+      <p>{finished ? s.draftsReady : s.draftsLater}</p>
+    ),
+    action: finished ? (
+      <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program&status=draft`} className={buttonClass('secondary', 'sm')}>
+        <IconText icon="arrowRight">{m.openReview}</IconText>
+      </Link>
+    ) : undefined,
+  };
+
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE));
+  const page = Math.min(pageNo, pages);
+  const pageRows = visible.slice((page - 1) * PAGE, page * PAGE);
+  const meta = (f: ImportRow['found']) =>
+    [
+      f.code,
+      f.level ? levels[f.level] : f.levelText,
+      f.durationSemesters ? format(m.semesters, { n: f.durationSemesters }) : null,
+      f.necCode ? `NEC ${f.necCode}` : null,
+      f.merit !== null ? format(m.meritShort, { value: f.merit.toFixed(2) }) : null,
+      f.isStem ? m.flags.stem : null,
+      f.isTvet ? m.flags.tvet : null,
+      f.bumiputeraOnly ? m.flags.bumiputera : null,
+      f.feeder ? m.flags.feeder : null,
+      f.isNew ? m.flags.newProgramme : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <div className="flex flex-wrap items-center gap-3.5">
-          <IconTile icon={running ? 'spinner' : run?.status === 'failed' ? 'alert' : run ? 'check' : 'search'} tone={run?.status === 'failed' ? 'bad' : running ? 'info' : run ? 'ok' : 'idle'} />
-          <div className="min-w-0 flex-1 basis-[220px]" role={running ? 'status' : undefined}>
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-              {m.title} <Chip>{code}</Chip>
-            </h2>
-            <p className={`text-sm ${run?.status === 'failed' ? 'text-bad-ink' : 'text-muted'}`}>{status}</p>
-          </div>
-          <form
-            onSubmit={(event) => {
-              if (!shared) localStorage.setItem(autoKey(institutionId), '1');
-              onStart(event);
-            }}
-          >
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="code" value={code} />
-            <button type="submit" disabled={starting || running || accepting} className={buttonClass(run ? 'secondary' : 'primary')}>
-              <IconText icon={run ? 'rotate' : 'search'} busy={starting || running}>
-                {run ? m.again : m.start}
-              </IconText>
-            </button>
-          </form>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+            {s.heading} <Chip>{code}</Chip>
+          </h2>
+          <Explain label={m.how}>{m.intro}</Explain>
         </div>
-        {running && currentCategory && (
-          <div className="flex flex-col gap-1.5">
-            <Meter value={categoryIndex} max={run.categoryCount} label={m.running} />
-            <p className="text-[13px] text-muted">{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: categoryIndex, total: run.categoryCount })}</p>
-          </div>
-        )}
-        {progress && (
-          <div className="flex flex-col gap-1.5" role="status">
-            <Meter value={progress.done} max={progress.total} label={m.title} />
-            <p className="text-[13px] text-muted">{format(m.preparing, progress)}</p>
-          </div>
-        )}
-        {!progress && readingSpecial && (
-          <div className="flex flex-col gap-1.5" role="status">
-            <Meter value={specialDone} max={specialTotal} label={m.title} />
-            <p className="text-[13px] text-muted">{format(m.readingSpecial, { done: specialDone, total: specialTotal })}</p>
-          </div>
-        )}
+        <ImportSteps label={s.heading} steps={[readStep, reviewStep, draftStep]} />
         {!starting && startState.error && (
           <Callout tone="bad" role="alert">
             {t.errors[startState.error]}
           </Callout>
         )}
         {shared && <Callout tone="warn">{format(m.shared, { code })}</Callout>}
-        <Explain label={m.how}>{m.intro}</Explain>
       </Card>
 
       {acceptState.imported && !accepting && (
-        <Callout
-          tone={acceptState.imported.failed ? 'warn' : 'ok'}
-          role="status"
-          action={
-            <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program&status=draft`} className={buttonClass('secondary', 'sm')}>
-              {m.openReview}
-            </Link>
-          }
-        >
+        <Callout tone={acceptState.imported.failed ? 'warn' : 'ok'} role="status">
           <p className="font-semibold">{format(m.accepted, { created: acceptState.imported.created, updated: acceptState.imported.updated })}</p>
           {acceptState.imported.failures?.length ? (
             <details open>
@@ -305,7 +355,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
                   aria-pressed={active}
                   onClick={() => {
                     setFilter(key);
-                    setShown(STEP);
+                    setPageNo(1);
                   }}
                   className={`inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                     active ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/30'
@@ -338,67 +388,74 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           ) : visible.length === 0 ? (
             <EmptyState done text={m.filters[filter] + ': 0'} />
           ) : (
-            <ul className={listStyle.shell}>
-              {visible.slice(0, shown).map((row) => {
-                const f = row.found;
-                const canPick = acceptable(row);
-                const on = canPick && picked.has(f.code);
-                return (
-                  <li key={f.code} className={`flex items-start gap-3 border-t border-[#edf0f5] px-4 py-3 transition-colors duration-150 first:border-t-0 ${on ? 'bg-info-soft/50' : ''}`}>
-                    <span className="-m-2 flex size-10 shrink-0 items-center justify-center">
-                      <input
-                        type="checkbox"
-                        aria-label={`${m.columns.pick}: ${f.name}`}
-                        checked={on}
-                        disabled={!canPick}
-                        onChange={() => toggle(f.code)}
-                        className="size-[18px] accent-navy disabled:opacity-30"
-                      />
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 text-[15px] font-semibold leading-snug lg:text-sm">{f.name}</p>
-                        <Chip tone={TONE[row.status]}>{m.status[row.status]}</Chip>
-                      </div>
-                      <p className="text-[13px] text-muted">
-                        {[
-                          f.code,
-                          f.level ? levels[f.level] : f.levelText,
-                          f.durationSemesters ? format(m.semesters, { n: f.durationSemesters }) : null,
-                          f.necCode ? `NEC ${f.necCode}` : null,
-                          f.merit !== null ? format(m.meritShort, { value: f.merit.toFixed(2) }) : null,
-                          f.isStem ? m.flags.stem : null,
-                          f.isTvet ? m.flags.tvet : null,
-                          f.bumiputeraOnly ? m.flags.bumiputera : null,
-                          f.feeder ? m.flags.feeder : null,
-                          f.isNew ? m.flags.newProgramme : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      {row.changes.length > 0 && (
-                        <p className="flex items-center gap-1.5 text-[13px] text-warn-ink">
-                          <AdminIcon name="pencil" size={13} />
-                          {format(m.changes, { fields: row.changes.map((c) => m.fields[c]).join(', ') })}
-                        </p>
-                      )}
-                      {row.problem && (
-                        <p className="flex items-center gap-1.5 text-[13px] text-bad-ink">
-                          <AdminIcon name="alert" size={13} />
-                          {m.problems[row.problem]}
-                        </p>
-                      )}
-                      <FoundDetails programme={f} special={specialByCode.get(f.code) ?? []} m={m} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {filter !== 'missing' && visible.length > shown && (
-            <button type="button" onClick={() => setShown(shown + STEP)} className={`${buttonClass('secondary')} self-center`}>
-              <IconText icon="chevronDown">{format(m.showMore, { n: Math.min(STEP, visible.length - shown) })}</IconText>
-            </button>
+            <>
+              <div className="overflow-hidden rounded-[14px] border border-line bg-white">
+                <table className="w-full table-fixed text-left text-sm">
+                  <thead className="border-b border-line bg-bg/60 text-[12px] font-semibold text-muted">
+                    <tr>
+                      <th scope="col" className="w-11 px-3 py-2.5">
+                        <span className="sr-only">{m.columns.pick}</span>
+                      </th>
+                      <th scope="col" className="hidden w-[108px] px-2 py-2.5 md:table-cell">{s.code}</th>
+                      <th scope="col" className="px-2 py-2.5">{s.name}</th>
+                      <th scope="col" className="hidden w-[150px] px-2 py-2.5 lg:table-cell">{s.level}</th>
+                      <th scope="col" className="w-[92px] px-2 py-2.5">{m.columns.status}</th>
+                      <th scope="col" className="w-12 px-2 py-2.5">
+                        <span className="sr-only">{m.details}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageRows.map((row) => {
+                      const f = row.found;
+                      const canPick = acceptable(row);
+                      const on = canPick && picked.has(f.code);
+                      return (
+                        <tr key={f.code} className={`border-t border-[#edf0f5] align-top first:border-t-0 ${on ? 'bg-info-soft/50' : 'hover:bg-bg/60'}`}>
+                          <td className="px-3 py-2.5">
+                            <input
+                              type="checkbox"
+                              aria-label={`${m.columns.pick}: ${f.name}`}
+                              checked={on}
+                              disabled={!canPick}
+                              onChange={() => toggle(f.code)}
+                              className="mt-0.5 size-[18px] accent-navy disabled:opacity-30"
+                            />
+                          </td>
+                          <td className="hidden px-2 py-2.5 font-mono text-[12.5px] text-muted md:table-cell">{f.code}</td>
+                          <td className="px-2 py-2.5">
+                            <p className="font-semibold leading-snug">{f.name}</p>
+                            <p className="text-[12.5px] text-muted md:hidden">{f.code}</p>
+                            {row.changes.length > 0 && (
+                              <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-warn-ink">
+                                <AdminIcon name="pencil" size={12} />
+                                {format(m.changes, { fields: row.changes.map((c) => m.fields[c]).join(', ') })}
+                              </p>
+                            )}
+                            {row.problem && (
+                              <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-bad-ink">
+                                <AdminIcon name="alert" size={12} />
+                                {m.problems[row.problem]}
+                              </p>
+                            )}
+                          </td>
+                          <td className="hidden px-2 py-2.5 text-[13px] text-muted lg:table-cell">{f.level ? levels[f.level] : f.levelText}</td>
+                          <td className="px-2 py-2.5">
+                            <Chip tone={TONE[row.status]}>{m.status[row.status]}</Chip>
+                          </td>
+                          <td className="px-1 py-1.5">
+                            <button type="button" onClick={() => setDetail(f)} aria-label={`${m.details}: ${f.name}`} className={`flex size-9 items-center justify-center rounded-[10px] text-navy hover:bg-navy/[0.06] ${focusRing}`}>
+                              <AdminIcon name="chevronRight" size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination page={page} pageSize={PAGE} total={visible.length} href={(p) => () => setPageNo(p)} t={t.pagination} />
+            </>
           )}
 
           {/* One bar for the choice and the action, kept in reach while scrolling the list. */}
@@ -421,6 +478,9 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           )}
         </form>
       )}
+      <Modal side open={!!detail} onClose={() => setDetail(null)} closeLabel={t.nav.close} title={detail?.name ?? ''} description={detail ? meta(detail) : undefined}>
+        {detail && <FoundDetailsBody programme={detail} special={specialByCode.get(detail.code) ?? []} m={m} />}
+      </Modal>
       <p className="text-[12px] text-muted">{m.source}</p>
     </div>
   );

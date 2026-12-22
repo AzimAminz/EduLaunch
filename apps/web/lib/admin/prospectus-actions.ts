@@ -24,7 +24,8 @@ export async function uploadProspectus(_prev: ProspectusState, form: FormData): 
   if (!institutionId.success || !(file instanceof File) || file.size === 0) return { error: 'file' };
   if (file.size > MAX_BYTES) return { error: 'too_large' };
   const source = String(form.get('sourceUrl') ?? '').trim();
-  if (source && !/^https:\/\/[^\s]+$/.test(source)) return { error: 'source_url' };
+  // The official page the PDF is published on is required, so every programme read from it can be checked.
+  if (!/^https:\/\/[^\s]+$/.test(source)) return { error: 'source_url' };
   try {
     const data = Buffer.from(await file.arrayBuffer()).toString('base64');
     await startProspectusRun(token, { institutionId: institutionId.data, fileName: file.name || 'prospektus.pdf', sourceUrl: source || null, data });

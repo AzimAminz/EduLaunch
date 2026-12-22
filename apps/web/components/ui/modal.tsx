@@ -18,10 +18,14 @@ const TONE: Record<Tone, string> = {
  * backdrop close it, focus stays inside while open and goes back where it was after, and the page stops scrolling.
  * It renders nothing on the server (it only opens after an interaction), so it never affects the server render.
  */
-export function Modal({ open, onClose, title, description, icon, tone = 'neutral', busy = false, alert = false, wide = false, children, footer }: {
+export function Modal({ open, onClose, title, description, icon, tone = 'neutral', busy = false, alert = false, wide = false, side = false, closeLabel, children, footer }: {
   open: boolean;
   /** A little wider, for a short form or a list to pick from. */
   wide?: boolean;
+  /** A panel along the right edge (full height) on larger screens, for details read beside a list. */
+  side?: boolean;
+  /** Shows a close (X) button in the corner with this label, for a dialog without buttons of its own. */
+  closeLabel?: string;
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
@@ -48,7 +52,9 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
     document.documentElement.style.overflow = 'hidden';
     if (motionOn()) {
       gsap.fromTo(backdrop.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' });
-      gsap.fromTo(panel.current, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.6)' });
+      const sideways = side && window.matchMedia('(min-width: 640px)').matches;
+      if (sideways) gsap.fromTo(panel.current, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out' });
+      else gsap.fromTo(panel.current, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.6)' });
     }
     // The first field, or the element marked to take focus, else the panel itself.
     (panel.current.querySelector<HTMLElement>('[data-autofocus]') ?? panel.current.querySelector<HTMLElement>('input, textarea, select') ?? panel.current).focus();
@@ -58,6 +64,7 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
       getLenis()?.start();
       document.documentElement.style.overflow = '';
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the panel's place is fixed for its life
   }, [open, mounted]);
 
   useLayoutEffect(() => {
@@ -95,7 +102,7 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
 
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center" data-lenis-prevent>
+    <div className={`fixed inset-0 z-50 flex items-end justify-center p-4 ${side ? 'sm:items-stretch sm:justify-end sm:p-0' : 'sm:items-center'}`} data-lenis-prevent>
       <div ref={backdrop} aria-hidden className="absolute inset-0 bg-navy/45 backdrop-blur-[3px]" onClick={() => !busy && onClose()} />
       <div
         ref={panel}
@@ -104,11 +111,13 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-body` : undefined}
         tabIndex={-1}
-        className={`relative flex max-h-[calc(100vh-2rem)] w-full ${wide ? 'max-w-lg' : 'max-w-md'} flex-col gap-4 overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl outline-none sm:p-6`}
+        className={`relative flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl outline-none sm:p-6 ${
+          side ? 'max-w-lg sm:h-full sm:max-h-none sm:max-w-[560px] sm:rounded-none sm:rounded-l-[20px]' : wide ? 'max-w-lg' : 'max-w-md'
+        }`}
       >
         <div className="flex items-start gap-3">
           {icon && <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${TONE[tone]}`}>{icon}</span>}
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 id={`${id}-title`} className="text-lg font-semibold leading-snug">
               {title}
             </h2>
@@ -118,6 +127,18 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
               </div>
             )}
           </div>
+          {closeLabel && (
+            <button
+              type="button"
+              onClick={() => !busy && onClose()}
+              aria-label={closeLabel}
+              className="-mr-2 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-navy/[0.06] hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50"
+            >
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
         </div>
         {children}
         {footer && <div className="flex flex-wrap justify-end gap-2">{footer}</div>}

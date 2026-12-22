@@ -971,11 +971,9 @@
         "referenceIntro": "The requirement text as JPT ePanduan writes it for each candidate category. Copy the relevant sentence as evidence while writing the requirements.",
         "noRequirementText": "No ePanduan requirement text for this programme yet. Open the institution's Import tab and press \"Check again\" to read it.",
         "draftsRefreshed": "Syarat Khas has been read: {updated} drafts updated, {created} new drafts.",
-        "pdf": "Prospectus PDF",
         "how": "How does this work?",
         "categoriesCount": "{count} candidate categories",
         "meritShort": "merit {value}",
-        "showMore": "Show {n} more",
         "openReview": "Check & publish",
         "nothingMissing": "Every catalogue programme is still on ePanduan.",
         "columns": {
@@ -983,7 +981,23 @@
           "status": "Status"
         },
         "preparing": "Preparing drafts: {done} of {total} programmes",
-        "readingSpecial": "Reading Syarat Khas: {done} of {total}"
+        "readingSpecial": "Reading Syarat Khas: {done} of {total}",
+        "steps": {
+          "heading": "Programmes from ePanduan",
+          "read": "Read ePanduan",
+          "review": "Check what changed",
+          "reviewLater": "Once the reading is done.",
+          "reviewShared": "Several colleges share this code: tick this college's programmes in the table, then press Accept.",
+          "reviewNone": "Nothing changed. All {n} programmes match ePanduan.",
+          "reviewSome": "{new} new · {changed} changed · {missing} no longer in ePanduan",
+          "drafts": "Drafts on the Programmes tab",
+          "draftsWait": "No need to wait here; Syarat Khas goes into the drafts by itself.",
+          "draftsReady": "Drafts are ready to check and publish.",
+          "draftsLater": "Made by themselves after the reading.",
+          "code": "Code",
+          "name": "Programme name",
+          "level": "Level"
+        }
       },
       "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
       "data": {
@@ -1024,8 +1038,8 @@
         "intro": "The local AI reads the official PDF and suggests programmes, each with its quote and page number. Suggestions without a quote in the PDF are dropped. The level comes from the programme's name, and the duration only when the quote states it.",
         "file": "PDF file",
         "fileHint": "Max 20 MB, not a scan",
-        "sourceUrl": "Official link to the PDF (optional)",
-        "sourceUrlHint": "The official page that publishes this PDF.",
+        "sourceUrl": "Official link to the PDF",
+        "sourceUrlHint": "Required. The institution's official page where this PDF is published (starting https://), so every programme can be checked.",
         "upload": "Read prospectus",
         "uploading": "Uploading…",
         "source": "Source",
@@ -1040,7 +1054,7 @@
         "errors": {
           "file": "Choose a PDF file.",
           "too_large": "The file is larger than 20 MB.",
-          "source_url": "The link must start with https://.",
+          "source_url": "Write the official link to this PDF, starting with https://.",
           "not_pdf": "This file is not a PDF.",
           "no_text": "This PDF has no text layer (a scan), so it cannot be read.",
           "unchanged": "This same file was already read for this institution.",
@@ -1048,7 +1062,22 @@
           "unreadable_pdf": "This PDF cannot be read.",
           "generic": "Could not start the reading. Try again."
         },
-        "choose": "Choose a PDF file"
+        "choose": "Choose a PDF file",
+        "how": "How does this work?",
+        "steps": {
+          "upload": "Upload the prospectus",
+          "uploadAgain": "Upload a new prospectus",
+          "uploadHint": "The institution's official prospectus PDF, with the link to the official page it is published on.",
+          "read": "AI reads the PDF",
+          "readLater": "Once a PDF is uploaded.",
+          "add": "Add programmes",
+          "addLater": "Once the PDF is read.",
+          "addSome": "{n} programmes are not in the catalogue yet. Press Add on each to check and save it.",
+          "addNone": "Every programme found is already in the catalogue.",
+          "inEpanduan": "Is this institution actually in ePanduan?",
+          "programme": "Programme and quote from the PDF",
+          "level": "Level"
+        }
       },
       "sortBy": "Sort by",
       "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)",

@@ -16,7 +16,7 @@ import { FilterSelect } from '@/components/admin/filter-select';
 import { ProgrammeTable } from '@/components/admin/programme-table';
 import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
-import { AdminHeading, AdminTabs, ButtonLink, Card, EmptyState, Explain, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
+import { AdminHeading, AdminTabs, ButtonLink, Card, EmptyState, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
@@ -156,16 +156,8 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         </>
       )}
       {tab === 'import' && (
-        <>
-          <FilterPills
-            label={i.tabs.import}
-            items={[
-              { href: tabHref('import'), label: i.import.title, current: sp.jenis !== 'pdf' },
-              { href: tabHref('import', [['jenis', 'pdf']]), label: i.import.pdf, current: sp.jenis === 'pdf' },
-            ]}
-          />
-          {sp.jenis === 'pdf' ? <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} /> : <ImportTab locale={locale} dict={dict} institution={institution} />}
-        </>
+        // One source per institution: ePanduan when it has an ePanduan code, its official prospectus PDF otherwise.
+        institution.epanduanCode ? <ImportTab locale={locale} dict={dict} institution={institution} /> : <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} settingsHref={tabHref('tetapan')} />
       )}
       {tab === 'tetapan' && (
         <div className="grid items-start gap-4 xl:grid-cols-2">
@@ -486,21 +478,22 @@ function PageStep({ href, label, icon }: { href: string | null; label: string; i
 
 /** "Import ePanduan": the latest read of this institution's programmes on ePanduan, compared with the catalogue. */
 /** Programmes read from the institution's own prospectus PDF by the local AI model, each with its quote. */
-async function ProspectusCard({ locale, dict, institutionId }: { locale: Locale; dict: Dictionary; institutionId: string }) {
+async function ProspectusCard({ locale, dict, institutionId, settingsHref }: { locale: Locale; dict: Dictionary; institutionId: string; settingsHref: string }) {
   const t = dict.admin.institutions.prospectus;
   const token = (await getAccessToken())!;
   const [run, programmes] = await Promise.all([latestProspectusRun(token, institutionId).catch(() => null), listProgrammes(token, { institutionId, pageSize: 100 }).catch(() => null)]);
   return (
-    <Card title={t.title} icon="draft" action={<Explain label={dict.admin.institutions.import.how}>{t.intro}</Explain>}>
-      <ProspectusPanel
-        locale={locale}
-        institutionId={institutionId}
-        run={run}
-        existing={(programmes?.items ?? []).map((p) => p.name.replace(/\s+/g, ' ').trim().toLowerCase())}
-        levels={dict.levels as Record<string, string>}
-        t={t}
-      />
-    </Card>
+    <ProspectusPanel
+      locale={locale}
+      institutionId={institutionId}
+      run={run}
+      existing={(programmes?.items ?? []).map((p) => p.name.replace(/\s+/g, ' ').trim().toLowerCase())}
+      levels={dict.levels as Record<string, string>}
+      t={t}
+      pagination={dict.admin.pagination}
+      settingsHref={settingsHref}
+      setCodeLabel={dict.admin.institutions.import.setCode}
+    />
   );
 }
 

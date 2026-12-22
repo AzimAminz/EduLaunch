@@ -752,3 +752,14 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Langkah 2b, di luar ePanduan:** nama, singkatan, jenis (butang), negeri kampus utama (pilihan). Laman web dipindah ke Tetapan supaya tetingkap pendek.
 - Butang di bawah: Batal, dan "Tambah dan import program" atau "Tambah institusi" (hanya muncul apabila ada yang boleh disimpan). Pautan "Kembali" di atas setiap langkah.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 39. Tab Import direka semula: langkah bernombor, jadual padat (23 Dis 2026)
+
+- Tiada lagi tab kecil "ePanduan / Prospektus PDF". Sumber ditentukan oleh institusi: yang ada kod ePanduan memaparkan ePanduan; yang lain (swasta) memaparkan prospektus PDF. Pautan "Tetapkan kod" disediakan jika institusi sebenarnya ada dalam ePanduan.
+- Bahagian atas ialah satu kad dengan **tiga langkah bernombor**. ePanduan: Baca ePanduan (dengan butang Semak semula), Semak perubahan (bilangan baharu, berubah, tiada), Draf di tab Program (meter bacaan Syarat Khas, dengan nota bahawa admin tidak perlu menunggu). PDF: Muat naik prospektus, AI membaca PDF, Tambah program. Langkah siap hijau dengan tanda semak, langkah semasa biru tua, langkah akan datang kelabu, langkah gagal merah.
+- Senarai program kini **jadual padat**: kotak tanda, kod, nama (dengan perubahan atau masalah di bawahnya), peringkat, status, dan anak panah butiran. Di telefon, kod di bawah nama dan peringkat disorok.
+- **Nombor halaman**, 20 program setiap halaman, menggantikan "Tunjuk 25 lagi".
+- Butiran program dibuka dalam **panel tepi** (penuh tinggi di kanan; dari bawah di telefon) dengan butang tutup.
+- Prospektus PDF: pautan rasmi kini **wajib**. Hasil bacaan dalam jadual dengan petikan dua baris dan nombor halaman, juga dengan nombor halaman.
+- Senarai mata pelajaran dalam Syarat Khas berbucu kecil (bukan bulat) supaya teks panjang tidak jadi bentuk bulat.
+- Figma belum dikemas kini untuk perubahan ini.
