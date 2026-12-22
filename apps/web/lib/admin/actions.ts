@@ -101,16 +101,26 @@ function refresh() {
   revalidatePath('/[lang]', 'layout');
 }
 
+/** Universities on ePanduan are public universities; FB and FC are the polytechnics and community colleges. */
+function typeFromEpanduan(code: string | null): (typeof InstitutionTypes)[number] | undefined {
+  if (!code) return undefined;
+  if (code === 'FB') return 'polytechnic';
+  if (code === 'FC') return 'community_college';
+  return code.startsWith('U') ? 'public_university' : undefined;
+}
+
 export async function saveInstitution(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
   const id = text(form, 'id');
+  const epanduanCode = EpanduanInstitutions.find((x) => x.code === text(form, 'epanduanCode'))?.code ?? null;
   const body = {
     name: text(form, 'name'),
     shortName: text(form, 'shortName') || null,
-    type: InstitutionTypes.find((t) => t === text(form, 'type')),
+    // An institution from ePanduan takes its type from its code; the form asks only when the code does not say.
+    type: InstitutionTypes.find((t) => t === text(form, 'type')) ?? typeFromEpanduan(epanduanCode),
     websiteUrl: text(form, 'websiteUrl') || null,
     state: MalaysianStates.find((x) => x === text(form, 'state')) ?? null,
-    epanduanCode: EpanduanInstitutions.find((x) => x.code === text(form, 'epanduanCode'))?.code ?? null,
+    epanduanCode,
   };
   const fieldErrors: Record<string, string> = {};
   if (body.name.length < 3 || body.name.length > 160) fieldErrors.name = 'nameRequired';
@@ -129,8 +139,8 @@ export async function saveInstitution(_prev: AdminFormState, form: FormData): Pr
   // The directory filters list institutions from a cached copy; this refreshes it.
   updateTag('catalogue-reference');
   refresh();
-  // A new institution opens on its profile, where its programmes and sources are added next.
-  if (created) redirect(`/${locale}/admin/institusi/${created}`);
+  // A new institution opens on its profile; one from ePanduan opens on Import, where its programmes are read next.
+  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode ? '?tab=import' : ''}`);
   return { savedAt: Date.now() };
 }
 

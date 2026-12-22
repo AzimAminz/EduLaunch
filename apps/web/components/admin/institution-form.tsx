@@ -52,6 +52,10 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
         <TextField name="name" label={i.name} placeholder={i.namePlaceholder} defaultValue={values?.name} maxLength={160} error={fieldError('name')} />
         <TextField name="shortName" label={i.shortName} placeholder={i.shortNamePlaceholder} defaultValue={values?.shortName ?? ''} maxLength={20} />
       </div>
+      {/* An institution from ePanduan takes its type from its code and its states from its programmes' campuses. */}
+      {epanduanCode && epanduanCode !== 'OP' ? (
+        <p className="rounded-[12px] bg-info-soft px-3 py-2.5 text-[13px] text-info-ink">{i.addPage.campusFromEpanduan}</p>
+      ) : (
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Dropdown
@@ -66,8 +70,9 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
           />
           {fieldError('type') && <p className="text-[13px] text-bad-ink">{fieldError('type')}</p>}
         </div>
-        <Dropdown label={i.state} value={state} onChange={setState} options={MalaysianStates.map((x) => ({ value: x, label: x }))} placeholder={i.statePlaceholder} noMatchesLabel={noMatches} />
+        <Dropdown label={i.addPage.mainCampus} value={state} onChange={setState} options={MalaysianStates.map((x) => ({ value: x, label: x }))} placeholder={i.statePlaceholder} noMatchesLabel={noMatches} />
       </div>
+      )}
       <TextField name="websiteUrl" label={i.website} placeholder={i.websitePlaceholder} defaultValue={values?.websiteUrl ?? ''} inputMode="url" error={fieldError('websiteUrl')} />
       <div className="flex flex-col gap-2">
         <Dropdown

@@ -798,7 +798,10 @@
         "allClear": "Semua beres. Tiada apa perlu dibuat di sini.",
         "sourcesCount": "{count} sumber",
         "statRequirements": "Syarat bermasalah",
-        "open": "Buka"
+        "open": "Buka",
+        "campus": "Kampus",
+        "campuses": "{count} kampus",
+        "inStates": "Dalam {count} negeri"
       },
       "sourcesTitle": "Sumber rasmi",
       "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya.",
@@ -1047,7 +1050,26 @@
         "choose": "Pilih fail PDF"
       },
       "sortBy": "Susun ikut",
-      "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)"
+      "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)",
+      "addPage": {
+        "intro": "Mula dengan satu soalan. Kami isi selebihnya untuk anda.",
+        "question": "Institusi ini ada dalam ePanduan?",
+        "inEpanduan": "Ada dalam ePanduan",
+        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan kolej MARA. Pilih sahaja dari senarai; program dan kampusnya diimport kemudian.",
+        "notInEpanduan": "Tiada dalam ePanduan",
+        "notInEpanduanBody": "Universiti dan kolej swasta, institut kemahiran, dan lain-lain. Isi borang ringkas.",
+        "pick": "Pilih institusi",
+        "pickPlaceholder": "Taip nama atau kod, cth. UiTM atau UE",
+        "allAdded": "Semua universiti dalam ePanduan sudah ditambah.",
+        "collegeName": "Nama kolej",
+        "collegeNamePlaceholder": "cth. Politeknik Ungku Omar",
+        "campusFromEpanduan": "Negeri dan kampus tidak perlu diisi. Ia diambil daripada ePanduan untuk setiap program, jadi universiti yang banyak kampus (contohnya UiTM) dipaparkan dengan betul.",
+        "mainCampus": "Negeri kampus utama",
+        "mainCampusHint": "Pilihan. Jika ada kampus lain, tulis kampusnya pada setiap program.",
+        "saveAndImport": "Tambah dan import program",
+        "save": "Tambah institusi"
+      },
+      "campusCount": "{campuses} kampus · {states} negeri"
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",

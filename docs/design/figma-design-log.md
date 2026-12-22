@@ -732,3 +732,13 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Butang "betulkan sekali gus" (Baca Syarat Khas, Cipta draf syarat, Tambah Syarat Khas) dipaparkan dalam tab itu, hanya yang ada kerja.
 - Kad "Diterbitkan" hijau hanya apabila semua program diterbitkan; jika belum, kelabu.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 37. Tambah institusi: halaman sendiri, mula dengan ePanduan (22 Dis 2026)
+
+- Halaman baru `/admin/institusi/baharu` (alamat lama `?tambah=1` dibawa ke sini). Soalan pertama: **"Institusi ini ada dalam ePanduan?"** dalam dua kad pilihan.
+- **Ada dalam ePanduan:** admin pilih dari senarai (boleh cari dengan singkatan, cth. UiTM). Nama, kod dan jenis diisi sendiri; singkatan diisi tetapi boleh ditukar. Tiada medan negeri: kampus setiap program datang dari ePanduan semasa import, jadi universiti banyak kampus dipaparkan betul. Politeknik, kolej komuniti dan MARA berkongsi satu kod, jadi nama kolej ditanya; MARA juga ditanya jenisnya. Selepas simpan, tab Import dibuka.
+- **Tiada dalam ePanduan:** nama, singkatan, jenis sebagai butang (bukan senarai turun), negeri kampus utama (pilihan), laman web.
+- **Lokasi institusi** kini dikira daripada kampus program: satu negeri ditulis terus; banyak kampus ditulis "3 kampus · 2 negeri". Kad Tentang institusi menyenaraikan semua kampus apabila ditekan. Negeri yang diisi admin hanya digunakan jika tiada data kampus.
+- Borang Sunting (Tetapan): institusi ePanduan tidak lagi memaparkan jenis dan negeri.
+- Senarai ePanduan dalam kod kini ada singkatan rasmi setiap universiti.
+- Figma belum dikemas kini untuk perubahan ini.

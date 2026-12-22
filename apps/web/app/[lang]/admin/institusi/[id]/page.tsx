@@ -21,6 +21,7 @@ import { readFrom, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, ProgrammeSorts, ReviewStatus, getDataGaps, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
 import { fixHref, notFetched } from '@/lib/admin/data-gaps';
+import { campusSummary, placeOf } from '@/lib/admin/campuses';
 import { DataGaps } from '@/lib/admin/api';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
@@ -108,7 +109,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         current={institution.shortName ?? institution.name}
         lead={<Monogram size="lg" shortName={institution.shortName} name={institution.name} />}
         title={institution.name}
-        intro={[types[institution.type] ?? institution.type, institution.state].filter(Boolean).join(' · ')}
+        intro={[types[institution.type] ?? institution.type, placeOf(institution, i.campusCount)].filter(Boolean).join(' · ')}
         actions={
           <ButtonLink href={`/${locale}/admin/program/baharu?institusi=${id}`} primary icon="plus">
             {i.addHere}
@@ -304,9 +305,26 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
       : (focus === 'ubah' ? changes : focus === 'draf' ? draft : null)?.items.map((p) => programmeRow(p.id, p.name, timeAgo(p.updatedAt, now, t))) ?? [];
 
   const dash = <span className="text-muted">—</span>;
+  // Campuses come from the programmes (ePanduan lists them per programme); an admin's state is the fallback.
+  const campus = campusSummary(institution.campuses, institution.state);
+  const campusText: ReactNode =
+    campus.list.length === 0 ? (
+      (campus.fallback ?? dash)
+    ) : campus.list.length === 1 ? (
+      campus.single
+    ) : (
+      <details className="group text-right">
+        <summary className="cursor-pointer list-none text-info hover:underline">{format(s.inStates, { count: campus.states.length || 1 })}</summary>
+        <ul className="mt-1.5 flex flex-col gap-1 text-[13px] font-normal text-muted">
+          {campus.list.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+      </details>
+    );
   const facts: Array<[string, ReactNode]> = [
     [i.type, types[institution.type] ?? institution.type],
-    [i.state, institution.state ?? dash],
+    [campus.list.length > 1 ? format(s.campuses, { count: campus.list.length }) : s.campus, campusText],
     [
       i.website,
       institution.websiteUrl ? (

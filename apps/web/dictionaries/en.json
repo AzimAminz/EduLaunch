@@ -798,7 +798,10 @@
         "allClear": "All clear. Nothing to do here.",
         "sourcesCount": "{count} sources",
         "statRequirements": "Requirement issues",
-        "open": "Open"
+        "open": "Open",
+        "campus": "Campus",
+        "campuses": "{count} campuses",
+        "inStates": "In {count} states"
       },
       "sourcesTitle": "Official sources",
       "sourcesIntro": "Where this institution publishes its programmes and requirements.",
@@ -1047,7 +1050,26 @@
         "choose": "Choose a PDF file"
       },
       "sortBy": "Sort by",
-      "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)"
+      "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)",
+      "addPage": {
+        "intro": "Start with one question. We fill in the rest for you.",
+        "question": "Is this institution in ePanduan?",
+        "inEpanduan": "In ePanduan",
+        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA colleges. Just pick it from the list; its programmes and campuses are imported next.",
+        "notInEpanduan": "Not in ePanduan",
+        "notInEpanduanBody": "Private universities and colleges, skills institutes and others. Fill in a short form.",
+        "pick": "Choose the institution",
+        "pickPlaceholder": "Type a name or code, e.g. UiTM or UE",
+        "allAdded": "Every university in ePanduan has been added.",
+        "collegeName": "College name",
+        "collegeNamePlaceholder": "e.g. Politeknik Ungku Omar",
+        "campusFromEpanduan": "No need to fill in the state or campus. They come from ePanduan for each programme, so a university with many campuses (such as UiTM) shows correctly.",
+        "mainCampus": "State of the main campus",
+        "mainCampusHint": "Optional. If there are other campuses, write the campus on each programme.",
+        "saveAndImport": "Add and import programmes",
+        "save": "Add institution"
+      },
+      "campusCount": "{campuses} campuses · {states} states"
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",

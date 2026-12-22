@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
-import { InstitutionForm } from '@/components/admin/institution-form';
+import { notFound, redirect } from 'next/navigation';
 import { AdminIcon } from '@/components/admin/icons';
 import { StackBar } from '@/components/admin/charts';
 import { FilterSelect } from '@/components/admin/filter-select';
-import { AdminHeading, Card, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
+import { AdminHeading, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
 import { DataGaps, getDataGaps, listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
 import { gapsByInstitution, notFetched } from '@/lib/admin/data-gaps';
+import { placeOf } from '@/lib/admin/campuses';
 import { listParamEntries, pageOf, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -54,6 +54,8 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
   const query = first(sp.q)?.trim().slice(0, 100) ?? '';
   const list = readListParams<Sort>(sp, SORTS, 'name', DEFAULT_SIZE);
   const base = `/${locale}/admin/institusi`;
+  // Adding has a page of its own now; the old address still leads there.
+  if (first(sp.tambah) === '1') redirect(`${base}/baharu`);
 
   let rows, gaps;
   try {
@@ -74,8 +76,9 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
     return qs ? `${base}?${qs}` : base;
   };
   const here = href(list);
-  const adding = first(sp.tambah) === '1';
   const types: Record<string, string> = i.types;
+  // Where it is, from its programmes' campuses: the one state, or how many campuses in how many states.
+  const place = (row: AdminInstitution) => placeOf(row, i.campusCount);
   const order = `${list.sort}:${list.direction}`;
   const orders: Array<[string, Sort, 'asc' | 'desc', string]> = [
     ['name:asc', 'name', 'asc', i.sorts.name],
@@ -89,18 +92,11 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
         title={i.title}
         intro={format(i.intro, { count: found.length })}
         actions={
-          !adding && (
-            <Link href={href(list, [['tambah', '1']])} className={buttonClass('primary')}>
-              <IconText icon="plus">{i.add}</IconText>
-            </Link>
-          )
+          <Link href={`${base}/baharu`} className={buttonClass('primary')}>
+            <IconText icon="plus">{i.add}</IconText>
+          </Link>
         }
       />
-      {adding && (
-        <Card title={i.add} icon="building">
-          <InstitutionForm locale={locale} t={t} noMatches={dict.directory.noMatches} cancelHref={here} />
-        </Card>
-      )}
 
       <ListToolbar action={base} query={query} placeholder={i.search} keep={listParamEntries({ ...list, page: 1 }, 'name', DEFAULT_SIZE)}>
         <FilterSelect
@@ -120,7 +116,7 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
                 <Monogram shortName={row.shortName} name={row.name} />
                 <div className="min-w-0 flex-1 text-[15px] leading-snug">
                   <RowLink href={withFrom(`${base}/${row.id}`, here)}>{row.name}</RowLink>
-                  <p className="truncate text-[13px] text-muted">{[types[row.type] ?? row.type, row.state].filter(Boolean).join(' · ')}</p>
+                  <p className="truncate text-[13px] text-muted">{[types[row.type] ?? row.type, place(row)].filter(Boolean).join(' · ')}</p>
                 </div>
               </div>
               {missing.length > 0 && (

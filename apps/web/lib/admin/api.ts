@@ -297,6 +297,8 @@ const AdminInstitution = z.object({
   programmes: z.number(),
   published: z.number(),
   open: z.number(),
+  /** Campuses the programmes are offered at, as the official source writes them ("Kampus Induk, Melaka"). */
+  campuses: z.array(z.string()).default([]),
 });
 export type AdminInstitution = z.infer<typeof AdminInstitution>;
 

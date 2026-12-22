@@ -52,7 +52,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       groups={groups}
       actions={[
         { href: `${base}/program/baharu`, label: t.programmes.add, icon: 'plus' },
-        { href: `${base}/institusi?tambah=1`, label: t.find.addInstitution, icon: 'plus' },
+        { href: `${base}/institusi/baharu`, label: t.find.addInstitution, icon: 'plus' },
         { href: `${base}/pengumuman-keputusan?tambah=1`, label: t.find.addNotice, icon: 'plus' },
         { href: `${base}/draf-kerjaya`, label: t.nav.careerDrafts, icon: 'briefcase' },
       ]}

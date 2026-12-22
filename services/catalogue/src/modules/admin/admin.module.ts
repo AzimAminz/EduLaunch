@@ -195,8 +195,13 @@ export class AdminQueries {
     return { items, total: total?.value ?? 0, page: q.page, pageSize: q.pageSize };
   }
 
-  /** Every institution with how many programmes it has, by status, for the institutions page. */
+  /** Every institution with how many programmes it has, by status, and the campuses its programmes are offered at. */
   async institutions() {
+    // Campuses come from the programmes (ePanduan lists them per programme), so a multi-campus university shows them all.
+    const campusRows = await this.db.execute<{ institution_id: string; campuses: string[] }>(
+      sql`select p.institution_id, array_agg(distinct c order by c) as campuses from ${programs} p, unnest(p.campuses) c where p.publish_status <> 'archived' and btrim(c) <> '' group by p.institution_id`,
+    );
+    const campuses = new Map(campusRows.map((r) => [r.institution_id, r.campuses]));
     const rows = await this.db
       .select({
         id: institutions.id,
@@ -224,11 +229,12 @@ export class AdminQueries {
       programmes: number;
       published: number;
       open: number;
+      campuses: string[];
     };
     const byId = new Map<string, Item>();
     for (const r of rows) {
       const { status: _status, n: _n, ...base } = r;
-      const item = byId.get(r.id) ?? { ...base, programmes: 0, published: 0, open: 0 };
+      const item = byId.get(r.id) ?? { ...base, programmes: 0, published: 0, open: 0, campuses: campuses.get(r.id) ?? [] };
       if (r.status) {
         item.programmes += r.n;
         if (r.status === 'published') item.published += r.n;
