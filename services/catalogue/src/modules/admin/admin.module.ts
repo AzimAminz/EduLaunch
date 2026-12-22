@@ -37,6 +37,7 @@ export interface DataGapRow {
   studyLevel: string;
   necCode: string | null;
   necName: string | null;
+  necNameMs: string | null;
   gaps: DataGap[];
 }
 
@@ -80,6 +81,7 @@ export class AdminQueries {
         studyLevel: programs.studyLevel,
         necCode: programs.necCode,
         necName: necFields.name,
+        necNameMs: necFields.nameMs,
         noNec: sql<boolean>`${programs.necCode} is null and not ${stream}`,
         necNoCareers: sql<boolean>`${programs.necCode} is not null and not exists (select 1 from catalogue.masco_occupation_nec n where n.nec_code like left(${programs.necCode}, 3) || '%') and not exists (select 1 from catalogue.career_draft d where d.nec_code = ${programs.necCode} and d.status = 'approved')`,
         noRequirement: sql<boolean>`not exists (select 1 from ${requirements} r where r.program_id = ${programs.id} and r.review_status = 'published')`,
@@ -98,7 +100,7 @@ export class AdminQueries {
       const gaps = DataGaps.filter((g) => flags[g]);
       if (!gaps.length) continue;
       for (const g of gaps) counts[g] += 1;
-      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionId: r.institutionId, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, gaps });
+      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionId: r.institutionId, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, necNameMs: r.necNameMs, gaps });
     }
     return { items, counts };
   }
@@ -133,7 +135,7 @@ export class AdminQueries {
           ilike(institutions.name, like),
           ilike(programs.programCode, like),
           ilike(programs.necCode, like),
-          exists(this.db.select({ x: sql`1` }).from(necFields).where(and(eq(necFields.code, programs.necCode), ilike(necFields.name, like)))),
+          exists(this.db.select({ x: sql`1` }).from(necFields).where(and(eq(necFields.code, programs.necCode), or(ilike(necFields.name, like), ilike(necFields.nameMs, like))))),
         )!,
       );
     }

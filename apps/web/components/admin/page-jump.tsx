@@ -22,7 +22,7 @@ export function PageJump({ template, marker, page, pages, label, go }: { templat
         open();
       }}
     >
-      <label className="flex items-center gap-1.5 text-muted">
+      <label className="flex items-center gap-1.5 whitespace-nowrap text-muted">
         {label}
         <input
           type="number"

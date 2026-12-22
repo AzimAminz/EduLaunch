@@ -331,7 +331,7 @@ export type InstitutionDetail = z.infer<typeof InstitutionDetail>;
 
 export const getInstitutionDetail = (token: string, id: string) => call(token, `/admin/institutions/${encodeURIComponent(id)}`, InstitutionDetail);
 
-const NecField = z.object({ code: z.string(), name: z.string(), fieldId: z.uuid().nullable() });
+const NecField = z.object({ code: z.string(), name: z.string(), nameMs: z.string().nullable().default(null), fieldId: z.uuid().nullable() });
 export type NecField = z.infer<typeof NecField>;
 /** What published programmes are missing (see the catalogue service's AdminQueries.dataGaps). */
 export const DataGaps = ['no_nec', 'nec_no_careers', 'no_requirement', 'no_duration', 'no_merit'] as const;
@@ -348,6 +348,7 @@ const DataGapsAnswer = z.object({
       studyLevel: z.string(),
       necCode: z.string().nullable(),
       necName: z.string().nullable(),
+      necNameMs: z.string().nullable().default(null),
       gaps: z.array(z.enum(DataGaps)),
     }),
   ),
@@ -548,6 +549,7 @@ const CareerDraftsAnswer = z.object({
     z.object({
       necCode: z.string(),
       necName: z.string().nullable(),
+      necNameMs: z.string().nullable().default(null),
       isGap: z.boolean(),
       programmes: z.array(z.object({ id: z.uuid(), name: z.string() })),
       drafts: z.array(CareerDraft),

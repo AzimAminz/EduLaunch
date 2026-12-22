@@ -178,7 +178,7 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
               empty={filtered ? t.programmes.noMatches : i.noProgrammesYet}
               sort={{ sort: list.sort, direction: list.direction, href: (sort, direction) => programmeHref({ ...list, sort, direction, page: 1 }) }}
             />
-            <Pagination page={programmes.page} pageSize={programmes.pageSize} total={programmes.total} href={(page) => programmeHref({ ...list, page })} sizeHref={(pageSize) => programmeHref({ ...list, pageSize, page: 1 })} t={t.pagination} />
+            <Pagination page={programmes.page} pageSize={programmes.pageSize} total={programmes.total} href={(page) => programmeHref({ ...list, page })} sizeHref={(pageSize) => programmeHref({ ...list, pageSize, page: 1 })} unit={t.programmes.unit} t={t.pagination} />
           </div>
           </PublishSelection>
         </>

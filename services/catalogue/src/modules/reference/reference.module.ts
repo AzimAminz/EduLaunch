@@ -40,7 +40,7 @@ export class ReferenceQueries {
 
   /** National Education Code fields (code, name and the broad field it belongs to), to name a field of study. */
   necFields() {
-    return this.db.select({ code: schema.necFields.code, name: schema.necFields.name, fieldId: schema.necFields.fieldId }).from(schema.necFields).orderBy(schema.necFields.code);
+    return this.db.select({ code: schema.necFields.code, name: schema.necFields.name, nameMs: schema.necFields.nameMs, fieldId: schema.necFields.fieldId }).from(schema.necFields).orderBy(schema.necFields.code);
   }
 
   /** Exploration activities that have content, with the field each one belongs to. Steps only for one activity. */

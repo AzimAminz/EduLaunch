@@ -70,6 +70,8 @@ export const subjects = catalogue.table('subject', {
 export const necFields = catalogue.table('nec_field', {
   code: text('code').primaryKey(),
   name: text('name').notNull(),
+  /** EduLaunch's Malay translation; NEC 2020 is published in English only, and `name` stays the official name. */
+  nameMs: text('name_ms'),
   fieldId: uuid('field_id').references(() => fields.id),
 });
 

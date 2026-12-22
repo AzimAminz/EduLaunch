@@ -420,7 +420,9 @@
           "requirements": "Requirements not complete",
           "special_reading": "Syarat Khas is being read",
           "special_failed": "Syarat Khas could not be read"
-        }
+        },
+        "hint": "{n} programmes are not published yet. Tick the programmes to publish, or",
+        "selectAllLower": "select all {n}"
       },
       "untranslated": "Not translated",
       "searchHereCode": "Search name, programme code or NEC code",
@@ -434,7 +436,8 @@
         "none": "No requirements",
         "drafts": "Has requirement drafts",
         "published": "Requirements published"
-      }
+      },
+      "unit": "programmes"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -1422,7 +1425,10 @@
       "page": "Page {page}",
       "perPage": "Rows per page",
       "jump": "Go to page",
-      "go": "Go"
+      "go": "Go",
+      "previousShort": "Previous",
+      "nextShort": "Next",
+      "perPageOption": "{n} per page"
     },
     "sort": {
       "label": "Sort",

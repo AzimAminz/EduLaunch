@@ -107,29 +107,35 @@ export function PublishSelection({ locale, filters, page, total, t, errors, chil
         {everything && <input type="hidden" name="all" value="1" />}
         {!everything && [...picked].map((id) => <input key={id} type="hidden" name="ids" value={id} />)}
       </form>
-      {total > 0 && (
-        <div className={`sticky top-[64px] z-20 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 rounded-[12px] px-4 py-1.5 text-sm transition-colors duration-150 lg:top-3 ${count ? 'bg-navy text-white shadow-[0_8px_24px_rgba(20,39,71,0.22)]' : 'border border-line bg-white'}`}>
+      {/* Nothing ticked: one quiet line. Ticking a programme brings up the bar (like a mail inbox). */}
+      {total > 0 && count === 0 && (
+        <p aria-live="polite" className="flex flex-wrap items-center gap-x-1.5 px-1 text-[13px] text-muted">
+          <AdminIcon name="info" size={14} className="shrink-0" />
+          <span>{format(t.hint, { n: total })}</span>
+          <button type="button" onClick={() => setEverything(true)} className="rounded-sm font-semibold text-info-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50">
+            {format(t.selectAllLower, { n: total })}
+          </button>
+        </p>
+      )}
+      {count > 0 && (
+        <div className="sticky top-[64px] z-20 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 rounded-[12px] bg-navy px-4 py-1.5 text-sm text-white shadow-[0_8px_24px_rgba(20,39,71,0.22)] lg:top-3">
           <p aria-live="polite" className="font-semibold">
-            {count ? format(t.selected, { n: count }) : format(t.waiting, { n: total })}
+            {format(t.selected, { n: count })}
           </p>
-          {count > 0 && (
-            <button type="button" onClick={() => { setPicked(new Set()); setEverything(false); }} className="rounded-sm py-1.5 font-medium text-white/75 underline-offset-2 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
-              {t.clear}
-            </button>
-          )}
+          <button type="button" onClick={() => { setPicked(new Set()); setEverything(false); }} className="rounded-sm py-1.5 font-medium text-white/75 underline-offset-2 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            {t.clear}
+          </button>
           <span className="ml-auto flex flex-wrap items-center gap-2">
-            {!everything && (count === 0 || (pageFull && total > picked.size)) && (
-              <button type="button" onClick={() => setEverything(true)} className={count ? 'inline-flex h-9 items-center rounded-[10px] border border-white/30 px-3.5 font-semibold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60' : buttonClass('secondary', 'sm')}>
+            {!everything && pageFull && total > picked.size && (
+              <button type="button" onClick={() => setEverything(true)} className="inline-flex h-9 items-center rounded-[10px] border border-white/30 px-3.5 font-semibold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                 {format(t.selectAll, { n: total })}
               </button>
             )}
-            {count > 0 && (
-              <button type="button" disabled={pending} onClick={() => setConfirming(true)} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-yellow px-4 font-bold text-navy hover:bg-yellow/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60">
-                <IconText icon="check" busy={pending}>
-                  {format(t.publish, { n: count })}
-                </IconText>
-              </button>
-            )}
+            <button type="button" disabled={pending} onClick={() => setConfirming(true)} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-yellow px-4 font-bold text-navy hover:bg-yellow/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60">
+              <IconText icon="check" busy={pending}>
+                {format(t.publish, { n: count })}
+              </IconText>
+            </button>
           </span>
         </div>
       )}

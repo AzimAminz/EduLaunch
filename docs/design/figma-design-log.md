@@ -779,3 +779,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Halaman di bawah sahaja: "Menunjukkan 1–20 daripada 72" (untuk semua senarai admin) dan "Pergi ke halaman" bila lebih daripada 5 halaman.
 - Pilih semua dan Terbitkan mengikut tapisan yang sama.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 42. Nama bidang NEC dalam Bahasa Melayu, halaman lebih mesra, bar terbit muncul bila tanda (23 Dis 2026)
+
+- Nama bidang NEC dipaparkan dalam Bahasa Melayu di halaman BM (admin dan pelajar); halaman EN kekal nama rasmi Inggeris. 79 nama diambil daripada ePanduan (rasmi JPT); 78 lagi diterjemah oleh EduLaunch dalam gaya yang sama kerana dokumen NEC 2020 KPT hanya dalam bahasa Inggeris. Nama Melayu dan Inggeris kedua-duanya boleh dicari. Disimpan dalam lajur `name_ms` (migrasi katalog 0021 dan seeder `nec-fields-ms.ts`).
+- Halaman di bawah jadual: kiraan di kiri ("Menunjukkan 1–10 daripada 72 program"), "Sebelum 1 2 … 8 Seterusnya" di tengah, dan dropdown "10 sehalaman" serta "Pergi ke halaman" di kanan. Halaman semasa tidak lagi kotak gelap. Di telefon hanya anak panah dan nombor.
+- Bar "belum diterbitkan" diganti dengan satu ayat kecil ("72 program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau pilih semua 72"). Bar gelap dengan butang Terbitkan muncul hanya selepas program ditanda.
+- Figma belum dikemas kini untuk perubahan ini.

@@ -4,6 +4,7 @@ import type { ReviewStatus } from '@/lib/admin/api';
 import type { Crumb } from '@/lib/admin/trail';
 import { format, type Dictionary } from '@/lib/i18n/locale';
 import { AdminIcon, type AdminIconName } from './icons';
+import { FilterSelect } from './filter-select';
 import { PageJump } from './page-jump';
 import { RetryButton } from './retry-button';
 import { ScrollToCurrent } from './scroll-to-current';
@@ -348,6 +349,11 @@ function PageStep({ to, ...rest }: { to: string | (() => void); className: strin
   return typeof to === 'string' ? <Link href={to} {...rest} /> : <button type="button" onClick={to} {...rest} />;
 }
 
+/**
+ * A list's pages, under the list: the count on the left, "Previous 1 2 … 4 Next" in the middle, and on the right how
+ * many rows a page shows and, for a long list, "go to page". `href` gives each page's address, or a callback for a
+ * list that pages in the browser.
+ */
 export function Pagination({
   page,
   pageSize,
@@ -355,6 +361,7 @@ export function Pagination({
   href,
   sizeHref,
   sizes = [10, 20, 50],
+  unit,
   t,
 }: {
   page: number;
@@ -363,6 +370,8 @@ export function Pagination({
   href: (page: number) => string | (() => void);
   sizeHref?: (size: number) => string | (() => void);
   sizes?: readonly number[];
+  /** What the list counts, after the number ("program"). */
+  unit?: string;
   t: AdminDict['pagination'];
 }) {
   if (total === 0) return null;
@@ -373,39 +382,35 @@ export function Pagination({
   // A long list also takes a page number, when its pages are addresses.
   const target = pages > 5 ? href(JUMP_PAGE) : null;
   const jump = typeof target === 'string' ? target.replace(String(JUMP_PAGE), JUMP_MARKER) : null;
+  const sizeLinks = sizeHref && total > sizes[0]! ? sizes.map((size) => ({ size, to: sizeHref(size) })) : [];
   const cell = 'inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-[13px] tabular-nums';
-  const arrow = (target: number | null, icon: 'arrowLeft' | 'arrowRight', aria: string) =>
-    target === null ? (
-      <span aria-label={aria} aria-disabled="true" className={`${cell} cursor-not-allowed text-muted/40`}>
-        <AdminIcon name={icon} size={15} />
+  const step = (target: number | null, dir: 'previous' | 'next') => {
+    const icon = <AdminIcon name={dir === 'previous' ? 'arrowLeft' : 'arrowRight'} size={15} />;
+    const label = <span className="max-sm:sr-only">{dir === 'previous' ? t.previousShort : t.nextShort}</span>;
+    const body = dir === 'previous' ? [icon, label] : [label, icon];
+    const look = 'inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-semibold';
+    return target === null ? (
+      <span aria-disabled="true" className={`${look} cursor-not-allowed border-line text-muted/50`}>
+        {body[0]}
+        {body[1]}
       </span>
     ) : (
-      <PageStep to={href(target)} aria-label={aria} className={`${cell} text-navy hover:bg-navy/[0.06] ${focusRing}`}>
-        <AdminIcon name={icon} size={15} />
+      <PageStep to={href(target)} aria-label={dir === 'previous' ? t.previous : t.next} className={`${look} border-line bg-white text-navy hover:border-navy/30 hover:bg-navy/[0.03] ${focusRing}`}>
+        {body[0]}
+        {body[1]}
       </PageStep>
     );
+  };
   return (
-    <nav aria-label={t.label} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
-      <p className="text-[13px] tabular-nums text-muted">{format(t.range, { from, to, total })}</p>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {sizeHref && total > sizes[0]! && (
-          <div className="hidden items-center gap-1 text-[13px] sm:flex">
-            <span className="mr-1 text-muted">{t.perPage}</span>
-            {sizes.map((size) => (
-              <PageStep
-                key={size}
-                to={sizeHref(size)}
-                aria-current={size === pageSize ? 'true' : undefined}
-                className={`${cell} ${focusRing} ${size === pageSize ? 'bg-navy/[0.08] font-semibold text-navy' : 'text-muted hover:text-navy'}`}
-              >
-                {size}
-              </PageStep>
-            ))}
-          </div>
-        )}
-        {pages > 1 && (
-          <div className="flex items-center gap-0.5">
-            {arrow(page > 1 ? page - 1 : null, 'arrowLeft', t.previous)}
+    <nav aria-label={t.label} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1 lg:grid lg:grid-cols-[auto_1fr_auto]">
+      <p className="text-[13px] tabular-nums text-muted">
+        {format(t.range, { from, to, total })}
+        {unit ? ` ${unit}` : ''}
+      </p>
+      {pages > 1 ? (
+        <div className="flex items-center gap-1 max-sm:w-full max-sm:justify-between lg:justify-center">
+          {step(page > 1 ? page - 1 : null, 'previous')}
+          <span className="flex items-center gap-0.5 px-1">
             {shown.map((p, i) => (
               <span key={p} className="flex items-center gap-0.5">
                 {i > 0 && p - shown[i - 1]! > 1 && <span className="px-1 text-muted">…</span>}
@@ -413,15 +418,34 @@ export function Pagination({
                   to={href(p)}
                   aria-label={format(t.page, { page: p })}
                   aria-current={p === page ? 'page' : undefined}
-                  className={`${cell} ${focusRing} ${p === page ? 'bg-navy font-semibold text-white' : 'text-navy hover:bg-navy/[0.06]'}`}
+                  className={`${cell} ${focusRing} ${p === page ? 'bg-navy/[0.08] font-bold text-navy' : 'text-muted hover:bg-navy/[0.05] hover:text-navy'}`}
                 >
                   {p}
                 </PageStep>
               </span>
             ))}
-            {arrow(page < pages ? page + 1 : null, 'arrowRight', t.next)}
-          </div>
-        )}
+          </span>
+          {step(page < pages ? page + 1 : null, 'next')}
+        </div>
+      ) : (
+        <span className="max-lg:hidden" />
+      )}
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 max-sm:hidden lg:flex-nowrap">
+        {sizeLinks.length > 0 &&
+          (sizeLinks.every((x) => typeof x.to === 'string') ? (
+            <span className="flex items-center">
+              <FilterSelect label={t.perPage} value={String(pageSize)} small options={sizeLinks.map((x) => ({ value: String(x.size), label: format(t.perPageOption, { n: x.size }), href: x.to as string }))} />
+            </span>
+          ) : (
+            <span className="flex items-center gap-1 text-[13px]">
+              <span className="mr-1 text-muted">{t.perPage}</span>
+              {sizeLinks.map((x) => (
+                <PageStep key={x.size} to={x.to} aria-current={x.size === pageSize ? 'true' : undefined} className={`${cell} ${focusRing} ${x.size === pageSize ? 'bg-navy/[0.08] font-semibold text-navy' : 'text-muted hover:text-navy'}`}>
+                  {x.size}
+                </PageStep>
+              ))}
+            </span>
+          ))}
         {jump && <PageJump template={jump} marker={JUMP_MARKER} page={page} pages={pages} label={t.jump} go={t.go} />}
       </div>
     </nav>

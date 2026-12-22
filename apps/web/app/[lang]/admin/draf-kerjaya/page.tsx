@@ -42,7 +42,7 @@ async function Drafts({ locale, dict }: { locale: Locale; dict: Dictionary }) {
     .map((f) => ({
       nec: f.necCode,
       // NEC's catch-all codes end in "not further defined", which says nothing to the reader.
-      name: f.necName?.replace(/ not further defined$/i, '') ?? f.necCode,
+      name: (locale === 'ms' && f.necNameMs ? f.necNameMs.replace(/ Tidak Dijelaskan dengan Lebih Lanjut$/i, '') : f.necName?.replace(/ not further defined$/i, '')) ?? f.necCode,
       programmes: f.programmes.map((p) => p.name),
       options: [...f.drafts]
         .sort((a, b) => Number(b.status === 'approved') - Number(a.status === 'approved') || b.score - a.score)

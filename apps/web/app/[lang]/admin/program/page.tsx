@@ -147,7 +147,7 @@ async function Programmes({ locale, dict, searchParams }: { locale: Locale; dict
           empty={filtered ? t.programmes.noMatches : t.programmes.empty}
           sort={{ sort: list.sort, direction: list.direction, href: (sort, direction) => href({}, { ...list, sort, direction, page: 1 }) }}
         />
-        <Pagination page={page.page} pageSize={page.pageSize} total={page.total} href={(p) => href({}, { ...list, page: p })} sizeHref={(pageSize) => href({}, { ...list, pageSize, page: 1 })} t={t.pagination} />
+        <Pagination page={page.page} pageSize={page.pageSize} total={page.total} href={(p) => href({}, { ...list, page: p })} sizeHref={(pageSize) => href({}, { ...list, pageSize, page: 1 })} unit={t.programmes.unit} t={t.pagination} />
       </div>
       </PublishSelection>
     </>

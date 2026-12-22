@@ -71,7 +71,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             levels={dict.levels}
             noMatches={dict.directory.noMatches}
             institutions={institutions.map((i) => ({ value: i.id, label: i.name, keywords: i.shortName ? [i.shortName] : [] }))}
-            necFields={necOptions(nec)}
+            necFields={necOptions(nec, locale)}
             initialInstitutionId={from?.id}
             prefill={prefill}
             mode="new"

@@ -420,7 +420,9 @@
           "requirements": "Syarat belum lengkap",
           "special_reading": "Syarat Khas sedang dibaca",
           "special_failed": "Syarat Khas gagal dibaca"
-        }
+        },
+        "hint": "{n} program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau",
+        "selectAllLower": "pilih semua {n}"
       },
       "untranslated": "Belum diterjemah",
       "searchHereCode": "Cari nama, kod program atau kod NEC",
@@ -434,7 +436,8 @@
         "none": "Tiada syarat",
         "drafts": "Ada draf syarat",
         "published": "Syarat diterbitkan"
-      }
+      },
+      "unit": "program"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -1422,7 +1425,10 @@
       "page": "Halaman {page}",
       "perPage": "Baris setiap halaman",
       "jump": "Pergi ke halaman",
-      "go": "Pergi"
+      "go": "Pergi",
+      "previousShort": "Sebelum",
+      "nextShort": "Seterusnya",
+      "perPageOption": "{n} sehalaman"
     },
     "sort": {
       "label": "Susun",

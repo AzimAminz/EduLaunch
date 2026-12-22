@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { GradeScales, hasSubjectGrades, type MatriculationStream } from '@edulaunch/contracts';
 import { HigherResultsForm } from '@/components/academic/higher-results-form';
 import { SubjectTable } from '@/components/academic/subject-table';
-import { fieldName, getReferenceData, localName } from '@/lib/catalogue/api';
+import { fieldName, getReferenceData, localName, localNec } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getRecord } from '@/lib/profile/api';
@@ -105,7 +105,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
               subjects={hasSubjectGrades(q) ? subjects : []}
               grades={hasSubjectGrades(q) ? GradeScales[q] : []}
               fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang))}
-              necFields={reference.necFields}
+              necFields={localNec(reference.necFields, lang)}
               years={years}
               initial={{
                 examYear: record.examYear,

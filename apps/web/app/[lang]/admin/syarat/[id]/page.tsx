@@ -15,7 +15,7 @@ import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDet
 import { groupCategories } from '@/lib/admin/epanduan-text';
 import { shownLanguage, wordingIn } from '@/lib/admin/wording';
 import { linesFromRules } from '@/lib/admin/requirement-form';
-import { getReferenceData, localName } from '@/lib/catalogue/api';
+import { getReferenceData, localName, localNec } from '@/lib/catalogue/api';
 import { describeRequirement, type RequirementItem } from '@/lib/catalogue/requirements';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -119,7 +119,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
               autoFill={typeof sp.isi === 'string' ? sp.isi : null}
               copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
               subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
-              necFields={reference.necFields}
+              necFields={localNec(reference.necFields, locale)}
               dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
             />
           </FreshOnNavigate>
@@ -144,7 +144,7 @@ async function Requirement({ locale, dict, params, searchParams }: {
       <RequirementLinesView
         rules={req.rules}
         subjectNames={new Map(reference.subjects.map((s) => [s.id, localName(s, shown)]))}
-        necName={necNameOf(reference.necFields)}
+        necName={necNameOf(localNec(reference.necFields, locale))}
         word={(source) => <Wording key={source} locale={locale} source={source} text={byText.get(source)} shown={shown} t={t.programme.languages} />}
         heading={(text) => wordingIn(byText.get(text), text, shown)}
         t={shownDict.admin.requirement}
