@@ -18,8 +18,10 @@ const TONE: Record<Tone, string> = {
  * backdrop close it, focus stays inside while open and goes back where it was after, and the page stops scrolling.
  * It renders nothing on the server (it only opens after an interaction), so it never affects the server render.
  */
-export function Modal({ open, onClose, title, description, icon, tone = 'neutral', busy = false, alert = false, children, footer }: {
+export function Modal({ open, onClose, title, description, icon, tone = 'neutral', busy = false, alert = false, wide = false, children, footer }: {
   open: boolean;
+  /** A little wider, for a short form or a list to pick from. */
+  wide?: boolean;
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
@@ -97,7 +99,7 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-body` : undefined}
         tabIndex={-1}
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl outline-none sm:p-6"
+        className={`relative flex max-h-[calc(100vh-2rem)] w-full ${wide ? 'max-w-lg' : 'max-w-md'} flex-col gap-4 overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl outline-none sm:p-6`}
       >
         <div className="flex items-start gap-3">
           {icon && <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${TONE[tone]}`}>{icon}</span>}

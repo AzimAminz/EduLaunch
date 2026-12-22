@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { AddInstitution } from '@/components/admin/add-institution';
 import { AdminIcon } from '@/components/admin/icons';
 import { StackBar } from '@/components/admin/charts';
 import { FilterSelect } from '@/components/admin/filter-select';
-import { AdminHeading, EmptyState, IconText, ListToolbar, LoadError, Monogram, Pagination, RowLink, buttonClass } from '@/components/admin/ui';
+import { AdminHeading, EmptyState, ListToolbar, LoadError, Monogram, Pagination, RowLink } from '@/components/admin/ui';
 import { withFrom } from '@/lib/admin/trail';
 import { DataGaps, getDataGaps, listAdminInstitutions, type AdminInstitution } from '@/lib/admin/api';
 import { gapsByInstitution, notFetched } from '@/lib/admin/data-gaps';
@@ -54,8 +54,6 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
   const query = first(sp.q)?.trim().slice(0, 100) ?? '';
   const list = readListParams<Sort>(sp, SORTS, 'name', DEFAULT_SIZE);
   const base = `/${locale}/admin/institusi`;
-  // Adding has a page of its own now; the old address still leads there.
-  if (first(sp.tambah) === '1') redirect(`${base}/baharu`);
 
   let rows, gaps;
   try {
@@ -92,9 +90,8 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
         title={i.title}
         intro={format(i.intro, { count: found.length })}
         actions={
-          <Link href={`${base}/baharu`} className={buttonClass('primary')}>
-            <IconText icon="plus">{i.add}</IconText>
-          </Link>
+          // Institutions already added from ePanduan are marked in the list; ?tambah=1 opens it straight away.
+          <AddInstitution locale={locale} t={t} noMatches={dict.directory.noMatches} taken={rows.flatMap((x) => (x.epanduanCode ? [x.epanduanCode] : []))} startOpen={first(sp.tambah) === '1'} />
         }
       />
 

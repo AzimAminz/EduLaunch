@@ -742,3 +742,13 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Borang Sunting (Tetapan): institusi ePanduan tidak lagi memaparkan jenis dan negeri.
 - Senarai ePanduan dalam kod kini ada singkatan rasmi setiap universiti.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 38. Tambah institusi dalam tetingkap (modal) dua langkah (23 Dis 2026)
+
+- Halaman `/admin/institusi/baharu` diganti dengan tetingkap pada senarai institusi. Butang "Tambah institusi", `?tambah=1` dan alamat lama `/baharu` semuanya membuka tetingkap ini.
+- **Langkah 1:** satu soalan, "Institusi ini ada dalam ePanduan?", dengan dua butang besar (ikon, tajuk, penerangan pendek, anak panah).
+- **Langkah 2a, Pilih dari ePanduan:** kotak carian dan senarai bertatal (tinggi tetap 300px). Setiap universiti ada jubin singkatan biru tua; yang sudah ditambah kelabu dan bertanda "Sudah ada". Di bawahnya kumpulan **"Satu kod untuk banyak kolej"**: Politeknik (FB), Kolej komuniti (FC), Kolej dan institut MARA (OP), setiap satu dengan satu ayat penerangan. Nama lama "MARA Bahagian Pendidikan Tinggi" tidak lagi dipaparkan.
+- Selepas memilih, senarai diganti dengan kad pilihan dan medan yang perlu sahaja: singkatan (diisi sendiri untuk universiti); nama kolej untuk kod kongsi; jenis untuk MARA (kolej swasta, institut kemahiran, universiti swasta). Nota biru: negeri dan kampus datang dari ePanduan.
+- **Langkah 2b, di luar ePanduan:** nama, singkatan, jenis (butang), negeri kampus utama (pilihan). Laman web dipindah ke Tetapan supaya tetingkap pendek.
+- Butang di bawah: Batal, dan "Tambah dan import program" atau "Tambah institusi" (hanya muncul apabila ada yang boleh disimpan). Pautan "Kembali" di atas setiap langkah.
+- Figma belum dikemas kini untuk perubahan ini.

@@ -1052,22 +1052,47 @@
       "sortBy": "Susun ikut",
       "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)",
       "addPage": {
-        "intro": "Mula dengan satu soalan. Kami isi selebihnya untuk anda.",
         "question": "Institusi ini ada dalam ePanduan?",
         "inEpanduan": "Ada dalam ePanduan",
-        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan kolej MARA. Pilih sahaja dari senarai; program dan kampusnya diimport kemudian.",
+        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan institusi MARA. Pilih dari senarai; program dan kampusnya diimport kemudian.",
         "notInEpanduan": "Tiada dalam ePanduan",
         "notInEpanduanBody": "Universiti dan kolej swasta, institut kemahiran, dan lain-lain. Isi borang ringkas.",
-        "pick": "Pilih institusi",
-        "pickPlaceholder": "Taip nama atau kod, cth. UiTM atau UE",
+        "pickPlaceholder": "Taip nama atau singkatan, cth. UiTM",
         "allAdded": "Semua universiti dalam ePanduan sudah ditambah.",
         "collegeName": "Nama kolej",
-        "collegeNamePlaceholder": "cth. Politeknik Ungku Omar",
         "campusFromEpanduan": "Negeri dan kampus tidak perlu diisi. Ia diambil daripada ePanduan untuk setiap program, jadi universiti yang banyak kampus (contohnya UiTM) dipaparkan dengan betul.",
         "mainCampus": "Negeri kampus utama",
         "mainCampusHint": "Pilihan. Jika ada kampus lain, tulis kampusnya pada setiap program.",
         "saveAndImport": "Tambah dan import program",
-        "save": "Tambah institusi"
+        "save": "Tambah institusi",
+        "pickTitle": "Pilih dari ePanduan",
+        "pickHint": "Cari nama atau singkatan. Yang sudah ditambah ditanda \"Sudah ada\".",
+        "otherTitle": "Institusi di luar ePanduan",
+        "otherHint": "Isi nama, jenis dan negeri. Laman web boleh ditambah kemudian dalam Tetapan.",
+        "back": "Kembali",
+        "search": "Cari institusi",
+        "alreadyAdded": "Sudah ada",
+        "sharedTitle": "Satu kod untuk banyak kolej",
+        "epanduanCode": "Kod ePanduan",
+        "shared": {
+          "FB": {
+            "name": "Politeknik",
+            "body": "Semua politeknik berkongsi satu kod ePanduan (FB). Tulis nama politeknik itu."
+          },
+          "FC": {
+            "name": "Kolej komuniti",
+            "body": "Semua kolej komuniti berkongsi satu kod ePanduan (FC). Tulis nama kolej itu."
+          },
+          "OP": {
+            "name": "Kolej dan institut MARA",
+            "body": "Program MARA dalam ePanduan berkongsi satu kod (OP). Tulis nama kolej atau institut MARA itu."
+          }
+        },
+        "collegeNamePlaceholders": {
+          "FB": "cth. Politeknik Ungku Omar",
+          "FC": "cth. Kolej Komuniti Selayang",
+          "OP": "cth. Kolej Profesional MARA Beranang"
+        }
       },
       "campusCount": "{campuses} kampus · {states} negeri"
     },

@@ -27,7 +27,7 @@ export const EpanduanInstitutions = [
   { code: 'UJ', name: 'Universiti Malaysia Pahang Al-Sultan Abdullah', shortName: 'UMPSA' },
   { code: 'FB', name: 'Politeknik (semua)', shortName: null },
   { code: 'FC', name: 'Kolej Komuniti (semua)', shortName: null },
-  { code: 'OP', name: 'MARA Bahagian Pendidikan Tinggi', shortName: null },
+  { code: 'OP', name: 'Institusi MARA (semua)', shortName: null },
 ] as const;
 
 export type EpanduanCode = (typeof EpanduanInstitutions)[number]['code'];

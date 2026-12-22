@@ -1052,22 +1052,47 @@
       "sortBy": "Sort by",
       "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)",
       "addPage": {
-        "intro": "Start with one question. We fill in the rest for you.",
         "question": "Is this institution in ePanduan?",
         "inEpanduan": "In ePanduan",
-        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA colleges. Just pick it from the list; its programmes and campuses are imported next.",
+        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA institutions. Pick it from the list; its programmes and campuses are imported next.",
         "notInEpanduan": "Not in ePanduan",
         "notInEpanduanBody": "Private universities and colleges, skills institutes and others. Fill in a short form.",
-        "pick": "Choose the institution",
-        "pickPlaceholder": "Type a name or code, e.g. UiTM or UE",
+        "pickPlaceholder": "Type a name or abbreviation, e.g. UiTM",
         "allAdded": "Every university in ePanduan has been added.",
         "collegeName": "College name",
-        "collegeNamePlaceholder": "e.g. Politeknik Ungku Omar",
         "campusFromEpanduan": "No need to fill in the state or campus. They come from ePanduan for each programme, so a university with many campuses (such as UiTM) shows correctly.",
         "mainCampus": "State of the main campus",
         "mainCampusHint": "Optional. If there are other campuses, write the campus on each programme.",
         "saveAndImport": "Add and import programmes",
-        "save": "Add institution"
+        "save": "Add institution",
+        "pickTitle": "Pick from ePanduan",
+        "pickHint": "Search by name or abbreviation. Ones already added are marked \"Already added\".",
+        "otherTitle": "An institution outside ePanduan",
+        "otherHint": "Fill in the name, type and state. The website can be added later in Settings.",
+        "back": "Back",
+        "search": "Search institutions",
+        "alreadyAdded": "Already added",
+        "sharedTitle": "One code for many colleges",
+        "epanduanCode": "ePanduan code",
+        "shared": {
+          "FB": {
+            "name": "Polytechnic",
+            "body": "All polytechnics share one ePanduan code (FB). Write the name of the polytechnic."
+          },
+          "FC": {
+            "name": "Community college",
+            "body": "All community colleges share one ePanduan code (FC). Write the name of the college."
+          },
+          "OP": {
+            "name": "MARA college or institute",
+            "body": "MARA programmes in ePanduan share one code (OP). Write the name of the MARA college or institute."
+          }
+        },
+        "collegeNamePlaceholders": {
+          "FB": "e.g. Politeknik Ungku Omar",
+          "FC": "e.g. Kolej Komuniti Selayang",
+          "OP": "e.g. Kolej Profesional MARA Beranang"
+        }
       },
       "campusCount": "{campuses} campuses · {states} states"
     },
