@@ -73,6 +73,9 @@ class FakeRuns(EpanduanRuns):
             if self.special_rows.get((code, category), ("",))[0] == "pending":
                 self.special_rows[(code, category)] = ("failed", error)
 
+    def how_far(self, institution_code, codes):
+        return {"run": None, "special": {"pending": 0, "done": 0, "failed": 0}}
+
     def special(self, codes):
         return [
             {"code": code, "category": category, "status": status, "readAt": self.read_at.get((code, category))}

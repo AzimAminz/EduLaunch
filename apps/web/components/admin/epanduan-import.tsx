@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EpanduanCategories } from '@edulaunch/contracts';
 import { acceptFoundProgrammes, readSpecialFor, refreshEpanduanDrafts, startEpanduanImport, type AdminFormState } from '@/lib/admin/actions';
-import type { InstitutionProgramme, SpecialRequirement } from '@/lib/admin/api';
+import type { ImportProgress, InstitutionProgramme, SpecialRequirement } from '@/lib/admin/api';
 import { acceptable, type ImportRow, type ImportStatus } from '@/lib/admin/epanduan-import';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { useFormAction } from '@/components/ui/use-form-action';
@@ -100,14 +101,40 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
   const [shown, setShown] = useState(STEP);
 
-  // While a read (or Syarat Khas for accepted programmes) is running, ask the server again every few seconds.
+  // While a read (or Syarat Khas for accepted programmes) is running, only a few numbers are asked for every few
+  // seconds (pages read, panels left). The whole tab is loaded again once, when the reading ends, so the page stays
+  // light and responsive meanwhile. Nothing is asked while the browser tab is hidden.
   const running = run?.status === 'running';
   const readingSpecial = special.some((s) => s.status === 'pending');
+  const [live, setLive] = useState<ImportProgress | null>(null);
+  const specialCodes = useMemo(() => [...new Set(special.map((s) => s.code))].join(','), [special]);
   useEffect(() => {
     if (!running && !readingSpecial) return;
-    const timer = setInterval(() => router.refresh(), running ? 3000 : 5000);
+    let asking = false;
+    const ask = async () => {
+      if (asking || document.hidden) return;
+      asking = true;
+      try {
+        const res = await fetch(`/${locale}/admin/kemajuan-import?kod=${encodeURIComponent(code)}&program=${readingSpecial ? specialCodes : ''}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const now = (await res.json()) as ImportProgress;
+        if ((running && now.run?.status !== 'running') || (!running && now.special.pending === 0)) {
+          // Loaded again in full only now; if it still says reading (a moment early), the next tick asks again.
+          router.refresh();
+        } else setLive(now);
+      } catch {
+        // Asked again at the next tick.
+      } finally {
+        asking = false;
+      }
+    };
+    const timer = setInterval(ask, running ? 3000 : 5000);
     return () => clearInterval(timer);
-  }, [running, readingSpecial, router]);
+  }, [running, readingSpecial, specialCodes, code, locale, router]);
+  const liveRun = running && live?.run?.status === 'running' ? live.run : null;
+  const pagesRead = liveRun?.pagesRead ?? run?.pagesRead ?? 0;
+  const currentCategory = liveRun?.currentCategory ?? run?.currentCategory ?? null;
+  const categoryIndex = liveRun ? Math.max(1, (EpanduanCategories as readonly string[]).indexOf(liveRun.currentCategory ?? '') + 1) : (run?.categoryIndex ?? 1);
   // A read started on this device goes on by itself: everything new or changed becomes drafts.
   const done = run?.status === 'done';
   useEffect(() => {
@@ -140,13 +167,14 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       })
       .catch(() => null);
   }, [running, readingSpecial, accepting, locale, institutionId, router]);
-  const specialDone = special.filter((s) => s.status !== 'pending').length;
+  const specialTotal = live && !running ? live.special.pending + live.special.done + live.special.failed : special.length;
+  const specialDone = live && !running ? live.special.done + live.special.failed : special.filter((s) => s.status !== 'pending').length;
   const specialByCode = useMemo(() => {
     const map = new Map<string, SpecialRequirement[]>();
     for (const s of special) map.set(s.code, [...(map.get(s.code) ?? []), s]);
     return map;
   }, [special]);
-  const [jenprog, category] = (run?.currentCategory ?? ':').split(':');
+  const [jenprog, category] = (currentCategory ?? ':').split(':');
 
   const visible = useMemo(() => (filter === 'all' || filter === 'missing' ? rows : rows.filter((r) => r.status === filter)), [rows, filter]);
   const pickable = rows.filter(acceptable);
@@ -162,7 +190,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   const status = !run
     ? m.never
     : run.status === 'running'
-      ? format(m.running, { pages: run.pagesRead })
+      ? format(m.running, { pages: pagesRead })
       : run.status === 'failed'
         ? format(m.failed, { reason: failureReason(run.error, m.reasons) })
         : format(m.lastRun, { when: run.when, pages: run.pagesRead, found: run.found });
@@ -193,10 +221,10 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
             </button>
           </form>
         </div>
-        {running && run.currentCategory && (
+        {running && currentCategory && (
           <div className="flex flex-col gap-1.5">
-            <Meter value={run.categoryIndex} max={run.categoryCount} label={m.running} />
-            <p className="text-[13px] text-muted">{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: run.categoryIndex, total: run.categoryCount })}</p>
+            <Meter value={categoryIndex} max={run.categoryCount} label={m.running} />
+            <p className="text-[13px] text-muted">{format(m.runningCategory, { category: categoryLabel(jenprog ?? '', category ?? '', m), n: categoryIndex, total: run.categoryCount })}</p>
           </div>
         )}
         {progress && (
@@ -207,8 +235,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
         )}
         {!progress && readingSpecial && (
           <div className="flex flex-col gap-1.5" role="status">
-            <Meter value={specialDone} max={special.length} label={m.title} />
-            <p className="text-[13px] text-muted">{format(m.readingSpecial, { done: specialDone, total: special.length })}</p>
+            <Meter value={specialDone} max={specialTotal} label={m.title} />
+            <p className="text-[13px] text-muted">{format(m.readingSpecial, { done: specialDone, total: specialTotal })}</p>
           </div>
         )}
         {!starting && startState.error && (

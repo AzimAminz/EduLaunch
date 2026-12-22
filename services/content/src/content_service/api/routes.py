@@ -70,6 +70,17 @@ def latest_epanduan_run(
     return {"run": request.app.state.epanduan_runs.latest(institution_code.upper())}
 
 
+@router.get("/epanduan/progress", dependencies=[Depends(require_admin)])
+def epanduan_progress(
+    request: Request,
+    institution_code: Annotated[str, Query(alias="institutionCode", pattern="^[A-Za-z]{2}$")],
+    codes: Annotated[str, Query(max_length=2400)] = "",
+) -> dict:
+    """A few numbers for the Import tab to show while reading, instead of reading the whole run again."""
+    wanted = [c.strip().upper() for c in codes.split(",") if c.strip()][:200]
+    return request.app.state.epanduan_runs.how_far(institution_code.upper(), wanted)
+
+
 @router.get("/epanduan/seen", dependencies=[Depends(require_admin)])
 def seen_updates(request: Request) -> dict[str, list[str]]:
     """ePanduan updates the admin has already seen on the home page, by institution code."""

@@ -491,6 +491,20 @@ async function inParts<T>(codes: string[], get: (part: string[]) => Promise<T[]>
 }
 export const listSpecialRequirements = (token: string, codes: string[]) =>
   inParts(codes, (part) => callService('content', token, `/epanduan/requirements?codes=${encodeURIComponent(part.join(','))}`, z.array(SpecialRequirement)));
+/** How far a read and the Syarat Khas of some programmes are: a few numbers, asked every few seconds while reading. */
+export const ImportProgress = z.object({
+  run: z.object({ id: z.string(), status: z.enum(['running', 'done', 'failed']), pagesRead: z.number(), currentCategory: z.string().nullable(), found: z.number() }).nullable(),
+  special: z.object({ pending: z.number(), done: z.number(), failed: z.number() }),
+});
+export type ImportProgress = z.infer<typeof ImportProgress>;
+export async function getImportProgress(token: string, institutionCode: string, codes: string[]): Promise<ImportProgress> {
+  const ask = (part: string[]) =>
+    callService('content', token, `/epanduan/progress?institutionCode=${encodeURIComponent(institutionCode)}&codes=${encodeURIComponent(part.join(','))}`, ImportProgress);
+  const parts = Array.from({ length: Math.max(1, Math.ceil(codes.length / 100)) }, (_, i) => codes.slice(i * 100, (i + 1) * 100));
+  const all = await Promise.all(parts.map(ask));
+  const sum = (k: 'pending' | 'done' | 'failed') => all.reduce((n, x) => n + x.special[k], 0);
+  return { run: all[0]!.run, special: { pending: sum('pending'), done: sum('done'), failed: sum('failed') } };
+}
 /** Programmes as the latest ePanduan read of their institution found them, by programme code. */
 export const listFoundProgrammes = (token: string, codes: string[]) =>
   inParts(codes, (part) => callService('content', token, `/epanduan/found?codes=${encodeURIComponent(part.join(','))}`, z.array(FoundProgramme)));

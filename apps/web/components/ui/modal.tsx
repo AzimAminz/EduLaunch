@@ -42,23 +42,28 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
   const id = useId();
 
   useLayoutEffect(() => {
-    if (!mounted || !backdrop.current || !panel.current) return;
-    const animate = motionOn();
-    if (open) {
-      returnTo.current = document.activeElement as HTMLElement | null;
-      getLenis()?.stop();
-      document.documentElement.style.overflow = 'hidden';
-      if (animate) {
-        gsap.fromTo(backdrop.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' });
-        gsap.fromTo(panel.current, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.6)' });
-      }
-      // The first field, or the element marked to take focus, else the panel itself.
-      (panel.current.querySelector<HTMLElement>('[data-autofocus]') ?? panel.current.querySelector<HTMLElement>('input, textarea, select') ?? panel.current).focus();
-      return;
+    if (!mounted || !open || !backdrop.current || !panel.current) return;
+    returnTo.current = document.activeElement as HTMLElement | null;
+    getLenis()?.stop();
+    document.documentElement.style.overflow = 'hidden';
+    if (motionOn()) {
+      gsap.fromTo(backdrop.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' });
+      gsap.fromTo(panel.current, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.6)' });
     }
-    const done = () => {
+    // The first field, or the element marked to take focus, else the panel itself.
+    (panel.current.querySelector<HTMLElement>('[data-autofocus]') ?? panel.current.querySelector<HTMLElement>('input, textarea, select') ?? panel.current).focus();
+    // The page scrolls again whenever the dialog stops being shown: closed, removed, or its page moved away from while
+    // still open (a save that opens another page; Next keeps the old page hidden, so this runs then too).
+    return () => {
       getLenis()?.start();
       document.documentElement.style.overflow = '';
+    };
+  }, [open, mounted]);
+
+  useLayoutEffect(() => {
+    if (!mounted || open || !backdrop.current || !panel.current) return;
+    const animate = motionOn();
+    const done = () => {
       returnTo.current?.focus?.();
       setMounted(false);
     };
