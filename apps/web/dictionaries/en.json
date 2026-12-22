@@ -930,6 +930,7 @@
         "general": "General requirements (Syarat Am)",
         "special": "Programme requirements (Syarat Khas)",
         "specialLater": "Read after this programme is accepted.",
+        "specialNoRoute": "Not read, because EduLaunch has no route for this category yet (such as STAM).",
         "specialReading": "Reading from ePanduan…",
         "specialFailed": "Could not be read. Accept this programme again to retry.",
         "none": "None.",

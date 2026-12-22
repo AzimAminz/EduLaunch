@@ -930,6 +930,7 @@
         "general": "Syarat Am",
         "special": "Syarat Khas",
         "specialLater": "Dibaca selepas program ini diterima.",
+        "specialNoRoute": "Tidak dibaca, kerana EduLaunch belum ada laluan untuk kategori ini (contohnya STAM).",
         "specialReading": "Sedang dibaca dari ePanduan…",
         "specialFailed": "Tidak dapat dibaca. Terima semula program ini untuk mencuba lagi.",
         "none": "Tiada.",

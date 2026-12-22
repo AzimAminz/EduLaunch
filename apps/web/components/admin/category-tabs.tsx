@@ -64,7 +64,8 @@ export function CategoryTabs({
         <section className="flex flex-col gap-2 rounded-[12px] border border-line bg-white p-4">
           <h4 className="text-[13px] font-semibold">{m.special}</h4>
           {!special ? (
-            <p className="text-[13px] text-muted">{m.specialLater}</p>
+            // A category no EduLaunch route uses (STAM, for now) never becomes a requirement, so its panel is not read.
+            <p className="text-[13px] text-muted">{group.categories.length > 0 && group.categories.every((c) => !c.route) ? m.specialNoRoute : m.specialLater}</p>
           ) : special.status === 'pending' ? (
             <p className="text-[13px] text-muted">{m.specialReading}</p>
           ) : special.status === 'failed' ? (

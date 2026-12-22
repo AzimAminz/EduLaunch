@@ -201,6 +201,14 @@ def test_special_requirements_are_read_for_each_category_of_the_accepted_program
     assert runs.special_rows[("UC6522001", "G1")] == ("done", None)
 
 
+def test_special_requirements_are_not_read_for_a_category_without_a_route():
+    found = [{"code": "UC6522001", "categories": [{"jenprog": "stpm", "category": "S"}, {"jenprog": "stpm", "category": "T"}]}]
+    items = ReadSpecialRequirements(FakeRuns(found=found), FakeSource()).start("UC", ["UC6522001"])
+    assert items == [("stpm", "S", "UC6522001")]
+    stam_only = [{"code": "UC6522001", "categories": [{"jenprog": "stpm", "category": "T"}]}]
+    assert ReadSpecialRequirements(FakeRuns(found=stam_only), FakeSource()).start("UC", ["UC6522001"]) == []
+
+
 def test_what_was_read_is_kept_when_the_site_stops_answering():
     runs = FakeRuns(found=FOUND)
     use_case = ReadSpecialRequirements(runs, FakeSource(panels={("A", "UC4481002"): "• 5 kredit"}, panel_error_after=1))
