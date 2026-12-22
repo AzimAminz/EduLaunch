@@ -763,3 +763,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Prospektus PDF: pautan rasmi kini **wajib**. Hasil bacaan dalam jadual dengan petikan dua baris dan nombor halaman, juga dengan nombor halaman.
 - Senarai mata pelajaran dalam Syarat Khas berbucu kecil (bukan bulat) supaya teks panjang tidak jadi bentuk bulat.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 40. Tab Import: ringkas bila siap, tiada senarai berulang, PDF sebagai cara lain (23 Dis 2026)
+
+- Bila semua langkah siap (tiada perubahan, tiada bacaan berjalan), tiga langkah diganti dengan satu baris: "Sudah dikemas kini 31 minit lalu. Tiada perubahan di ePanduan..." dengan butang Semak semula dan Semak & terbitkan. Langkah penuh muncul semula semasa membaca atau bila ada perubahan.
+- Jadual Import tidak lagi mengulang semua program (itu kerja tab Program). Tapisan hanya Baharu, Berubah dan Tiada di ePanduan; program yang sama ditulis sebagai satu ayat dengan pautan "Lihat di tab Program".
+- Universiti ePanduan mendapat semula prospektus PDF sebagai bahagian lipat "Cara lain: prospektus PDF" di bawah, untuk program yang tiada dalam ePanduan. Institusi luar ePanduan masih hanya memaparkan prospektus PDF.
+- Figma belum dikemas kini untuk perubahan ini.

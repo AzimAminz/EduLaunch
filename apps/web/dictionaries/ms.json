@@ -996,7 +996,12 @@
           "draftsLater": "Dibuat sendiri selepas bacaan.",
           "code": "Kod",
           "name": "Nama program",
-          "level": "Peringkat"
+          "level": "Peringkat",
+          "settled": "Sudah dikemas kini {when}.",
+          "settledBody": "Tiada perubahan di ePanduan; semua {n} program sudah ada sebagai draf atau diterbitkan.",
+          "sameOnly": "Semua {n} program sama dengan ePanduan.",
+          "sameToo": "{n} program lain sama dengan ePanduan.",
+          "openProgrammes": "Lihat di tab Program"
         }
       },
       "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
@@ -1077,7 +1082,9 @@
           "inEpanduan": "Institusi ini sebenarnya ada dalam ePanduan?",
           "programme": "Program dan petikan dari PDF",
           "level": "Peringkat"
-        }
+        },
+        "otherWay": "Cara lain: prospektus PDF",
+        "otherWayBody": "Untuk program yang tiada dalam ePanduan. AI membaca PDF rasmi universiti dan mencadangkan program dengan petikan."
       },
       "sortBy": "Susun ikut",
       "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)",

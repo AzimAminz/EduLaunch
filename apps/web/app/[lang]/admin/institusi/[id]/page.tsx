@@ -156,8 +156,28 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         </>
       )}
       {tab === 'import' && (
-        // One source per institution: ePanduan when it has an ePanduan code, its official prospectus PDF otherwise.
-        institution.epanduanCode ? <ImportTab locale={locale} dict={dict} institution={institution} /> : <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} settingsHref={tabHref('tetapan')} />
+        // ePanduan first when the institution has a code, with its prospectus PDF as a second way (for programmes
+        // ePanduan does not list); the prospectus PDF only, for an institution outside ePanduan.
+        institution.epanduanCode ? (
+          <>
+            <ImportTab locale={locale} dict={dict} institution={institution} />
+            <details className="group rounded-[16px] border border-line bg-white">
+              <summary className={`flex cursor-pointer list-none items-center gap-3 rounded-[16px] px-4 py-3.5 hover:bg-bg/60 sm:px-5 [&::-webkit-details-marker]:hidden ${focusRing}`}>
+                <IconTile icon="draft" tone="idle" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-semibold">{i.prospectus.otherWay}</span>
+                  <span className="text-[13px] text-muted">{i.prospectus.otherWayBody}</span>
+                </span>
+                <AdminIcon name="chevronDown" size={18} className="shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" />
+              </summary>
+              <div className="border-t border-line p-3 sm:p-4">
+                <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} />
+              </div>
+            </details>
+          </>
+        ) : (
+          <ProspectusCard locale={locale} dict={dict} institutionId={institution.id} settingsHref={tabHref('tetapan')} />
+        )
       )}
       {tab === 'tetapan' && (
         <div className="grid items-start gap-4 xl:grid-cols-2">
@@ -478,7 +498,7 @@ function PageStep({ href, label, icon }: { href: string | null; label: string; i
 
 /** "Import ePanduan": the latest read of this institution's programmes on ePanduan, compared with the catalogue. */
 /** Programmes read from the institution's own prospectus PDF by the local AI model, each with its quote. */
-async function ProspectusCard({ locale, dict, institutionId, settingsHref }: { locale: Locale; dict: Dictionary; institutionId: string; settingsHref: string }) {
+async function ProspectusCard({ locale, dict, institutionId, settingsHref }: { locale: Locale; dict: Dictionary; institutionId: string; settingsHref?: string }) {
   const t = dict.admin.institutions.prospectus;
   const token = (await getAccessToken())!;
   const [run, programmes] = await Promise.all([latestProspectusRun(token, institutionId).catch(() => null), listProgrammes(token, { institutionId, pageSize: 100 }).catch(() => null)]);

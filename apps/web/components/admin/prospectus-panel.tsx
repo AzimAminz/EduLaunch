@@ -38,8 +38,8 @@ export function ProspectusPanel({
   levels: Record<string, string>;
   t: T;
   pagination: Dictionary['admin']['pagination'];
-  /** Tetapan, where an ePanduan code is set if the institution turns out to be in ePanduan. */
-  settingsHref: string;
+  /** Tetapan, where an ePanduan code is set if the institution turns out to be in ePanduan (left out when it has one). */
+  settingsHref?: string;
   setCodeLabel: string;
 }) {
   const router = useRouter();
@@ -104,12 +104,14 @@ export function ProspectusPanel({
           <Explain label={t.how}>{t.intro}</Explain>
         </div>
         <ImportSteps label={t.title} steps={steps} />
-        <p className="text-[12.5px] text-muted">
-          {s.inEpanduan}{' '}
-          <Link href={settingsHref} className="font-semibold text-info hover:underline">
-            {setCodeLabel}
-          </Link>
-        </p>
+        {settingsHref && (
+          <p className="text-[12.5px] text-muted">
+            {s.inEpanduan}{' '}
+            <Link href={settingsHref} className="font-semibold text-info hover:underline">
+              {setCodeLabel}
+            </Link>
+          </p>
+        )}
       </Card>
 
       <Card title={run ? s.uploadAgain : s.upload} icon="upload">

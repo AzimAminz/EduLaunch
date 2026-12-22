@@ -45,7 +45,8 @@ interface Props {
   levels: Dictionary['levels'];
 }
 
-type Filter = 'all' | ImportStatus | 'missing';
+/** Only what needs the admin: programmes the same as in the catalogue are on the Programmes tab already. */
+type Filter = 'new' | 'changed' | 'missing';
 /** Programmes per page of the table. */
 const PAGE = 20;
 /** Programmes saved per request, so the admin sees progress and a cut connection loses little. */
@@ -67,7 +68,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   const [startState, onStart, starting] = useFormAction<AdminFormState>(startEpanduanImport, {});
   const [acceptState, setAcceptState] = useState<AdminFormState>({});
   // Opens on what can be accepted, when that is of one kind.
-  const [filter, setFilter] = useState<Filter>(counts.new && !counts.changed ? 'new' : counts.changed && !counts.new ? 'changed' : 'all');
+  const firstFilter = (c: typeof counts): Filter => (c.new ? 'new' : c.changed ? 'changed' : c.missing ? 'missing' : 'new');
+  const [filter, setFilter] = useState<Filter>(() => firstFilter(counts));
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const accepting = progress !== null;
   const accept = useCallback(
@@ -94,7 +96,6 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       }
       saving.delete(institutionId);
       setProgress(null);
-      setFilter('all');
       setAcceptState({ error, imported: imported.created || imported.updated || imported.failed ? imported : undefined });
       router.refresh();
     },
@@ -180,7 +181,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   }, [special]);
   const [jenprog, category] = (currentCategory ?? ':').split(':');
 
-  const visible = useMemo(() => (filter === 'all' || filter === 'missing' ? rows : rows.filter((r) => r.status === filter)), [rows, filter]);
+  const visible = useMemo(() => (filter === 'missing' ? [] : rows.filter((r) => r.status === filter)), [rows, filter]);
   const pickable = rows.filter(acceptable);
   const toggle = (codeValue: string) =>
     setPicked((current) => {
@@ -269,6 +270,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     ) : undefined,
   };
 
+  // Nothing left to do: one line instead of the three steps (they come back while reading or when something changed).
+  const settled = finished && !shared && toReview === 0 && !progress && !readingSpecial && !accepting;
   const pages = Math.max(1, Math.ceil(visible.length / PAGE));
   const page = Math.min(pageNo, pages);
   const pageRows = visible.slice((page - 1) * PAGE, page * PAGE);
@@ -297,7 +300,22 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           </h2>
           <Explain label={m.how}>{m.intro}</Explain>
         </div>
-        <ImportSteps label={s.heading} steps={[readStep, reviewStep, draftStep]} />
+        {settled ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="flex min-w-0 flex-1 basis-[260px] items-start gap-2 text-sm">
+              <AdminIcon name="checkCircle" size={18} className="mt-px shrink-0 text-ok" />
+              <span>
+                <span className="font-semibold">{format(s.settled, { when: run.when })}</span> <span className="text-muted">{format(s.settledBody, { n: rows.length })}</span>
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {readStep.action}
+              {draftStep.action}
+            </div>
+          </div>
+        ) : (
+          <ImportSteps label={s.heading} steps={[readStep, reviewStep, draftStep]} />
+        )}
         {!starting && startState.error && (
           <Callout tone="bad" role="alert">
             {t.errors[startState.error]}
@@ -336,7 +354,17 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
 
       {run?.status === 'done' && rows.length === 0 && <EmptyState icon="search" text={m.empty} />}
 
-      {rows.length > 0 && (
+      {/* When settled, the card above already says so. */}
+      {rows.length > 0 && toReview + counts.missing === 0 && !shared && !settled && (
+        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+          {format(s.sameOnly, { n: counts.same })}
+          <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program`} className="font-semibold text-info hover:underline">
+            {s.openProgrammes}
+          </Link>
+        </p>
+      )}
+
+      {rows.length > 0 && (toReview + counts.missing > 0 || shared) && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -345,8 +373,8 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
           className="flex flex-col gap-3"
         >
           <div role="group" aria-label={m.columns.status} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-            {(['all', 'new', 'changed', 'same', 'missing'] as const).map((key) => {
-              const n = key === 'all' ? rows.length : counts[key];
+            {(['new', 'changed', 'missing'] as const).map((key) => {
+              const n = counts[key];
               const active = filter === key;
               return (
                 <button
@@ -367,6 +395,14 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
               );
             })}
           </div>
+          {counts.same > 0 && (
+            <p className="text-[13px] text-muted">
+              {format(s.sameToo, { n: counts.same })}{' '}
+              <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program`} className="font-semibold text-info hover:underline">
+                {s.openProgrammes}
+              </Link>
+            </p>
+          )}
 
           {filter === 'missing' ? (
             missing.length === 0 ? (

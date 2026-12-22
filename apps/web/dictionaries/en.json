@@ -996,7 +996,12 @@
           "draftsLater": "Made by themselves after the reading.",
           "code": "Code",
           "name": "Programme name",
-          "level": "Level"
+          "level": "Level",
+          "settled": "Up to date {when}.",
+          "settledBody": "Nothing changed on ePanduan; all {n} programmes are already drafts or published.",
+          "sameOnly": "All {n} programmes match ePanduan.",
+          "sameToo": "{n} other programmes match ePanduan.",
+          "openProgrammes": "See them on the Programmes tab"
         }
       },
       "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
@@ -1077,7 +1082,9 @@
           "inEpanduan": "Is this institution actually in ePanduan?",
           "programme": "Programme and quote from the PDF",
           "level": "Level"
-        }
+        },
+        "otherWay": "Another way: prospectus PDF",
+        "otherWayBody": "For programmes not listed in ePanduan. The AI reads the university's official PDF and suggests programmes with quotes."
       },
       "sortBy": "Sort by",
       "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)",
