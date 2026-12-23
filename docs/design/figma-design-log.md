@@ -795,3 +795,11 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Butang "Tambah program" dibuang daripada halaman ini; program ditambah dari halaman institusi.
 - Kelajuan: kiraan "Belum diterjemah" ditulis semula (5.3 s kepada kira-kira 20 ms); lapan kiraan pil kini satu permintaan (`/admin/programmes/counts`); halaman dimuat kira-kira 0.75 s.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 44. Halaman Kerjaya: senarai kiri, butiran kanan, chip untuk pilih kerjaya (23 Dis 2026)
+
+- Susun atur senarai dan butiran: kiri kad ringkas setiap bidang (nama, bilangan program, satu label: Perlu dipilih / N kerjaya dipilih / Kerjaya umum, dan "Belum disimpan" bila ada pilihan belum disimpan); kanan butiran bidang yang dipilih. Di telefon, kad dibuka sebagai panel penuh.
+- Butiran: kod NEC dan bilangan program (senarai program boleh dibuka), "Pelajar nampak sekarang", kemudian cadangan kerjaya sebagai chip; tekan untuk tambah (hijau bertanda), tekan lagi untuk buang; 8 pertama, kemudian "Lihat N lagi". Butang: Guna kerjaya umum, Simpan N kerjaya. Selepas menyimpan bidang yang menunggu, bidang seterusnya dibuka.
+- Istilah "bidang terdekat" diganti dengan "kerjaya umum", dengan nama kumpulan bidang sebenar (contoh: "Kerjaya umum bagi kumpulan bidang Bahasa (0230)").
+- Kotak status besar diganti dengan satu baris di bawah tajuk ("Disemak 1 hari lalu · sistem menyemak sendiri setiap minggu") dan butang Semak sekarang di kanan tajuk. Dropdown susun dibuang; bidang yang perlu dipilih sentiasa di atas.
+- Figma belum dikemas kini untuk perubahan ini.

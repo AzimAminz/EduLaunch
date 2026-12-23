@@ -11,6 +11,8 @@ export interface CareerFieldView {
   programmes: string[];
   options: Array<{ code: string; title: string; unit: string; chosen: boolean }>;
   waiting: boolean;
+  /** The field group (first three digits) whose general careers students see while none is chosen. */
+  group?: { code: string; name: string };
 }
 export type CareerFilter = 'all' | 'waiting' | 'chosen' | 'nearest';
 
