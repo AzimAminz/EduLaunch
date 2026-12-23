@@ -654,8 +654,8 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       )}
 
       </div>
-      {/* One bar on every step: going back on the left, going forward on the right, so nothing moves under the pointer. */}
-      <div hidden={translating} className="sticky bottom-[64px] z-10 rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:px-6 lg:bottom-0 lg:px-8">
+      {/* One bar on every step, at the foot of the form (it does not float over the fields): back on the left, forward on the right. */}
+      <div hidden={translating} className="rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           {/* Each button has its own key, so a click on "Next" can never land on the "Save" button that replaces it. */}
           {step === 0 ? (

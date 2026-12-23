@@ -825,6 +825,6 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Had lebar 820px dibuang; borang guna lebar penuh kandungan.
 - Kiri: panel melekat dengan 4 langkah menegak (nombor, nama, penerangan pendek: "Kod, nama, fakulti", "NEC, tempoh, kampus", "Ciri program, laluan, merit", "Kerjaya, yuran, sumber"). Langkah siap bertanda hijau; setiap langkah boleh ditekan.
 - Di bawah langkah (halaman Sunting sahaja): "Bahasa teks" dengan butang BM / EN dan notanya. EN menunjukkan senarai terjemahan di tempat borang.
-- Kanan: "Langkah N daripada 4", tajuk langkah besar, satu ayat penerangan, kemudian medan. Bar Batal / Kembali / Seterusnya / Simpan melekat di bawah kad.
+- Kanan: "Langkah N daripada 4", tajuk langkah besar, satu ayat penerangan, kemudian medan. Bar Batal / Kembali / Seterusnya / Simpan duduk di hujung kad borang sahaja (tidak terapung semasa skrol).
 - Telefon: langkah jadi baris nombor kecil di atas, BM / EN sebaris dengannya (tanpa nota) supaya bahagian atas pendek.
 - Figma belum dikemas kini untuk perubahan ini.
