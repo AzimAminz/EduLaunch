@@ -122,22 +122,37 @@ export function Dropdown({
       });
     };
     measure();
+    // The page (or a box around the field) moved: follow it. Scrolling the list itself changes nothing.
+    const onScroll = (e: Event) => {
+      if (!document.getElementById(listId)?.contains(e.target as Node)) measure();
+    };
     window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
-  }, [open]);
+  }, [open, listId]);
 
-  // Keyboard moves keep the highlighted option in view.
+  // On opening and on arrow keys the highlighted option is brought into view by scrolling the list alone: never
+  // scrollIntoView, which also scrolls the page (and did, before the list had its place, dropping the page down).
+  const follow = useRef(false);
   useEffect(() => {
-    if (open) document.getElementById(`${id}-opt-${active}`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [active, id, open]);
+    if (!open || !place || !follow.current) return;
+    follow.current = false;
+    const list = document.getElementById(listId);
+    const option = document.getElementById(`${id}-opt-${active}`);
+    if (!list || !option) return;
+    const top = option.offsetTop;
+    const bottom = top + option.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+  }, [active, id, listId, open, place]);
 
   function openList() {
     if (open) return;
     setActive(Math.max(0, options.findIndex((o) => o.value === value)));
+    follow.current = true;
     setOpen(true);
   }
 
@@ -160,6 +175,7 @@ export function Dropdown({
       e.preventDefault();
       if (!open) return openList();
       const step = e.key === 'ArrowDown' ? 1 : -1;
+      follow.current = true;
       setActive((i) => (visible.length ? (i + step + visible.length) % visible.length : 0));
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
@@ -253,7 +269,8 @@ export function Dropdown({
             id={listId}
             role="listbox"
             aria-label={label}
-            style={place ?? { visibility: 'hidden' }}
+            // Fixed from the first frame, so the list never sits at the foot of the page while it is placed.
+            style={place ?? { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}
             className="z-[60] overflow-y-auto overscroll-contain rounded-xl border border-line bg-white py-1 shadow-lg"
           >
           {visible.length === 0 ? (
