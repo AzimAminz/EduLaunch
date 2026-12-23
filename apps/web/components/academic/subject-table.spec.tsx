@@ -60,13 +60,21 @@ describe('SubjectTable', () => {
     expect(screen.queryByText(/belum bergred/)).not.toBeInTheDocument();
   });
 
-  it('finds official subjects by another name and adds them; × removes a row', async () => {
+  it('finds official subjects by another name and adds them; × asks before removing a row', async () => {
     setup();
     await userEvent.type(addField(), 'add maths');
     await userEvent.click(screen.getByRole('option', { name: 'Matematik Tambahan' }));
     expect(rows().map((r) => r.subjectId)).toEqual([id(1), id(2), id(4)]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Buang Bahasa Melayu' }));
+    const dialog = screen.getByRole('alertdialog', { name: ms.academic.popups.removeTitle });
+    expect(dialog).toHaveTextContent('Bahasa Melayu');
+
+    await userEvent.click(screen.getByRole('button', { name: ms.academic.popups.removeCancel }));
+    expect(rows().map((r) => r.subjectId)).toEqual([id(1), id(2), id(4)]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Buang Bahasa Melayu' }));
+    await userEvent.click(screen.getByRole('button', { name: ms.academic.popups.removeConfirm }));
     expect(rows().map((r) => r.subjectId)).toEqual([id(2), id(4)]);
   });
 
@@ -104,5 +112,23 @@ describe('SubjectTable', () => {
     render(<SubjectTable locale="ms" variant="actual" t={ms.academic} subjects={subjects} grades={['A']} years={[2026]} initialYear={2026} initialRows={many} status="none" />);
     expect(screen.queryByRole('combobox', { name: '+ Tambah subjek' })).not.toBeInTheDocument();
     expect(screen.getByText(/Had 30 subjek dicapai/)).toBeInTheDocument();
+  });
+
+  it('shows an incomplete form popup when saving returns a validation error', async () => {
+    const actions = await import('@/lib/profile/actions');
+    vi.mocked(actions.saveAcademicRecord).mockResolvedValueOnce({ error: 'missingGrade' });
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: ms.academic.submit }));
+    const dialog = await screen.findByRole('alertdialog', { name: ms.academic.popups.incompleteTitle });
+    expect(dialog).toHaveTextContent(ms.academic.errors.missingGrade);
+  });
+
+  it('shows a successfully saved popup when saving succeeds', async () => {
+    const actions = await import('@/lib/profile/actions');
+    vi.mocked(actions.saveAcademicRecord).mockResolvedValueOnce({ savedAt: Date.now() });
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: ms.academic.submit }));
+    const dialog = await screen.findByRole('dialog', { name: ms.academic.popups.savedTitle });
+    expect(dialog).toHaveTextContent(ms.academic.saved);
   });
 });

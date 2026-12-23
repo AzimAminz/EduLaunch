@@ -1712,6 +1712,16 @@
     },
     "submit": "Save & confirm",
     "saved": "Saved and confirmed.",
+    "popups": {
+      "removeTitle": "Remove subject?",
+      "removeBody": "Continue removing {subject} from this table?",
+      "removeCancel": "Keep subject",
+      "removeConfirm": "Remove",
+      "incompleteTitle": "Incomplete form",
+      "errorTitle": "Could not save",
+      "savedTitle": "Successfully saved",
+      "ok": "OK"
+    },
     "status": {
       "none": "Not filled in",
       "draft": "Draft, not confirmed",

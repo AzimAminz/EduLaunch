@@ -3,7 +3,7 @@
 // Runs as part of `pnpm db:seed`. Safe to run again: an existing account gets its role and password back.
 //   pnpm db:seed:demo
 // Change the login with DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD.
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -12,7 +12,11 @@ const password = process.env.DEMO_ADMIN_PASSWORD ?? 'EduLaunch@2026';
 
 let status;
 try {
-  status = JSON.parse(execFileSync('supabase', ['status', '-o', 'json'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+ status = JSON.parse(execSync('pnpm exec supabase status -o json', {
+  cwd: root,
+  encoding: 'utf8',
+  stdio: ['ignore', 'pipe', 'ignore'],
+}));
 } catch {
   console.error('Supabase is not running. Start it with `pnpm db:start`, then run this again.');
   process.exit(1);

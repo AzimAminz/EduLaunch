@@ -1712,6 +1712,16 @@
     },
     "submit": "Simpan & sahkan",
     "saved": "Disimpan dan disahkan.",
+    "popups": {
+      "removeTitle": "Buang subjek?",
+      "removeBody": "Teruskan membuang {subject} daripada jadual ini?",
+      "removeCancel": "Kekalkan",
+      "removeConfirm": "Buang",
+      "incompleteTitle": "Borang belum lengkap",
+      "errorTitle": "Tidak dapat disimpan",
+      "savedTitle": "Berjaya disimpan",
+      "ok": "OK"
+    },
     "status": {
       "none": "Belum diisi",
       "draft": "Draf, belum disahkan",
