@@ -1388,7 +1388,7 @@
         "yes": "Yes, remove",
         "cancel": "Cancel",
         "empty": "This section has no lines yet.",
-        "addInfo": "Group lines under an exam heading as on ePanduan (SPM, STPM, MUET). Not needed when every requirement is for one exam."
+        "addInfo": "Use this when the requirements cover more than one exam. Example: choose SPM and write the SPM requirements under it. Then choose MUET and write the MUET requirements under it."
       },
       "phrase": {
         "title": "Fill in the details",

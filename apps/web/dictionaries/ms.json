@@ -1388,7 +1388,7 @@
         "yes": "Ya, buang",
         "cancel": "Batal",
         "empty": "Bahagian ini belum ada baris.",
-        "addInfo": "Kumpulkan baris di bawah tajuk peperiksaan seperti di ePanduan (SPM, STPM, MUET). Tak perlu jika semua syarat untuk satu peperiksaan sahaja."
+        "addInfo": "Guna jika syarat melibatkan lebih dari satu peperiksaan. Contoh: pilih SPM, tulis syarat SPM di bawahnya. Kemudian pilih MUET, tulis syarat MUET di bawahnya."
       },
       "phrase": {
         "title": "Isi butirannya",
