@@ -155,7 +155,6 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         locale={locale}
         programmeId={programme.id}
         workflow={workflow}
-        editHref={editHref}
         ready={ready}
         requirementCount={programme.requirements.length}
         draftRequirements={programme.requirements.filter((r) => r.status === 'draft').length}
@@ -188,7 +187,11 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
               <EpanduanDifferences dict={dict} programme={programme} details={programme.pendingChanges ?? live} editHref={editHref} />
             </Suspense>
           )}
-          <Card>
+          <Card
+            title={t.programme.detailsTitle}
+            icon="info"
+            action={workflow.actions.includes('edit') && <ButtonLink href={editHref} icon="pencil" size="sm">{t.programme.act.edit}</ButtonLink>}
+          >
             <ProgrammeDetails details={live} dict={shownDict} names={names} word={word} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
           </Card>
         </>

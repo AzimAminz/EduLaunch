@@ -811,3 +811,4 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Amaran "N teks belum diterjemah" kekal, sebagai satu baris kecil di tempat butang tadi.
 - Butang BM / EN dalam borang Sunting maklumat dan Sunting draf syarat kekal, kerana di situ ia menukar borang yang sedang disunting.
 - Figma belum dikemas kini untuk perubahan ini.
+- Butang sunting dipindahkan dari panel status ke kad baharu "Maklumat program" (tajuk di kiri, butang kecil **Sunting** di kanan), jadi ia hanya kelihatan dalam tab Maklumat. Label ditukar daripada "Sunting maklumat" / "Sunting perubahan" kepada "Sunting" sahaja. Panel status kini hanya untuk Terbitkan dan menu ⋯.

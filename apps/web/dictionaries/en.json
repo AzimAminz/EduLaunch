@@ -632,8 +632,7 @@
         "archived": "Hidden from students."
       },
       "act": {
-        "edit": "Edit details",
-        "editChange": "Edit the change",
+        "edit": "Edit",
         "discard": "Discard the change",
         "discardConfirm": "Discard this change? The current version stays.",
         "discardYes": "Yes, discard",
@@ -732,7 +731,8 @@
           "sentence": "Requirement",
           "heading": "Section heading"
         }
-      }
+      },
+      "detailsTitle": "Programme details"
     },
     "institutions": {
       "title": "Institutions",

@@ -632,8 +632,7 @@
         "archived": "Disembunyikan daripada pelajar."
       },
       "act": {
-        "edit": "Sunting maklumat",
-        "editChange": "Sunting perubahan",
+        "edit": "Sunting",
         "discard": "Buang perubahan",
         "discardConfirm": "Buang perubahan ini? Versi semasa kekal.",
         "discardYes": "Ya, buang",
@@ -732,7 +731,8 @@
           "sentence": "Syarat",
           "heading": "Tajuk bahagian"
         }
-      }
+      },
+      "detailsTitle": "Maklumat program"
     },
     "institutions": {
       "title": "Institusi",

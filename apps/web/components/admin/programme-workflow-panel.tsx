@@ -17,8 +17,6 @@ interface PanelProps {
   locale: Locale;
   programmeId: string;
   workflow: Workflow;
-  /** Opens the edit page (shown only when this admin may edit now). */
-  editHref: string;
   /** What is still missing, while the programme is not live yet; each opens the place that fills it. */
   ready: Array<{ label: string; ok: boolean; href: string | null }>;
   /** How many requirement versions a delete would remove with the programme. */
@@ -54,7 +52,7 @@ const LOOK: Record<Workflow['message'], { tone: Tone; icon: AdminIconName }> = {
  * Where the programme stands and what to do next, in one strip: the state's mark, one sentence, and the
  * actions with the main one filled. Rare and risky actions are in the "⋯" menu and ask to confirm first.
  */
-export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, editHref, ready, requirementCount, draftRequirements, backHref, t }: PanelProps) {
+export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, ready, requirementCount, draftRequirements, backHref, t }: PanelProps) {
   const a = t.programme.act;
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(decideProgramme, {});
   // What the dialog asks about stays set while it closes, so its text does not vanish mid-animation.
@@ -77,11 +75,11 @@ export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, editHref
   const change = workflow.message === 'change';
   const look = LOOK[workflow.message];
 
-  const label = (action: WorkflowAction) => (change && action === 'edit' ? a.editChange : change && action === 'publish' ? a.publishChange : a[action]);
-  const shown = workflow.actions.filter((action) => !IN_MENU.has(action));
+  const label = (action: WorkflowAction) => (change && action === 'publish' ? a.publishChange : a[action]);
+  // Editing lives on the details card (Sunting), so the strip keeps the state's own actions.
+  const shown = workflow.actions.filter((action) => !IN_MENU.has(action) && action !== 'edit');
   const more = workflow.actions.filter((action) => IN_MENU.has(action));
-  // One filled button: a draft's is "publish" once there is nothing left to fill in, "edit" until then.
-  const main = workflow.message === 'draft' && ready.some((x) => !x.ok) && shown.includes('edit') ? 'edit' : shown[0];
+  const main = shown[0];
   const ordered = [...shown].sort((x, y) => Number(x === main) - Number(y === main));
 
   return (
@@ -99,13 +97,6 @@ export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, editHref
           {open && asking && <input type="hidden" name="action" value={asking} />}
           {ordered.map((action) => {
             const style = `${buttonClass(action === main ? 'primary' : 'secondary')} max-sm:flex-1`;
-            if (action === 'edit') {
-              return (
-                <Link key={action} href={editHref} className={style}>
-                  <IconText icon="pencil">{label(action)}</IconText>
-                </Link>
-              );
-            }
             return (
               <button key={action} type="submit" name="action" value={action} disabled={pending} onClick={() => setPressed(action as typeof pressed)} className={style}>
                 <IconText icon={ICON[action]} busy={pending && pressed === action}>
