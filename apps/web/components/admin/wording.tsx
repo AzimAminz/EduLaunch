@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
+import { createContext, useContext, useState, useTransition, type ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { ProgrammeText, TranslationDecision } from '@/lib/admin/api';
 import { decideText } from '@/lib/admin/programme-text-actions';
@@ -136,50 +136,62 @@ function CorrectionModal({ locale, text, shown, open, onClose, t }: { locale: Lo
  * An edit page in two languages: the form holds the official text, and the other language lists its translations to
  * correct. The form stays mounted while hidden, so nothing typed is lost when switching.
  */
-export function EditInTwoLanguages({ locale, texts, t, children }: { locale: Locale; texts: ProgrammeText[]; t: T; children: ReactNode }) {
+export function EditInTwoLanguages({ locale, texts, t, children, inside = false }: { locale: Locale; texts: ProgrammeText[]; t: T; children: ReactNode; inside?: boolean }) {
   // Nearly every source is in BM; a programme written in English is edited in English.
   const official: Locale = texts.filter((x) => x.sourceLanguage === 'en').length * 2 > texts.length ? 'en' : 'ms';
   const [shown, setShown] = useState<Locale>(official);
   const ordered = [...texts].sort((a, b) => Number(b.waiting) - Number(a.waiting));
   const waiting = texts.filter((x) => x.waiting).length;
+  const toggle = (
+    <div role="group" aria-label={t.label} className="inline-flex rounded-[10px] border border-line bg-white p-1">
+      {(['ms', 'en'] as const).map((l) => (
+        <button key={l} type="button" aria-pressed={shown === l} onClick={() => setShown(l)} className={`${segment(shown === l)} gap-1.5`}>
+          {CODE[l]}
+          {l !== official && waiting > 0 && <span className="min-w-5 rounded-full bg-yellow px-1.5 text-center text-[12px] leading-5 tabular-nums text-navy">{waiting}</span>}
+        </button>
+      ))}
+    </div>
+  );
+  const note = <p className="text-[13px] text-muted">{shown === official ? t.editOfficial : t.editTranslation}</p>;
+  const list = (
+    <ul className="overflow-hidden rounded-[14px] border border-line bg-white">
+      {ordered.length === 0 && <li className="px-4 py-4 text-sm text-muted">{t.nothingSaved}</li>}
+      {ordered.map((x) => (
+        <li key={x.source} className={`flex flex-col gap-0.5 border-t border-line px-4 py-3 first:border-t-0 sm:px-5 ${x.waiting && !isOfficial(x, shown) ? 'bg-warn-soft/40' : ''}`}>
+          <span className="text-[12px] text-muted">{t.parts[x.part]}</span>
+          <div className="whitespace-pre-line break-words text-sm font-medium">
+            <Wording locale={locale} source={x.source} text={x} shown={shown} t={t} />
+          </div>
+          {isOfficial(x, shown) ? (
+            <span>
+              <Chip>{t.official}</Chip>
+            </span>
+          ) : (
+            wordingIn(x, x.source, shown) !== x.source && (
+              <p lang={x.sourceLanguage} className="whitespace-pre-line break-words text-[13px] text-muted">
+                {x.source}
+              </p>
+            )
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  // Inside: the form places the switch and the list itself (see useTwoLanguages).
+  if (inside) return <TwoLanguages.Provider value={{ toggle, note, list, translating: shown !== official }}>{children}</TwoLanguages.Provider>;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div role="group" aria-label={t.label} className="inline-flex rounded-[10px] border border-line bg-white p-1">
-          {(['ms', 'en'] as const).map((l) => (
-            <button key={l} type="button" aria-pressed={shown === l} onClick={() => setShown(l)} className={`${segment(shown === l)} gap-1.5`}>
-              {CODE[l]}
-              {l !== official && waiting > 0 && <span className="min-w-5 rounded-full bg-yellow px-1.5 text-center text-[12px] leading-5 tabular-nums text-navy">{waiting}</span>}
-            </button>
-          ))}
-        </div>
-        <p className="text-[13px] text-muted">{shown === official ? t.editOfficial : t.editTranslation}</p>
+        {toggle}
+        {note}
       </div>
       <div hidden={shown !== official}>{children}</div>
-      {shown !== official && (
-        <ul className="overflow-hidden rounded-[14px] border border-line bg-white">
-          {ordered.length === 0 && <li className="px-4 py-4 text-sm text-muted">{t.nothingSaved}</li>}
-          {ordered.map((x) => (
-            <li key={x.source} className={`flex flex-col gap-0.5 border-t border-line px-4 py-3 first:border-t-0 sm:px-5 ${x.waiting && !isOfficial(x, shown) ? 'bg-warn-soft/40' : ''}`}>
-              <span className="text-[12px] text-muted">{t.parts[x.part]}</span>
-              <div className="whitespace-pre-line break-words text-sm font-medium">
-                <Wording locale={locale} source={x.source} text={x} shown={shown} t={t} />
-              </div>
-              {isOfficial(x, shown) ? (
-                <span>
-                  <Chip>{t.official}</Chip>
-                </span>
-              ) : (
-                wordingIn(x, x.source, shown) !== x.source && (
-                  <p lang={x.sourceLanguage} className="whitespace-pre-line break-words text-[13px] text-muted">
-                    {x.source}
-                  </p>
-                )
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {shown !== official && list}
     </div>
   );
 }
+
+const TwoLanguages = createContext<{ toggle: ReactNode; note: ReactNode; list: ReactNode; translating: boolean } | null>(null);
+
+/** The BM | EN switch, its note and the translation list, for a form inside `EditInTwoLanguages inside`; else null. */
+export const useTwoLanguages = () => useContext(TwoLanguages);

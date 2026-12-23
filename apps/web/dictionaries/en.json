@@ -563,7 +563,21 @@
       "meritYear": "Merit data year",
       "meritHint": "As on ePanduan, for example 83.29.",
       "backToProgramme": "Back to the programme",
-      "savePublish": "Save & publish"
+      "savePublish": "Save & publish",
+      "stepShort": {
+        "identity": "Code, name, faculty",
+        "academic": "NEC, duration, campuses",
+        "admission": "Features, routes, merit",
+        "more": "Careers, fees, source"
+      },
+      "stepIntro": {
+        "identity": "Start with the programme code. Fill from ePanduan fills every step for you to check.",
+        "academic": "NEC field, length of study, mode and campuses.",
+        "admission": "Programme features, entry routes and average merit.",
+        "more": "Careers, fees, a note and the source link."
+      },
+      "stepOf": "Step {n} of {total}",
+      "language": "Text language"
     },
     "programme": {
       "preparedBy": "Prepared by {who}",

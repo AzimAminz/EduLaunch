@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
 import { EditInTwoLanguages } from '@/components/admin/wording';
-import { AdminHeading, ButtonLink, Callout, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, ButtonLink, Callout, LoadError } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, getProgrammeTexts, listInstitutions, listNecFields, type ProgrammeDetail } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
@@ -89,9 +89,7 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
   return (
     <>
       {heading}
-      <div className="max-w-[820px]">
-        <EditInTwoLanguages locale={locale} texts={texts.filter((x) => own.has(x.source))} t={t.programme.languages}>
-          <Card>
+      <EditInTwoLanguages inside locale={locale} texts={texts.filter((x) => own.has(x.source))} t={t.programme.languages}>
             {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
             <FreshOnNavigate>
               <ProgrammeForm
@@ -111,9 +109,7 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
                 cancelHref={back}
               />
             </FreshOnNavigate>
-          </Card>
-        </EditInTwoLanguages>
-      </div>
+      </EditInTwoLanguages>
     </>
   );
 }

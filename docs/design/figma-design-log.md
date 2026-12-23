@@ -819,3 +819,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Butang di kanan, saiz kecil: Terbitkan / Terbitkan N (satu butang utama) dan menu ⋯. Di telefon butang turun ke bawah ayat.
 - Chip semakan draf (Bidang NEC, Tempoh, Syarat) kekal di bawah baris untuk program draf.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 47. Borang program (Tambah dan Sunting): langkah di kiri, borang di kanan, lebar penuh (23 Dis 2026)
+
+- Had lebar 820px dibuang; borang guna lebar penuh kandungan.
+- Kiri: panel melekat dengan 4 langkah menegak (nombor, nama, penerangan pendek: "Kod, nama, fakulti", "NEC, tempoh, kampus", "Ciri program, laluan, merit", "Kerjaya, yuran, sumber"). Langkah siap bertanda hijau; setiap langkah boleh ditekan.
+- Di bawah langkah (halaman Sunting sahaja): "Bahasa teks" dengan butang BM / EN dan notanya. EN menunjukkan senarai terjemahan di tempat borang.
+- Kanan: "Langkah N daripada 4", tajuk langkah besar, satu ayat penerangan, kemudian medan. Bar Batal / Kembali / Seterusnya / Simpan melekat di bawah kad.
+- Telefon: langkah jadi baris nombor kecil di atas, BM / EN sebaris dengannya (tanpa nota) supaya bahagian atas pendek.
+- Figma belum dikemas kini untuk perubahan ini.

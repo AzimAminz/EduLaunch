@@ -14,7 +14,8 @@ import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
 import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon } from './icons';
-import { Stepper } from './stepper';
+import { StepList, Stepper } from './stepper';
+import { useTwoLanguages } from './wording';
 import { Callout, IconText, buttonClass, fieldClass } from './ui';
 import { FromField } from './from-field';
 
@@ -114,6 +115,10 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
 
   // In ePanduan's order: programme, study, admission, more details (a Form 4 stream has the first two only).
   const steps = isStream ? [f.sections.identity, f.sections.academic] : [f.sections.identity, f.sections.academic, f.sections.admission, f.sections.more];
+  const stepKeys = (['identity', 'academic', 'admission', 'more'] as const).slice(0, steps.length);
+  // On the edit page the BM | EN switch sits under the steps; EN shows the translations in place of the form.
+  const languages = useTwoLanguages();
+  const translating = !!languages?.translating;
   const last = step >= steps.length - 1;
   const STEP_OF: Record<string, number> = { studyLevel: 0, institutionId: 0, name: 0, programCode: 0, durationSemesters: 1, sourceUrl: 3 };
 
@@ -332,7 +337,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
   const required = (label: string) => `${label} *`;
 
   return (
-    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} onSubmit={submit} className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <FromField />
       {values && <input type="hidden" name="id" value={values.id} />}
@@ -363,9 +368,32 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           <input type="hidden" name="meritYear" value={meritYear} />
         </>
       )}
-      <div className="border-b border-line pb-4">
-        <Stepper labels={steps} step={step} onStep={goTo} />
-      </div>
+      {/* The steps down the side (a row of numbers on a phone), and the text language under them. */}
+      <aside className="flex min-w-0 flex-col gap-3 rounded-[14px] border border-line bg-white p-3 lg:sticky lg:top-6">
+        <div className="px-1 py-1 lg:hidden">
+          <Stepper labels={steps} step={step} onStep={goTo} />
+        </div>
+        <div className="max-lg:hidden">
+          <StepList labels={steps} hints={stepKeys.map((k) => f.stepShort[k])} step={step} onStep={goTo} />
+        </div>
+        {languages && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-2.5 pb-1 pt-3 lg:flex-col lg:items-start">
+            <p className="text-[12px] font-semibold text-muted">{f.language}</p>
+            <div className="flex">{languages.toggle}</div>
+            {/* The note is for the roomy side panel; on a phone the switch alone keeps the top short. */}
+            <div className="max-lg:hidden">{languages.note}</div>
+          </div>
+        )}
+      </aside>
+
+      <div className="flex min-w-0 flex-col rounded-[14px] border border-line bg-white">
+      {translating && <div className="p-4 sm:p-6">{languages?.list}</div>}
+      <div hidden={translating} className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <header className="flex flex-col gap-1">
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{format(f.stepOf, { n: step + 1, total: steps.length })}</p>
+        <h2 className="text-[22px] font-bold leading-tight text-navy">{steps[step]}</h2>
+        <p className="text-sm text-muted">{f.stepIntro[stepKeys[step]!]}</p>
+      </header>
       <FormAlert>{!pending && state.error ? t.errors[state.error] : undefined}</FormAlert>
 
       {/* Every step stays in the page (hidden), so the whole form is sent at the end. */}
@@ -625,8 +653,9 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
         </Section>
       )}
 
+      </div>
       {/* One bar on every step: going back on the left, going forward on the right, so nothing moves under the pointer. */}
-      <div className="sticky bottom-[64px] z-10 -mx-4 -mb-4 rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5 lg:bottom-0">
+      <div hidden={translating} className="sticky bottom-[64px] z-10 rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:px-6 lg:bottom-0 lg:px-8">
         <div className="flex items-center gap-3">
           {/* Each button has its own key, so a click on "Next" can never land on the "Save" button that replaces it. */}
           {step === 0 ? (
@@ -662,6 +691,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             </button>
           )}
         </div>
+      </div>
       </div>
       <Modal
         open={leaving}

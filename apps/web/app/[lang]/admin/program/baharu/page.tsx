@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
-import { AdminHeading, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, LoadError } from '@/components/admin/ui';
 import { listInstitutions, listNecFields } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
 import { fieldName, getReferenceData } from '@/lib/catalogue/api';
@@ -63,8 +63,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             : [{ label: t.nav.programmes, href: `/${locale}/admin/program` }]
         }
       />
-      <Card className="max-w-[820px]">
-        <FreshOnNavigate>
+      <FreshOnNavigate>
           <ProgrammeForm
             locale={locale}
             t={t}
@@ -80,7 +79,6 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))}
           />
         </FreshOnNavigate>
-      </Card>
     </>
   );
 }
