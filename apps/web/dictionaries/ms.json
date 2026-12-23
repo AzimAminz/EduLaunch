@@ -1562,7 +1562,8 @@
       "close": "Tutup",
       "checkedLine": "Disemak {when} · sistem menyemak sendiri setiap minggu",
       "neverChecked": "Belum pernah disemak · sistem menyemak sendiri setiap minggu",
-      "pickFirst": "Pilih kerjaya untuk disimpan"
+      "pickFirst": "Pilih kerjaya untuk disimpan",
+      "fieldsUnit": "bidang"
     },
     "find": {
       "open": "Cari",

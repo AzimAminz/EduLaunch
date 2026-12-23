@@ -173,6 +173,8 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
               page={shown.page}
               pageSize={PAGE}
               total={found.length}
+              unit={t.fieldsUnit}
+              compact
               href={(p) => () => {
                 setPage(p);
                 top.current?.scrollIntoView({ block: 'start' });

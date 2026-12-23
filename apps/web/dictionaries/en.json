@@ -1562,7 +1562,8 @@
       "close": "Close",
       "checkedLine": "Checked {when} · the system checks by itself every week",
       "neverChecked": "Not checked yet · the system checks by itself every week",
-      "pickFirst": "Pick careers to save"
+      "pickFirst": "Pick careers to save",
+      "fieldsUnit": "fields"
     },
     "find": {
       "open": "Search",
