@@ -1380,14 +1380,15 @@
       "sections": {
         "label": "Bahagian",
         "general": "Umum",
-        "add": "Tambah bahagian",
+        "add": "Tambah tajuk peperiksaan",
         "addLine": "Tambah baris {section}",
         "remove": "Buang bahagian",
         "removeButton": "Buang bahagian {section}",
         "removeConfirm": "Buang bahagian {section} bersama {count} barisnya?",
         "yes": "Ya, buang",
         "cancel": "Batal",
-        "empty": "Bahagian ini belum ada baris."
+        "empty": "Bahagian ini belum ada baris.",
+        "addInfo": "Kumpulkan baris di bawah tajuk peperiksaan seperti di ePanduan (SPM, STPM, MUET). Tak perlu jika semua syarat untuk satu peperiksaan sahaja."
       },
       "phrase": {
         "title": "Isi butirannya",

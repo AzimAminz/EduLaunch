@@ -781,18 +781,21 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
           </div>
         );
       })}
-      <Dropdown
-        label={t.sections.add}
-        size="sm"
-        value=""
-        onChange={addSection}
-        options={SectionSuggestions.filter((x) => !sections.includes(x)).map((x) => ({ value: x, label: x }))}
-        placeholder={`+ ${t.sections.add}`}
-        noMatchesLabel={noMatches}
-        resetAfterChoice
-        hideLabel
-        className="mt-2 w-full"
-      />
+      <div className="mt-2 flex items-center gap-2">
+        <Dropdown
+          label={t.sections.add}
+          size="sm"
+          value=""
+          onChange={addSection}
+          options={SectionSuggestions.filter((x) => !sections.includes(x)).map((x) => ({ value: x, label: x }))}
+          placeholder={`+ ${t.sections.add}`}
+          noMatchesLabel={noMatches}
+          resetAfterChoice
+          hideLabel
+          className="min-w-0 flex-1"
+        />
+        <InfoTip text={t.sections.addInfo} />
+      </div>
     </section>
   );
 }

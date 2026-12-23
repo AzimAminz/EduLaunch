@@ -1380,14 +1380,15 @@
       "sections": {
         "label": "Sections",
         "general": "General",
-        "add": "Add section",
+        "add": "Add exam heading",
         "addLine": "Add {section} line",
         "remove": "Remove section",
         "removeButton": "Remove {section} section",
         "removeConfirm": "Remove the {section} section with its {count} lines?",
         "yes": "Yes, remove",
         "cancel": "Cancel",
-        "empty": "This section has no lines yet."
+        "empty": "This section has no lines yet.",
+        "addInfo": "Group lines under an exam heading as on ePanduan (SPM, STPM, MUET). Not needed when every requirement is for one exam."
       },
       "phrase": {
         "title": "Fill in the details",
