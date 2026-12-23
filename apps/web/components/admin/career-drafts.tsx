@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { keepNearestForAll, prepareDrafts, saveCareers } from '@/lib/admin/career-draft-actions';
 import { careerSuggestions, careerView, type CareerFieldView, type CareerFilter } from '@/lib/admin/careers';
 import { pageOf } from '@/lib/admin/list-params';
@@ -15,8 +15,18 @@ type T = Dictionary['admin']['careerDrafts'];
 
 /** Proposals shown before "more": the closest ones. */
 const FIRST = 8;
-/** Fields on one page of the list. */
-const PAGE = 10;
+/**
+ * Fields on one page of the list: as many cards as fit the screen's height under the heading, search and filters
+ * (about 112px each), from 4 to 8; 6 before the browser is known.
+ */
+const PAGE = 6;
+const CARD = 112;
+const ABOVE = 300;
+const fitting = () => Math.min(8, Math.max(4, Math.floor((window.innerHeight - ABOVE) / CARD)));
+const onResize = (change: () => void) => {
+  window.addEventListener('resize', change);
+  return () => window.removeEventListener('resize', change);
+};
 const WIDE = '(min-width: 1024px)';
 
 /** Runs the weekly search now. */
@@ -51,6 +61,7 @@ const sameSet = (a: ReadonlySet<string>, b: readonly string[]) => a.size === b.l
  */
 export function CareerFields({ locale, fields, t, paging }: { locale: string; fields: CareerFieldView[]; t: T; paging: Dictionary['admin']['pagination'] }) {
   const [page, setPage] = useState(1);
+  const size = useSyncExternalStore(onResize, fitting, () => PAGE);
   const top = useRef<HTMLDivElement>(null);
   const waiting = fields.filter((f) => f.waiting);
   // Undefined follows the list by itself: what is left to choose, when some is.
@@ -66,7 +77,7 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
   // A search with no filter chosen looks through every field; everything decided goes back to all of them.
   const shownFilter = filter ? (counts[filter] ? filter : 'all') : !q.trim() && waiting.length && waiting.length < fields.length ? 'waiting' : 'all';
   const found = careerView(fields, shownFilter, q, 'waiting');
-  const shown = pageOf(found, page, PAGE);
+  const shown = pageOf(found, page, size);
   const current = fields.find((f) => f.nec === picked) ?? shown.items[0];
   const saved = (f: CareerFieldView) => f.options.filter((o) => o.chosen).map((o) => o.code);
   const ticked = (f: CareerFieldView): ReadonlySet<string> => ticks[f.nec] ?? new Set(saved(f));
@@ -171,7 +182,7 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
             </ul>
             <Pagination
               page={shown.page}
-              pageSize={PAGE}
+              pageSize={size}
               total={found.length}
               unit={t.fieldsUnit}
               compact
