@@ -441,7 +441,7 @@ function Card({
           {t.sourceShort}
         </p>
         <div className="flex flex-wrap gap-2">
-          {saved !== null && <SaveButton locale={lang} programId={item.programId} initialSaved={saved} t={dict.saved.button} tone="outline" />}
+          {saved !== null && <SaveButton locale={lang} programId={item.programId} programName={item.programName} initialSaved={saved} t={dict.saved.button} tone="outline" />}
           <Link
             href={`/${lang}/teroka/${item.programId}`}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90"

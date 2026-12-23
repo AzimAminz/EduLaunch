@@ -4,9 +4,9 @@ import { ToastHost } from './toast';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { LogoutButton } from '@/components/auth/logout-button';
 import { LanguageSwitch } from '@/components/portal/language-switch';
 import { Icon } from '@/components/ui/icon';
-import { signOut } from '@/lib/auth/actions';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { AdminIcon, type AdminIconName } from './icons';
 import { QuickFind, type FindPage } from './quick-find';
@@ -30,6 +30,7 @@ interface ShellProps {
   account: { name: string | null; email: string; tag?: string };
   t: Pick<Dictionary['admin'], 'nav' | 'find' | 'consoleName'>;
   labels: { toggle: string; signOut: string };
+  logoutConfirm: Dictionary['auth']['logoutConfirm'];
   language: Dictionary['language'];
 }
 
@@ -58,7 +59,7 @@ const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring
  * The admin panel's frame: a navy sidebar on a wide screen (it can be narrowed to icons), and on a phone a slim top bar
  * with the search and a bar of the most used pages at the thumb. ⌘K opens the quick search anywhere.
  */
-export function AdminShell({ locale, home, groups, actions, account, t, labels, language }: ShellProps) {
+export function AdminShell({ locale, home, groups, actions, account, t, labels, logoutConfirm, language }: ShellProps) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [finding, setFinding] = useState(false);
@@ -115,13 +116,10 @@ export function AdminShell({ locale, home, groups, actions, account, t, labels, 
     );
   };
   const signOutForm = (look: string, withLabel: boolean) => (
-    <form action={signOut}>
-      <input type="hidden" name="locale" value={locale} />
-      <button type="submit" aria-label={labels.signOut} title={labels.signOut} className={look}>
-        <AdminIcon name="logOut" size={17} />
-        {withLabel && labels.signOut}
-      </button>
-    </form>
+    <LogoutButton locale={locale} label={labels.signOut} copy={logoutConfirm} ariaLabel={labels.signOut} title={labels.signOut} className={look}>
+      <AdminIcon name="logOut" size={17} />
+      {withLabel && labels.signOut}
+    </LogoutButton>
   );
   const initial = (account.name ?? account.email).slice(0, 1).toUpperCase();
 
@@ -199,7 +197,7 @@ export function AdminShell({ locale, home, groups, actions, account, t, labels, 
               const active = isActive(item) && !more;
               return (
                 <li key={item.href}>
-                  <Link href={item.href} aria-current={active ? 'page' : undefined} className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-medium ${active ? 'text-navy' : 'text-muted'}`}>
+                  <Link href={item.href} aria-current={active ? 'page' : undefined} className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/40 ${active ? 'text-navy' : 'text-muted'}`}>
                     <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? 'bg-yellow' : ''}`}>
                       <AdminIcon name={item.icon} size={20} />
                     </span>
@@ -210,7 +208,7 @@ export function AdminShell({ locale, home, groups, actions, account, t, labels, 
               );
             })}
           <li>
-            <button type="button" aria-expanded={more} onClick={() => setMoreOn(more ? null : pathname)} className={`relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium ${more || items.some((x) => !x.bar && isActive(x)) ? 'text-navy' : 'text-muted'}`}>
+            <button type="button" aria-expanded={more} onClick={() => setMoreOn(more ? null : pathname)} className={`relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/40 ${more || items.some((x) => !x.bar && isActive(x)) ? 'text-navy' : 'text-muted'}`}>
               <span className={`flex h-7 w-12 items-center justify-center rounded-full ${more || items.some((x) => !x.bar && isActive(x)) ? 'bg-yellow' : ''}`}>
                 <AdminIcon name={more ? 'x' : 'menu'} size={20} />
               </span>

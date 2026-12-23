@@ -123,7 +123,7 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
                     {t.view}
                   </Link>
                 )}
-                <SaveButton locale={lang} programId={s.programId} initialSaved t={t.button} tone="outline" />
+                <SaveButton locale={lang} programId={s.programId} programName={name ?? undefined} initialSaved t={t.button} tone="outline" />
               </div>
             </li>
           );

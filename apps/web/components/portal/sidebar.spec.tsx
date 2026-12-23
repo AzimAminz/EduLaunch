@@ -22,6 +22,7 @@ const props = {
   ...studentNav('ms', ms.nav),
   homeHref: '/ms/teroka',
   labels: { toggleSidebar: ms.nav.toggleSidebar, signOut: ms.auth.signOut, signedInAs: ms.auth.signedInAs },
+  logoutConfirm: ms.auth.logoutConfirm,
   language: ms.language,
 };
 

@@ -15,11 +15,14 @@ export default async function PortalLayout({ children, params }: LayoutProps<'/[
   const dict = await getDictionary(lang);
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-navy focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-yellow">
+        {dict.nav.skipToContent}
+      </a>
       {/* The account (cookies) and the language switch (query string) are request-time data. */}
       <Suspense fallback={<div className="hidden w-[272px] shrink-0 border-r border-line bg-white lg:block" />}>
         <PortalSidebar locale={lang} dict={dict} />
       </Suspense>
-      <main className="min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-10 lg:pt-9">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6 lg:px-10 lg:pt-9">
         <div className="mx-auto flex max-w-[1088px] flex-col gap-[22px]">{children}</div>
       </main>
     </div>
@@ -40,6 +43,7 @@ async function PortalSidebar({ locale, dict }: { locale: Locale; dict: Dictionar
       {...studentNav(locale, dict.nav, level, { updates: unread })}
       homeHref={`/${locale}/utama`}
       labels={{ toggleSidebar: dict.nav.toggleSidebar, signOut: dict.auth.signOut, signedInAs: dict.auth.signedInAs }}
+      logoutConfirm={dict.auth.logoutConfirm}
       language={dict.language}
       account={{ name: account.name, email: account.email, href: `/${locale}/profil` }}
     />

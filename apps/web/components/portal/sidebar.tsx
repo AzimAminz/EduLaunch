@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { signOut } from '@/lib/auth/actions';
+import { LogoutButton } from '@/components/auth/logout-button';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { LanguageSwitch } from './language-switch';
 import { Icon } from '@/components/ui/icon';
@@ -37,6 +37,7 @@ interface SidebarProps {
   /** Where the logo leads. */
   homeHref: string;
   labels: { toggleSidebar: string; signOut: string; signedInAs: string };
+  logoutConfirm: Dictionary['auth']['logoutConfirm'];
   language: Dictionary['language'];
   account: SidebarAccount | null;
 }
@@ -73,7 +74,7 @@ function subscribeCollapsed(onChange: () => void) {
  * Desktop (1024px and wider): a fixed column that can be narrowed to icons only; the choice is remembered.
  * Phones and tablets: a top bar with a menu button that slides the same sidebar in over the page.
  */
-export function Sidebar({ locale, groups, footer, homeHref, labels, language, account }: SidebarProps) {
+export function Sidebar({ locale, groups, footer, homeHref, labels, logoutConfirm, language, account }: SidebarProps) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   // The phone menu belongs to the page it was opened on, so it closes by itself after navigating.
@@ -103,7 +104,7 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, language, ac
         href={href}
         aria-current={active ? 'page' : undefined}
         title={narrow ? item.label : undefined}
-        className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] text-[15px] font-medium leading-[1.4] text-navy ${narrow ? 'lg:justify-center lg:px-0' : ''} pl-3 pr-2.5 ${active ? 'bg-blue' : 'hover:bg-bg'}`}
+        className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] text-[15px] font-medium leading-[1.4] text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:px-0' : ''} pl-3 pr-2.5 ${active ? 'bg-blue' : 'hover:bg-bg'}`}
       >
         <Icon src={`/icons/${item.icon}.svg`} size={20} className="shrink-0" />
         <span className={`min-w-0 flex-1 ${narrow ? 'lg:sr-only' : ''}`}>{item.label}</span>
@@ -116,7 +117,7 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, language, ac
     <>
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="portal-sidebar" aria-label={labels.toggleSidebar} className="rounded-[10px] p-2 hover:bg-bg">
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="portal-sidebar" aria-label={labels.toggleSidebar} className="rounded-[10px] p-2 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40">
           <Icon src="/icons/panel.svg" size={20} />
         </button>
         <Link href={homeHref} className="flex items-center gap-2">
@@ -143,7 +144,7 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, language, ac
             aria-label={labels.toggleSidebar}
             aria-expanded={open || !collapsed}
             title={labels.toggleSidebar}
-            className="rounded-[10px] p-2 hover:bg-bg"
+            className="rounded-[10px] p-2 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40"
           >
             <Icon src="/icons/panel.svg" size={18} />
           </button>
@@ -157,20 +158,25 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, language, ac
         <div className="min-h-4 flex-1" />
         {footer.map(link)}
         {account && (
-          <form action={signOut} className={`mt-2 flex flex-col gap-2 border-t border-line pt-3 ${narrow ? 'lg:items-center' : ''}`}>
-            <input type="hidden" name="locale" value={locale} />
-            <Link href={account.href} aria-current={pathname === account.href ? 'page' : undefined} className={`min-w-0 rounded-[10px] px-3 py-1.5 hover:bg-bg ${narrow ? 'lg:hidden' : ''} ${pathname === account.href ? 'bg-blue' : ''}`}>
+          <div className={`mt-2 flex flex-col gap-2 border-t border-line pt-3 ${narrow ? 'lg:items-center' : ''}`}>
+            <Link href={account.href} aria-current={pathname === account.href ? 'page' : undefined} className={`min-w-0 rounded-[10px] px-3 py-1.5 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:hidden' : ''} ${pathname === account.href ? 'bg-blue' : ''}`}>
               <p className="text-xs text-muted">{labels.signedInAs}</p>
               <p className="truncate text-sm font-semibold" title={account.email}>
                 {account.name ?? account.email} ›
               </p>
               {account.tag && <p className="mt-1 inline-flex rounded-full bg-yellow px-2 py-0.5 text-[11px] font-semibold">{account.tag}</p>}
             </Link>
-            <button type="submit" title={narrow ? labels.signOut : undefined} className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] pl-3 pr-2.5 text-[15px] font-medium hover:bg-bg ${narrow ? 'lg:justify-center lg:px-0' : ''}`}>
+            <LogoutButton
+              locale={locale}
+              label={labels.signOut}
+              copy={logoutConfirm}
+              title={narrow ? labels.signOut : undefined}
+              className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] pl-3 pr-2.5 text-[15px] font-medium hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:px-0' : ''}`}
+            >
               <Icon src="/icons/log-out.svg" size={20} className="shrink-0" />
               <span className={narrow ? 'lg:sr-only' : ''}>{labels.signOut}</span>
-            </button>
-          </form>
+            </LogoutButton>
+          </div>
         )}
         <div className={narrow ? 'lg:hidden' : ''}>
           <LanguageSwitch locale={locale} labels={language} />

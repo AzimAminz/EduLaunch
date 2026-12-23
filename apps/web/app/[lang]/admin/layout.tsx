@@ -12,11 +12,14 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
   const dict = await getDictionary(lang);
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-yellow focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-navy focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-navy">
+        {dict.nav.skipToContent}
+      </a>
       {/* The account (cookies) and the counts are request-time data. */}
       <Suspense fallback={<div aria-hidden className="h-14 bg-navy lg:h-dvh lg:w-[240px] lg:shrink-0" />}>
         <Frame locale={lang} dict={dict} />
       </Suspense>
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-28 pt-5 focus:outline-none sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-5">{children}</div>
       </main>
     </div>
@@ -59,6 +62,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       account={{ name: account.name, email: account.email, tag: t.superAdmin.tag }}
       t={{ nav: t.nav, find: t.find, consoleName: t.consoleName }}
       labels={{ toggle: dict.nav.toggleSidebar, signOut: dict.auth.signOut }}
+      logoutConfirm={dict.auth.logoutConfirm}
       language={dict.language}
     />
   );

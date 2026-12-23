@@ -254,7 +254,7 @@ function TopMatches(props: {
           <Link href={`/${lang}/teroka/${top.programId}`} className="inline-flex h-11 items-center justify-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
             {t.top.view} →
           </Link>
-          <SaveButton locale={lang} programId={top.programId} initialSaved={savedIds.has(top.programId)} t={dict.saved.button} tone="outline" />
+          <SaveButton locale={lang} programId={top.programId} programName={top.programName} initialSaved={savedIds.has(top.programId)} t={dict.saved.button} tone="outline" />
         </div>
       </article>
 

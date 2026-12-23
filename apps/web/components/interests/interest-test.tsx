@@ -11,6 +11,7 @@ const ANSWERS = [0, 1, 2, 3, 4] as const;
 const TILE = ['bg-[#c2413b]', 'bg-[#b45a17]', 'bg-[#5f6b7f]', 'bg-[#2f7d8c]', 'bg-[#23825a]'];
 const PER_LEVEL = 6;
 const XP_PER_ANSWER = 10;
+const SUBMIT_WAIT_SECONDS = 20;
 
 interface Props {
   locale: Locale;
@@ -41,11 +42,13 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
   const [gain, setGain] = useState(0);
   const [banner, setBanner] = useState<string | null>(null);
   const [save, setSave] = useState<Save>('idle');
+  const [submitIn, setSubmitIn] = useState<number | null>(null);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [finishing, startFinish] = useTransition();
   // Saves go one after another, so the last one written is the last one made.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressReset = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const question = questions[current]!;
   const answered = questions.filter((q) => answers[q.id] !== undefined).length;
@@ -66,15 +69,33 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
     [locale],
   );
 
+  const clearTimers = useCallback(() => {
+    if (advance.current) {
+      clearTimeout(advance.current);
+      advance.current = null;
+    }
+    if (pressReset.current) {
+      clearTimeout(pressReset.current);
+      pressReset.current = null;
+    }
+    setSubmitIn(null);
+  }, []);
+
+  const openReview = useCallback(() => {
+    clearTimers();
+    setPressed(null);
+    setReview(true);
+  }, [clearTimers]);
+
   const goTo = useCallback(
     (index: number) => {
       if (index < 0 || index >= total || index === current) return;
-      if (advance.current) clearTimeout(advance.current);
+      clearTimers();
       setCurrent(index);
       setMapOpen(false);
       persist(null, { current: index, flags });
     },
-    [current, flags, persist, total],
+    [clearTimers, current, flags, persist, total],
   );
 
   /** The next question still without an answer after `from`, wrapping round; null when all are answered. */
@@ -97,15 +118,19 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
     if (cleared) setBanner(format(t.levelUp, { n: level + 1 }));
     const target = current + 1 < total && next[questions[current + 1]!.id] === undefined ? current + 1 : nextOpen(current, next);
     persist({ questionId: question.id, answer: value }, { current: target ?? current, flags });
-    if (advance.current) clearTimeout(advance.current);
-    advance.current = setTimeout(
-      () => {
-        setPressed(null);
-        if (target === null) setReview(true);
-        else setCurrent(target);
-      },
-      cleared ? 900 : 360,
-    );
+    clearTimers();
+    if (target === null) {
+      pressReset.current = setTimeout(() => setPressed(null), 360);
+      setSubmitIn(SUBMIT_WAIT_SECONDS);
+    } else {
+      advance.current = setTimeout(
+        () => {
+          setPressed(null);
+          setCurrent(target);
+        },
+        cleared ? 900 : 360,
+      );
+    }
   };
 
   const toggleFlag = () => {
@@ -148,7 +173,17 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
     const id = setTimeout(() => setBanner(null), 1600);
     return () => clearTimeout(id);
   }, [banner]);
-  useEffect(() => () => void (advance.current && clearTimeout(advance.current)), []);
+  useEffect(() => {
+    if (submitIn === null) return;
+    if (submitIn <= 0) {
+      openReview();
+      return;
+    }
+    const id = setTimeout(() => setSubmitIn((s) => (s === null ? null : s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [submitIn, openReview]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
   const shell = 'relative flex flex-col gap-4 rounded-[8px] bg-[#13224a] p-4 text-white px-frame sm:p-6';
 
@@ -245,8 +280,8 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
           {save === 'saving' ? t.saving : save === 'error' ? t.saveError : save === 'saved' ? t.saved : ''}
         </p>
         {allDone && (
-          <button type="button" onClick={() => setReview(true)} className="px-btn h-12 rounded-[4px] bg-yellow px-5 text-[16px] font-bold uppercase text-navy">
-            {t.review} ▶
+          <button type="button" onClick={openReview} className="px-btn h-12 rounded-[4px] bg-yellow px-5 text-[16px] font-bold uppercase text-navy">
+            {submitIn !== null ? `${t.review} (${submitIn}s)` : t.review} ▶
           </button>
         )}
       </aside>
