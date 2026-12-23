@@ -394,6 +394,7 @@ export async function publishMany(_prev: AdminFormState, form: FormData): Promis
         ? {
             level: StudyLevel.safeParse(text(form, 'level')).data,
             campus: text(form, 'campus').slice(0, 160) || undefined,
+            state: text(form, 'state').slice(0, 80) || undefined,
             faculty: text(form, 'faculty').slice(0, 160) || undefined,
             requirements: z.enum(api.RequirementFilters).safeParse(text(form, 'requirements')).data,
           }

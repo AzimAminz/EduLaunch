@@ -786,3 +786,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Halaman di bawah jadual: kiraan di kiri ("Menunjukkan 1–10 daripada 72 program"), "Sebelum 1 2 … 8 Seterusnya" di tengah, dan dropdown "10 sehalaman" serta "Pergi ke halaman" di kanan. Halaman semasa tidak lagi kotak gelap. Di telefon hanya anak panah dan nombor.
 - Bar "belum diterbitkan" diganti dengan satu ayat kecil ("72 program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau pilih semua 72"). Bar gelap dengan butang Terbitkan muncul hanya selepas program ditanda.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 43. Halaman Program (semua institusi): lajur seperti tab institusi, tapisan negeri, baru dikemas kini dahulu (23 Dis 2026)
+
+- Lajur: Kod, Program (singkatan institusi dan kampus kecil di bawah; nama penuh institusi sebagai tooltip), Peringkat, Syarat, Status, Dikemas kini. Merit dibuang daripada senarai (ada di halaman program).
+- Baris dropdown di bawah carian: Institusi, Peringkat, Negeri, Syarat (tiada / ada draf / diterbitkan); pil status dan kerja (Draf, Diterbitkan, Ada perubahan, Tiada syarat, Belum diterjemah) kekal di bawahnya. Negeri diambil daripada kampus program ("Kuantan, Pahang"), atau negeri institusi bila kampus tidak menyebut negeri; "Wilayah Persekutuan" ditulis "WP".
+- Susunan asal: Dikemas kini, terbaru dahulu. Carian meliputi nama, kod program, kod NEC, nama NEC dan institusi.
+- Butang "Tambah program" dibuang daripada halaman ini; program ditambah dari halaman institusi.
+- Kelajuan: kiraan "Belum diterjemah" ditulis semula (5.3 s kepada kira-kira 20 ms); lapan kiraan pil kini satu permintaan (`/admin/programmes/counts`); halaman dimuat kira-kira 0.75 s.
+- Figma belum dikemas kini untuk perubahan ini.

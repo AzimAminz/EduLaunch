@@ -437,7 +437,10 @@
         "drafts": "Ada draf syarat",
         "published": "Syarat diterbitkan"
       },
-      "unit": "program"
+      "unit": "program",
+      "searchAll": "Cari nama, kod program, kod NEC atau institusi",
+      "state": "Negeri",
+      "allStates": "Semua negeri"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",

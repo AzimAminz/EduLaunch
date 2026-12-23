@@ -437,7 +437,10 @@
         "drafts": "Has requirement drafts",
         "published": "Requirements published"
       },
-      "unit": "programmes"
+      "unit": "programmes",
+      "searchAll": "Search name, programme code, NEC code or institution",
+      "state": "State",
+      "allStates": "All states"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",

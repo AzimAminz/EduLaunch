@@ -63,6 +63,7 @@ const ProgrammeRow = z.object({
   name: z.string(),
   studyLevel: StudyLevel,
   institutionName: z.string().nullable(),
+  institutionShortName: z.string().nullable().default(null),
   status: StoredStatus,
   pendingStatus: PendingStatus,
   programCode: z.string().nullable(),
@@ -97,6 +98,8 @@ export interface ProgrammeQuery {
   untranslated?: boolean;
   level?: StudyLevel;
   campus?: string;
+  /** A state, as the facets give it ("WP Kuala Lumpur"). */
+  state?: string;
   faculty?: string;
   requirements?: RequirementFilter;
   sort?: ProgrammeSort;
@@ -115,6 +118,7 @@ export function listProgrammes(token: string, q: ProgrammeQuery) {
   if (q.untranslated) params.set('untranslated', 'true');
   if (q.level) params.set('level', q.level);
   if (q.campus) params.set('campus', q.campus);
+  if (q.state) params.set('state', q.state);
   if (q.faculty) params.set('faculty', q.faculty);
   if (q.requirements) params.set('requirements', q.requirements);
   if (q.sort) params.set('sort', q.sort);
@@ -124,10 +128,27 @@ export function listProgrammes(token: string, q: ProgrammeQuery) {
   return call(token, `/admin/programmes?${params}`, z.object({ items: z.array(ProgrammeRow), total: z.number(), page: z.number(), pageSize: z.number() }));
 }
 
-/** What one institution's programmes can be filtered by (levels, campuses, faculties), with how many each. */
+/** What programmes (of one institution, or all) can be filtered by: levels, states, campuses, faculties, with how many each. */
 const Facet = z.array(z.object({ value: z.string(), count: z.number() }));
-export const getProgrammeFacets = (token: string, institutionId: string) =>
-  call(token, `/admin/programmes/facets?institutionId=${encodeURIComponent(institutionId)}`, z.object({ levels: Facet, campuses: Facet, faculties: Facet }));
+export const getProgrammeFacets = (token: string, institutionId?: string) =>
+  call(token, `/admin/programmes/facets${institutionId ? `?institutionId=${encodeURIComponent(institutionId)}` : ''}`, z.object({ levels: Facet, states: Facet.default([]), campuses: Facet, faculties: Facet }));
+
+/** How many programmes each tab of the list shows under the same search and dropdowns, in one request. */
+export function getProgrammeCounts(token: string, q: Pick<ProgrammeQuery, 'query' | 'institutionId' | 'level' | 'campus' | 'state' | 'faculty' | 'requirements'>) {
+  const params = new URLSearchParams();
+  if (q.query) params.set('q', q.query);
+  if (q.institutionId) params.set('institutionId', q.institutionId);
+  if (q.level) params.set('level', q.level);
+  if (q.campus) params.set('campus', q.campus);
+  if (q.state) params.set('state', q.state);
+  if (q.faculty) params.set('faculty', q.faculty);
+  if (q.requirements) params.set('requirements', q.requirements);
+  return call(
+    token,
+    `/admin/programmes/counts?${params}`,
+    z.object({ all: z.number(), byStatus: z.record(z.string(), z.number()), withChanges: z.number(), missingRequirements: z.number(), untranslated: z.number() }),
+  );
+}
 
 const RequirementVersion = z.object({
   id: z.uuid(),

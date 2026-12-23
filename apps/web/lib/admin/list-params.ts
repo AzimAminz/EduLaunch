@@ -17,9 +17,13 @@ export const PAGE_SIZES = [10, 20, 50, 12, 24, 48] as const;
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export function readListParams<S extends string>(raw: Raw, sorts: readonly S[], fallback: S, defaultSize = 20): ListParams<S> {
+/** The order a sort starts in: the list's own sort may start newest first (`fallbackDirection`), any other A to Z. */
+const startDirection = <S extends string>(sort: S, fallback: S, fallbackDirection: Direction): Direction => (sort === fallback ? fallbackDirection : 'asc');
+
+export function readListParams<S extends string>(raw: Raw, sorts: readonly S[], fallback: S, defaultSize = 20, fallbackDirection: Direction = 'asc'): ListParams<S> {
   const sort = sorts.find((s) => s === first(raw.susun)) ?? fallback;
-  const direction: Direction = first(raw.arah) === 'desc' ? 'desc' : 'asc';
+  const arah = first(raw.arah);
+  const direction: Direction = arah === 'desc' || arah === 'asc' ? arah : startDirection(sort, fallback, fallbackDirection);
   const page = Number.parseInt(first(raw.halaman) ?? '', 10);
   const size = Number(first(raw.saiz));
   return {
@@ -31,10 +35,10 @@ export function readListParams<S extends string>(raw: Raw, sorts: readonly S[], 
 }
 
 /** The address parameters for a list; the defaults are left out to keep links short. */
-export function listParamEntries<S extends string>(p: ListParams<S>, fallback: S, defaultSize = 20): Array<[string, string]> {
+export function listParamEntries<S extends string>(p: ListParams<S>, fallback: S, defaultSize = 20, fallbackDirection: Direction = 'asc'): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   if (p.sort !== fallback) out.push(['susun', p.sort]);
-  if (p.direction !== 'asc') out.push(['arah', p.direction]);
+  if (p.direction !== startDirection(p.sort, fallback, fallbackDirection)) out.push(['arah', p.direction]);
   if (p.page > 1) out.push(['halaman', String(p.page)]);
   if (p.pageSize !== defaultSize) out.push(['saiz', String(p.pageSize)]);
   return out;

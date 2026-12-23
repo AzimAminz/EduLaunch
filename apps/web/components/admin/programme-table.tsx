@@ -16,6 +16,8 @@ export interface TableSort {
 const COLUMNS = 'lg:grid-cols-[minmax(0,1fr)_130px_minmax(150px,220px)_64px_170px_96px]';
 /** One institution's programmes: the code first, the campus under the name; merit and last change are on the programme. */
 const INSTITUTION_COLUMNS = 'lg:grid-cols-[136px_minmax(0,1fr)_130px_minmax(150px,220px)_150px]';
+/** The same, across every institution: the institution goes under the name, and the last change is shown. */
+const ALL_COLUMNS = 'lg:grid-cols-[124px_minmax(0,1fr)_120px_minmax(140px,200px)_140px_96px]';
 const SHOWN_ROUTES = 4;
 
 /**
@@ -92,9 +94,12 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
     );
 
   if (layout === 'institution') {
+    const columns = showInstitution ? ALL_COLUMNS : INSTITUTION_COLUMNS;
+    /** Under the name: the institution's short name (all institutions only), its campuses and faculty. */
+    const sub = (p: ProgrammeRow) => [...(showInstitution ? [p.institutionShortName ?? p.institutionName ?? t.programmes.noInstitution] : []), ...p.campuses, ...(p.faculty ? [p.faculty] : [])];
     return (
       <div className={listStyle.shell}>
-        <div className={`${listStyle.head} ${INSTITUTION_COLUMNS}`}>
+        <div className={`${listStyle.head} ${columns}`}>
           <span className="flex items-center gap-3">
             {holds && <PickPage label={t.programmes.publish.selectPage} />}
             {header('code', c.code)}
@@ -103,10 +108,11 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
           {header('level', c.level)}
           <span>{c.requirements}</span>
           {header('status', c.status)}
+          {showInstitution && header('updated', c.updated, true)}
         </div>
         <ul>
           {rows.map((p) => (
-            <li key={p.id} className={`${listStyle.row} ${INSTITUTION_COLUMNS}`}>
+            <li key={p.id} className={`${listStyle.row} ${columns}`}>
               <div className="flex min-w-0 items-start gap-3 max-lg:hidden">
                 {holds && <PickRow id={hasUnpublished(p) && !holds[p.id]?.length ? p.id : null} label={format(t.programmes.publish.selectRow, { name: p.name })} />}
                 <span className="pt-px font-mono text-[12.5px] text-muted">{p.programCode ?? '—'}</span>
@@ -119,7 +125,11 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
                 )}
                 <div className="min-w-0 text-[15px] leading-snug lg:text-sm">
                   <RowLink href={withFrom(`/${locale}/admin/program/${p.id}`, from)}>{p.name}</RowLink>
-                  {(p.campuses.length > 0 || p.faculty) && <p className={listStyle.sub}>{[...p.campuses, ...(p.faculty ? [p.faculty] : [])].join(' · ')}</p>}
+                  {sub(p).length > 0 && (
+                    <p className={listStyle.sub} title={showInstitution ? (p.institutionName ?? undefined) : undefined}>
+                      {sub(p).join(' · ')}
+                    </p>
+                  )}
                   {holdLine(p)}
                 </div>
               </div>
@@ -128,6 +138,7 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
                 <span className="text-[13px] text-muted lg:text-navy">{dict.levels[p.studyLevel]}</span>
                 {requirementsCell(p)}
                 {statusCell(p)}
+                {showInstitution && <span className="hidden text-right text-[13px] tabular-nums text-muted lg:block">{timeAgo(p.updatedAt, now, t)}</span>}
               </div>
             </li>
           ))}
