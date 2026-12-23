@@ -128,31 +128,3 @@ export async function getPublishedRequirements(programIds: string[]) {
   if (programIds.length === 0) return [];
   return get(`/requirements/published?programIds=${programIds.join(',')}`, z.array(PublishedRequirement));
 }
-
-const Bilingual = z.object({ ms: z.string(), en: z.string() });
-const ActivitySummary = z.object({
-  id: z.uuid(),
-  fieldId: z.uuid(),
-  title: z.string(),
-  titleEn: z.string().nullable(),
-  type: z.string(),
-  summary: z.string().nullable(),
-  summaryEn: z.string().nullable(),
-  minutes: z.number().nullable(),
-  fieldName: z.string(),
-  fieldNameEn: z.string().nullable(),
-});
-export type ActivitySummary = z.infer<typeof ActivitySummary>;
-const ActivityDetail = ActivitySummary.extend({
-  content: z.object({
-    intro: Bilingual,
-    steps: z.array(z.object({ prompt: Bilingual, options: z.array(Bilingual).min(2), answer: z.number().int().min(0), explain: Bilingual })),
-    outro: Bilingual,
-  }),
-});
-export type ActivityDetail = z.infer<typeof ActivityDetail>;
-
-/** Exploration activities that have content (public). */
-export const listActivities = () => get('/activities', z.array(ActivitySummary));
-/** One activity with its steps; NotFoundError when it does not exist or has no content. */
-export const getActivity = (id: string) => get(`/activities/${id}`, ActivityDetail);

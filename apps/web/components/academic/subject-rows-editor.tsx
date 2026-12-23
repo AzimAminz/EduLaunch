@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { MAX_SUBJECTS_PER_RECORD } from "@edulaunch/contracts";
 import {
   cleanSubjectName,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/profile/records";
 import { format, type Dictionary, type Locale } from "@/lib/i18n/locale";
 import { Dropdown } from "@/components/ui/dropdown";
+import { Modal } from "@/components/ui/modal";
 
 interface SubjectRowsEditorProps {
   locale: Locale;
@@ -48,6 +49,7 @@ export function SubjectRowsEditor({
     () => new Map(subjects.map((s) => [s.id, s])),
     [subjects],
   );
+  const [removing, setRemoving] = useState<{ subjectId: string; name: string } | null>(null);
   const available = subjects.filter(
     (s) => !rows.some((r) => r.subjectId === s.id),
   );
@@ -152,7 +154,7 @@ export function SubjectRowsEditor({
                   <td className="pr-2 text-right">
                     <button
                       type="button"
-                      onClick={() => remove(row.subjectId)}
+                      onClick={() => setRemoving({ subjectId: row.subjectId, name })}
                       aria-label={format(t.remove, { subject: name })}
                       className="rounded-md px-2 py-1 text-lg leading-none text-muted hover:bg-bg hover:text-navy"
                     >
@@ -202,6 +204,42 @@ export function SubjectRowsEditor({
       {rows.some((r) => r.customName) && (
         <p className="text-[13px] text-muted">{t.customHint}</p>
       )}
+
+      <Modal
+        open={removing !== null}
+        onClose={() => setRemoving(null)}
+        alert
+        tone="danger"
+        title={t.popups.removeTitle}
+        description={removing ? format(t.popups.removeBody, { subject: removing.name }) : undefined}
+        icon={
+          <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        }
+        footer={
+          <>
+            <button
+              type="button"
+              data-autofocus
+              onClick={() => setRemoving(null)}
+              className="inline-flex h-11 items-center justify-center rounded-[12px] border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50"
+            >
+              {t.popups.removeCancel}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (removing) remove(removing.subjectId);
+                setRemoving(null);
+              }}
+              className="inline-flex h-11 items-center justify-center rounded-[12px] bg-[#b33a35] px-4 text-sm font-semibold text-white hover:bg-[#9c302b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b33a35]/50"
+            >
+              {t.popups.removeConfirm}
+            </button>
+          </>
+        }
+      />
     </>
   );
 }

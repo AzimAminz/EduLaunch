@@ -25,10 +25,7 @@ const GROUPS: Array<{ title?: keyof Nav; items: Item[] }> = [
   },
   {
     title: 'groupSelf',
-    items: [
-      { key: 'interest', slug: 'penilaian-minat', icon: 'spark' },
-      { key: 'activities', slug: 'aktiviti', icon: 'puzzle' },
-    ],
+    items: [{ key: 'interest', slug: 'penilaian-minat', icon: 'spark' }],
   },
   {
     title: 'groupHelp',

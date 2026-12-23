@@ -32,4 +32,27 @@ describe('SaveButton', () => {
     render(<SaveButton locale="ms" programId={id} initialSaved t={ms.saved.button} tone="icon" />);
     expect(screen.getByRole('button', { name: 'Disimpan' })).toBeInTheDocument();
   });
+
+  it('asks for confirmation before unsaving and keeps saved when cancelled', async () => {
+    render(<SaveButton locale="ms" programId={id} programName="Sarjana Muda Sains Komputer" initialSaved t={ms.saved.button} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Disimpan' }));
+
+    const dialog = screen.getByRole('alertdialog', { name: ms.saved.button.confirmRemove.title });
+    expect(dialog).toHaveTextContent('Sarjana Muda Sains Komputer');
+    expect(setProgrammeSaved).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: ms.saved.button.confirmRemove.cancel }));
+    expect(setProgrammeSaved).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Disimpan' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('unsaves only after the user confirms removal', async () => {
+    setProgrammeSaved.mockResolvedValue({ ok: true, saved: false });
+    render(<SaveButton locale="ms" programId={id} initialSaved t={ms.saved.button} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Disimpan' }));
+    await userEvent.click(screen.getByRole('button', { name: ms.saved.button.confirmRemove.confirm }));
+
+    expect(screen.getByRole('button', { name: 'Simpan' })).toHaveAttribute('aria-pressed', 'false');
+    expect(setProgrammeSaved).toHaveBeenCalledWith('ms', id, false);
+  });
 });

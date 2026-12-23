@@ -115,7 +115,7 @@ async function Results({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
               averageMerit={p.averageMerit}
               sample={isSample(p.id)}
               labels={dict.card}
-              action={savedIds ? <SaveButton locale={lang} programId={p.id} initialSaved={savedIds.has(p.id)} t={dict.saved.button} tone="icon" /> : undefined}
+              action={savedIds ? <SaveButton locale={lang} programId={p.id} programName={p.name} initialSaved={savedIds.has(p.id)} t={dict.saved.button} tone="icon" /> : undefined}
             />
           );
         })}

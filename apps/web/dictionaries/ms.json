@@ -24,12 +24,12 @@
     "roadmap": "Roadmap saya",
     "groupSelf": "Kenali diri",
     "interest": "Penilaian minat",
-    "activities": "Aktiviti penerokaan",
     "groupHelp": "Dokumen & bantuan",
     "documents": "Dokumen akademik",
     "askAi": "Tanya AI bersumber",
     "updates": "Kemas kini",
     "toggleSidebar": "Togol sidebar",
+    "skipToContent": "Langkau ke kandungan utama",
     "settings": "Tetapan"
   },
   "levels": {
@@ -190,6 +190,13 @@
     "signIn": "Log masuk",
     "signOut": "Log keluar",
     "signedInAs": "Log masuk sebagai",
+    "logoutConfirm": {
+      "title": "Sahkan Log Keluar",
+      "message": "Adakah anda pasti mahu log keluar?",
+      "cancel": "Batal",
+      "confirm": "Log Keluar",
+      "pending": "Sedang log keluar…"
+    },
     "side": {
       "title": "Satu akaun, satu perjalanan.",
       "body": "Log masuk diperlukan untuk alat peribadi."
@@ -1734,6 +1741,16 @@
     },
     "submit": "Simpan & sahkan",
     "saved": "Disimpan dan disahkan.",
+    "popups": {
+      "removeTitle": "Buang subjek?",
+      "removeBody": "Teruskan membuang {subject} daripada jadual ini?",
+      "removeCancel": "Kekalkan",
+      "removeConfirm": "Buang",
+      "incompleteTitle": "Borang belum lengkap",
+      "errorTitle": "Tidak dapat disimpan",
+      "savedTitle": "Berjaya disimpan",
+      "ok": "OK"
+    },
     "status": {
       "none": "Belum diisi",
       "draft": "Draf, belum disahkan",
@@ -2838,7 +2855,14 @@
       "save": "Simpan",
       "saved": "Disimpan",
       "error": "Tidak dapat disimpan. Cuba lagi.",
-      "limit": "Anda sudah menyimpan 100 program. Buang yang tidak diperlukan dahulu."
+      "limit": "Anda sudah menyimpan 100 program. Buang yang tidak diperlukan dahulu.",
+      "confirmRemove": {
+        "title": "Buang program disimpan?",
+        "body": "Anda tidak lagi akan menerima notis perubahan syarat untuk {name}.",
+        "bodyGeneric": "Anda tidak lagi akan menerima notis perubahan syarat untuk program ini.",
+        "cancel": "Kekalkan",
+        "confirm": "Buang"
+      }
     },
     "title": "Pilihan disimpan",
     "intro": "Program yang anda ikuti. Kami akan memberitahu anda apabila syarat kemasukannya berubah.",
@@ -3675,59 +3699,5 @@
     },
     "beta": "Beta",
     "betaNotice": "AI ini masih dalam fasa beta. Jawapan mungkin belum tepat atau tidak lengkap, jadi sentiasa semak sumber yang diberi sebelum membuat keputusan."
-  },
-  "activities": {
-    "title": "Aktiviti penerokaan",
-    "intro": "Cuba tugasan pendek daripada sesuatu bidang. Selepas itu, nyatakan sejauh mana anda seronok. Penilaian anda melaraskan sedikit padanan minat dalam cadangan program.",
-    "minutes": "{n} minit",
-    "steps": "{n} soalan",
-    "done": "Selesai",
-    "yourRating": "Penilaian anda: {rating}/5",
-    "start": "Mula",
-    "again": "Cuba semula",
-    "empty": "Belum ada aktiviti buat masa ini.",
-    "unavailable": "Aktiviti tidak dapat dimuatkan sekarang. Cuba lagi sebentar.",
-    "loading": "Memuatkan aktiviti…",
-    "back": "Semua aktiviti",
-    "field": "Bidang: {field}",
-    "progress": "Soalan {step} daripada {total}",
-    "check": "Semak jawapan",
-    "correct": "Betul.",
-    "notQuite": "Belum tepat. Jawapan yang betul: {answer}.",
-    "next": "Seterusnya",
-    "finish": "Lihat ringkasan",
-    "score": "Anda menjawab {right} daripada {total} dengan betul.",
-    "scoreNote": "Markah ini tidak disimpan dan tidak menjejaskan cadangan. Yang penting ialah sama ada anda seronok.",
-    "rateTitle": "Sejauh mana anda seronok dengan aktiviti ini?",
-    "rateHint": "1 = tidak seronok langsung, 5 = sangat seronok.",
-    "rating": {
-      "1": "Tidak seronok langsung",
-      "2": "Kurang seronok",
-      "3": "Biasa sahaja",
-      "4": "Seronok",
-      "5": "Sangat seronok"
-    },
-    "reflection": "Apa yang anda suka atau tidak suka? (pilihan)",
-    "reflectionHint": "Hanya anda yang melihat catatan ini. Maksimum 500 aksara. Jangan tulis maklumat peribadi.",
-    "save": "Simpan penilaian",
-    "saving": "Menyimpan…",
-    "saved": "Disimpan. Cadangan anda akan dikemas kini sebentar lagi.",
-    "errors": {
-      "rating": "Pilih satu penilaian dari 1 hingga 5.",
-      "limit": "Had aktiviti yang disimpan telah dicapai.",
-      "generic": "Tidak dapat menyimpan. Cuba lagi."
-    },
-    "nextTitle": "Langkah seterusnya",
-    "exploreField": "Lihat program dalam bidang ini",
-    "seeRecommendations": "Lihat cadangan saya",
-    "interestTest": "Ambil penilaian minat",
-    "noInterest": "Penilaian aktiviti digunakan bersama keputusan penilaian minat. Ambil penilaian minat supaya ia memberi kesan pada cadangan.",
-    "types": {
-      "puzzle": "Teka-teki",
-      "hands_on": "Amali",
-      "simulation": "Simulasi",
-      "scenario": "Senario",
-      "creative": "Kreatif"
-    }
   }
 }

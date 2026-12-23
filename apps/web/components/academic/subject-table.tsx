@@ -6,6 +6,7 @@ import { rowsForSpmStream, SpmStreams, type RecordVariant, type SpmStream, type 
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { FormAlert, SubmitButton } from '@/components/auth/fields';
 import { Dropdown } from '@/components/ui/dropdown';
+import { Modal } from '@/components/ui/modal';
 import { Notice } from '@/components/ui/notice';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { SubjectRowsEditor } from './subject-rows-editor';
@@ -49,6 +50,15 @@ export function SubjectTable({ locale, variant, t, subjects, grades, years, fixe
   const [flagged, setFlagged] = useState<Map<string, string>>(new Map());
   const [slipNote, setSlipNote] = useState<string | null>(null);
   const [savedFor, setSavedFor] = useState(state.savedAt);
+  const [popup, setPopup] = useState<'saved' | 'error' | null>(null);
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (!pending) {
+      if (state.error) setPopup('error');
+      else if (state.savedAt) setPopup('saved');
+    }
+  }
   if (state.savedAt !== savedFor) {
     setSavedFor(state.savedAt);
     if (state.savedAt) {
@@ -195,6 +205,49 @@ export function SubjectTable({ locale, variant, t, subjects, grades, years, fixe
         </div>
         <Notice showKey={state.savedAt}>{t.saved}</Notice>
       </div>
+
+      <Modal
+        open={popup !== null}
+        onClose={() => setPopup(null)}
+        alert={popup === 'error'}
+        tone={popup === 'saved' ? 'neutral' : 'danger'}
+        title={
+          popup === 'saved'
+            ? t.popups.savedTitle
+            : state.error && state.error !== 'generic'
+              ? t.popups.incompleteTitle
+              : t.popups.errorTitle
+        }
+        description={
+          popup === 'saved'
+            ? t.saved
+            : state.error
+              ? t.errors[state.error]
+              : undefined
+        }
+        icon={
+          popup === 'saved' ? (
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          ) : (
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+          )
+        }
+        footer={
+          <button
+            type="button"
+            data-autofocus
+            onClick={() => setPopup(null)}
+            className="inline-flex h-11 items-center justify-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50"
+          >
+            {t.popups.ok}
+          </button>
+        }
+      />
     </form>
   );
 }
