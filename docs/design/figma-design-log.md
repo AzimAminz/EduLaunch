@@ -803,4 +803,4 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Istilah "bidang terdekat" diganti dengan "kerjaya umum", dengan nama kumpulan bidang sebenar (contoh: "Kerjaya umum bagi kumpulan bidang Bahasa (0230)").
 - Kotak status besar diganti dengan satu baris di bawah tajuk ("Disemak 1 hari lalu · sistem menyemak sendiri setiap minggu") dan butang Semak sekarang di kanan tajuk. Dropdown susun dibuang; bidang yang perlu dipilih sentiasa di atas.
 - Figma belum dikemas kini untuk perubahan ini.
-- Paging senarai bidang: bilangan kad sehalaman ikut ketinggian skrin supaya senarai dan pager muat tanpa skrol (4 hingga 8; contohnya 4 pada 768px, 5 pada 900px, 6 pada 1080px). Dalam lajur kiri yang sempit, pager padat: kiraan di atas, anak panah dan nombor di bawah.
+- Paging senarai bidang: 6 bidang sehalaman. Dalam lajur kiri yang sempit, pager padat: kiraan di atas, anak panah dan nombor di bawah.
