@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
+import { useState, useTransition } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { ProgrammeText, TranslationDecision } from '@/lib/admin/api';
 import { decideText } from '@/lib/admin/programme-text-actions';
@@ -8,11 +8,10 @@ import { isOfficial, wordingIn } from '@/lib/admin/wording';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { AdminIcon } from './icons';
 import { toast } from './toast';
-import { Chip, IconText, buttonClass, fieldClass, focusRing } from './ui';
+import { IconText, buttonClass, fieldClass, focusRing } from './ui';
 
 type T = Dictionary['admin']['programme']['languages'];
 const CODE = { ms: 'BM', en: 'EN' } as const;
-const segment = (current: boolean) => `inline-flex h-9 min-w-14 items-center justify-center rounded-[7px] px-3.5 text-sm font-semibold transition-colors duration-150 ${focusRing} ${current ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`;
 
 /**
  * How many texts on the page still wait for a translation. The page is read in the language chosen in the sidebar
@@ -131,61 +130,3 @@ function CorrectionModal({ locale, text, shown, open, onClose, t }: { locale: Lo
     </Modal>
   );
 }
-
-/**
- * An edit page in two languages: the form holds the official text, and the other language lists its translations to
- * correct. The form stays mounted while hidden, so nothing typed is lost when switching.
- */
-export function EditInTwoLanguages({ locale, texts, t, children }: { locale: Locale; texts: ProgrammeText[]; t: T; children: ReactNode }) {
-  // Nearly every source is in BM; a programme written in English is edited in English.
-  const official: Locale = texts.filter((x) => x.sourceLanguage === 'en').length * 2 > texts.length ? 'en' : 'ms';
-  const [shown, setShown] = useState<Locale>(official);
-  const ordered = [...texts].sort((a, b) => Number(b.waiting) - Number(a.waiting));
-  const waiting = texts.filter((x) => x.waiting).length;
-  const toggle = (
-    <div role="group" aria-label={t.label} className="inline-flex rounded-[10px] border border-line bg-white p-1">
-      {(['ms', 'en'] as const).map((l) => (
-        <button key={l} type="button" aria-pressed={shown === l} onClick={() => setShown(l)} className={`${segment(shown === l)} gap-1.5`}>
-          {CODE[l]}
-          {l !== official && waiting > 0 && <span className="min-w-5 rounded-full bg-yellow px-1.5 text-center text-[12px] leading-5 tabular-nums text-navy">{waiting}</span>}
-        </button>
-      ))}
-    </div>
-  );
-  const note = <p className="text-[13px] text-muted">{shown === official ? t.editOfficial : t.editTranslation}</p>;
-  const list = (
-    <ul className="overflow-hidden rounded-[14px] border border-line bg-white">
-      {ordered.length === 0 && <li className="px-4 py-4 text-sm text-muted">{t.nothingSaved}</li>}
-      {ordered.map((x) => (
-        <li key={x.source} className={`flex flex-col gap-0.5 border-t border-line px-4 py-3 first:border-t-0 sm:px-5 ${x.waiting && !isOfficial(x, shown) ? 'bg-warn-soft/40' : ''}`}>
-          <span className="text-[12px] text-muted">{t.parts[x.part]}</span>
-          <div className="whitespace-pre-line break-words text-sm font-medium">
-            <Wording locale={locale} source={x.source} text={x} shown={shown} t={t} />
-          </div>
-          {isOfficial(x, shown) ? (
-            <span>
-              <Chip>{t.official}</Chip>
-            </span>
-          ) : (
-            wordingIn(x, x.source, shown) !== x.source && (
-              <p lang={x.sourceLanguage} className="whitespace-pre-line break-words text-[13px] text-muted">
-                {x.source}
-              </p>
-            )
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {toggle}
-        {note}
-      </div>
-      <div hidden={shown !== official}>{children}</div>
-      {shown !== official && list}
-    </div>
-  );
-}
-

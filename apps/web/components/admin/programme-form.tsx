@@ -911,7 +911,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
  * A text in the other language: what to write (or fill with "Translate"), with the official wording under it to
  * check against. Without the official text there is nothing to translate yet.
  */
-function OtherText({ label, source, value, onChange, onTranslate, busy, failed, code, t, multiline, compact }: {
+export function OtherText({ label, source, value, onChange, onTranslate, busy, failed, code, t, multiline, compact }: {
   label: string;
   source: string;
   value: string;

@@ -849,3 +849,15 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Figma belum dikemas kini untuk perubahan ini.
 - Dua hala dalam borang: pengisi yang menulis dalam Bahasa Inggeris boleh isi bahagian EN dahulu (walaupun BM masih kosong), kemudian di bahagian BM tekan **Terjemah dari EN** di bawah medan, atau **Terjemah semua dari EN (N)** di bawah butang bahasa. Program baharu yang dibuka di laman EN mula dengan EN sebagai bahasa asal.
 - Bila medan wajib kosong semasa ke langkah seterusnya atau simpan, borang beralih ke bahagian bahasa asal supaya ralat kelihatan.
+
+## 50. Sunting syarat kemasukan: susun atur dan terjemahan sama seperti borang program (23 Dis 2026)
+
+- Editor syarat kini sama dengan borang program: langkah di kiri (Syarat Am, Syarat Khas, Semak & terbitkan, dengan nota pendek), butang BM / EN di bawahnya, dan borang lebar penuh di kanan dengan "Langkah N daripada 3" dan tajuk langkah.
+- **Sumber ePanduan** dan **Apa pelajar nampak** kini butang di atas borang yang membuka panel dari tepi kanan (panel penuh di telefon), supaya borang guna seluruh lebar.
+- Bar butang (Kembali, Simpan draf, Seterusnya / Terbitkan, menu) kekal di kaki kad, tidak terapung.
+- Penerangan dipendekkan: nota Syarat Am / Syarat Khas, petunjuk ayat dan petunjuk bidang NEC kini di belakang ikon info; contoh jenis syarat hanya dalam senarai pilihan. Pautan sumber dan ayat syarat bertanda * merah.
+- EN (bahasa satu lagi): seluruh editor dalam Bahasa Inggeris. Setiap ayat ditunjuk di bawah tajuk bahagiannya sebagai medan terjemahan dengan butang **Terjemah**, ayat BM di bawahnya, dan **Terjemah semua (N)**. Langkah semak menunjukkan syarat dalam bahasa itu.
+- Dua hala: baris yang ditulis dalam EN sahaja boleh diisi ke BM dengan **Terjemah dari EN** (di bawah medan ayat) atau **Terjemah semua dari EN (N)**; ayat yang diterjemah dibaca semula untuk mengisi jenis dan nilai.
+- Semasa simpan atau terbit, jika ada ayat tanpa terjemahan: tetingkap "Terjemah ke EN?" yang sama seperti borang program. Terjemahan admin disimpan sebagai teks admin.
+- Senarai terjemahan lama (pembalut BM / EN di atas editor) dibuang.
+- Figma belum dikemas kini untuk perubahan ini.

@@ -1425,7 +1425,12 @@
           "draft_exists": "an open draft for this route already exists"
         }
       },
-      "publish": "Publish"
+      "publish": "Publish",
+      "stepShort": [
+        "SPM, STPM, MUET",
+        "Subjects, grades, CGPA",
+        "Check what students see"
+      ]
     },
     "errors": {
       "generic": "Could not save. Please try again shortly.",

@@ -9,7 +9,7 @@ import { CopyRequirement } from '@/components/admin/copy-requirement';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
-import { EditInTwoLanguages, TranslationsWaiting, Wording } from '@/components/admin/wording';
+import { TranslationsWaiting, Wording } from '@/components/admin/wording';
 import { AdminHeading, Callout, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
 import { groupCategories } from '@/lib/admin/epanduan-text';
@@ -89,7 +89,9 @@ async function Requirement({ locale, dict, params, searchParams }: {
   );
 
   if (editing) {
-    const epanduan = await epanduanFor(req);
+    // The editor switches between the two languages itself (the sentences and their translations).
+    const other: Locale = locale === 'ms' ? 'en' : 'ms';
+    const [epanduan, otherDict] = await Promise.all([epanduanFor(req), getDictionary(other)]);
     return (
       <>
         <AdminHeading crumbs={crumbs} current={route} title={req.programmeName} intro={heading} />
@@ -105,25 +107,29 @@ async function Requirement({ locale, dict, params, searchParams }: {
             </div>
           </details>
         )}
-        <EditInTwoLanguages locale={locale} texts={texts} t={t.programme.languages}>
-          <FreshOnNavigate>
-            <RequirementEditor
-              // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
-              key={req.updatedAt.getTime()}
-              locale={locale}
-              id={req.id}
-              programmeId={req.programmeId}
-              entryRoute={req.entryRoute}
-              initial={{ sourceUrl: req.sourceUrl ?? '', sourceCategory: req.sourceCategory, lines: linesFromRules(req.rules) }}
-              epanduan={epanduan}
-              autoFill={typeof sp.isi === 'string' ? sp.isi : null}
-              copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
-              subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
-              necFields={localNec(reference.necFields, locale)}
-              dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
-            />
-          </FreshOnNavigate>
-        </EditInTwoLanguages>
+      <FreshOnNavigate>
+          <RequirementEditor
+            // A newer saved version (after a save elsewhere) starts the editor again from what is stored.
+            key={req.updatedAt.getTime()}
+            locale={locale}
+            id={req.id}
+            programmeId={req.programmeId}
+            entryRoute={req.entryRoute}
+            initial={{ sourceUrl: req.sourceUrl ?? '', sourceCategory: req.sourceCategory, lines: linesFromRules(req.rules) }}
+            epanduan={epanduan}
+            autoFill={typeof sp.isi === 'string' ? sp.isi : null}
+            copied={sp.disalin === '1' ? 'copy' : sp.disalin === 'epanduan' ? 'epanduan' : null}
+            subjects={reference.subjects.map((s) => ({ id: s.id, label: localName(s, locale), qualification: s.qualification, keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) }))}
+            necFields={localNec(reference.necFields, locale)}
+            dict={{ admin: t, requirements: dict.requirements, directory: dict.directory }}
+            texts={texts}
+            inOther={{
+              dict: { admin: otherDict.admin, requirements: otherDict.requirements, directory: otherDict.directory },
+              subjectNames: Object.fromEntries(reference.subjects.map((s) => [s.id, localName(s, other)])),
+              necFields: localNec(reference.necFields, other),
+            }}
+          />
+        </FreshOnNavigate>
       </>
     );
   }

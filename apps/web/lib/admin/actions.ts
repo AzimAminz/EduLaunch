@@ -258,12 +258,12 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
 }
 
 const FormTranslations = z.array(
-  z.object({ kind: z.enum(['programme_name', 'career', 'detail']), source: z.string().trim().min(1).max(3000), sourceLanguage: z.enum(['ms', 'en']), translated: z.string().trim().min(1).max(3000) }),
+  z.object({ kind: z.enum(['programme_name', 'career', 'detail', 'requirement']), source: z.string().trim().min(1).max(3000), sourceLanguage: z.enum(['ms', 'en']), translated: z.string().trim().min(1).max(3000) }),
 ).max(60);
 
 /**
- * The other language the admin wrote or checked in the programme form (name, careers, fees, note). Kept after the
- * programme is saved; when it fails, the automatic translation still fills the gap later.
+ * The other language the admin wrote or checked in the programme form (name, careers, fees, note) or the requirement
+ * editor (sentences). Kept after the form is saved; when it fails, the automatic translation still fills the gap later.
  */
 async function keepFormTranslations(token: string, form: FormData) {
   let raw: unknown;
@@ -528,6 +528,7 @@ export async function saveRequirement(_prev: AdminFormState, form: FormData): Pr
   const token = await adminToken(locale);
   try {
     await api.saveRequirementDraft(token, id, { sourceUrl, sourceCategory: state.sourceCategory, rules });
+    await keepFormTranslations(token, form);
     if (publish) await api.publishRequirement(token, id);
   } catch (err) {
     return { error: errorKey(err) };

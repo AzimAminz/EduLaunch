@@ -1425,7 +1425,12 @@
           "draft_exists": "sudah ada draf terbuka untuk laluan ini"
         }
       },
-      "publish": "Terbitkan"
+      "publish": "Terbitkan",
+      "stepShort": [
+        "SPM, STPM, MUET",
+        "Subjek, gred, PNGK",
+        "Semak apa pelajar nampak"
+      ]
     },
     "errors": {
       "generic": "Tidak dapat disimpan. Cuba lagi sebentar.",
