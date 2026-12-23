@@ -96,6 +96,15 @@ async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         cocurricular={inputs.cocurricular}
         cookieName={KOKO_COOKIE}
         t={t}
+        afterResult={
+          <section className="flex flex-col gap-3 rounded-[18px] bg-blue p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">{t.nextTitle}</h2>
+            <p className="text-sm text-muted">{t.nextBody}</p>
+            <Link href={`/${locale}/teroka`} className="inline-flex h-11 items-center justify-center self-start rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
+              {t.nextAction} →
+            </Link>
+          </section>
+        }
       />
       {inputs.basis === 'none' && (
         <p className="text-sm">
@@ -105,13 +114,6 @@ async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </Link>
         </p>
       )}
-      <section className="flex flex-col gap-3 rounded-[18px] bg-blue p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t.nextTitle}</h2>
-        <p className="text-sm text-muted">{t.nextBody}</p>
-        <Link href={`/${locale}/teroka`} className="inline-flex h-11 items-center justify-center self-start rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
-          {t.nextAction} →
-        </Link>
-      </section>
     </>
   );
 }

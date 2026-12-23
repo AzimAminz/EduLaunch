@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BreadcrumbNav } from '@/components/ui/breadcrumbs';
 import type { ReactNode } from 'react';
 import type { ReviewStatus } from '@/lib/admin/api';
 import type { Crumb } from '@/lib/admin/trail';
@@ -120,27 +121,7 @@ export function Monogram({ shortName, name, size = 'md' }: { shortName: string |
 
 /** The way back: each level above this page, ending at the page itself (not a link). */
 export function Breadcrumbs({ crumbs, current }: { crumbs: Crumb[]; current?: string }) {
-  return (
-    <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex items-center gap-1.5 overflow-hidden text-[13px] text-muted">
-        {crumbs.map((c, i) => (
-          // On a phone only the level just above is kept, as the way back.
-          <li key={c.href} className={`min-w-0 items-center gap-1.5 ${i === crumbs.length - 1 ? 'flex' : 'hidden sm:flex'}`}>
-            <Link href={c.href} className={`inline-flex min-w-0 items-center gap-1 rounded-sm hover:text-navy hover:underline ${focusRing}`}>
-              {i === crumbs.length - 1 && <AdminIcon name="arrowLeft" size={14} className="sm:hidden" />}
-              <span className="truncate">{c.label}</span>
-            </Link>
-            {(current || i < crumbs.length - 1) && <AdminIcon name="chevronRight" size={12} className="hidden shrink-0 text-muted/70 sm:block" />}
-          </li>
-        ))}
-        {current && (
-          <li aria-current="page" className="hidden min-w-0 flex-none text-navy sm:block">
-            {current}
-          </li>
-        )}
-      </ol>
-    </nav>
-  );
+  return <BreadcrumbNav items={crumbs} current={current} />;
 }
 
 /** Every admin page's header: the way back, what it is (with its mark), one quiet line, and its actions on the right. */

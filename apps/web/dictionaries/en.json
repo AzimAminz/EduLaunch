@@ -20,7 +20,7 @@
     "compare": "Compare",
     "saved": "Saved choices",
     "groupPlan": "Plan",
-    "meritLab": "Merit Lab",
+    "meritLab": "Merit Calculator",
     "roadmap": "My roadmap",
     "groupSelf": "Know yourself",
     "interest": "Interest quiz",
@@ -30,7 +30,10 @@
     "updates": "Updates",
     "toggleSidebar": "Toggle sidebar",
     "skipToContent": "Skip to main content",
-    "settings": "Settings"
+    "settings": "Settings",
+    "crumbProfile": "Profile",
+    "crumbProgrammeDetail": "Programme details",
+    "crumbRecordDetail": "Saved record"
   },
   "levels": {
     "form4_stream": "Form 4 stream",
@@ -190,6 +193,7 @@
     "signIn": "Log in",
     "signOut": "Log out",
     "signedInAs": "Logged in as",
+    "viewProfile": "Account settings",
     "logoutConfirm": {
       "title": "Confirm Logout",
       "message": "Are you sure you want to log out?",
@@ -304,7 +308,7 @@
       },
       "form4_5": {
         "title": "Form 4–5",
-        "body": "SPM subjects, current and target grades, Merit Lab simulation.",
+        "body": "SPM subjects, current and target grades, Merit Calculator simulation.",
         "short": "Form {form}"
       },
       "after_spm": {
@@ -1641,7 +1645,7 @@
     },
     "intros": {
       "school": "Optional. School grades help suggest a Form 4 stream — they are not public exam results.",
-      "target": "Target grades are used for Merit Lab simulations and eligibility checks labelled as targets.",
+      "target": "Target grades are used for Merit Calculator simulations and eligibility checks labelled as targets.",
       "actual": "Enter the grades as they appear on your results slip. Remove subjects you did not take, add any that are missing.",
       "basic": "Almost every public degree programme asks for a credit in SPM Malay Language and a pass in SPM History. Enter your SPM results here; CGPA and MUET go in the Qualification tab."
     },
@@ -1791,6 +1795,7 @@
     },
     "view": {
       "back": "Back to academic documents",
+      "backToProfile": "Back to profile",
       "readOnly": "A record you saved earlier. If something is wrong, choose Edit to correct it.",
       "edit": "Edit",
       "editTitle": "Edit {record}",
@@ -1842,6 +1847,17 @@
     "sideBody": "Your data and progress are linked to the same account.",
     "openProfile": "Open my profile",
     "levelSaved": "Education level updated.",
+    "levelEditor": {
+      "edit": "Edit",
+      "saveChanges": "Save changes",
+      "cancel": "Cancel",
+      "levelLabel": "Education level",
+      "levelPlaceholder": "Choose an education level",
+      "qualificationLabel": "Qualification",
+      "qualificationPlaceholder": "Choose a qualification",
+      "formLabel": "Form",
+      "notSet": "Not set"
+    },
     "merit": {
       "title": "YOUR MERIT",
       "titleTarget": "YOUR TARGET MERIT",
@@ -1849,8 +1865,8 @@
       "fromCgpa": "Worked out automatically from your CGPA, with the official formula.",
       "fromTarget": "Worked out automatically from your SPM target grades. This is an estimate, not a real result.",
       "empty": "Add your results and your merit is worked out automatically.",
-      "tryIt": "Try it in Merit Lab",
-      "open": "Open Merit Lab",
+      "tryIt": "Try it in Merit Calculator",
+      "open": "Open Merit Calculator",
       "label": "Your merit",
       "labelTarget": "Your target merit"
     },
@@ -2064,9 +2080,9 @@
     }
   },
   "meritLab": {
-    "eyebrow": "MERIT LAB",
-    "title": "Work out your merit.",
-    "intro": "Your merit is worked out from your results with the official formula. Change a grade to see what it does; your profile stays as it is.",
+    "eyebrow": "MERIT CALCULATOR",
+    "title": "Let's calculate your merit!",
+    "intro": "Explore your merit score using the official formula. Try different grades and see how they affect your score without changing your actual results.",
     "gradesTitle": "Your SPM results",
     "cgpaTitle": "Your CGPA",
     "fromActual": "Taken from the actual SPM results in your profile.",
@@ -2094,6 +2110,12 @@
     "wasGrade": "was {grade}",
     "gradeFor": "Grade for {subject}",
     "remove": "Remove {subject}",
+    "confirmRemove": {
+      "title": "Remove subject?",
+      "body": "Continue removing {subject} from this simulation?",
+      "cancel": "Keep subject",
+      "confirm": "Remove"
+    },
     "addSubject": "Add a subject",
     "add": "Add",
     "cgpa": "CGPA (0.00 – 4.00)",
@@ -2133,7 +2155,7 @@
       "now": [
         "Get to know your interests, so choosing a Form 4 stream feels surer.",
         "Explore university programmes and see which SPM subjects they usually ask for.",
-        "When you reach Form 4, add your SPM target grades to your profile; Merit Lab will appear in the menu."
+        "When you reach Form 4, add your SPM target grades to your profile; Merit Calculator will appear in the menu."
       ],
       "interest": "Start the interest test"
     }
@@ -2148,7 +2170,7 @@
       "below": "Your merit of {merit} is {gap} points below the average merit of students offered a place in {year} ({average})."
     },
     "note": "The average is the mean merit of students who were offered a place, so some were offered one with a lower merit. It is not a guarantee or a forecast of an offer.",
-    "openLab": "Try it in Merit Lab",
+    "openLab": "Try it in Merit Calculator",
     "targetNote": "This is a target merit, worked out from your SPM target grades."
   },
   "pathways": {
@@ -2192,10 +2214,29 @@
     "intro": "Manage your account, security and preferences.",
     "save": "Save",
     "saved": "Saved",
+    "view": {
+      "saveChanges": "Save Changes",
+      "cancel": "Cancel",
+      "notSet": "Not set",
+      "on": "On",
+      "off": "Off",
+      "editProfile": "Edit Profile",
+      "changeEmail": "Change Email",
+      "changePassword": "Change Password",
+      "editPreferences": "Edit Preferences",
+      "discardTitle": "Discard unsaved changes?",
+      "discardBody": "Any changes you made in this section have not been saved and will be lost.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard changes"
+    },
     "sections": {
       "profil": {
         "title": "Personal profile",
         "hint": "Picture, name and school"
+      },
+      "akademik": {
+        "title": "Academic profile",
+        "hint": "Level, results and merit"
       },
       "log-masuk": {
         "title": "Sign-in & security",
@@ -2249,7 +2290,13 @@
       "devicesTitle": "Other devices",
       "devicesHint": "Forgot to sign out on a school or library computer? Sign out of every other device; this one stays signed in.",
       "signOutOthers": "Sign out of other devices",
-      "signedOutOthers": "Other devices are signed out."
+      "signedOutOthers": "Other devices are signed out.",
+      "signOutOthersConfirm": {
+        "title": "Sign out of other devices?",
+        "body": "You will be signed out of EduLaunch on every other phone, tablet, or computer. This device will stay signed in.",
+        "cancel": "Cancel",
+        "confirm": "Sign out"
+      }
     },
     "notifications": {
       "title": "Notices in the portal",
@@ -2273,6 +2320,11 @@
       "consentNotNeeded": "Not needed: you are 18 or older.",
       "deleteTitle": "Delete account",
       "deleteHint": "This is permanent and cannot be undone.",
+      "deleteConfirmTitle": "Are you sure you want to delete your account?",
+      "deleteConfirmYes": "Yes, continue",
+      "deletePasswordTitle": "Confirm with your password",
+      "deletePasswordBody": "Enter your current password to permanently delete your account.",
+      "deleteCancel": "Cancel",
       "deleteWhat": [
         "Your sign-in account, profile and picture are deleted.",
         "Your academic results, saved programmes, notifications and recommendations are deleted.",
@@ -2768,7 +2820,7 @@
     },
     "merit": {
       "title": "Merit",
-      "action": "Merit Lab",
+      "action": "Merit Calculator",
       "target": "Target merit (from your target grades)",
       "actual": "Estimate from your results",
       "none": "Enter your results to see your merit."
@@ -3159,7 +3211,7 @@
         "body": "Set a target grade for each subject and see which programmes are within reach — without waiting for results.",
         "points": [
           "A target grade for every subject",
-          "Merit simulation in Merit Lab (not an official score)",
+          "Merit simulation in Merit Calculator (not an official score)",
           "An interest assessment to find your fields"
         ],
         "cardLabel": "Simulated merit",
@@ -3229,7 +3281,7 @@
           "points": [
             "Find your interests with the assessment",
             "Set a target grade for each subject",
-            "Try Merit Lab with your targets"
+            "Try Merit Calculator with your targets"
           ]
         },
         {
@@ -3343,7 +3395,7 @@
       "points": [
         {
           "title": "Clear navigation",
-          "body": "Home · Explore · Roadmap · Merit Lab · Profile"
+          "body": "Home · Explore · Roadmap · Merit Calculator · Profile"
         },
         {
           "title": "Results aren't regenerated",
@@ -3404,7 +3456,7 @@
         },
         {
           "q": "Can I use it before my SPM results?",
-          "a": "Yes. Form 1 to 5 students can take the interest assessment, set target grades and try Merit Lab. Every figure is labelled as an estimate."
+          "a": "Yes. Form 1 to 5 students can take the interest assessment, set target grades and try Merit Calculator. Every figure is labelled as an estimate."
         },
         {
           "q": "Is my result slip stored?",
@@ -3447,7 +3499,7 @@
           },
           {
             "title": "Our approach",
-            "body": "Interest assessment, programme requirement checks, Merit Lab and a roadmap — in one account."
+            "body": "Interest assessment, programme requirement checks, Merit Calculator and a roadmap — in one account."
           },
           {
             "title": "Data principles",
@@ -3479,7 +3531,7 @@
         "items": [
           {
             "q": "Not sat SPM yet?",
-            "a": "Choose your level when you sign up. Take the interest assessment, set target grades and try Merit Lab; your roadmap starts from Form 4 streams or the SPM exam."
+            "a": "Choose your level when you sign up. Take the interest assessment, set target grades and try Merit Calculator; your roadmap starts from Form 4 streams or the SPM exam."
           },
           {
             "q": "How do I fill in results from my slip?",
