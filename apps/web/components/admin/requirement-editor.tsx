@@ -17,7 +17,6 @@ import { CategoryTabs } from './category-tabs';
 import { RequirementSteps } from './requirement-steps';
 import { AdminIcon } from './icons';
 import { Menu, menuItemClass } from './menu';
-import { OtherText } from './programme-form';
 import { JoinMark, SectionLabel, joinClass } from './requirement-blocks';
 import { StepList } from './stepper';
 import { Toast } from './toast';
@@ -174,7 +173,11 @@ export function RequirementEditor(props: RequirementEditorProps) {
       const out = await suggestText(locale, 'requirement', text, back ? otherLang : official).catch(() => ({ ok: false, translated: null }));
       mark(line.key, false, setBusyOther);
       if (!out.translated) mark(line.key, true, setFailedOther);
-      else if (back) update(line.key, { text: out.translated, ...readSentence(out.translated, line.section || null, subjects, validGrade) });
+      else if (back) {
+        // A new or unfinished line takes what the sentence says; a finished one keeps its values unless the sentence reads as the same kind.
+        const read = readSentence(out.translated, line.section || null, subjects, validGrade);
+        update(line.key, !line.text.trim() || line.type === 'note' || read.type === line.type ? { text: out.translated, ...read } : { text: out.translated });
+      }
       else setOther(line.key, out.translated);
     }
   };
@@ -315,41 +318,19 @@ export function RequirementEditor(props: RequirementEditorProps) {
   const stepTitles = t.steps.slice(1);
   const countOf = (part: RequirementPart) => lines.filter((l) => l.part === part).length;
 
-  /** The other language of one part: each sentence's translation under its section, to check, write or fill. */
-  const otherPart = (part: RequirementPart) => {
-    const own = lines.filter((l) => l.part === part);
-    const sections = [...new Set(own.map((l) => l.section))];
+  /** Under a line's sentence: fill it with the model from the other language, when that side has text. */
+  const translateFor = (line: EditorLine) => {
+    const from = otherSide ? line.text.trim() : otherOf(line).trim();
+    if (!from) return null;
     return (
-      <section key={part} aria-label={t.parts[part]} className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-line bg-white p-4">
-        <h3 className="text-[15px] font-semibold">{t.parts[part]}</h3>
-        {own.length === 0 && <p className="text-[13px] text-muted">{t.parts.none}</p>}
-        {sections.map((section) => (
-          <div key={section || '-'} className="flex flex-col gap-3">
-            {section && <SectionLabel>{section}</SectionLabel>}
-            {own
-              .filter((l) => l.section === section)
-              .map((line) => (
-                <div key={line.key} className="border-b border-line pb-3 last:border-b-0 last:pb-0">
-                  <OtherText
-                    label={lineSummary(line, (sid) => (sid && subjectById.get(sid)?.label) || '?', t, nec.name)}
-                    source={line.text.trim()}
-                    value={otherOf(line)}
-                    onChange={(v) => {
-                      setOther(line.key, v);
-                      mark(line.key, false, setFailedOther);
-                    }}
-                    onTranslate={() => void translateLines([line])}
-                    busy={busyOther.has(line.key)}
-                    failed={failedOther.has(line.key)}
-                    code={CODE[official]}
-                    t={f.translate}
-                    multiline
-                  />
-                </div>
-              ))}
-          </div>
-        ))}
-      </section>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => void translateLines([line], !otherSide)} disabled={busyOther.has(line.key)} className={`${buttonClass('ghost', 'sm')} -ml-2`}>
+          <IconText icon="sparkle" busy={busyOther.has(line.key)}>
+            {format(f.translate.from, { lang: CODE[otherSide ? official : otherLang] })}
+          </IconText>
+        </button>
+        {failedOther.has(line.key) && <span className="text-[13px] text-warn-ink">{f.translate.failed}</span>}
+      </div>
     );
   };
 
@@ -407,7 +388,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
               <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{format(f.stepOf, { n: step, total: stepTitles.length })}</p>
               <h2 className="text-[22px] font-bold leading-tight text-navy">{stepTitles[step - 1]}</h2>
             </div>
-            {step === 1 && !otherSide && (
+            {step === 1 && (
               <div className="flex flex-wrap gap-2">
                 {hasSource &&
                   epanduan!.groups.map((group, i) => (
@@ -424,7 +405,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
             )}
           </header>
 
-          {step === 1 && !otherSide && autoFilled && (
+          {step === 1 && autoFilled && (
             <Callout
               tone="ok"
               role="status"
@@ -437,7 +418,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
               {format(start.filled || copied === 'epanduan' ? t.fill.autoFilled : t.fill.copied, { count: lines.length })}
             </Callout>
           )}
-          {step === 1 && !otherSide && confirmFill !== null && (
+          {step === 1 && confirmFill !== null && (
             <div role="alertdialog" aria-label={t.fill.replaceYes} className="flex flex-wrap items-center gap-2 rounded-[12px] bg-warn-soft px-4 py-3 text-warn-ink">
               <AdminIcon name="alert" size={18} />
               <p className="flex-1 text-sm">{format(t.fill.replaceConfirm, { count: lines.length })}</p>
@@ -459,7 +440,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
             <input type="hidden" name="translations" value={JSON.stringify(keptOther)} />
 
             {/* Syarat Am and Syarat Khas side by side, written the way students read them. */}
-            <div hidden={step !== 1 || otherSide} className="grid items-start gap-4 xl:grid-cols-2">
+            <div hidden={step !== 1} className="grid items-start gap-4 xl:grid-cols-2">
               <NecFields.Provider value={nec}>
                 {PARTS.map((part) => (
                   <PartEditor
@@ -479,24 +460,25 @@ export function RequirementEditor(props: RequirementEditorProps) {
                     onAdd={(section) => add(part, section)}
                     onRemoveSection={(section) => removeSection(part, section)}
                     readLine={(text, section) => readSentence(text, section || null, subjects, validGrade)}
-                    otherBack={(line) =>
-                      otherOf(line).trim() && !line.text.trim() ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" onClick={() => void translateLines([line], true)} disabled={busyOther.has(line.key)} className={`${buttonClass('ghost', 'sm')} -ml-2`}>
-                            <IconText icon="sparkle" busy={busyOther.has(line.key)}>
-                              {format(f.translate.from, { lang: CODE[otherLang] })}
-                            </IconText>
-                          </button>
-                          {failedOther.has(line.key) && <span className="text-[13px] text-warn-ink">{f.translate.failed}</span>}
-                        </div>
-                      ) : null
+                    translateFor={translateFor}
+                    otherOf={
+                      otherSide
+                        ? (line) => ({
+                            text: otherOf(line),
+                            onText: (v: string) => {
+                              setOther(line.key, v);
+                              mark(line.key, false, setFailedOther);
+                            },
+                            source: line.text.trim(),
+                            code: CODE[official],
+                            missing: format(t.line.noTranslation, { lang: CODE[shownLang] }),
+                          })
+                        : undefined
                     }
                   />
                 ))}
               </NecFields.Provider>
             </div>
-
-            {otherSide && step === 1 && <div className="grid items-start gap-4 xl:grid-cols-2">{PARTS.map(otherPart)}</div>}
 
             {/* Publish: the official source the lines come from, and what is written. */}
             <section hidden={step !== 2} className="flex flex-col gap-4">
@@ -674,8 +656,10 @@ interface PartProps {
   onAdd: (section: string) => void;
   onRemoveSection: (section: string) => void;
   readLine: (text: string, section: string) => Partial<EditorLine>;
-  /** Under a line written only in the other language: fill its sentence from that. */
-  otherBack: (line: EditorLine) => React.ReactNode;
+  /** Under a line's sentence: "Translate from …". */
+  translateFor: (line: EditorLine) => React.ReactNode;
+  /** On the other language's side: each line's sentence in that language, written in place of the official one. */
+  otherOf?: (line: EditorLine) => OtherSentence;
 }
 
 /**
@@ -683,7 +667,7 @@ interface PartProps {
  * or "general" for lines under no heading), each with its lines joined by DAN or ATAU. Sections follow one another
  * with DAN. A line is added to the open section; sections can be added and removed.
  */
-function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, subjectById, problemsOf, onChange, onRemove, onMove, onAdd, onRemoveSection, readLine, otherBack }: PartProps) {
+function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, subjectById, problemsOf, onChange, onRemove, onMove, onAdd, onRemoveSection, readLine, translateFor, otherOf }: PartProps) {
   const present = [...new Set(lines.map((l) => l.section))];
   // Sections added but not given a line yet.
   const [added, setAdded] = useState<string[]>([]);
@@ -784,7 +768,8 @@ function PartEditor({ part, lines, open, setOpen, t, noMatches, subjectOptions, 
                     onRemove={() => onRemove(line.key)}
                     onMove={(by) => onMove(line.key, by)}
                     readLine={readLine}
-                    back={otherBack(line)}
+                    translate={translateFor(line)}
+                    other={otherOf?.(line)}
                   />
                 </div>
               );
@@ -828,8 +813,19 @@ interface LineProps {
   onMove: (by: -1 | 1) => void;
   /** What a sentence checks (kind and values), read the same way as filling from ePanduan. */
   readLine: (text: string, section: string) => Partial<EditorLine>;
-  /** "Translate from …", when the line was written in the other language only. */
-  back?: React.ReactNode;
+  /** "Translate from …" under the sentence. */
+  translate?: React.ReactNode;
+  /** On the other language's side: the sentence in that language, edited here instead of the official one. */
+  other?: OtherSentence;
+}
+
+/** A line's sentence in the other language, with the official sentence to check it against. */
+interface OtherSentence {
+  text: string;
+  onText: (v: string) => void;
+  source: string;
+  code: string;
+  missing: string;
 }
 
 /**
@@ -837,7 +833,7 @@ interface LineProps {
  * the official text phrases it: "Gred [C] bagi matapelajaran [Bahasa Melayu]", "[2] Gred [C] dalam mana-mana
  * matapelajaran", "BAND [1.0] dalam MUET", with the official sentence kept underneath.
  */
-function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOptions, subjectById, problems, onChange, onRemove, onMove, readLine, back }: LineProps) {
+function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOptions, subjectById, problems, onChange, onRemove, onMove, readLine, translate, other }: LineProps) {
   const nec = useContext(NecFields);
   const bad = problems.length > 0;
   const [textBefore, setTextBefore] = useState(line.text);
@@ -850,6 +846,9 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const unchecked = isUnchecked(line.type);
+  // The sentence of the language shown: the official one, or its translation on the other side.
+  const sentence = other ? other.text : line.text;
+  const noSentence = other ? other.missing : t.line.noText;
   const summary = lineSummary(line, (id) => (id && subjectById.get(id)?.label) || '?', t, nec.name);
   const p = t.phrase;
   const gradeSubject = line.type === 'min_grade' ? line.subjectId : line.subjectIds[0];
@@ -902,8 +901,8 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
           <AdminIcon name={bad ? 'alert' : unchecked ? 'info' : 'check'} size={14} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="break-words text-[15px] font-semibold leading-snug text-navy">{unchecked ? line.text || t.line.noText : summary}</span>
-          <span className="break-words text-[13px] leading-relaxed text-muted">{unchecked ? summary : line.text || t.line.noText}</span>
+          <span className="break-words text-[15px] font-semibold leading-snug text-navy">{unchecked ? sentence || noSentence : summary}</span>
+          <span className={`break-words text-[13px] leading-relaxed ${other && !sentence.trim() && !unchecked ? 'text-warn-ink' : 'text-muted'}`}>{unchecked ? summary : sentence || noSentence}</span>
           {bad && <span className="text-[12px] font-medium text-bad-ink">{problems.map((x) => t.problems[x]).join(' ')}</span>}
         </span>
         <AdminIcon name={open ? 'check' : 'pencil'} size={14} className={`mt-1 shrink-0 text-muted transition-opacity duration-150 ${open ? '' : 'lg:opacity-0 lg:group-hover:opacity-100'}`} />
@@ -931,10 +930,12 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
               id={`sentence-${line.key}`}
               aria-required
               ref={sentenceRef}
-              value={line.text}
-              onChange={(e) => onChange({ text: e.target.value })}
+              value={sentence}
+              onChange={(e) => (other ? other.onText(e.target.value) : onChange({ text: e.target.value }))}
               onFocus={() => setTextBefore(line.text)}
               onBlur={(e) => {
+                // A translation is only words: what is checked is read from the official sentence.
+                if (other) return;
                 // The textarea's own value: the line's props may not have caught up with the last keystroke yet.
                 const text = e.currentTarget.value;
                 if (text.trim() === textBefore.trim() || text.trim().length < 2) return;
@@ -944,11 +945,16 @@ function LineCard({ line, first, last, open, onOpen, t, noMatches, subjectOption
               }}
               rows={2}
               maxLength={1500}
-              aria-invalid={problems.includes('textRequired') || undefined}
-              placeholder={t.line.sentencePlaceholder}
+              aria-invalid={(!other && problems.includes('textRequired')) || undefined}
+              placeholder={other ? undefined : t.line.sentencePlaceholder}
               className={`field-sizing-content min-h-[64px] w-full rounded-[10px] border bg-white px-3 py-2 text-sm font-normal leading-relaxed text-navy outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 ${problems.includes('textRequired') ? 'border-bad' : 'border-[#9aa3b2]'}`}
             />
-            {back}
+            {other?.source && (
+              <p className="text-[13px] text-muted">
+                <span className="font-semibold">{other.code}:</span> {other.source}
+              </p>
+            )}
+            {translate}
           </div>
           {offerRead && (
             <p className="flex flex-wrap items-center gap-2 rounded-[12px] bg-warn-soft px-3 py-2 text-[13px]">

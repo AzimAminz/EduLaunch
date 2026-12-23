@@ -1263,7 +1263,13 @@
         "source": "Official source",
         "lines": "All requirements",
         "noChange": "No difference from the published version.",
-        "unchanged": "{n} other requirements are unchanged."
+        "unchanged": "{n} other requirements are unchanged.",
+        "requirement": "Requirement",
+        "before": "Old (v{n})",
+        "after": "New (v{n})",
+        "edited": "Changed",
+        "same": "Same",
+        "status": "Difference"
       },
       "and": "AND",
       "lineTitle": "Requirement {n}",
@@ -1327,7 +1333,8 @@
         "changedSentence": "This sentence has changed. Read it again and update the details below?",
         "necFields": "Fields accepted (NEC codes)",
         "addNec": "Add an NEC field",
-        "necHint": "A code ending in 0 (for example 0610 ICT) covers its whole group. Students who only chose a broad field are asked to confirm this condition themselves."
+        "necHint": "A code ending in 0 (for example 0610 ICT) covers its whole group. Students who only chose a broad field are asked to confirm this condition themselves.",
+        "noTranslation": "Not translated to {lang} yet"
       },
       "kinds": {
         "min_grade": "One subject with a minimum grade",

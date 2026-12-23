@@ -199,7 +199,11 @@ async function Requirement({ locale, dict, params, searchParams }: {
   );
 }
 
-/** "What changed?": the published version next to this one, with new and removed lines marked. */
+/**
+ * "What changed?": the published version and this one side by side in a table, a row per requirement. Rows with the
+ * same title and a different detail are shown as changed; new and removed ones have an empty side. Unchanged rows
+ * come last, quieter.
+ */
 function Comparison({ req, dict, subjectNames }: { req: RequirementDetail; dict: Dictionary; subjectNames: ReadonlyMap<string, string> }) {
   const t = dict.admin.requirement.review;
   const describe = (rules: AdminRule[]) =>
@@ -210,48 +214,79 @@ function Comparison({ req, dict, subjectNames }: { req: RequirementDetail; dict:
     ).items;
   const next = describe(req.rules);
   const before = req.previous ? describe(req.previous.rules) : null;
-  const key = (i: RequirementItem) => `${i.title}|${i.detail}`;
-  const beforeKeys = new Set(before?.map(key));
-  const nextKeys = new Set(next.map(key));
 
-  const added = before ? next.filter((i) => !beforeKeys.has(key(i))) : next;
-  const removed = before?.filter((i) => !nextKeys.has(key(i))) ?? [];
-  const same = next.length - added.length;
+  if (!before)
+    return (
+      <div className="p-4 sm:p-5">
+        <Callout tone="info">{t.nothingPublished}</Callout>
+      </div>
+    );
+  const rows = compareItems(before, next);
+  const changes = rows.filter((r) => r.kind !== 'same');
+  const look = { added: 'bg-ok-soft text-ok-ink', removed: 'bg-bad-soft text-bad-ink', edited: 'bg-warn-soft text-warn-ink', same: 'bg-idle-soft text-idle-ink' } as const;
+  const cell = (item: RequirementItem | null, struck = false) =>
+    item ? (
+      <>
+        <p className={`break-words text-sm font-semibold ${struck ? 'line-through decoration-bad/40' : ''}`}>{item.title}</p>
+        <p className="break-words text-[13px] text-muted">{item.detail}</p>
+      </>
+    ) : (
+      <span className="text-muted">—</span>
+    );
 
   return (
-    <Card title={t.changed} icon="pencil" action={before && <span className="text-[13px] text-muted">{`v${req.previous!.versionNo} → v${req.versionNo}`}</span>}>
-      {!before ? (
-        <Callout tone="info">{t.nothingPublished}</Callout>
-      ) : added.length + removed.length === 0 ? (
-        <p className="text-sm text-muted">{t.noChange}</p>
-      ) : (
-        <>
-          <ul className="flex flex-col gap-1.5">
-            {removed.map((i) => (
-              <Change key={`-${key(i)}`} item={i} tone="bad" label={t.removed} />
+    // Inside the "What changed?" fold, which already carries the title.
+    <div className="flex flex-col gap-3 p-4 sm:p-5">
+      {changes.length === 0 && <p className="text-sm text-muted">{t.noChange}</p>}
+      <div className="overflow-x-auto rounded-[12px] border border-line">
+        <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+          <thead className="bg-bg text-[12px] font-semibold uppercase tracking-wide text-muted">
+            <tr>
+              <th scope="col" className="w-[110px] px-4 py-2.5">{t.status}</th>
+              <th scope="col" className="px-4 py-2.5">{format(t.before, { n: req.previous!.versionNo })}</th>
+              <th scope="col" className="px-4 py-2.5">{format(t.after, { n: req.versionNo })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className={`border-t border-line align-top ${row.kind === 'same' ? 'opacity-70' : ''}`}>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${look[row.kind]}`}>{row.kind === 'added' ? t.added : row.kind === 'removed' ? t.removed : row.kind === 'edited' ? t.edited : t.same}</span>
+                </td>
+                <td className="px-4 py-3">{cell(row.before, row.kind === 'removed')}</td>
+                <td className="px-4 py-3">{cell(row.after)}</td>
+              </tr>
             ))}
-            {added.map((i) => (
-              <Change key={`+${key(i)}`} item={i} tone="ok" label={t.added} />
-            ))}
-          </ul>
-          {same > 0 && <p className="text-[13px] text-muted">{format(t.unchanged, { n: same })}</p>}
-        </>
-      )}
-    </Card>
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
-function Change({ item, tone, label }: { item: RequirementItem; tone: 'ok' | 'bad'; label: string }) {
-  return (
-    <li className={`flex items-start gap-2.5 rounded-[12px] px-3.5 py-2.5 ${tone === 'ok' ? 'bg-ok-soft text-ok-ink' : 'bg-bad-soft text-bad-ink'}`}>
-      <AdminIcon name={tone === 'ok' ? 'plus' : 'x'} size={15} className="mt-0.5 shrink-0" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className={`break-words text-sm font-semibold ${tone === 'bad' ? 'line-through decoration-bad/40' : ''}`}>{item.title}</p>
-        <p className="break-words text-[13px]">{item.detail}</p>
-      </div>
-      <span className="text-[12px] font-semibold">{label}</span>
-    </li>
-  );
+type CompareRow = { kind: 'added' | 'removed' | 'edited' | 'same'; before: RequirementItem | null; after: RequirementItem | null };
+
+/** Pairs the two versions' requirements: the same text is unchanged, the same title with another detail is changed. */
+function compareItems(before: RequirementItem[], after: RequirementItem[]): CompareRow[] {
+  const key = (i: RequirementItem) => `${i.title}|${i.detail}`;
+  const left = [...before];
+  const take = (match: (i: RequirementItem) => boolean) => {
+    const at = left.findIndex(match);
+    return at < 0 ? null : left.splice(at, 1)[0]!;
+  };
+  const same: CompareRow[] = [];
+  const pending: RequirementItem[] = [];
+  for (const item of after) {
+    const old = take((x) => key(x) === key(item));
+    if (old) same.push({ kind: 'same', before: old, after: item });
+    else pending.push(item);
+  }
+  const changed: CompareRow[] = pending.map((item) => {
+    const old = take((x) => x.title === item.title);
+    return old ? { kind: 'edited', before: old, after: item } : { kind: 'added', before: null, after: item };
+  });
+  const removed: CompareRow[] = left.map((x) => ({ kind: 'removed', before: x, after: null }));
+  return [...changed, ...removed, ...same];
 }
 
 /**

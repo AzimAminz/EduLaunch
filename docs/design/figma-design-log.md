@@ -870,3 +870,9 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - "Apa pelajar nampak" (panel, langkah semak dan kotak "Pelajar perlu:") dibuang, kerana borang sudah sama dengan paparan pelajar.
 - Bahagian EN juga dua lajur, dengan medan terjemahan setiap ayat.
 - Di telefon, Kembali dan Simpan draf jadi butang ikon supaya bar kekal satu baris.
+
+## 52. Sunting syarat: EN guna borang yang sama; "Apa yang berubah" jadi jadual (23 Dis 2026)
+
+- Bahagian EN kini borang yang sama dengan BM (dua lajur, baris yang sama, sunting di tempat, tambah/alih/padam baris). Medan "Ayat syarat" di EN menyunting terjemahan, dengan ayat BM kecil di bawahnya. Baris yang belum diterjemah ditanda "Belum diterjemah ke EN".
+- Terjemah dua hala dengan model AI pada setiap baris: di EN butang **Terjemah dari BM**, di BM butang **Terjemah dari EN** (setiap kali sisi satu lagi ada teks, bukan hanya bila kosong). Ayat BM yang diterjemah dari EN dibaca semula untuk jenis dan nilai jika jenisnya sama (contoh: Grade B in Malay Language menjadi Gred B Bahasa Melayu).
+- "Apa yang berubah" kini jadual tiga lajur: Beza (Baharu / Dibuang / Diubah / Sama), Lama (vN), Baharu (vN). Syarat dengan tajuk sama tetapi butiran lain ditunjuk sebagai Diubah dalam satu baris. Baris yang sama diletak di bawah, lebih pudar. Tajuk berganda dibuang.

@@ -1263,7 +1263,13 @@
         "source": "Sumber rasmi",
         "lines": "Semua syarat",
         "noChange": "Tiada beza dengan versi diterbitkan.",
-        "unchanged": "{n} syarat lain tidak berubah."
+        "unchanged": "{n} syarat lain tidak berubah.",
+        "requirement": "Syarat",
+        "before": "Lama (v{n})",
+        "after": "Baharu (v{n})",
+        "edited": "Diubah",
+        "same": "Sama",
+        "status": "Beza"
       },
       "and": "DAN",
       "lineTitle": "Syarat {n}",
@@ -1327,7 +1333,8 @@
         "changedSentence": "Ayat ini telah diubah. Mahu sistem membacanya semula dan mengemas kini butiran di bawah?",
         "necFields": "Bidang yang diterima (kod NEC)",
         "addNec": "Tambah bidang NEC",
-        "necHint": "Kod yang berakhir dengan 0 (contoh 0610 ICT) meliputi seluruh kumpulannya. Pelajar yang hanya memilih bidang luas akan diminta mengesahkan syarat ini sendiri."
+        "necHint": "Kod yang berakhir dengan 0 (contoh 0610 ICT) meliputi seluruh kumpulannya. Pelajar yang hanya memilih bidang luas akan diminta mengesahkan syarat ini sendiri.",
+        "noTranslation": "Belum diterjemah ke {lang}"
       },
       "kinds": {
         "min_grade": "Satu subjek dengan gred minimum",
