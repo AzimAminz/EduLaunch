@@ -812,3 +812,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Butang BM / EN dalam borang Sunting maklumat dan Sunting draf syarat kekal, kerana di situ ia menukar borang yang sedang disunting.
 - Figma belum dikemas kini untuk perubahan ini.
 - Butang sunting dipindahkan dari panel status ke kad baharu "Maklumat program" (tajuk di kiri, butang kecil **Sunting** di kanan), jadi ia hanya kelihatan dalam tab Maklumat. Label ditukar daripada "Sunting maklumat" / "Sunting perubahan" kepada "Sunting" sahaja. Panel status kini hanya untuk Terbitkan dan menu ⋯.
+
+## 46. Halaman satu program: panel status jadi satu baris nipis (23 Dis 2026)
+
+- Kotak ikon besar dan kotak kuning dibuang. Panel kini satu baris: titik warna (hijau diterbitkan, kelabu draf/disembunyikan, kuning ada perubahan), satu ayat status, dan nota kecil berwarna kuning bila ada syarat draf ("1 syarat masih draf, belum dilihat pelajar.").
+- Butang di kanan, saiz kecil: Terbitkan / Terbitkan N (satu butang utama) dan menu ⋯. Di telefon butang turun ke bawah ayat.
+- Chip semakan draf (Bidang NEC, Tempoh, Syarat) kekal di bawah baris untuk program draf.
+- Figma belum dikemas kini untuk perubahan ini.

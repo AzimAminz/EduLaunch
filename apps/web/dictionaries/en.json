@@ -669,8 +669,8 @@
       "entryRoutes": "Entry routes",
       "alongside": {
         "published": "Published with {n} requirements. Students see it now.",
-        "pending": "{n} requirements are still drafts. Students do not see them yet.",
-        "publish": "Publish {n}"
+        "publish": "Publish {n}",
+        "note": "Draft requirements students cannot see yet: {n}."
       },
       "merit": {
         "label": "Average merit",

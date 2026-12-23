@@ -669,8 +669,8 @@
       "entryRoutes": "Laluan masuk",
       "alongside": {
         "published": "Diterbitkan bersama {n} syarat. Pelajar kini melihatnya.",
-        "pending": "{n} syarat masih draf. Pelajar belum melihatnya.",
-        "publish": "Terbitkan {n}"
+        "publish": "Terbitkan {n}",
+        "note": "{n} syarat masih draf, belum dilihat pelajar."
       },
       "merit": {
         "label": "Purata merit",

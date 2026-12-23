@@ -11,7 +11,7 @@ import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon, type AdminIconName } from './icons';
 import { Menu, menuItemClass } from './menu';
 import { Toast } from './toast';
-import { Callout, IconText, IconTile, TONE_SOFT, buttonClass, focusRing, type Tone } from './ui';
+import { Callout, IconText, TONE_MARK, TONE_SOFT, buttonClass, focusRing, type Tone } from './ui';
 
 interface PanelProps {
   locale: Locale;
@@ -41,16 +41,16 @@ const ICON: Record<WorkflowAction, AdminIconName> = {
 /** The risky or rare actions live in the "⋯" menu, away from the main one. */
 const IN_MENU = new Set<WorkflowAction>(['discard', 'archive', 'delete', 'unpublish']);
 
-const LOOK: Record<Workflow['message'], { tone: Tone; icon: AdminIconName }> = {
-  draft: { tone: 'idle', icon: 'pencil' },
-  published: { tone: 'ok', icon: 'check' },
-  change: { tone: 'warn', icon: 'pencil' },
-  archived: { tone: 'idle', icon: 'archive' },
+const LOOK: Record<Workflow['message'], { tone: Tone }> = {
+  draft: { tone: 'idle' },
+  published: { tone: 'ok' },
+  change: { tone: 'warn' },
+  archived: { tone: 'idle' },
 };
 
 /**
- * Where the programme stands and what to do next, in one strip: the state's mark, one sentence, and the
- * actions with the main one filled. Rare and risky actions are in the "⋯" menu and ask to confirm first.
+ * Where the programme stands and what to do next, in one thin strip: a coloured dot, one sentence (and a
+ * short note when requirement drafts wait), and the actions on the right with the main one filled. Rare and risky actions are in the "⋯" menu and ask to confirm first.
  */
 export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, ready, requirementCount, draftRequirements, backHref, t }: PanelProps) {
   const a = t.programme.act;
@@ -82,29 +82,39 @@ export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, ready, r
   const main = shown[0];
   const ordered = [...shown].sort((x, y) => Number(x === main) - Number(y === main));
 
+  // A published programme with requirement drafts: the strip's one action publishes them.
+  const drafts = workflow.message === 'published' && draftRequirements > 0;
+
   return (
-    <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4 sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <IconTile icon={look.icon} tone={look.tone} />
-          <p className="max-w-[68ch] py-2.5 text-sm font-medium">{t.programme.workflow[workflow.message]}</p>
+    <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-white px-4 py-3 sm:px-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span aria-hidden className={`mt-[7px] size-2 shrink-0 rounded-full ${TONE_MARK[look.tone]}`} />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t.programme.workflow[workflow.message]}</p>
+            {drafts && <p className="mt-0.5 text-[13px] text-warn-ink">{format(t.programme.alongside.note, { n: draftRequirements })}</p>}
+          </div>
         </div>
-        <form id={formId} onSubmit={onSubmit} className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+        <form id={formId} onSubmit={onSubmit} className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={programmeId} />
           <input type="hidden" name="back" value={backHref} />
           {/* Only while the dialog is open, so a plain button's own action is never shadowed by an old question. */}
           {open && asking && <input type="hidden" name="action" value={asking} />}
-          {ordered.map((action) => {
-            const style = `${buttonClass(action === main ? 'primary' : 'secondary')} max-sm:flex-1`;
-            return (
-              <button key={action} type="submit" name="action" value={action} disabled={pending} onClick={() => setPressed(action as typeof pressed)} className={style}>
-                <IconText icon={ICON[action]} busy={pending && pressed === action}>
-                  {label(action)}
-                </IconText>
-              </button>
-            );
-          })}
+          {drafts && (
+            <button type="submit" name="action" value="publish" disabled={pending} onClick={() => setPressed('publish')} className={`${buttonClass('primary', 'sm')} max-sm:flex-1`}>
+              <IconText icon="check" busy={pending && pressed === 'publish'}>
+                {format(t.programme.alongside.publish, { n: draftRequirements })}
+              </IconText>
+            </button>
+          )}
+          {ordered.map((action) => (
+            <button key={action} type="submit" name="action" value={action} disabled={pending} onClick={() => setPressed(action as typeof pressed)} className={`${buttonClass(action === main ? 'primary' : 'secondary', 'sm')} max-sm:flex-1`}>
+              <IconText icon={ICON[action]} busy={pending && pressed === action}>
+                {label(action)}
+              </IconText>
+            </button>
+          ))}
           {more.length > 0 && (
             <Menu label={t.moreActions}>
               {more.map((action) => (
@@ -152,22 +162,6 @@ export function ProgrammeWorkflowPanel({ locale, programmeId, workflow, ready, r
       <Toast showKey={pending ? undefined : state.savedAt}>
         {state.published?.requirements ? format(t.programme.alongside.published, { n: state.published.requirements }) : pressed ? t.programme.doneToast[pressed] : ''}
       </Toast>
-
-      {workflow.message === 'published' && draftRequirements > 0 && (
-        <Callout
-          tone="warn"
-          icon="eyeOff"
-          action={
-            <button type="submit" form={formId} name="action" value="publish" disabled={pending} onClick={() => setPressed('publish')} className={buttonClass('primary', 'sm')}>
-              <IconText icon="check" busy={pending && pressed === 'publish'}>
-                {format(t.programme.alongside.publish, { n: draftRequirements })}
-              </IconText>
-            </button>
-          }
-        >
-          {format(t.programme.alongside.pending, { n: draftRequirements })}
-        </Callout>
-      )}
 
       <Modal
         open={open}
