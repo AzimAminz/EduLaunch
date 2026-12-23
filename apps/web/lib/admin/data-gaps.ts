@@ -1,25 +1,30 @@
 import type { DataGap } from './api';
 
 /**
- * The "Data belum lengkap" list: one tab for everything an admin can fix, one per gap, and average merit as
- * information only. Each fixable gap opens the page where it is filled in (edits still go through review).
+ * Missing data on published programmes, shown where it is fixed: a count on each institution's card and the list on
+ * its summary. Each gap opens the page where it is filled in. Average merit is not published by ePanduan for every
+ * programme, so it is shown apart (not from the fetch) and left out of the home page's health figure.
  */
-export const GAP_TABS = { semua: null, 'tiada-nec': 'no_nec', 'nec-umum': 'nec_no_careers', 'tiada-syarat': 'no_requirement', 'tiada-tempoh': 'no_duration', merit: 'no_merit' } as const satisfies Record<string, DataGap | null>;
-export type GapTab = keyof typeof GAP_TABS;
-
-export const isGapTab = (value: unknown): value is GapTab => typeof value === 'string' && value in GAP_TABS;
-
 const INFO: readonly DataGap[] = ['no_merit'];
 export const fixable = (gaps: readonly DataGap[]) => gaps.filter((g) => !INFO.includes(g));
 
-/** The rows a tab shows: "semua" lists programmes with something to fix; a gap's tab lists programmes with that gap. */
-export function rowsFor<R extends { gaps: DataGap[] }>(items: R[], tab: GapTab): R[] {
-  const gap = GAP_TABS[tab];
-  return gap ? items.filter((i) => i.gaps.includes(gap)) : items.filter((i) => fixable(i.gaps).length > 0);
+/** Programmes with any missing data, merit included, by institution. */
+export function gapsByInstitution<R extends { institutionId: string | null; gaps: DataGap[] }>(items: R[]): Map<string, R[]> {
+  const out = new Map<string, R[]>();
+  for (const item of items) {
+    if (!item.institutionId || item.gaps.length === 0) continue;
+    out.set(item.institutionId, [...(out.get(item.institutionId) ?? []), item]);
+  }
+  return out;
 }
 
-/** Where a gap is filled in: the requirement wizard for a missing requirement, the programme form otherwise. */
-export function fixHref(gap: DataGap, programmeId: string, base: string): string | null {
-  if (INFO.includes(gap)) return null;
+/** How many programmes have something to fix. */
+export const toFixCount = (items: Array<{ gaps: DataGap[] }>) => items.filter((i) => fixable(i.gaps).length > 0).length;
+
+/** Data the ePanduan fetch does not give: the admin fills it from another official source. */
+export const notFetched = (gap: DataGap) => INFO.includes(gap);
+
+/** Where a gap is filled in: the requirement wizard for a missing requirement, the programme form otherwise (merit too). */
+export function fixHref(gap: DataGap, programmeId: string, base: string): string {
   return gap === 'no_requirement' ? `${base}/program/${programmeId}/tambah-syarat` : `${base}/program/${programmeId}/sunting`;
 }

@@ -93,12 +93,4 @@ class DiscoveryTest {
         assertEquals("error", parseAsk("""{"status":"something_new"}""").status)
         assertEquals("error", parseAsk("not json").status)
     }
-
-    @Test
-    fun `reads the student's questions to the team`() {
-        val t = parseTickets("""[{"id":"t","userId":"u","category":"wrong_data","programId":"p","message":"Syarat salah","assignedAdminId":null,"adminReply":"Sudah dibetulkan","status":"closed","closedAt":"2026-12-02T00:00:00Z","createdAt":"2026-12-01T00:00:00Z"}]""").single()
-        assertEquals("closed", t.status)
-        assertEquals("Sudah dibetulkan", t.reply)
-        assertEquals("p", t.programmeId)
-    }
 }

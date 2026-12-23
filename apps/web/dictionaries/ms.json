@@ -29,7 +29,6 @@
     "documents": "Dokumen akademik",
     "askAi": "Tanya AI bersumber",
     "updates": "Kemas kini",
-    "help": "Bantuan",
     "toggleSidebar": "Togol sidebar",
     "settings": "Tetapan"
   },
@@ -130,7 +129,6 @@
       "wayIn": "Selepas SPM, anda boleh masuk ke program ini melalui Asasi, Matrikulasi, STPM atau Diploma dahulu.",
       "otherRoutes": "Syarat laluan lain ({count})"
     },
-    "reportWrong": "Laporkan maklumat salah",
     "masco": {
       "title": "Kerjaya mengikut MASCO",
       "narrow": "Tiada pekerjaan dipautkan terus kepada bidang ini; ini kerjaya bagi bidang yang paling hampir.",
@@ -271,7 +269,7 @@
       "avatarType": "Pilih gambar JPEG, PNG atau WebP.",
       "avatarFailed": "Gambar tidak dapat dimuat naik. Cuba lagi.",
       "confirmWord": "Taip PADAM untuk mengesahkan.",
-      "deleteFailed": "Akaun tidak dapat dipadam sekarang. Cuba lagi sebentar, atau hubungi kami."
+      "deleteFailed": "Akaun tidak dapat dipadam sekarang. Cuba lagi sebentar."
     }
   },
   "onboarding": {
@@ -338,11 +336,8 @@
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
-      "support": "Sokongan",
-      "dataGaps": "Data kurang",
       "resultReleases": "Notis keputusan",
       "careerDrafts": "Kerjaya",
-      "quality": "Kualiti data",
       "more": "Lagi",
       "account": "Akaun",
       "close": "Tutup"
@@ -375,7 +370,8 @@
         "status": "Status",
         "actions": "Tindakan",
         "updated": "Dikemas kini",
-        "merit": "Merit"
+        "merit": "Merit",
+        "code": "Kod"
       },
       "noRequirements": "Tiada syarat",
       "openDrafts": "+{count} draf",
@@ -424,9 +420,24 @@
           "requirements": "Syarat belum lengkap",
           "special_reading": "Syarat Khas sedang dibaca",
           "special_failed": "Syarat Khas gagal dibaca"
-        }
+        },
+        "hint": "{n} program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau",
+        "selectAllLower": "pilih semua {n}"
       },
-      "untranslated": "Belum diterjemah"
+      "untranslated": "Belum diterjemah",
+      "searchHereCode": "Cari nama, kod program atau kod NEC",
+      "allLevels": "Semua peringkat",
+      "allCampuses": "Semua kampus",
+      "allFaculties": "Semua fakulti",
+      "allRequirements": "Semua syarat",
+      "campus": "Kampus",
+      "faculty": "Fakulti",
+      "requirementFilter": {
+        "none": "Tiada syarat",
+        "drafts": "Ada draf syarat",
+        "published": "Syarat diterbitkan"
+      },
+      "unit": "program"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -770,30 +781,43 @@
         "programmes": "Program",
         "sources": "Sumber rasmi",
         "settings": "Tetapan",
-        "import": "Import",
-        "data": "Kualiti"
+        "import": "Import"
       },
       "summary": {
-        "todo": "Perlu tindakan",
-        "missing": "Diterbitkan tanpa syarat",
-        "viewAll": "Semua {count}",
-        "allDone": "Semuanya sudah diterbitkan.",
         "nothingYet": "Belum ada program. Import dari ePanduan atau tambah sendiri.",
         "about": "Tentang institusi",
         "edit": "Sunting",
         "lastImport": "Import ePanduan",
-        "openImport": "Buka",
         "noCode": "Kod ePanduan belum ditetapkan.",
         "neverImported": "Belum pernah diimport.",
         "importRunning": "Sedang membaca ePanduan sekarang.",
         "importFailed": "Bacaan terakhir gagal {when}.",
-        "importDone": "{found} program dijumpai, {when}.",
-        "manage": "Urus",
         "add": "Tambah",
-        "noSources": "Belum ada sumber.",
-        "drafts": "Draf untuk disemak dan diterbitkan",
-        "noWebsite": "Laman web",
-        "changes": "Perubahan belum diterbitkan"
+        "statPublished": "Diterbitkan",
+        "statData": "Data kosong",
+        "statChanges": "Menunggu diterbitkan",
+        "statDrafts": "Draf",
+        "attention": "Perlu perhatian",
+        "focus": {
+          "syarat": "Syarat bermasalah",
+          "data": "Data kosong",
+          "ubah": "Menunggu diterbitkan",
+          "draf": "Draf"
+        },
+        "allGaps": "Semua",
+        "meritNote": "Merit tidak diterbitkan dalam ePanduan. Isi hanya jika universiti ada menerbitkannya.",
+        "fill": "Isi",
+        "range": "{from}–{to} daripada {total}",
+        "prev": "Halaman sebelum",
+        "next": "Halaman seterusnya",
+        "seeAll": "Buka semua",
+        "allClear": "Semua beres. Tiada apa perlu dibuat di sini.",
+        "sourcesCount": "{count} sumber",
+        "statRequirements": "Syarat bermasalah",
+        "open": "Buka",
+        "campus": "Kampus",
+        "campuses": "{count} kampus",
+        "inStates": "Dalam {count} negeri"
       },
       "sourcesTitle": "Sumber rasmi",
       "sourcesIntro": "Tempat institusi ini menerbitkan program dan syaratnya.",
@@ -922,6 +946,7 @@
         "general": "Syarat Am",
         "special": "Syarat Khas",
         "specialLater": "Dibaca selepas program ini diterima.",
+        "specialNoRoute": "Tidak dibaca, kerana EduLaunch belum ada laluan untuk kategori ini (contohnya STAM).",
         "specialReading": "Sedang dibaca dari ePanduan…",
         "specialFailed": "Tidak dapat dibaca. Terima semula program ini untuk mencuba lagi.",
         "none": "Tiada.",
@@ -962,11 +987,9 @@
         "referenceIntro": "Teks syarat seperti yang tertulis di ePanduan JPT bagi setiap kategori calon. Salin ayat yang berkaitan sebagai bukti semasa menulis syarat.",
         "noRequirementText": "ePanduan belum ada teks syarat untuk program ini. Buka tab Import pada institusinya dan tekan \"Semak semula\" untuk membacanya.",
         "draftsRefreshed": "Syarat Khas sudah dibaca: {updated} draf dikemas kini, {created} draf baharu.",
-        "pdf": "Prospektus PDF",
         "how": "Bagaimana ini berfungsi?",
         "categoriesCount": "{count} kategori calon",
         "meritShort": "merit {value}",
-        "showMore": "Tunjuk {n} lagi",
         "openReview": "Semak & terbitkan",
         "nothingMissing": "Semua program katalog masih ada di ePanduan.",
         "columns": {
@@ -974,20 +997,32 @@
           "status": "Status"
         },
         "preparing": "Menyediakan draf: {done} daripada {total} program",
-        "readingSpecial": "Membaca Syarat Khas: {done} daripada {total}"
+        "readingSpecial": "Membaca Syarat Khas: {done} daripada {total}",
+        "steps": {
+          "heading": "Program dari ePanduan",
+          "read": "Baca ePanduan",
+          "review": "Semak perubahan",
+          "reviewLater": "Selepas bacaan siap.",
+          "reviewShared": "Kod ini dikongsi beberapa kolej: tanda program kolej ini dalam jadual, kemudian tekan Terima.",
+          "reviewNone": "Tiada perubahan. Semua {n} program sama dengan ePanduan.",
+          "reviewSome": "{new} baharu · {changed} berubah · {missing} tiada lagi di ePanduan",
+          "drafts": "Draf di tab Program",
+          "draftsWait": "Anda tidak perlu menunggu di sini; Syarat Khas masuk ke draf dengan sendiri.",
+          "draftsReady": "Draf sedia untuk disemak dan diterbitkan.",
+          "draftsLater": "Dibuat sendiri selepas bacaan.",
+          "code": "Kod",
+          "name": "Nama program",
+          "level": "Peringkat",
+          "settled": "Sudah dikemas kini {when}.",
+          "settledBody": "Tiada perubahan di ePanduan; semua {n} program sudah ada sebagai draf atau diterbitkan.",
+          "sameOnly": "Semua {n} program sama dengan ePanduan.",
+          "sameToo": "{n} program lain sama dengan ePanduan.",
+          "openProgrammes": "Lihat di tab Program"
+        }
       },
       "noProgrammesYet": "Belum ada program di institusi ini. Import dari ePanduan atau tambah satu.",
       "data": {
-        "title": "Syarat kemasukan",
-        "intro": "{published} daripada {total} diterbitkan",
-        "states": {
-          "published": "Diterbitkan",
-          "draft": "Draf",
-          "missing": "Tiada syarat"
-        },
-        "withoutEpanduan": "{count} program tiada dalam bacaan ePanduan; syaratnya ditulis sendiri.",
         "reading": "Syarat Khas sedang dibaca untuk {count} syarat.",
-        "fixTitle": "Betulkan sekali gus",
         "working": "Sedang dijalankan…",
         "actions": {
           "read_special": {
@@ -1011,25 +1046,21 @@
           "create_drafts": "{count} draf dicipta, {updated} draf dikemas kini.",
           "add_special": "{count} draf versi baharu dicipta. {failed} gagal."
         },
-        "listTitle": "Perlu tindakan",
-        "allDone": "Semua syarat lengkap dan diterbitkan.",
         "labels": {
           "missing": "Tiada syarat",
           "special_failed": "Syarat Khas gagal dibaca",
           "special_unread": "Syarat Khas belum dibaca",
           "without_special": "Diterbitkan tanpa Syarat Khas",
           "draft": "Draf"
-        },
-        "nothingToFix": "Tiada yang perlu dibetulkan.",
-        "showAll": "Tunjuk {n} lagi"
+        }
       },
       "prospectus": {
         "title": "Prospektus PDF",
         "intro": "AI tempatan membaca PDF rasmi dan mencadangkan program, setiap satu dengan petikan dan nombor halaman. Cadangan tanpa petikan dalam PDF dibuang. Peringkat ditentukan daripada nama program, dan tempoh hanya diambil jika tertulis dalam petikan.",
         "file": "Fail PDF",
         "fileHint": "Maks 20 MB, bukan imbasan",
-        "sourceUrl": "Pautan rasmi PDF (pilihan)",
-        "sourceUrlHint": "Laman rasmi tempat PDF ini diterbitkan.",
+        "sourceUrl": "Pautan rasmi PDF",
+        "sourceUrlHint": "Wajib. Alamat laman rasmi institusi tempat PDF ini diterbitkan (bermula https://), supaya setiap program boleh disemak.",
         "upload": "Baca prospektus",
         "uploading": "Memuat naik…",
         "source": "Sumber",
@@ -1044,7 +1075,7 @@
         "errors": {
           "file": "Pilih satu fail PDF.",
           "too_large": "Fail melebihi 20 MB.",
-          "source_url": "Pautan mesti bermula dengan https://.",
+          "source_url": "Tulis pautan rasmi PDF ini, bermula dengan https://.",
           "not_pdf": "Fail ini bukan PDF.",
           "no_text": "PDF ini tiada lapisan teks (imbasan), jadi tidak dapat dibaca.",
           "unchanged": "Fail yang sama sudah dibaca untuk institusi ini.",
@@ -1052,9 +1083,71 @@
           "unreadable_pdf": "PDF ini tidak dapat dibaca.",
           "generic": "Tidak dapat memulakan bacaan. Cuba lagi."
         },
-        "choose": "Pilih fail PDF"
+        "choose": "Pilih fail PDF",
+        "how": "Bagaimana ini berfungsi?",
+        "steps": {
+          "upload": "Muat naik prospektus",
+          "uploadAgain": "Muat naik prospektus baharu",
+          "uploadHint": "PDF prospektus rasmi institusi, dengan pautan laman rasmi tempat ia diterbitkan.",
+          "read": "AI membaca PDF",
+          "readLater": "Selepas PDF dimuat naik.",
+          "add": "Tambah program",
+          "addLater": "Selepas PDF dibaca.",
+          "addSome": "{n} program belum ada dalam katalog. Tekan Tambah pada setiap satu untuk menyemak dan menyimpannya.",
+          "addNone": "Semua program yang ditemui sudah ada dalam katalog.",
+          "inEpanduan": "Institusi ini sebenarnya ada dalam ePanduan?",
+          "programme": "Program dan petikan dari PDF",
+          "level": "Peringkat"
+        },
+        "otherWay": "Cara lain: prospektus PDF",
+        "otherWayBody": "Untuk program yang tiada dalam ePanduan. AI membaca PDF rasmi universiti dan mencadangkan program dengan petikan."
       },
-      "sortBy": "Susun ikut"
+      "sortBy": "Susun ikut",
+      "gapsBadge": "{count} program data belum lengkap (termasuk data yang tiada dalam ePanduan)",
+      "addPage": {
+        "question": "Institusi ini ada dalam ePanduan?",
+        "inEpanduan": "Ada dalam ePanduan",
+        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan institusi MARA. Pilih dari senarai; program dan kampusnya diimport kemudian.",
+        "notInEpanduan": "Tiada dalam ePanduan",
+        "notInEpanduanBody": "Universiti dan kolej swasta, institut kemahiran, dan lain-lain. Isi borang ringkas.",
+        "pickPlaceholder": "Taip nama atau singkatan, cth. UiTM",
+        "allAdded": "Semua universiti dalam ePanduan sudah ditambah.",
+        "collegeName": "Nama kolej",
+        "campusFromEpanduan": "Negeri dan kampus tidak perlu diisi. Ia diambil daripada ePanduan untuk setiap program, jadi universiti yang banyak kampus (contohnya UiTM) dipaparkan dengan betul.",
+        "mainCampus": "Negeri kampus utama",
+        "mainCampusHint": "Pilihan. Jika ada kampus lain, tulis kampusnya pada setiap program.",
+        "saveAndImport": "Tambah dan import program",
+        "save": "Tambah institusi",
+        "pickTitle": "Pilih dari ePanduan",
+        "pickHint": "Cari nama atau singkatan. Yang sudah ditambah ditanda \"Sudah ada\".",
+        "otherTitle": "Institusi di luar ePanduan",
+        "otherHint": "Isi nama, jenis dan negeri. Laman web boleh ditambah kemudian dalam Tetapan.",
+        "back": "Kembali",
+        "search": "Cari institusi",
+        "alreadyAdded": "Sudah ada",
+        "sharedTitle": "Satu kod untuk banyak kolej",
+        "epanduanCode": "Kod ePanduan",
+        "shared": {
+          "FB": {
+            "name": "Politeknik",
+            "body": "Semua politeknik berkongsi satu kod ePanduan (FB). Tulis nama politeknik itu."
+          },
+          "FC": {
+            "name": "Kolej komuniti",
+            "body": "Semua kolej komuniti berkongsi satu kod ePanduan (FC). Tulis nama kolej itu."
+          },
+          "OP": {
+            "name": "Kolej dan institut MARA",
+            "body": "Program MARA dalam ePanduan berkongsi satu kod (OP). Tulis nama kolej atau institut MARA itu."
+          }
+        },
+        "collegeNamePlaceholders": {
+          "FB": "cth. Politeknik Ungku Omar",
+          "FC": "cth. Kolej Komuniti Selayang",
+          "OP": "cth. Kolej Profesional MARA Beranang"
+        }
+      },
+      "campusCount": "{campuses} kampus · {states} negeri"
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",
@@ -1326,11 +1419,16 @@
     },
     "pagination": {
       "label": "Halaman senarai",
-      "range": "{from}–{to} daripada {total}",
+      "range": "Menunjukkan {from}–{to} daripada {total}",
       "previous": "Halaman sebelumnya",
       "next": "Halaman seterusnya",
       "page": "Halaman {page}",
-      "perPage": "Baris setiap halaman"
+      "perPage": "Baris setiap halaman",
+      "jump": "Pergi ke halaman",
+      "go": "Pergi",
+      "previousShort": "Sebelum",
+      "nextShort": "Seterusnya",
+      "perPageOption": "{n} sehalaman"
     },
     "sort": {
       "label": "Susun",
@@ -1340,54 +1438,8 @@
     "superAdmin": {
       "tag": "Super admin"
     },
-    "support": {
-      "title": "Sokongan",
-      "tabs": {
-        "open": "Pelajar",
-        "answered": "Dijawab",
-        "contact": "Borang hubungi"
-      },
-      "empty": {
-        "open": "Tiada pertanyaan menunggu jawapan.",
-        "answered": "Tiada pertanyaan dijawab dalam 30 hari lepas.",
-        "contact": "Tiada mesej hubungan baharu."
-      },
-      "handledBy": "diuruskan oleh {who}",
-      "answeredBy": "Dijawab oleh {who}",
-      "programme": "Buka program",
-      "take": "Ambil",
-      "reply": "Jawapan kepada pelajar",
-      "replyPlaceholder": "Apa yang telah dibuat atau jawapan kepada pertanyaan ini.",
-      "answer": "Hantar jawapan",
-      "sending": "Menghantar…",
-      "otherAdmin": "Admin lain sedang menguruskan pertanyaan ini.",
-      "errors": {
-        "short": "Tulis jawapan sekurang-kurangnya 5 aksara.",
-        "taken": "Admin lain sudah mengambil pertanyaan ini.",
-        "generic": "Tidak dapat disimpan. Cuba lagi."
-      },
-      "contact": {
-        "replyByEmail": "Balas melalui e-mel",
-        "markHandled": "Tanda sudah dibalas",
-        "marking": "Menyimpan…",
-        "handledBy": "Dibalas oleh {who}",
-        "handled": "Dibalas (30 hari lepas)",
-        "subject": "Balasan EduLaunch: pertanyaan anda",
-        "taken": "Admin lain sudah menandakan mesej ini.",
-        "marked": "Ditanda sudah dibalas."
-      },
-      "sent": "Jawapan dihantar. Pelajar dimaklumkan.",
-      "back": "Semua mesej"
-    },
     "dataGaps": {
-      "tabs": {
-        "semua": "Perlu dibetulkan",
-        "tiada-nec": "Tiada bidang NEC",
-        "nec-umum": "NEC tiada kerjaya",
-        "tiada-syarat": "Tiada syarat",
-        "tiada-tempoh": "Tiada tempoh",
-        "merit": "Tiada merit"
-      },
+      "title": "Data belum lengkap",
       "gaps": {
         "no_nec": "Tiada bidang NEC",
         "nec_no_careers": "NEC terlalu umum",
@@ -1400,11 +1452,9 @@
         "nec_no_careers": "eMASCO tiada pekerjaan untuk kod ini atau bidang terdekatnya. Pilih kod yang lebih khusus.",
         "no_requirement": "Pelajar tidak dapat menyemak kelayakan untuk program ini.",
         "no_duration": "Tempoh pengajian tidak dipaparkan kepada pelajar.",
-        "no_merit": "Maklumat sahaja: ePanduan tidak menerbitkan merit program ini. Tiada tindakan diperlukan."
+        "no_merit": "Tiada dalam ePanduan: ePanduan tidak menerbitkan merit program ini. Isi dalam Sunting jika ada sumber rasmi lain."
       },
       "fix": "Betulkan",
-      "empty": "Tiada program dengan masalah ini.",
-      "emptyAll": "Tiada apa-apa untuk dibetulkan.",
       "reread": {
         "title": "Baca semula syarat dari ePanduan",
         "intro": "Perubahan menjadi draf. Suntingan admin tidak diganti.",
@@ -1418,7 +1468,8 @@
           "special_not_read": "Syarat Khas belum dibaca",
           "failed": "gagal dibaca, cuba lagi"
         }
-      }
+      },
+      "notFetched": "{gap} (tiada dalam ePanduan)"
     },
     "resultReleases": {
       "title": "Notis keputusan",
@@ -1531,7 +1582,6 @@
     "home": {
       "hello": "Hai, {name}",
       "finding": {
-        "questions": "{count} pertanyaan belum dijawab",
         "drafts": "{count} program sedia untuk disemak dan diterbitkan",
         "changes": "{count} program ada perubahan belum diterbitkan",
         "gaps": "{count} program kurang data",
@@ -1539,8 +1589,6 @@
         "careers": "{count} bidang ada cadangan kerjaya baharu"
       },
       "act": {
-        "questions": "Jawab pelajar",
-        "contact": "Balas mesej",
         "drafts": "Semak & terbitkan",
         "changes": "Terbitkan perubahan",
         "gaps": "Lengkapkan data",
@@ -2736,8 +2784,7 @@
       "empty": "Tiada kemas kini buat masa ini.",
       "unavailable": "Kemas kini tidak dapat dimuatkan sekarang.",
       "requirementChanged": "Syarat kemasukan {programme} telah dikemas kini",
-      "aProgramme": "program yang anda simpan",
-      "ticketReplied": "Pertanyaan anda kepada EduLaunch telah dijawab"
+      "aProgramme": "program yang anda simpan"
     },
     "school": {
       "title": "Langkah seterusnya: pilih aliran Tingkatan 4",
@@ -2806,16 +2853,11 @@
         "title": "Syarat kemasukan {programme} telah dikemas kini",
         "body": "Semak syarat terkini dan status kelayakan anda di halaman program."
       },
-      "ticketReplied": {
-        "title": "Pertanyaan anda telah dijawab",
-        "body": "Baca jawapan pasukan EduLaunch di halaman Bantuan."
-      },
       "resultsReleased": {
         "title": "Keputusan {exam} {year} sudah diumumkan",
         "body": "Masukkan keputusan sebenar anda untuk menyemak kelayakan dan cadangan terkini."
       }
     },
-    "openHelp": "Baca jawapan",
     "openResults": "Masukkan keputusan",
     "exams": {
       "spm": "SPM",
@@ -2845,76 +2887,6 @@
     "legend": "Kuning menandakan perbezaan antara program.",
     "pick": "Pilih program untuk dibandingkan (maksimum {max})",
     "update": "Bandingkan"
-  },
-  "help": {
-    "title": "Bantuan",
-    "intro": "Jawapan ringkas tentang EduLaunch, dan cara bertanya kepada pasukan kami.",
-    "loading": "Memuatkan…",
-    "faqTitle": "Soalan lazim",
-    "faq": [
-      {
-        "q": "Bagaimana kelayakan saya disemak?",
-        "a": "Syarat kemasukan rasmi setiap program, yang diambil daripada sumber rasmi dan disemak oleh admin sebelum diterbitkan, dibandingkan dengan keputusan dalam profil anda. Semakan ini panduan sahaja; keputusan kemasukan ditentukan oleh institusi."
-      },
-      {
-        "q": "Dari mana datangnya maklumat program?",
-        "a": "Daripada sumber rasmi seperti ePanduan (Kementerian Pendidikan Tinggi) dan laman institusi. Halaman setiap program menunjukkan sumbernya. Jika anda menemui maklumat yang salah, laporkan melalui borang di bawah."
-      },
-      {
-        "q": "Bagaimana merit saya dikira?",
-        "a": "Menggunakan formula kalkulator merit ePanduan untuk laluan anda. Ia anggaran, bukan markah rasmi. Pelajar Tingkatan 4–5 melihat merit sasaran daripada sasaran gred mereka."
-      },
-      {
-        "q": "Apakah maksud peluang tawaran?",
-        "a": "Ia membandingkan merit anda dengan purata merit pengambilan lepas yang diterbitkan untuk program itu. Ia bukan jaminan tawaran dan tidak dipaparkan jika data tidak sepadan dengan kelayakan anda."
-      },
-      {
-        "q": "Apakah Quest Minat?",
-        "a": "Penilaian minat berdasarkan O*NET Mini Interest Profiler: 30 aktiviti kerja yang memberi kod minat tiga huruf (RIASEC). Minat menunjukkan apa yang anda suka, bukan apa yang anda mampu."
-      },
-      {
-        "q": "Bilakah saya menerima notis?",
-        "a": "Apabila syarat kemasukan program yang anda simpan dikemas kini, dan apabila pertanyaan anda kepada kami dijawab. Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi."
-      },
-      {
-        "q": "Bagaimana saya memuat turun atau memadam data saya?",
-        "a": "Di Tetapan › Privasi & data, anda boleh memuat turun data anda dalam fail JSON atau memadam akaun anda sepenuhnya."
-      }
-    ],
-    "askTitle": "Tanya kami",
-    "askIntro": "Kami membalas di halaman ini, dan anda akan menerima notis di Kemas kini.",
-    "mineTitle": "Pertanyaan saya",
-    "mineEmpty": "Anda belum menghantar sebarang pertanyaan.",
-    "mineUnavailable": "Pertanyaan anda tidak dapat dimuatkan sekarang.",
-    "reply": "Jawapan pasukan EduLaunch",
-    "status": {
-      "open": "Diterima",
-      "in_progress": "Sedang disemak",
-      "closed": "Dijawab"
-    },
-    "form": {
-      "category": "Jenis pertanyaan",
-      "categories": {
-        "wrong_data": "Maklumat program salah",
-        "account": "Akaun saya",
-        "other": "Lain-lain"
-      },
-      "programme": "Program",
-      "pickProgramme": "Pilih program",
-      "programmeHint": "Senarai ini menunjukkan program yang anda simpan. Untuk program lain, buka halamannya dan tekan Laporkan maklumat salah.",
-      "message": "Pertanyaan anda",
-      "placeholder": "Terangkan pertanyaan anda dalam satu atau dua ayat.",
-      "placeholderData": "Apa yang salah? Contoh: syarat Matematik sepatutnya B, bukan C, menurut laman universiti.",
-      "send": "Hantar",
-      "sending": "Menghantar…",
-      "sent": "Pertanyaan dihantar.",
-      "errors": {
-        "short": "Terangkan pertanyaan anda dalam sekurang-kurangnya 10 aksara.",
-        "programme": "Pilih program yang maklumatnya salah.",
-        "tooMany": "Anda sudah ada 5 pertanyaan yang belum dijawab. Sila tunggu jawapan dahulu.",
-        "generic": "Pertanyaan tidak dapat dihantar. Cuba lagi sebentar lagi."
-      }
-    }
   },
   "roadmap": {
     "eyebrow": "PETA MASA DEPAN",
@@ -3117,7 +3089,6 @@
       "label": "Navigasi utama",
       "home": "Utama",
       "about": "Tentang kami",
-      "contact": "Hubungi",
       "signIn": "Log masuk",
       "openMenu": "Buka menu",
       "closeMenu": "Tutup menu",
@@ -3397,7 +3368,6 @@
     "faq": {
       "title": "Soalan lazim",
       "intro": "Tidak jumpa jawapan?",
-      "contact": "Hubungi kami",
       "more": "Lihat semua soalan",
       "items": [
         {
@@ -3435,7 +3405,6 @@
       "guide": "Panduan & FAQ",
       "company": "EduLaunch",
       "about": "Tentang kami",
-      "contact": "Hubungi kami",
       "legal": "Undang-undang",
       "privacy": "Dasar privasi",
       "terms": "Terma penggunaan",
@@ -3502,7 +3471,7 @@
           },
           {
             "q": "Bagaimana jika maklumat program salah?",
-            "a": "Selepas log masuk, laporkan melalui Bantuan dengan pautan program. Admin akan menyemak sumber rasmi dan membetulkannya."
+            "a": "Maklumat program diambil daripada sumber rasmi, dan admin menyemaknya semula dari semasa ke semasa. Sentiasa sahkan dengan laman rasmi institusi sebelum memohon."
           },
           {
             "q": "Bagaimana memadam data saya?",
@@ -3534,8 +3503,7 @@
             "body": [
               "Akaun: nama dan alamat e-mel.",
               "Profil pendidikan: tahap, keputusan peperiksaan, PNGK, MUET dan maklumat lain yang anda masukkan.",
-              "Penggunaan portal: jawapan penilaian minat, program yang disimpan, roadmap dan soalan kepada pasukan sokongan.",
-              "Borang hubungi: nama, e-mel dan mesej yang anda hantar."
+              "Penggunaan portal: jawapan penilaian minat, program yang disimpan dan roadmap."
             ]
           },
           {
@@ -3569,15 +3537,13 @@
             "title": "Hak anda",
             "body": [
               "Lihat dan betulkan maklumat anda di Profil dan Dokumen akademik.",
-              "Muat turun semua data anda atau padam akaun anda di Tetapan.",
-              "Untuk soalan lain tentang data anda, gunakan borang Hubungi kami."
+              "Muat turun semua data anda atau padam akaun anda di Tetapan."
             ]
           },
           {
             "title": "Tempoh simpanan",
             "body": [
-              "Data akaun disimpan sehingga anda memadam akaun.",
-              "Mesej borang hubungi dipadam 90 hari selepas dijawab."
+              "Data akaun disimpan sehingga anda memadam akaun."
             ]
           },
           {
@@ -3639,42 +3605,6 @@
             ]
           }
         ]
-      },
-      "contact": {
-        "kicker": "Sokongan",
-        "title": "Hubungi kami",
-        "intro": "Hantar pertanyaan tentang penggunaan sistem atau maklumat program.",
-        "name": "Nama",
-        "namePlaceholder": "Nama penuh",
-        "email": "E-mel",
-        "emailPlaceholder": "nama@contoh.com",
-        "category": "Kategori",
-        "categoryPlaceholder": "Pilih kategori",
-        "categories": {
-          "usage": "Penggunaan sistem",
-          "data": "Maklumat program",
-          "privacy": "Privasi & data",
-          "other": "Lain-lain"
-        },
-        "message": "Mesej",
-        "messagePlaceholder": "Terangkan pertanyaan anda",
-        "messageHint": "Sekurang-kurangnya 10 aksara, maksimum 2000.",
-        "trap": "Jangan isi medan ini",
-        "send": "Hantar pertanyaan",
-        "sending": "Menghantar…",
-        "sent": "Terima kasih. Mesej anda telah diterima, dan kami akan membalas ke e-mel anda.",
-        "sendAnother": "Hantar mesej lain",
-        "errors": {
-          "invalid": "Semak nama, e-mel, kategori dan mesej anda.",
-          "tooMany": "Anda telah menghantar beberapa mesej hari ini. Kami akan membalasnya dahulu.",
-          "busy": "Borang hubungi sibuk hari ini. Cuba lagi esok.",
-          "generic": "Mesej tidak dapat dihantar. Cuba lagi sebentar."
-        },
-        "help": {
-          "title": "Sudah ada akaun?",
-          "body": "Log masuk dan hantar soalan melalui Bantuan — jawapan akan muncul dalam akaun anda. Jangan sertakan nombor kad pengenalan atau slip dalam mesej.",
-          "cta": "Log masuk"
-        }
       }
     }
   },

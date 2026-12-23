@@ -7,7 +7,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from ..domain.epanduan import CATEGORIES_TO_READ, FoundProgramme, keep_closed_categories
+from ..domain.epanduan import CATEGORIES_TO_READ, CATEGORY_ROUTES, FoundProgramme, keep_closed_categories
 from ..domain.errors import DomainError
 from ..domain.ports import EpanduanRuns, EpanduanSource
 from ..infrastructure.epanduan_parser import PAGE_SIZE, PageIncomplete, PageLayoutChanged, parse_listing
@@ -91,8 +91,9 @@ def _reason(err: Exception) -> str:
 
 
 class ReadSpecialRequirements:
-    """Reads Syarat Khas for accepted programmes, for every category each one is listed under. Panels read in the last
-    month, and ones already being read, are left out: a second import only reads what is new."""
+    """Reads Syarat Khas for accepted programmes, for every category each one is listed under that has an EduLaunch
+    route. Panels read in the last month, ones already being read, and ones of a category no route uses (STAM, for
+    now) are left out: they would never become a requirement, and each one is a request to ePanduan."""
 
     def __init__(self, runs: EpanduanRuns, source: EpanduanSource) -> None:
         self._runs = runs
@@ -104,9 +105,10 @@ class ReadSpecialRequirements:
         if not INSTITUTION_CODE.match(code):
             raise DomainError("invalid_code", "An ePanduan institution code has two letters, for example UC")
         wanted = sorted({c.strip().upper() for c in codes if c.strip().upper().startswith(code)})[:200]
-        items = [(c["jenprog"], c["category"], f["code"]) for f in self._runs.found(code, wanted) for c in f.get("categories", [])]
-        if not items:
+        found = self._runs.found(code, wanted)
+        if not found:
             raise DomainError("nothing_to_read", "None of these programmes is in the latest ePanduan run")
+        items = [(c["jenprog"], c["category"], f["code"]) for f in found for c in f.get("categories", []) if CATEGORY_ROUTES.get((c["jenprog"], c["category"]))]
         recent = datetime.now(UTC) - READ_AGAIN_AFTER
         fresh = {
             (r["code"], r["category"])

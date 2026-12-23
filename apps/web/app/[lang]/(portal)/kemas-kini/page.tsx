@@ -55,12 +55,11 @@ async function Updates({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   };
   const title = (n: Notification) => {
     if (n.type === 'requirement_changed') return format(t.types.requirementChanged.title, { programme: (n.programId && names.get(n.programId)) || t.aProgramme });
-    if (n.type === 'ticket_replied') return t.types.ticketReplied.title;
     const r = released(n);
     return r ? format(t.types.resultsReleased.title, r) : n.message;
   };
   const body = (n: Notification) =>
-    n.type === 'requirement_changed' ? t.types.requirementChanged.body : n.type === 'ticket_replied' ? t.types.ticketReplied.body : released(n) ? t.types.resultsReleased.body : null;
+    n.type === 'requirement_changed' ? t.types.requirementChanged.body : released(n) ? t.types.resultsReleased.body : null;
   const when = (d: Date) => d.toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' });
 
   return (
@@ -92,9 +91,7 @@ async function Updates({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2 pl-5 sm:pl-0">
-                {n.type === 'ticket_replied' ? (
-                  <OpenNotice id={n.id} href={`/${lang}/bantuan`} unread={!n.readAt} label={t.openHelp} />
-                ) : n.type === 'results_released' ? (
+                {n.type === 'results_released' ? (
                   <OpenNotice id={n.id} href={`/${lang}/dokumen`} unread={!n.readAt} label={t.openResults} />
                 ) : (
                   n.programId && names.has(n.programId) && <OpenNotice id={n.id} href={`/${lang}/teroka/${n.programId}`} unread={!n.readAt} label={t.view} />

@@ -47,39 +47,7 @@ object EngagementApi {
         call(HttpMethod.Post, "/me/notifications/read-all", JsonObject(emptyMap()))
     }
 
-    /** The questions the student sent to the EduLaunch team, with the answers once closed. */
-    suspend fun tickets(): List<Ticket> = parseTickets(call(HttpMethod.Get, "/tickets/mine"))
-
-    /** Throws [ApiException] with code [TOO_MANY_OPEN] while 5 questions are still unanswered. */
-    suspend fun openTicket(category: String, programmeId: String?, message: String) {
-        call(HttpMethod.Post, "/tickets", buildJsonObject {
-            put("category", category)
-            put("programId", programmeId)
-            put("message", message.trim().take(2000))
-        })
-    }
-
     private suspend fun call(method: HttpMethod, path: String, body: JsonObject? = null) = studentCall(method, "/engagement$path", body)
-}
-
-/** The service's word for "this student has too many unanswered questions". */
-const val TOO_MANY_OPEN = "too_many_open"
-
-/** A question to the EduLaunch team: category wrong_data, account or other; status open, in_progress or closed. */
-data class Ticket(
-    val id: String,
-    val category: String,
-    val programmeId: String?,
-    val message: String,
-    val reply: String?,
-    val status: String,
-    val createdAt: String?,
-    val closedAt: String?,
-)
-
-fun parseTickets(body: String): List<Ticket> = Json.parseToJsonElement(body).jsonArray.mapNotNull { it as? JsonObject }.map {
-    Ticket(it.text("id").orEmpty(), it.text("category") ?: "other", it.text("programId"), it.text("message").orEmpty(), it.text("adminReply"),
-        it.text("status") ?: "open", it.text("createdAt"), it.text("closedAt"))
 }
 
 /** A page or programme an answer was written from. [url] starting with "/" is a page of the website. */

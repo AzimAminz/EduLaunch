@@ -73,6 +73,9 @@ class FakeRuns(EpanduanRuns):
             if self.special_rows.get((code, category), ("",))[0] == "pending":
                 self.special_rows[(code, category)] = ("failed", error)
 
+    def how_far(self, institution_code, codes):
+        return {"run": None, "special": {"pending": 0, "done": 0, "failed": 0}}
+
     def special(self, codes):
         return [
             {"code": code, "category": category, "status": status, "readAt": self.read_at.get((code, category))}
@@ -199,6 +202,14 @@ def test_special_requirements_are_read_for_each_category_of_the_accepted_program
     asyncio.run(use_case.run(items))
     assert runs.special_rows[("UC6522001", "S")] == ("done", "• PNGK 2.00")
     assert runs.special_rows[("UC6522001", "G1")] == ("done", None)
+
+
+def test_special_requirements_are_not_read_for_a_category_without_a_route():
+    found = [{"code": "UC6522001", "categories": [{"jenprog": "stpm", "category": "S"}, {"jenprog": "stpm", "category": "T"}]}]
+    items = ReadSpecialRequirements(FakeRuns(found=found), FakeSource()).start("UC", ["UC6522001"])
+    assert items == [("stpm", "S", "UC6522001")]
+    stam_only = [{"code": "UC6522001", "categories": [{"jenprog": "stpm", "category": "T"}]}]
+    assert ReadSpecialRequirements(FakeRuns(found=stam_only), FakeSource()).start("UC", ["UC6522001"]) == []
 
 
 def test_what_was_read_is_kept_when_the_site_stops_answering():

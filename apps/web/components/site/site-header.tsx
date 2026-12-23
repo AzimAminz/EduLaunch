@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { SITE_PAGES } from '@/lib/auth/routes';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 
-/** The public site's navy bar: logo, Home · About us · Contact, and Log in. On phones the links fold into a menu. */
+/** The public site's navy bar: logo, Home · About us, and Log in. On phones the links fold into a menu. */
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary['site']['nav'] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -16,7 +16,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary['site'
   const links = [
     { href: `/${locale}`, label: t.home },
     { href: `/${locale}/${SITE_PAGES.about}`, label: t.about },
-    { href: `/${locale}/${SITE_PAGES.contact}`, label: t.contact },
   ];
   const signIn = `/${locale}/log-masuk`;
 

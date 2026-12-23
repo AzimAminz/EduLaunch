@@ -175,6 +175,32 @@ class PostgresEpanduanRuns(EpanduanRuns):
                 [(error[:500], code, category) for _, category, code in items],
             )
 
+    def how_far(self, institution_code: str, codes: list[str]) -> dict:
+        with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """select id, status, pages_read, current_category, found from import_run
+                   where institution_code = %s order by started_at desc limit 1""",
+                (institution_code,),
+            )
+            run = cur.fetchone()
+            cur.execute(
+                "select status, count(*) as n from import_requirement where code = any(%s) group by status",
+                (codes,),
+            )
+            counts = {r["status"]: r["n"] for r in cur.fetchall()}
+        return {
+            "run": {
+                "id": str(run["id"]),
+                "status": run["status"],
+                "pagesRead": run["pages_read"],
+                "currentCategory": run["current_category"],
+                "found": run["found"],
+            }
+            if run
+            else None,
+            "special": {s: counts.get(s, 0) for s in ("pending", "done", "failed")},
+        }
+
     def special(self, codes: list[str]) -> list[dict]:
         if not codes:
             return []

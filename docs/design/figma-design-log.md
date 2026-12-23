@@ -696,3 +696,93 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - **Senarai program:** tapisan "Belum diterjemah", hanya apabila ada.
 - Terjemahan yang belum ada tidak menghalang program diterbitkan.
 - Figma belum dikemas kini untuk skrin ini.
+
+## 33. Sokongan, Bantuan dan Hubungi dibuang (21 Dis 2026)
+
+- Dibuang: halaman admin Sokongan (soalan pelajar dan mesej hubungan), halaman pelajar Bantuan, pautan "Laporkan maklumat salah" pada halaman program, notis "pertanyaan dijawab", dan halaman awam Hubungi kami.
+- Menu admin, menu pelajar, header dan footer awam tidak lagi memaparkan pautan ini. FAQ di laman utama kekal.
+- Aplikasi Android: skrin Bantuan dan butang Bantuan dalam "Semua alat" dan Profil dibuang.
+- Servis engagement: jadual `support_ticket` dan `contact_message` dipadam (migration `0003_drop_support`).
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 34. Data belum lengkap dipindah ke halaman universiti (22 Dis 2026)
+
+- Halaman admin "Data belum lengkap" (`/admin/data-belum-lengkap`) dibuang.
+- **Senarai Institusi:** kad universiti yang ada data kosong diletak paling atas, berbingkai merah lembut, dengan bulatan merah bernombor di penjuru (bilangan program diterbitkan yang datanya kosong). Kad itu menyenaraikan data mana yang kosong dan berapa program: tiada bidang NEC, NEC terlalu umum, tiada syarat, tiada tempoh, dan tiada purata merit.
+- Data yang tiada dalam ePanduan (purata merit) ditanda biru dengan "(tiada dalam ePanduan)"; admin boleh mengisinya dalam Sunting jika ada sumber rasmi lain.
+- **Institusi, tab Ringkasan:** kad "Data belum lengkap" menyenaraikan program itu dengan jenis kekurangan dan butang Betulkan. Ia menggantikan kumpulan "Diterbitkan tanpa syarat".
+- "Baca semula syarat dari ePanduan" kini di tab Ringkasan dan hanya membaca program universiti itu.
+- Menu admin: "Kualiti data" menjadi "Kerjaya" (terus ke halaman cadangan kerjaya). Kad Kesihatan data di Utama membawa ke senarai Institusi.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 35. Tab Ringkasan institusi direka semula (22 Dis 2026)
+
+- **Empat angka di atas:** Diterbitkan (contoh 48/48), Data kosong, Menunggu diterbitkan, Draf. Setiap satu ada ikon dan warna sendiri: hijau = beres, merah = data kosong yang boleh diisi sekarang, biru = hanya merit (tiada dalam ePanduan), kuning = menunggu diterbitkan. Tekan angka untuk buka senarainya.
+- **Satu kad "Perlu perhatian"** dengan tab: Data kosong, Menunggu diterbitkan, Draf (hanya yang ada kerja). Setiap halaman 5 baris dengan anak panah sebelum/seterusnya, jadi halaman tidak memanjang walaupun ada ratusan program. Tab Data kosong boleh ditapis ikut jenis apabila ada lebih dari satu jenis.
+- Setiap baris: nama program, satu baris kecil (jenis data yang kosong, atau bila dikemas kini), dan butang "Isi".
+- Ayat ringkas: "Semua beres. Tiada apa perlu dibuat di sini." apabila tiada kerja; nota merit satu baris sahaja.
+- **Kad "Tentang institusi"** menggabungkan maklumat, import ePanduan terakhir dan sumber rasmi (dahulu tiga kad). "Baca semula syarat" di bawahnya.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 36. Tab Kualiti institusi digabung ke Ringkasan (22 Dis 2026)
+
+- Tab **Kualiti** dibuang. Tab institusi kini: Ringkasan, Program, Import, Tetapan. Alamat lama `?tab=data` membuka Ringkasan pada senarai syarat.
+- Angka kelima di atas: **Syarat bermasalah** (merah jika ada, hijau jika tiada, "—" jika semakan tidak dapat dimuat).
+- Kad "Perlu perhatian" mendapat tab **Syarat bermasalah** (hanya jika ada): setiap baris ialah program dan laluan masuk, dengan masalahnya (tiada syarat, Syarat Khas gagal atau belum dibaca, diterbitkan tanpa Syarat Khas) dan butang Buka ke tab Syarat program. 5 baris sehalaman.
+- Butang "betulkan sekali gus" (Baca Syarat Khas, Cipta draf syarat, Tambah Syarat Khas) dipaparkan dalam tab itu, hanya yang ada kerja.
+- Kad "Diterbitkan" hijau hanya apabila semua program diterbitkan; jika belum, kelabu.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 37. Tambah institusi: halaman sendiri, mula dengan ePanduan (22 Dis 2026)
+
+- Halaman baru `/admin/institusi/baharu` (alamat lama `?tambah=1` dibawa ke sini). Soalan pertama: **"Institusi ini ada dalam ePanduan?"** dalam dua kad pilihan.
+- **Ada dalam ePanduan:** admin pilih dari senarai (boleh cari dengan singkatan, cth. UiTM). Nama, kod dan jenis diisi sendiri; singkatan diisi tetapi boleh ditukar. Tiada medan negeri: kampus setiap program datang dari ePanduan semasa import, jadi universiti banyak kampus dipaparkan betul. Politeknik, kolej komuniti dan MARA berkongsi satu kod, jadi nama kolej ditanya; MARA juga ditanya jenisnya. Selepas simpan, tab Import dibuka.
+- **Tiada dalam ePanduan:** nama, singkatan, jenis sebagai butang (bukan senarai turun), negeri kampus utama (pilihan), laman web.
+- **Lokasi institusi** kini dikira daripada kampus program: satu negeri ditulis terus; banyak kampus ditulis "3 kampus · 2 negeri". Kad Tentang institusi menyenaraikan semua kampus apabila ditekan. Negeri yang diisi admin hanya digunakan jika tiada data kampus.
+- Borang Sunting (Tetapan): institusi ePanduan tidak lagi memaparkan jenis dan negeri.
+- Senarai ePanduan dalam kod kini ada singkatan rasmi setiap universiti.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 38. Tambah institusi dalam tetingkap (modal) dua langkah (23 Dis 2026)
+
+- Halaman `/admin/institusi/baharu` diganti dengan tetingkap pada senarai institusi. Butang "Tambah institusi", `?tambah=1` dan alamat lama `/baharu` semuanya membuka tetingkap ini.
+- **Langkah 1:** satu soalan, "Institusi ini ada dalam ePanduan?", dengan dua butang besar (ikon, tajuk, penerangan pendek, anak panah).
+- **Langkah 2a, Pilih dari ePanduan:** kotak carian dan senarai bertatal (tinggi tetap 300px). Setiap universiti ada jubin singkatan biru tua; yang sudah ditambah kelabu dan bertanda "Sudah ada". Di bawahnya kumpulan **"Satu kod untuk banyak kolej"**: Politeknik (FB), Kolej komuniti (FC), Kolej dan institut MARA (OP), setiap satu dengan satu ayat penerangan. Nama lama "MARA Bahagian Pendidikan Tinggi" tidak lagi dipaparkan.
+- Selepas memilih, senarai diganti dengan kad pilihan dan medan yang perlu sahaja: singkatan (diisi sendiri untuk universiti); nama kolej untuk kod kongsi; jenis untuk MARA (kolej swasta, institut kemahiran, universiti swasta). Nota biru: negeri dan kampus datang dari ePanduan.
+- **Langkah 2b, di luar ePanduan:** nama, singkatan, jenis (butang), negeri kampus utama (pilihan). Laman web dipindah ke Tetapan supaya tetingkap pendek.
+- Butang di bawah: Batal, dan "Tambah dan import program" atau "Tambah institusi" (hanya muncul apabila ada yang boleh disimpan). Pautan "Kembali" di atas setiap langkah.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 39. Tab Import direka semula: langkah bernombor, jadual padat (23 Dis 2026)
+
+- Tiada lagi tab kecil "ePanduan / Prospektus PDF". Sumber ditentukan oleh institusi: yang ada kod ePanduan memaparkan ePanduan; yang lain (swasta) memaparkan prospektus PDF. Pautan "Tetapkan kod" disediakan jika institusi sebenarnya ada dalam ePanduan.
+- Bahagian atas ialah satu kad dengan **tiga langkah bernombor**. ePanduan: Baca ePanduan (dengan butang Semak semula), Semak perubahan (bilangan baharu, berubah, tiada), Draf di tab Program (meter bacaan Syarat Khas, dengan nota bahawa admin tidak perlu menunggu). PDF: Muat naik prospektus, AI membaca PDF, Tambah program. Langkah siap hijau dengan tanda semak, langkah semasa biru tua, langkah akan datang kelabu, langkah gagal merah.
+- Senarai program kini **jadual padat**: kotak tanda, kod, nama (dengan perubahan atau masalah di bawahnya), peringkat, status, dan anak panah butiran. Di telefon, kod di bawah nama dan peringkat disorok.
+- **Nombor halaman**, 20 program setiap halaman, menggantikan "Tunjuk 25 lagi".
+- Butiran program dibuka dalam **panel tepi** (penuh tinggi di kanan; dari bawah di telefon) dengan butang tutup.
+- Prospektus PDF: pautan rasmi kini **wajib**. Hasil bacaan dalam jadual dengan petikan dua baris dan nombor halaman, juga dengan nombor halaman.
+- Senarai mata pelajaran dalam Syarat Khas berbucu kecil (bukan bulat) supaya teks panjang tidak jadi bentuk bulat.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 40. Tab Import: ringkas bila siap, tiada senarai berulang, PDF sebagai cara lain (23 Dis 2026)
+
+- Bila semua langkah siap (tiada perubahan, tiada bacaan berjalan), tiga langkah diganti dengan satu baris: "Sudah dikemas kini 31 minit lalu. Tiada perubahan di ePanduan..." dengan butang Semak semula dan Semak & terbitkan. Langkah penuh muncul semula semasa membaca atau bila ada perubahan.
+- Jadual Import tidak lagi mengulang semua program (itu kerja tab Program). Tapisan hanya Baharu, Berubah dan Tiada di ePanduan; program yang sama ditulis sebagai satu ayat dengan pautan "Lihat di tab Program".
+- Universiti ePanduan mendapat semula prospektus PDF sebagai bahagian lipat "Cara lain: prospektus PDF" di bawah, untuk program yang tiada dalam ePanduan. Institusi luar ePanduan masih hanya memaparkan prospektus PDF.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 41. Tab Program institusi: kod dan kampus, tapisan di atas, halaman lebih jelas (23 Dis 2026)
+
+- Lajur jadual: Kod (boleh disusun), Program (nama, dengan kampus dan fakulti kecil di bawah), Peringkat, Syarat, Status. Merit dan Dikemas kini dibuang daripada senarai ini (ada di halaman program). Halaman Program global kekal seperti dahulu.
+- Carian meliputi nama program, kod program, kod NEC dan nama bidang NEC (nama NEC dalam bahasa Inggeris).
+- Tapisan dropdown dalam satu baris di atas jadual, setiap pilihan dengan bilangan program: Peringkat, Kampus, Fakulti (hanya bila ada program yang diisi fakultinya; kini semuanya kosong), Status, Syarat (tiada, ada draf, diterbitkan); pautan "Kosongkan tapisan" bila ada tapisan. Di telefon tapisan dua sebaris.
+- Halaman di bawah sahaja: "Menunjukkan 1–20 daripada 72" (untuk semua senarai admin) dan "Pergi ke halaman" bila lebih daripada 5 halaman.
+- Pilih semua dan Terbitkan mengikut tapisan yang sama.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 42. Nama bidang NEC dalam Bahasa Melayu, halaman lebih mesra, bar terbit muncul bila tanda (23 Dis 2026)
+
+- Nama bidang NEC dipaparkan dalam Bahasa Melayu di halaman BM (admin dan pelajar); halaman EN kekal nama rasmi Inggeris. 79 nama diambil daripada ePanduan (rasmi JPT); 78 lagi diterjemah oleh EduLaunch dalam gaya yang sama kerana dokumen NEC 2020 KPT hanya dalam bahasa Inggeris. Nama Melayu dan Inggeris kedua-duanya boleh dicari. Disimpan dalam lajur `name_ms` (migrasi katalog 0021 dan seeder `nec-fields-ms.ts`).
+- Halaman di bawah jadual: kiraan di kiri ("Menunjukkan 1–10 daripada 72 program"), "Sebelum 1 2 … 8 Seterusnya" di tengah, dan dropdown "10 sehalaman" serta "Pergi ke halaman" di kanan. Halaman semasa tidak lagi kotak gelap. Di telefon hanya anak panah dan nombor.
+- Bar "belum diterbitkan" diganti dengan satu ayat kecil ("72 program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau pilih semua 72"). Bar gelap dengan butang Terbitkan muncul hanya selepas program ditanda.
+- Figma belum dikemas kini untuk perubahan ini.

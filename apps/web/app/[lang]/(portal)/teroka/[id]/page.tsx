@@ -6,7 +6,7 @@ import { lang as rootLang } from 'next/root-params';
 import { routesFor, type ProgramDetail, type PublishedRequirement } from '@edulaunch/contracts';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { EligibilityResult } from '@/components/catalogue/eligibility-result';
-import { NotFoundError, fieldName, getCareers, getProgramme, getPublishedRequirements, getReferenceData, getTranslator, localName } from '@/lib/catalogue/api';
+import { NotFoundError, fieldName, getCareers, getProgramme, getPublishedRequirements, getReferenceData, getTranslator, localName, localNec } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { compareMerit } from '@/lib/merit/compare';
@@ -72,7 +72,7 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
   const institution = reference.institutions.find((i) => i.id === programme.institutionId);
   const fields = reference.fields.filter((f) => programme.fieldIds.includes(f.id)).map((f) => fieldName(f, lang));
   const subjectNames = new Map(reference.subjects.map((s) => [s.id, localName(s, lang)]));
-  const nec = d.necCode ? reference.necFields.find((n) => n.code === d.necCode) : undefined;
+  const nec = d.necCode ? localNec(reference.necFields, lang).find((n) => n.code === d.necCode) : undefined;
   const routes: Record<string, string> = dict.requirements.routes;
   const years = programme.durationSemesters ? programme.durationSemesters / 2 : null;
   const isSample = requirements.some((r) => r.rules.some((rule) => rule.officialText?.startsWith('[Contoh]')));
@@ -379,14 +379,7 @@ async function Eligibility({ lang, dict, programId, subjectNames }: { lang: Loca
     );
   }
   return (
-    <div className="flex flex-col gap-2">
-      <EligibilityResult locale={lang} answer={answer.state === 'checked' ? { ...answer, toConfirm: answer.toConfirm.map(tr) } : answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
-      <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
-        <Link href={`/${lang}/bantuan?program=${programId}#tanya`} className="text-sm font-semibold text-muted hover:text-navy hover:underline">
-          {dict.detail.reportWrong}
-        </Link>
-      </div>
-    </div>
+    <EligibilityResult locale={lang} answer={answer.state === 'checked' ? { ...answer, toConfirm: answer.toConfirm.map(tr) } : answer} subjectNames={subjectNames} t={dict.eligibility} routeNames={dict.requirements.routes} programId={programId} />
   );
 }
 

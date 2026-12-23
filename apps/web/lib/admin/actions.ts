@@ -101,16 +101,26 @@ function refresh() {
   revalidatePath('/[lang]', 'layout');
 }
 
+/** Universities on ePanduan are public universities; FB and FC are the polytechnics and community colleges. */
+function typeFromEpanduan(code: string | null): (typeof InstitutionTypes)[number] | undefined {
+  if (!code) return undefined;
+  if (code === 'FB') return 'polytechnic';
+  if (code === 'FC') return 'community_college';
+  return code.startsWith('U') ? 'public_university' : undefined;
+}
+
 export async function saveInstitution(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const locale = localeOf(form);
   const id = text(form, 'id');
+  const epanduanCode = EpanduanInstitutions.find((x) => x.code === text(form, 'epanduanCode'))?.code ?? null;
   const body = {
     name: text(form, 'name'),
     shortName: text(form, 'shortName') || null,
-    type: InstitutionTypes.find((t) => t === text(form, 'type')),
+    // An institution from ePanduan takes its type from its code; the form asks only when the code does not say.
+    type: InstitutionTypes.find((t) => t === text(form, 'type')) ?? typeFromEpanduan(epanduanCode),
     websiteUrl: text(form, 'websiteUrl') || null,
     state: MalaysianStates.find((x) => x === text(form, 'state')) ?? null,
-    epanduanCode: EpanduanInstitutions.find((x) => x.code === text(form, 'epanduanCode'))?.code ?? null,
+    epanduanCode,
   };
   const fieldErrors: Record<string, string> = {};
   if (body.name.length < 3 || body.name.length > 160) fieldErrors.name = 'nameRequired';
@@ -129,8 +139,8 @@ export async function saveInstitution(_prev: AdminFormState, form: FormData): Pr
   // The directory filters list institutions from a cached copy; this refreshes it.
   updateTag('catalogue-reference');
   refresh();
-  // A new institution opens on its profile, where its programmes and sources are added next.
-  if (created) redirect(`/${locale}/admin/institusi/${created}`);
+  // A new institution opens on its profile; one from ePanduan opens on Import, where its programmes are read next.
+  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode ? '?tab=import' : ''}`);
   return { savedAt: Date.now() };
 }
 
@@ -377,7 +387,18 @@ export async function publishMany(_prev: AdminFormState, form: FormData): Promis
   if (!all && ids.size === 0) return { error: 'generic' };
   try {
     // Ticked rows may come from several searches, so the filters only say what "all" means.
-    const filters: api.ProgrammeQuery = { query: (all && text(form, 'q')) || undefined, institutionId: z.uuid().safeParse(text(form, 'institutionId')).data };
+    const filters: api.ProgrammeQuery = {
+      query: (all && text(form, 'q')) || undefined,
+      institutionId: z.uuid().safeParse(text(form, 'institutionId')).data,
+      ...(all
+        ? {
+            level: StudyLevel.safeParse(text(form, 'level')).data,
+            campus: text(form, 'campus').slice(0, 160) || undefined,
+            faculty: text(form, 'faculty').slice(0, 160) || undefined,
+            requirements: z.enum(api.RequirementFilters).safeParse(text(form, 'requirements')).data,
+          }
+        : {}),
+    };
     const status = all ? api.ReviewStatus.safeParse(text(form, 'status')).data : undefined;
     // What can be published at all: drafts, and published programmes with something newer.
     const kinds: api.ProgrammeQuery[] = [...(status !== 'published' ? [{ status: 'draft' as const }] : []), ...(status !== 'draft' ? [{ withChanges: true }] : [])];
@@ -723,13 +744,15 @@ async function rereadProgramme(
   return out;
 }
 
-/** Reads every programme's requirements again from ePanduan, institution by institution (see rereadProgramme). */
+/** Reads programmes' requirements again from ePanduan, institution by institution (see rereadProgramme); only one
+ * institution's when the form names it. */
 export async function rereadFromEpanduan(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const token = await adminToken(localeOf(form));
   const summary: RereadSummary = { programmes: 0, created: 0, refilled: 0, same: 0, skipped: [] };
   try {
-    const [institutions, reading] = await Promise.all([api.listInstitutions(token), subjectsForReading()]);
-    for (const institution of institutions) {
+    const only = text(form, 'institutionId');
+    const [all, reading] = await Promise.all([api.listInstitutions(token), subjectsForReading()]);
+    for (const institution of only ? all.filter((i) => i.id === only) : all) {
       const programmes = (await api.listInstitutionProgrammes(token, institution.id)).filter((p) => p.programCode && p.status !== 'archived');
       if (programmes.length === 0) continue;
       const codes = programmes.map((p) => p.programCode!);

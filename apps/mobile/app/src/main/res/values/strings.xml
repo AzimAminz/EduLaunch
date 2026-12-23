@@ -142,7 +142,6 @@
     <string name="tool_ask_ai">Tanya AI</string>
     <string name="tool_documents">Dokumen</string>
     <string name="tool_privacy">Privasi</string>
-    <string name="tool_help">Bantuan</string>
 
     <!-- Profile pages (Figma section 3 · Utama & profil). The cards show sample content until the services provide it. -->
 
@@ -152,7 +151,6 @@
 
     <string name="privacy_manage_documents">Urus dokumen akademik</string>
 
-    <string name="help_eyebrow">BANTUAN</string>
 
     <!-- 3.1 · Profil akademik ikut tahap -->
     <string name="academic_change_level">Tukar tahap pendidikan</string>
@@ -1226,11 +1224,8 @@
     <string name="updates_note">Notis perubahan syarat dan pengumuman keputusan boleh dimatikan di Tetapan › Notifikasi.</string>
     <string name="updates_types_requirement_changed_title">Syarat kemasukan {programme} telah dikemas kini</string>
     <string name="updates_types_requirement_changed_body">Semak syarat terkini dan status kelayakan anda di halaman program.</string>
-    <string name="updates_types_ticket_replied_title">Pertanyaan anda telah dijawab</string>
-    <string name="updates_types_ticket_replied_body">Baca jawapan pasukan EduLaunch di halaman Bantuan.</string>
     <string name="updates_types_results_released_title">Keputusan {exam} {year} sudah diumumkan</string>
     <string name="updates_types_results_released_body">Masukkan keputusan sebenar anda untuk menyemak kelayakan dan cadangan terkini.</string>
-    <string name="updates_open_help">Baca jawapan</string>
     <string name="updates_open_results">Masukkan keputusan</string>
     <string name="updates_exams_spm">SPM</string>
     <string name="updates_exams_stpm">STPM</string>
@@ -1293,50 +1288,6 @@
     <string name="settings_privacy_delete_what_3">Anda boleh mendaftar semula dengan e-mel yang sama, tetapi data lama tidak kembali.</string>
     <string name="settings_privacy_confirm_word_label">Taip PADAM untuk mengesahkan</string>
     <string name="settings_privacy_delete_button">Padam akaun saya</string>
-    <string name="help_title">Bantuan</string>
-    <string name="help_intro">Jawapan ringkas tentang EduLaunch, dan cara bertanya kepada pasukan kami.</string>
-    <string name="help_loading">Memuatkan…</string>
-    <string name="help_faq_title">Soalan lazim</string>
-    <string name="help_faq_1_q">Bagaimana kelayakan saya disemak?</string>
-    <string name="help_faq_1_a">Syarat kemasukan rasmi setiap program, yang diambil daripada sumber rasmi dan disemak oleh admin sebelum diterbitkan, dibandingkan dengan keputusan dalam profil anda. Semakan ini panduan sahaja; keputusan kemasukan ditentukan oleh institusi.</string>
-    <string name="help_faq_2_q">Dari mana datangnya maklumat program?</string>
-    <string name="help_faq_2_a">Daripada sumber rasmi seperti ePanduan (Kementerian Pendidikan Tinggi) dan laman institusi. Halaman setiap program menunjukkan sumbernya. Jika anda menemui maklumat yang salah, laporkan melalui borang di bawah.</string>
-    <string name="help_faq_3_q">Bagaimana merit saya dikira?</string>
-    <string name="help_faq_3_a">Menggunakan formula kalkulator merit ePanduan untuk laluan anda. Ia anggaran, bukan markah rasmi. Pelajar Tingkatan 4–5 melihat merit sasaran daripada sasaran gred mereka.</string>
-    <string name="help_faq_4_q">Apakah maksud peluang tawaran?</string>
-    <string name="help_faq_4_a">Ia membandingkan merit anda dengan purata merit pengambilan lepas yang diterbitkan untuk program itu. Ia bukan jaminan tawaran dan tidak dipaparkan jika data tidak sepadan dengan kelayakan anda.</string>
-    <string name="help_faq_5_q">Apakah Quest Minat?</string>
-    <string name="help_faq_5_a">Penilaian minat berdasarkan O*NET Mini Interest Profiler: 30 aktiviti kerja yang memberi kod minat tiga huruf (RIASEC). Minat menunjukkan apa yang anda suka, bukan apa yang anda mampu.</string>
-    <string name="help_faq_6_q">Bilakah saya menerima notis?</string>
-    <string name="help_faq_6_a">Apabila syarat kemasukan program yang anda simpan dikemas kini, dan apabila pertanyaan anda kepada kami dijawab. Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi.</string>
-    <string name="help_faq_7_q">Bagaimana saya memuat turun atau memadam data saya?</string>
-    <string name="help_faq_7_a">Di Tetapan › Privasi &amp; data, anda boleh memuat turun data anda dalam fail JSON atau memadam akaun anda sepenuhnya.</string>
-    <string name="help_ask_title">Tanya kami</string>
-    <string name="help_ask_intro">Kami membalas di halaman ini, dan anda akan menerima notis di Kemas kini.</string>
-    <string name="help_mine_title">Pertanyaan saya</string>
-    <string name="help_mine_empty">Anda belum menghantar sebarang pertanyaan.</string>
-    <string name="help_mine_unavailable">Pertanyaan anda tidak dapat dimuatkan sekarang.</string>
-    <string name="help_reply">Jawapan pasukan EduLaunch</string>
-    <string name="help_status_open">Diterima</string>
-    <string name="help_status_in_progress">Sedang disemak</string>
-    <string name="help_status_closed">Dijawab</string>
-    <string name="help_form_category">Jenis pertanyaan</string>
-    <string name="help_form_categories_wrong_data">Maklumat program salah</string>
-    <string name="help_form_categories_account">Akaun saya</string>
-    <string name="help_form_categories_other">Lain-lain</string>
-    <string name="help_form_programme">Program</string>
-    <string name="help_form_pick_programme">Pilih program</string>
-    <string name="help_form_programme_hint">Senarai ini menunjukkan program yang anda simpan. Untuk program lain, buka halamannya dan tekan Laporkan maklumat salah.</string>
-    <string name="help_form_message">Pertanyaan anda</string>
-    <string name="help_form_placeholder">Terangkan pertanyaan anda dalam satu atau dua ayat.</string>
-    <string name="help_form_placeholder_data">Apa yang salah? Contoh: syarat Matematik sepatutnya B, bukan C, menurut laman universiti.</string>
-    <string name="help_form_send">Hantar</string>
-    <string name="help_form_sending">Menghantar…</string>
-    <string name="help_form_sent">Pertanyaan dihantar.</string>
-    <string name="help_form_errors_short">Terangkan pertanyaan anda dalam sekurang-kurangnya 10 aksara.</string>
-    <string name="help_form_errors_programme">Pilih program yang maklumatnya salah.</string>
-    <string name="help_form_errors_too_many">Anda sudah ada 5 pertanyaan yang belum dijawab. Sila tunggu jawapan dahulu.</string>
-    <string name="help_form_errors_generic">Pertanyaan tidak dapat dihantar. Cuba lagi sebentar lagi.</string>
     <string name="profile_eyebrow">RUANG PERIBADI</string>
     <string name="profile_title">Profil saya</string>
     <string name="profile_intro">Peringkat pendidikan, keputusan dan merit anda di satu tempat.</string>

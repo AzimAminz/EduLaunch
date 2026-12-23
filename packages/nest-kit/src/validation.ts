@@ -1,7 +1,7 @@
 import { PipeTransform } from '@nestjs/common';
 import type { z } from 'zod';
 
-/** Usage: `@Body(new ZodPipe(CreateTicketInput)) body: CreateTicketInput` */
+/** Usage: `@Body(new ZodPipe(CreateResultReleaseInput)) body: CreateResultReleaseInput` */
 export class ZodPipe<T extends z.ZodType> implements PipeTransform<unknown, z.infer<T>> {
   constructor(private readonly schema: T) {}
 

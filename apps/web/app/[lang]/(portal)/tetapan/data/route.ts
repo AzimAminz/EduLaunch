@@ -1,5 +1,5 @@
 import { getDetails, getMe, getNotificationPrefs, getRoadmap, listRecords, listSavedProgrammes } from '@/lib/profile/api';
-import { listNotifications, myTickets } from '@/lib/engagement/api';
+import { listNotifications } from '@/lib/engagement/api';
 import { getInterestTest } from '@/lib/interests/api';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
 
@@ -10,7 +10,7 @@ import { getAccessToken, getAccount } from '@/lib/supabase/server';
 export async function GET() {
   const [account, token] = await Promise.all([getAccount(), getAccessToken()]);
   if (!account || !token) return new Response('Not signed in', { status: 401 });
-  const [me, details, records, saved, notifications, roadmap, interest, questions, notices] = await Promise.all([
+  const [me, details, records, saved, notifications, roadmap, interest, notices] = await Promise.all([
     getMe(token),
     getDetails(token).catch(() => null),
     listRecords(token),
@@ -18,7 +18,6 @@ export async function GET() {
     getNotificationPrefs(token).catch(() => null),
     getRoadmap(token).catch(() => null),
     getInterestTest(token).catch(() => null),
-    myTickets(token).catch(() => null),
     listNotifications(token).catch(() => null),
   ]);
   const data = {
@@ -31,7 +30,6 @@ export async function GET() {
     roadmap: roadmap?.steps ?? null,
     // The interest test: the result and the answer given to each question (0 = strongly dislike … 4 = strongly like).
     interestTest: interest ? { result: interest.result, answers: interest.questions.map((q) => ({ question: q.textEn ?? q.text, answer: interest.answers[q.id] ?? null })) } : null,
-    supportQuestions: questions?.map((q) => ({ category: q.category, programId: q.programId, message: q.message, status: q.status, reply: q.adminReply, createdAt: q.createdAt, closedAt: q.closedAt })) ?? null,
     notices: notices?.map((n) => ({ type: n.type, programId: n.programId, createdAt: n.createdAt, readAt: n.readAt })) ?? null,
   };
   const day = new Date().toISOString().slice(0, 10);

@@ -3,10 +3,12 @@ import { listProgrammes, listSpecialRequirements, type ProgrammeQuery, type Prog
 import { hasUnpublished, holdReasons, type HoldReason } from './publishable';
 
 /** What a list that can publish needs besides its rows: which rows are not ready and why, and how many wait in all. */
-export async function publishList(token: string, rows: ProgrammeRow[], filters: Pick<ProgrammeQuery, 'query' | 'institutionId' | 'status'>) {
+export async function publishList(token: string, rows: ProgrammeRow[], filters: Pick<ProgrammeQuery, 'query' | 'institutionId' | 'status' | 'level' | 'campus' | 'faculty' | 'requirements'>) {
   const waiting = rows.filter(hasUnpublished);
   const codes = waiting.flatMap((r) => (r.programCode ? [r.programCode] : []));
-  const total = (q: ProgrammeQuery) => listProgrammes(token, { query: filters.query, institutionId: filters.institutionId, ...q, page: 1, pageSize: 1 }).then((r) => r.total);
+  // The totals count each kind (drafts, changes) on its own, so the status filter is left out here.
+  const rest = { ...filters, status: undefined };
+  const total = (q: ProgrammeQuery) => listProgrammes(token, { ...rest, ...q, page: 1, pageSize: 1 }).then((r) => r.total);
   const [special, drafts, changes] = await Promise.all([
     // Without the content service the rows are still shown; publishing checks again.
     listSpecialRequirements(token, codes).catch(() => []),

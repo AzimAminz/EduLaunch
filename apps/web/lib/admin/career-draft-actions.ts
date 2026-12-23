@@ -20,7 +20,7 @@ function refresh() {
   // Programme pages and the roadmap read careers from the cached reference data.
   updateTag('catalogue-reference');
   revalidatePath('/[lang]/admin/draf-kerjaya', 'page');
-  revalidatePath('/[lang]/admin/data-belum-lengkap', 'page');
+  revalidatePath('/[lang]/admin/institusi', 'page');
   revalidatePath('/[lang]/admin', 'page');
 }
 

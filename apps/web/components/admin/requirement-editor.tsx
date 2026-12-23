@@ -32,6 +32,8 @@ export interface EditorSubject {
 export interface EditorNecField {
   code: string;
   name: string;
+  /** The official English name, when `name` is a translation; still searchable. */
+  official?: string;
 }
 
 /** NEC fields for related-field lines: options to pick from, and the name of a code. */
@@ -78,7 +80,7 @@ export function RequirementEditor({ locale, id, programmeId, entryRoute, initial
     const names = new Map(necFields.map((f) => [f.code, f.name]));
     return {
       names,
-      options: necFields.map((f) => ({ value: f.code, label: `${f.code} ${f.name}`, keywords: [f.name] })),
+      options: necFields.map((f) => ({ value: f.code, label: `${f.code} ${f.name}`, keywords: [f.name, f.official ?? ''] })),
       name: (code: string) => (names.has(code) ? `${code} ${names.get(code)}` : code),
     };
   }, [necFields]);

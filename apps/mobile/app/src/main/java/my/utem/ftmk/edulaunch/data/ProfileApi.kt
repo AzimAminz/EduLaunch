@@ -196,7 +196,6 @@ suspend fun exportMyData(id: String?, email: String?, name: String?): String = k
     val prefs = read("/profile/me/notifications")
     val roadmap = read("/profile/me/roadmap")
     val interest = read("/profile/me/interest-test")
-    val questions = read("/engagement/tickets/mine")
     val notices = read("/engagement/me/notifications")
     val pretty = Json { prettyPrint = true }
     pretty.encodeToString(JsonObject.serializer(), buildJsonObject {
@@ -211,7 +210,6 @@ suspend fun exportMyData(id: String?, email: String?, name: String?): String = k
         put("notificationPreferences", prefs.await())
         put("roadmap", (roadmap.await() as? JsonObject)?.get("steps") ?: kotlinx.serialization.json.JsonNull)
         put("interestTest", interest.await())
-        put("supportQuestions", questions.await())
         put("notices", notices.await())
     })
 }

@@ -6,7 +6,7 @@ import { GradeScales, hasSubjectGrades, type MatriculationStream } from '@edulau
 import { HigherResultsForm } from '@/components/academic/higher-results-form';
 import { RecordHistory } from '@/components/academic/record-history';
 import { SubjectTable } from '@/components/academic/subject-table';
-import { fieldName, getReferenceData } from '@/lib/catalogue/api';
+import { fieldName, getReferenceData, localNec } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getCurrentRecord, getMe, listRecords } from '@/lib/profile/api';
@@ -135,7 +135,7 @@ async function Academic({ lang, dict, searchParams }: { lang: Locale; dict: Dict
               subjects={subjects}
               grades={hasSubjectGrades(qualification) ? GradeScales[qualification] : []}
               fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang))}
-              necFields={reference.necFields}
+              necFields={localNec(reference.necFields, lang)}
               years={Array.from({ length: 6 }, (_, i) => thisYear - i)}
               initial={{
                 examYear: record?.examYear ?? null,

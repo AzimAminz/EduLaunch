@@ -16,7 +16,7 @@ import { shownLanguage, wordingIn } from '@/lib/admin/wording';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { readiness } from '@/lib/admin/readiness';
-import { fieldName, getReferenceData, localName } from '@/lib/catalogue/api';
+import { fieldName, getReferenceData, localName, localNec } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
@@ -98,7 +98,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
     names = {
       institutions: new Map(institutions.map((i) => [i.id, i.name])),
       fields: new Map(reference.fields.map((f) => [f.id, fieldName(f, shown)])),
-      nec: new Map(nec.map((n) => [n.code, n.name])),
+      nec: new Map(localNec(nec, shown).map((n) => [n.code, n.name])),
     };
   } catch (err) {
     if (err instanceof AdminApiError && (err.status === 404 || err.status === 400)) notFound();
@@ -285,7 +285,7 @@ async function storedLines(ids: string[], { shown, shownDict, word, heading }: I
   const token = (await getAccessToken())!;
   const [reference, ...details] = await Promise.all([getReferenceData(), ...ids.map((id) => getRequirementDetail(token, id).catch(() => null))]);
   const subjects = new Map(reference.subjects.map((x) => [x.id, localName(x, shown)]));
-  const nec = new Map(reference.necFields.map((x) => [x.code, x.name]));
+  const nec = new Map(localNec(reference.necFields, shown).map((x) => [x.code, x.name]));
   const necName = (code: string) => (nec.has(code) ? `${code} ${nec.get(code)}` : code);
   return new Map(details.flatMap((d) => (d?.rules.length ? [[d.id, <RequirementLinesView key={d.id} rules={d.rules} subjectNames={subjects} necName={necName} word={word} heading={heading} t={shownDict.admin.requirement} />] as const] : [])));
 }

@@ -17,8 +17,9 @@ const ROWS: Array<{ action: Action; icon: AdminIconName }> = [
   { action: 'add_special', icon: 'pencil' },
 ];
 
-/** The bulk fixes for one institution's catalogue data, each with how many items it would act on. */
-export function CatalogueDataActions({ locale, institutionId, counts, t, errors }: { locale: Locale; institutionId: string; counts: Record<Action, number>; t: T; errors: Dictionary['admin']['errors'] }) {
+/** The bulk fixes for one institution's catalogue data, each with how many items it would act on. `compact` shows only
+ * the fixes that have something to do, on a light panel. */
+export function CatalogueDataActions({ locale, institutionId, counts, t, errors, compact = false }: { locale: Locale; institutionId: string; counts: Record<Action, number>; t: T; errors: Dictionary['admin']['errors']; compact?: boolean }) {
   const [state, onSubmit, pending] = useFormAction<CatalogueDataState>(fixCatalogueData, {});
   const [running, setRunning] = useState<Action | null>(null);
   const router = useRouter();
@@ -26,9 +27,11 @@ export function CatalogueDataActions({ locale, institutionId, counts, t, errors 
   useEffect(() => {
     if (state.doneAt) router.refresh();
   }, [state.doneAt, router]);
+  const rows = compact ? ROWS.filter((r) => counts[r.action] > 0) : ROWS;
+  if (rows.length === 0) return null;
   return (
-    <div className="flex flex-col">
-      {ROWS.map(({ action, icon }) => {
+    <div className={`flex flex-col ${compact ? 'rounded-[12px] bg-bg px-3 py-2.5' : ''}`}>
+      {rows.map(({ action, icon }) => {
         const n = counts[action];
         return (
           <form

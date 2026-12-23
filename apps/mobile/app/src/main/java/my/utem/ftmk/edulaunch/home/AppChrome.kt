@@ -81,7 +81,6 @@ private fun Activity.openTool(@StringRes tool: Int) {
         R.string.tool_activities -> openOnce(FieldDiscoveryActivity::class.java)
         R.string.tool_documents -> openOnce(DocumentsActivity::class.java)
         R.string.tool_privacy -> openOnce(PrivacyActivity::class.java)
-        R.string.tool_help -> openOnce(HelpActivity::class.java)
         else -> showComingSoon(getString(tool))
     }
 }

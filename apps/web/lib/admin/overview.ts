@@ -1,5 +1,5 @@
 import 'server-only';
-import { listContactMessages, listResultReleases, ticketQueue } from '../engagement/api';
+import { listResultReleases } from '../engagement/api';
 import { ReviewStatus, getCareerDrafts, getDataGaps, getUnpublished, listAdminInstitutions, listProgrammes } from './api';
 import { awaitsChoice } from './careers';
 import { loadEpanduanUpdates } from './epanduan-updates';
@@ -10,11 +10,9 @@ const maybe = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
 /** Everything the home page shows. Only what waits to be published is required; it throws when that cannot be read. */
 export async function loadOverview(token: string) {
   const recent = { sort: 'updated' as const, direction: 'desc' as const, page: 1, pageSize: 5 };
-  const [unpublished, gaps, questions, contact, releases, institutions, drafts, changes, careers, epanduan, statuses] = await Promise.all([
+  const [unpublished, gaps, releases, institutions, drafts, changes, careers, epanduan, statuses] = await Promise.all([
     getUnpublished(token),
     maybe(getDataGaps(token)),
-    maybe(ticketQueue(token)),
-    maybe(listContactMessages(token)),
     maybe(listResultReleases(token)),
     maybe(listAdminInstitutions(token)),
     maybe(listProgrammes(token, { ...recent, status: 'draft' })),
@@ -26,8 +24,6 @@ export async function loadOverview(token: string) {
   return {
     unpublished,
     gaps,
-    questions,
-    contact,
     releases,
     institutions,
     epanduan,

@@ -117,8 +117,8 @@ These replace the two-admin rule described in older entries below.
 | Change | Detail |
 |---|---|
 | Landing (`/ms`, `/en`) | Figma P01 v2: hero, catalogue coverage (live: institutions and published programme count, cached an hour), three starting points (tabs), four steps (`#cara-berfungsi`), planning calendar, highlights carousel (pauses on hover, focus, button or reduced motion), fields, one account, our promise, FAQ, closing CTA. Visitors see it; anyone signed in goes to their home |
-| Inner pages | `/tentang`, `/panduan`, `/privasi`, `/terma`, `/hubungi`, open to everyone, in BM and EN. Privacy and terms describe what the system really does (slip not stored, necessary cookies only, export and delete in Settings); they need a legal review before any commercial launch |
-| Contact form | Public `POST /contact` in the engagement service (new `contact_message` table): 3 messages per e-mail a day, 300 a day in all, a hidden field that drops bot messages. Admins read them in Sokongan, tab "Mesej hubungan", reply by e-mail and mark them answered; answered messages are deleted after 90 days |
+| Inner pages | `/tentang`, `/panduan`, `/privasi`, `/terma`, open to everyone, in BM and EN. Privacy and terms describe what the system really does (slip not stored, necessary cookies only, export and delete in Settings); they need a legal review before any commercial launch |
+| Contact form (removed 21 Dec 2026) | Public `POST /contact` in the engagement service (new `contact_message` table): 3 messages per e-mail a day, 300 a day in all, a hidden field that drops bot messages. Admins read them in Sokongan, tab "Mesej hubungan", reply by e-mail and mark them answered; answered messages are deleted after 90 days |
 | Copy changed from the Figma file | No claims the system cannot back yet: the badge names slip reading, not the mobile app; the mobile app is marked "coming soon"; the footer has no e-mail address, social links or pages that do not exist yet (media, cookies policy, accessibility); "exploration activities" are not promised. University names are those in the catalogue, with the "not affiliated" note |
 
 ### Changes since v3 (student portal pages, 22 Nov 2026)
@@ -129,7 +129,7 @@ These replace the two-admin rule described in older entries below.
 | Compare (`/banding`) | Up to three saved programmes side by side, differences marked; no invented rows |
 | Eligibility check (`/kelayakan`) | Built, then removed (22 Nov 2026): the programme page already shows the check, so a separate page repeated it |
 | Updates (`/kemas-kini`) | Notices with unread badge; read one or all |
-| Help and support (`/bantuan`, `/admin/sokongan`) | FAQ, questions and wrong-data reports to the team, admin queue with answers that notify the student |
+| Help and support (`/bantuan`, `/admin/sokongan`) | Removed 21 Dec 2026, with the contact form, on the web, the app and the engagement service |
 | Roadmap (`/roadmap`) | The road by level, target programme with ePanduan careers, saved plan (new `GET/PUT me/roadmap`), next actions |
 | Still "coming soon" in the menu | Exploration activities |
 

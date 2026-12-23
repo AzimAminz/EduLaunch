@@ -83,3 +83,7 @@ class EpanduanRuns(ABC):
     @abstractmethod
     def special(self, codes: list[str]) -> list[dict]:
         """Syarat Khas (with status) for these programme codes, every category."""
+
+    @abstractmethod
+    def how_far(self, institution_code: str, codes: list[str]) -> dict:
+        """How far the newest run and the Syarat Khas of these codes are, as a few numbers (asked every few seconds)."""

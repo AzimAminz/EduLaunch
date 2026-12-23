@@ -1,3 +1,4 @@
+import { NEC_FIELD_NAMES_MS } from './nec-fields-ms.js';
 import type { SeedDataset } from './seed-types.js';
 
 /**
@@ -189,4 +190,4 @@ export function broadFieldKeyFor(necCode: string): string | null {
   return match ? match[1] : null;
 }
 
-export const necFieldsSeed: SeedDataset['necFields'] = NEC_FIELDS.map(([code, name]) => ({ code, name, fieldKey: broadFieldKeyFor(code) }));
+export const necFieldsSeed: SeedDataset['necFields'] = NEC_FIELDS.map(([code, name]) => ({ code, name, nameMs: NEC_FIELD_NAMES_MS[code] ?? null, fieldKey: broadFieldKeyFor(code) }));

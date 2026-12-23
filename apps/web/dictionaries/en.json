@@ -29,7 +29,6 @@
     "documents": "Academic documents",
     "askAi": "Ask AI with sources",
     "updates": "Updates",
-    "help": "Help",
     "toggleSidebar": "Toggle sidebar",
     "settings": "Settings"
   },
@@ -130,7 +129,6 @@
       "wayIn": "After SPM, you can get here through foundation, matriculation, STPM or a diploma first.",
       "otherRoutes": "Other routes' requirements ({count})"
     },
-    "reportWrong": "Report wrong information",
     "masco": {
       "title": "Careers by MASCO",
       "narrow": "No occupation is linked to this exact field; these are careers for the closest field.",
@@ -271,7 +269,7 @@
       "avatarType": "Choose a JPEG, PNG or WebP picture.",
       "avatarFailed": "The picture could not be uploaded. Try again.",
       "confirmWord": "Type DELETE to confirm.",
-      "deleteFailed": "The account could not be deleted right now. Try again shortly, or contact us."
+      "deleteFailed": "The account could not be deleted right now. Try again shortly."
     }
   },
   "onboarding": {
@@ -338,11 +336,8 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "support": "Support",
-      "dataGaps": "Missing data",
       "resultReleases": "Result notices",
       "careerDrafts": "Careers",
-      "quality": "Data quality",
       "more": "More",
       "account": "Account",
       "close": "Close"
@@ -375,7 +370,8 @@
         "status": "Status",
         "actions": "Actions",
         "updated": "Updated",
-        "merit": "Merit"
+        "merit": "Merit",
+        "code": "Code"
       },
       "noRequirements": "No requirements",
       "openDrafts": "+{count} draft",
@@ -424,9 +420,24 @@
           "requirements": "Requirements not complete",
           "special_reading": "Syarat Khas is being read",
           "special_failed": "Syarat Khas could not be read"
-        }
+        },
+        "hint": "{n} programmes are not published yet. Tick the programmes to publish, or",
+        "selectAllLower": "select all {n}"
       },
-      "untranslated": "Not translated"
+      "untranslated": "Not translated",
+      "searchHereCode": "Search name, programme code or NEC code",
+      "allLevels": "All levels",
+      "allCampuses": "All campuses",
+      "allFaculties": "All faculties",
+      "allRequirements": "All requirements",
+      "campus": "Campus",
+      "faculty": "Faculty",
+      "requirementFilter": {
+        "none": "No requirements",
+        "drafts": "Has requirement drafts",
+        "published": "Requirements published"
+      },
+      "unit": "programmes"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -770,30 +781,43 @@
         "programmes": "Programmes",
         "sources": "Official sources",
         "settings": "Settings",
-        "import": "Import",
-        "data": "Quality"
+        "import": "Import"
       },
       "summary": {
-        "todo": "Needs action",
-        "missing": "Published without requirements",
-        "viewAll": "All {count}",
-        "allDone": "Everything is published.",
         "nothingYet": "No programmes yet. Import from ePanduan or add one.",
         "about": "About the institution",
         "edit": "Edit",
         "lastImport": "ePanduan import",
-        "openImport": "Open",
         "noCode": "No ePanduan code set.",
         "neverImported": "Not imported yet.",
         "importRunning": "Reading ePanduan now.",
         "importFailed": "The last read failed {when}.",
-        "importDone": "{found} programmes found, {when}.",
-        "manage": "Manage",
         "add": "Add",
-        "noSources": "No sources yet.",
-        "drafts": "Drafts to check and publish",
-        "noWebsite": "Website",
-        "changes": "Changes not published"
+        "statPublished": "Published",
+        "statData": "Empty data",
+        "statChanges": "Waiting to publish",
+        "statDrafts": "Drafts",
+        "attention": "Needs attention",
+        "focus": {
+          "syarat": "Requirement issues",
+          "data": "Empty data",
+          "ubah": "Waiting to publish",
+          "draf": "Drafts"
+        },
+        "allGaps": "All",
+        "meritNote": "ePanduan does not publish merit. Fill it in only if the university publishes it.",
+        "fill": "Fill in",
+        "range": "{from}–{to} of {total}",
+        "prev": "Previous page",
+        "next": "Next page",
+        "seeAll": "Open all",
+        "allClear": "All clear. Nothing to do here.",
+        "sourcesCount": "{count} sources",
+        "statRequirements": "Requirement issues",
+        "open": "Open",
+        "campus": "Campus",
+        "campuses": "{count} campuses",
+        "inStates": "In {count} states"
       },
       "sourcesTitle": "Official sources",
       "sourcesIntro": "Where this institution publishes its programmes and requirements.",
@@ -922,6 +946,7 @@
         "general": "General requirements (Syarat Am)",
         "special": "Programme requirements (Syarat Khas)",
         "specialLater": "Read after this programme is accepted.",
+        "specialNoRoute": "Not read, because EduLaunch has no route for this category yet (such as STAM).",
         "specialReading": "Reading from ePanduan…",
         "specialFailed": "Could not be read. Accept this programme again to retry.",
         "none": "None.",
@@ -962,11 +987,9 @@
         "referenceIntro": "The requirement text as JPT ePanduan writes it for each candidate category. Copy the relevant sentence as evidence while writing the requirements.",
         "noRequirementText": "No ePanduan requirement text for this programme yet. Open the institution's Import tab and press \"Check again\" to read it.",
         "draftsRefreshed": "Syarat Khas has been read: {updated} drafts updated, {created} new drafts.",
-        "pdf": "Prospectus PDF",
         "how": "How does this work?",
         "categoriesCount": "{count} candidate categories",
         "meritShort": "merit {value}",
-        "showMore": "Show {n} more",
         "openReview": "Check & publish",
         "nothingMissing": "Every catalogue programme is still on ePanduan.",
         "columns": {
@@ -974,20 +997,32 @@
           "status": "Status"
         },
         "preparing": "Preparing drafts: {done} of {total} programmes",
-        "readingSpecial": "Reading Syarat Khas: {done} of {total}"
+        "readingSpecial": "Reading Syarat Khas: {done} of {total}",
+        "steps": {
+          "heading": "Programmes from ePanduan",
+          "read": "Read ePanduan",
+          "review": "Check what changed",
+          "reviewLater": "Once the reading is done.",
+          "reviewShared": "Several colleges share this code: tick this college's programmes in the table, then press Accept.",
+          "reviewNone": "Nothing changed. All {n} programmes match ePanduan.",
+          "reviewSome": "{new} new · {changed} changed · {missing} no longer in ePanduan",
+          "drafts": "Drafts on the Programmes tab",
+          "draftsWait": "No need to wait here; Syarat Khas goes into the drafts by itself.",
+          "draftsReady": "Drafts are ready to check and publish.",
+          "draftsLater": "Made by themselves after the reading.",
+          "code": "Code",
+          "name": "Programme name",
+          "level": "Level",
+          "settled": "Up to date {when}.",
+          "settledBody": "Nothing changed on ePanduan; all {n} programmes are already drafts or published.",
+          "sameOnly": "All {n} programmes match ePanduan.",
+          "sameToo": "{n} other programmes match ePanduan.",
+          "openProgrammes": "See them on the Programmes tab"
+        }
       },
       "noProgrammesYet": "No programmes at this institution yet. Import from ePanduan or add one.",
       "data": {
-        "title": "Entry requirements",
-        "intro": "{published} of {total} published",
-        "states": {
-          "published": "Published",
-          "draft": "Draft",
-          "missing": "No requirement"
-        },
-        "withoutEpanduan": "{count} programmes are not in the ePanduan reading; write their requirements by hand.",
         "reading": "Reading Syarat Khas for {count} requirements.",
-        "fixTitle": "Fix in bulk",
         "working": "Working…",
         "actions": {
           "read_special": {
@@ -1011,25 +1046,21 @@
           "create_drafts": "{count} drafts created, {updated} drafts updated.",
           "add_special": "{count} new version drafts created. {failed} failed."
         },
-        "listTitle": "Needs action",
-        "allDone": "Every requirement is complete and published.",
         "labels": {
           "missing": "No requirement",
           "special_failed": "Syarat Khas failed",
           "special_unread": "Syarat Khas not read",
           "without_special": "Published without Syarat Khas",
           "draft": "Draft"
-        },
-        "nothingToFix": "Nothing to fix.",
-        "showAll": "Show {n} more"
+        }
       },
       "prospectus": {
         "title": "Prospectus PDF",
         "intro": "The local AI reads the official PDF and suggests programmes, each with its quote and page number. Suggestions without a quote in the PDF are dropped. The level comes from the programme's name, and the duration only when the quote states it.",
         "file": "PDF file",
         "fileHint": "Max 20 MB, not a scan",
-        "sourceUrl": "Official link to the PDF (optional)",
-        "sourceUrlHint": "The official page that publishes this PDF.",
+        "sourceUrl": "Official link to the PDF",
+        "sourceUrlHint": "Required. The institution's official page where this PDF is published (starting https://), so every programme can be checked.",
         "upload": "Read prospectus",
         "uploading": "Uploading…",
         "source": "Source",
@@ -1044,7 +1075,7 @@
         "errors": {
           "file": "Choose a PDF file.",
           "too_large": "The file is larger than 20 MB.",
-          "source_url": "The link must start with https://.",
+          "source_url": "Write the official link to this PDF, starting with https://.",
           "not_pdf": "This file is not a PDF.",
           "no_text": "This PDF has no text layer (a scan), so it cannot be read.",
           "unchanged": "This same file was already read for this institution.",
@@ -1052,9 +1083,71 @@
           "unreadable_pdf": "This PDF cannot be read.",
           "generic": "Could not start the reading. Try again."
         },
-        "choose": "Choose a PDF file"
+        "choose": "Choose a PDF file",
+        "how": "How does this work?",
+        "steps": {
+          "upload": "Upload the prospectus",
+          "uploadAgain": "Upload a new prospectus",
+          "uploadHint": "The institution's official prospectus PDF, with the link to the official page it is published on.",
+          "read": "AI reads the PDF",
+          "readLater": "Once a PDF is uploaded.",
+          "add": "Add programmes",
+          "addLater": "Once the PDF is read.",
+          "addSome": "{n} programmes are not in the catalogue yet. Press Add on each to check and save it.",
+          "addNone": "Every programme found is already in the catalogue.",
+          "inEpanduan": "Is this institution actually in ePanduan?",
+          "programme": "Programme and quote from the PDF",
+          "level": "Level"
+        },
+        "otherWay": "Another way: prospectus PDF",
+        "otherWayBody": "For programmes not listed in ePanduan. The AI reads the university's official PDF and suggests programmes with quotes."
       },
-      "sortBy": "Sort by"
+      "sortBy": "Sort by",
+      "gapsBadge": "{count} programmes with missing data (including data not in ePanduan)",
+      "addPage": {
+        "question": "Is this institution in ePanduan?",
+        "inEpanduan": "In ePanduan",
+        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA institutions. Pick it from the list; its programmes and campuses are imported next.",
+        "notInEpanduan": "Not in ePanduan",
+        "notInEpanduanBody": "Private universities and colleges, skills institutes and others. Fill in a short form.",
+        "pickPlaceholder": "Type a name or abbreviation, e.g. UiTM",
+        "allAdded": "Every university in ePanduan has been added.",
+        "collegeName": "College name",
+        "campusFromEpanduan": "No need to fill in the state or campus. They come from ePanduan for each programme, so a university with many campuses (such as UiTM) shows correctly.",
+        "mainCampus": "State of the main campus",
+        "mainCampusHint": "Optional. If there are other campuses, write the campus on each programme.",
+        "saveAndImport": "Add and import programmes",
+        "save": "Add institution",
+        "pickTitle": "Pick from ePanduan",
+        "pickHint": "Search by name or abbreviation. Ones already added are marked \"Already added\".",
+        "otherTitle": "An institution outside ePanduan",
+        "otherHint": "Fill in the name, type and state. The website can be added later in Settings.",
+        "back": "Back",
+        "search": "Search institutions",
+        "alreadyAdded": "Already added",
+        "sharedTitle": "One code for many colleges",
+        "epanduanCode": "ePanduan code",
+        "shared": {
+          "FB": {
+            "name": "Polytechnic",
+            "body": "All polytechnics share one ePanduan code (FB). Write the name of the polytechnic."
+          },
+          "FC": {
+            "name": "Community college",
+            "body": "All community colleges share one ePanduan code (FC). Write the name of the college."
+          },
+          "OP": {
+            "name": "MARA college or institute",
+            "body": "MARA programmes in ePanduan share one code (OP). Write the name of the MARA college or institute."
+          }
+        },
+        "collegeNamePlaceholders": {
+          "FB": "e.g. Politeknik Ungku Omar",
+          "FC": "e.g. Kolej Komuniti Selayang",
+          "OP": "e.g. Kolej Profesional MARA Beranang"
+        }
+      },
+      "campusCount": "{campuses} campuses · {states} states"
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",
@@ -1326,11 +1419,16 @@
     },
     "pagination": {
       "label": "List pages",
-      "range": "{from}–{to} of {total}",
+      "range": "Showing {from}–{to} of {total}",
       "previous": "Previous page",
       "next": "Next page",
       "page": "Page {page}",
-      "perPage": "Rows per page"
+      "perPage": "Rows per page",
+      "jump": "Go to page",
+      "go": "Go",
+      "previousShort": "Previous",
+      "nextShort": "Next",
+      "perPageOption": "{n} per page"
     },
     "sort": {
       "label": "Sort",
@@ -1340,54 +1438,8 @@
     "superAdmin": {
       "tag": "Super admin"
     },
-    "support": {
-      "title": "Support",
-      "tabs": {
-        "open": "Students",
-        "answered": "Answered",
-        "contact": "Contact form"
-      },
-      "empty": {
-        "open": "No questions waiting for an answer.",
-        "answered": "No questions answered in the last 30 days.",
-        "contact": "No new contact messages."
-      },
-      "handledBy": "handled by {who}",
-      "answeredBy": "Answered by {who}",
-      "programme": "Open programme",
-      "take": "Take it",
-      "reply": "Answer to the student",
-      "replyPlaceholder": "What was done, or the answer to this question.",
-      "answer": "Send answer",
-      "sending": "Sending…",
-      "otherAdmin": "Another admin is handling this question.",
-      "errors": {
-        "short": "Write an answer of at least 5 characters.",
-        "taken": "Another admin has taken this question.",
-        "generic": "Could not save. Please try again."
-      },
-      "contact": {
-        "replyByEmail": "Reply by e-mail",
-        "markHandled": "Mark as answered",
-        "marking": "Saving…",
-        "handledBy": "Answered by {who}",
-        "handled": "Answered (last 30 days)",
-        "subject": "EduLaunch reply: your question",
-        "taken": "Another admin has already marked this message.",
-        "marked": "Marked as answered."
-      },
-      "sent": "Answer sent. The student is notified.",
-      "back": "All messages"
-    },
     "dataGaps": {
-      "tabs": {
-        "semua": "To fix",
-        "tiada-nec": "No NEC field",
-        "nec-umum": "NEC without careers",
-        "tiada-syarat": "No requirement",
-        "tiada-tempoh": "No duration",
-        "merit": "No merit"
-      },
+      "title": "Missing data",
       "gaps": {
         "no_nec": "No NEC field",
         "nec_no_careers": "NEC too general",
@@ -1400,11 +1452,9 @@
         "nec_no_careers": "eMASCO has no occupation for this code or its nearest field. Choose a more specific code.",
         "no_requirement": "Students cannot check whether they qualify for this programme.",
         "no_duration": "The duration is not shown to students.",
-        "no_merit": "Information only: ePanduan does not publish merit for these programmes. No action needed."
+        "no_merit": "Not in ePanduan: ePanduan does not publish a merit for this programme. Fill it in under Edit if another official source has it."
       },
       "fix": "Fix",
-      "empty": "No programme has this problem.",
-      "emptyAll": "Nothing to fix.",
       "reread": {
         "title": "Read requirements again from ePanduan",
         "intro": "Changes become drafts. Admin edits are never replaced.",
@@ -1418,7 +1468,8 @@
           "special_not_read": "Syarat Khas not read yet",
           "failed": "could not be read, try again"
         }
-      }
+      },
+      "notFetched": "{gap} (not in ePanduan)"
     },
     "resultReleases": {
       "title": "Result notices",
@@ -1531,7 +1582,6 @@
     "home": {
       "hello": "Hi, {name}",
       "finding": {
-        "questions": "{count} unanswered questions",
         "drafts": "{count} programmes to check and publish",
         "changes": "{count} programmes have unpublished changes",
         "gaps": "{count} programmes lack data",
@@ -1539,8 +1589,6 @@
         "careers": "{count} fields have new career proposals"
       },
       "act": {
-        "questions": "Answer students",
-        "contact": "Answer messages",
         "drafts": "Check & publish",
         "changes": "Publish changes",
         "gaps": "Complete data",
@@ -2736,8 +2784,7 @@
       "empty": "No updates for now.",
       "unavailable": "Updates could not be loaded right now.",
       "requirementChanged": "Entry requirements for {programme} have been updated",
-      "aProgramme": "a programme you saved",
-      "ticketReplied": "Your question to EduLaunch has been answered"
+      "aProgramme": "a programme you saved"
     },
     "school": {
       "title": "Next step: choose your Form 4 stream",
@@ -2806,16 +2853,11 @@
         "title": "Entry requirements for {programme} have been updated",
         "body": "Check the latest requirements and where you stand on the programme page."
       },
-      "ticketReplied": {
-        "title": "Your question has been answered",
-        "body": "Read the EduLaunch team's answer on the Help page."
-      },
       "resultsReleased": {
         "title": "{exam} {year} results are out",
         "body": "Enter your actual results to check your eligibility and latest recommendations."
       }
     },
-    "openHelp": "Read the answer",
     "openResults": "Enter results",
     "exams": {
       "spm": "SPM",
@@ -2845,76 +2887,6 @@
     "legend": "Yellow marks where the programmes differ.",
     "pick": "Choose programmes to compare (up to {max})",
     "update": "Compare"
-  },
-  "help": {
-    "title": "Help",
-    "intro": "Short answers about EduLaunch, and how to ask our team.",
-    "loading": "Loading…",
-    "faqTitle": "Common questions",
-    "faq": [
-      {
-        "q": "How is my eligibility checked?",
-        "a": "Each programme's official entry requirements, taken from official sources and checked by an admin before they are published, are compared with the results in your profile. The check is a guide only; admission is decided by the institution."
-      },
-      {
-        "q": "Where does programme information come from?",
-        "a": "From official sources such as ePanduan (Ministry of Higher Education) and the institutions' own sites. Each programme page shows its source. If you find something wrong, report it with the form below."
-      },
-      {
-        "q": "How is my merit worked out?",
-        "a": "With the ePanduan merit calculator formula for your route. It is an estimate, not an official score. Form 4–5 students see a target merit from their target grades."
-      },
-      {
-        "q": "What does offer chance mean?",
-        "a": "It compares your merit with the published average merit of a past intake for that programme. It is not a promise of an offer and is not shown when the data does not match your qualification."
-      },
-      {
-        "q": "What is the Interest Quest?",
-        "a": "An interest test based on the O*NET Mini Interest Profiler: 30 work activities that give a three-letter interest code (RIASEC). Interests show what you like, not what you can do."
-      },
-      {
-        "q": "When do I get notices?",
-        "a": "When the entry requirements of a programme you saved are updated, and when your question to us is answered. Requirement change notices can be turned off in Settings › Notifications."
-      },
-      {
-        "q": "How do I download or delete my data?",
-        "a": "In Settings › Privacy & data you can download your data as a JSON file or delete your account completely."
-      }
-    ],
-    "askTitle": "Ask us",
-    "askIntro": "We reply on this page, and you get a notice in Updates.",
-    "mineTitle": "My questions",
-    "mineEmpty": "You have not sent any questions yet.",
-    "mineUnavailable": "Your questions could not be loaded right now.",
-    "reply": "Answer from the EduLaunch team",
-    "status": {
-      "open": "Received",
-      "in_progress": "Being looked at",
-      "closed": "Answered"
-    },
-    "form": {
-      "category": "Type of question",
-      "categories": {
-        "wrong_data": "Wrong programme information",
-        "account": "My account",
-        "other": "Something else"
-      },
-      "programme": "Programme",
-      "pickProgramme": "Choose a programme",
-      "programmeHint": "This list shows your saved programmes. For another programme, open its page and press Report wrong information.",
-      "message": "Your question",
-      "placeholder": "Describe your question in a sentence or two.",
-      "placeholderData": "What is wrong? For example: the Mathematics requirement should be B, not C, according to the university's site.",
-      "send": "Send",
-      "sending": "Sending…",
-      "sent": "Question sent.",
-      "errors": {
-        "short": "Describe your question in at least 10 characters.",
-        "programme": "Choose the programme whose information is wrong.",
-        "tooMany": "You already have 5 unanswered questions. Please wait for an answer first.",
-        "generic": "Your question could not be sent. Please try again shortly."
-      }
-    }
   },
   "roadmap": {
     "eyebrow": "FUTURE MAP",
@@ -3117,7 +3089,6 @@
       "label": "Main navigation",
       "home": "Home",
       "about": "About us",
-      "contact": "Contact",
       "signIn": "Log in",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
@@ -3397,7 +3368,6 @@
     "faq": {
       "title": "Frequently asked questions",
       "intro": "Can't find an answer?",
-      "contact": "Contact us",
       "more": "See all questions",
       "items": [
         {
@@ -3435,7 +3405,6 @@
       "guide": "Guide & FAQ",
       "company": "EduLaunch",
       "about": "About us",
-      "contact": "Contact us",
       "legal": "Legal",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
@@ -3502,7 +3471,7 @@
           },
           {
             "q": "What if programme information is wrong?",
-            "a": "After logging in, report it through Help with a link to the programme. An admin will check the official source and correct it."
+            "a": "Programme information is taken from official sources, and an admin checks it again from time to time. Always confirm with the institution's official site before you apply."
           },
           {
             "q": "How do I delete my data?",
@@ -3534,8 +3503,7 @@
             "body": [
               "Account: your name and e-mail address.",
               "Education profile: your level, exam results, CGPA, MUET and other details you enter.",
-              "Portal use: interest assessment answers, saved programmes, your roadmap and questions to the support team.",
-              "Contact form: the name, e-mail and message you send."
+              "Portal use: interest assessment answers, saved programmes and your roadmap."
             ]
           },
           {
@@ -3569,15 +3537,13 @@
             "title": "Your rights",
             "body": [
               "View and correct your details in Profile and Academic documents.",
-              "Download all your data or delete your account in Settings.",
-              "For other questions about your data, use the Contact us form."
+              "Download all your data or delete your account in Settings."
             ]
           },
           {
             "title": "How long we keep it",
             "body": [
-              "Account data is kept until you delete your account.",
-              "Contact form messages are deleted 90 days after they are answered."
+              "Account data is kept until you delete your account."
             ]
           },
           {
@@ -3639,42 +3605,6 @@
             ]
           }
         ]
-      },
-      "contact": {
-        "kicker": "Support",
-        "title": "Contact us",
-        "intro": "Send a question about using the system or about programme information.",
-        "name": "Name",
-        "namePlaceholder": "Full name",
-        "email": "E-mail",
-        "emailPlaceholder": "name@example.com",
-        "category": "Category",
-        "categoryPlaceholder": "Choose a category",
-        "categories": {
-          "usage": "Using the system",
-          "data": "Programme information",
-          "privacy": "Privacy & data",
-          "other": "Other"
-        },
-        "message": "Message",
-        "messagePlaceholder": "Describe your question",
-        "messageHint": "At least 10 characters, at most 2000.",
-        "trap": "Leave this field empty",
-        "send": "Send question",
-        "sending": "Sending…",
-        "sent": "Thank you. Your message has been received, and we will reply to your e-mail.",
-        "sendAnother": "Send another message",
-        "errors": {
-          "invalid": "Check your name, e-mail, category and message.",
-          "tooMany": "You have sent several messages today. We will reply to those first.",
-          "busy": "The contact form is busy today. Please try again tomorrow.",
-          "generic": "The message could not be sent. Please try again shortly."
-        },
-        "help": {
-          "title": "Already have an account?",
-          "body": "Log in and send your question through Help — the answer appears in your account. Do not include identity card numbers or slips in your message.",
-          "cta": "Log in"
-        }
       }
     }
   },

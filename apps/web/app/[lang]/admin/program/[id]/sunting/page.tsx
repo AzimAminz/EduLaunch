@@ -103,7 +103,7 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
                 noMatches={dict.directory.noMatches}
                 institutions={institutions.map((i) => ({ value: i.id, label: i.name, keywords: i.shortName ? [i.shortName] : [] }))}
                 fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))}
-                necFields={necOptions(nec)}
+                necFields={necOptions(nec, locale)}
                 mode={published ? 'change' : 'draft'}
                 values={values}
                 routeNames={dict.requirements.routes}

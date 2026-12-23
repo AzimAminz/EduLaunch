@@ -91,6 +91,7 @@ export class CareerDrafts {
       fields: codes.map((code) => ({
         necCode: code,
         necName: names.find((n) => n.code === code)?.name ?? null,
+        necNameMs: names.find((n) => n.code === code)?.nameMs ?? null,
         isGap: gaps.includes(code),
         programmes: progs.filter((p) => p.necCode === code).map((p) => ({ id: p.id, name: p.name })),
         drafts: drafts.filter((d) => d.necCode === code).sort((a, b) => b.score - a.score),

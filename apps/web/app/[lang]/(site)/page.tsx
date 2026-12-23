@@ -143,12 +143,7 @@ export default async function Landing({ params }: PageProps<'/[lang]'>) {
         <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col items-start gap-3">
             <h2 className="text-[36px] font-bold leading-[1.1] tracking-[-0.02em] lg:text-[44px]">{t.faq.title}</h2>
-            <p className="text-[17px] text-muted">
-              {t.faq.intro}{' '}
-              <Link href={`/${lang}/${SITE_PAGES.contact}`} className="font-semibold text-[#2f5bd3] hover:underline">
-                {t.faq.contact}
-              </Link>
-            </p>
+            <p className="text-[17px] text-muted">{t.faq.intro}</p>
             <Image src="/landing/rimau-reading.png" alt="" width={260} height={260} className="hidden size-[260px] object-contain lg:block" />
           </div>
           <div className="flex flex-col gap-5">

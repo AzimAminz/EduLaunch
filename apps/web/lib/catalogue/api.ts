@@ -39,6 +39,15 @@ export function localName(item: { name: string; nameEn: string | null }, locale:
 
 export const fieldName = (field: Field, locale: Locale) => localName(field, locale);
 
+/**
+ * NEC fields with `name` in the page's language: the Malay name on Malay pages (from ePanduan, or EduLaunch's
+ * translation where ePanduan shows none), the official English name otherwise. `official` keeps the English name for
+ * search and tooltips.
+ */
+export function localNec<T extends { name: string; nameMs?: string | null }>(list: readonly T[], locale: Locale): Array<T & { official: string }> {
+  return list.map((n) => ({ ...n, name: locale === 'ms' && n.nameMs ? n.nameMs : n.name, official: n.name }));
+}
+
 /** Universities, fields and subjects change rarely, so they are cached for a few minutes (admins refresh the tag). */
 export async function getReferenceData() {
   'use cache';
@@ -49,7 +58,7 @@ export async function getReferenceData() {
     get('/fields', z.array(Field)),
     get('/subjects', z.array(Subject)),
     // Field names by NEC code; the page still works without them.
-    get('/nec-fields', z.array(z.object({ code: z.string(), name: z.string(), fieldId: z.string().nullable().default(null) }))).catch(() => []),
+    get('/nec-fields', z.array(z.object({ code: z.string(), name: z.string(), nameMs: z.string().nullable().default(null), fieldId: z.string().nullable().default(null) }))).catch(() => []),
   ]);
   return { institutions, fields, subjects, necFields };
 }

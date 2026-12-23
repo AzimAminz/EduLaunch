@@ -31,7 +31,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
 | 1.1 | `/ms` | Buka laman utama, tatal ke bawah | Laman pendaratan dipaparkan; tiada sebutan UPU atau PTPTN; footer hanya pautan awam | [ ] |
-| 1.2 | `/ms/tentang`, `/ms/panduan`, `/ms/hubungi`, `/ms/privasi`, `/ms/terma` | Buka setiap satu | Setiap halaman dipaparkan tanpa ralat | [ ] |
+| 1.2 | `/ms/tentang`, `/ms/panduan`, `/ms/privasi`, `/ms/terma` | Buka setiap satu | Setiap halaman dipaparkan tanpa ralat | [ ] |
 | 1.3 | Mana-mana halaman | Tukar BM ke EN | Teks bertukar ke Bahasa Inggeris; alamat bertukar ke `/en/...` | [ ] |
 | 1.4 | `/ms/tiada-halaman-ini` | Buka alamat yang tidak wujud | Halaman "tidak dijumpai" dengan butang kembali | [ ] |
 
@@ -83,12 +83,11 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 5.9 | `/ms/roadmap` | Buka roadmap, pilih program sasaran | Pokok laluan ikut tahap; panel butiran; kerjaya bagi bidang sasaran | [ ] |
 | 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
 
-## 6. Bantuan, notifikasi, tetapan dan aplikasi
+## 6. Notifikasi, tetapan dan aplikasi
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 6.1 | `/ms/bantuan` | Hantar soalan sokongan | Soalan tersimpan; muncul di admin Sokongan (8.3) | [ ] |
-| 6.2 | `/ms/kemas-kini` | Selepas admin menjawab (8.3) | Notis jawapan; lencana belum dibaca pada menu | [ ] |
+| 6.2 | `/ms/kemas-kini` | Selepas admin menerbitkan perubahan syarat program yang disimpan | Notis perubahan; lencana belum dibaca pada menu | [ ] |
 | 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
 | 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
 | 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
@@ -100,7 +99,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, Program, Kualiti data). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -116,14 +115,26 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 | 7.6 | Institusi, tab Import | Tekan butang cari program (institusi dengan kod) | Bacaan bermula; selepas selesai, draf program dan syarat dibuat sendiri ("Menyediakan draf"), kemudian "Membaca Syarat Khas". Tekan "Semak & terbitkan" | [ ] |
 | 7.6a | Institusi, tab Import | Tekan "Semak semula" selepas siap | Program bertanda Sama; Syarat Khas yang dibaca dalam 30 hari lepas tidak dibaca semula | [ ] |
 | 7.6b | Institusi, tab Import, ketika ePanduan kosong | Tekan butang cari program | Mesej bahawa ePanduan tidak menyenaraikan program sekarang; data sedia ada tidak berubah | [ ] |
-| 7.7 | Kualiti data (`/ms/admin/data-belum-lengkap`) | Tekan setiap kad | Program dengan jurang data dan butang Betulkan | [ ] |
-| 7.8 | `/ms/admin/data-belum-lengkap` | "Baca semula" (syarat dari ePanduan) | Draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
+| 7.6c | `/ms/admin/institusi`, butang "Tambah institusi" (atau `?tambah=1`, atau alamat lama `/baharu`) | Tekan "Ada dalam ePanduan", taip UiTM, pilih | Tetingkap (modal) dibuka; universiti yang sudah ditambah bertanda "Sudah ada"; UiTM dijumpai; singkatan diisi sendiri; tiada medan jenis atau negeri; "Tambah dan import program" membuka tab Import | [ ] |
+| 7.6d | Tetingkap Tambah institusi | (a) Tatal ke "Satu kod untuk banyak kolej" dan pilih "Kolej dan institut MARA"; (b) Kembali, pilih "Tiada dalam ePanduan"; (c) Batal | (a) Penerangan kod OP jelas; ditanya nama kolej dan jenis; (b) nama, singkatan, jenis (butang), negeri kampus utama (pilihan); (c) tetingkap ditutup dan `?tambah=1` hilang dari alamat | [ ] |
+| 7.6e | `/ms/admin/institusi` | Lihat kad USM dan UTM | Lokasi diambil daripada kampus program: "3 kampus · 2 negeri"; Tentang institusi menyenaraikan kampusnya | [ ] |
+| 7.6f | Tab Import semasa membaca (senarai atau Syarat Khas) | Scroll, buka butiran program, tekan butang lain; lihat tab Network | Halaman kekal laju; hanya `kemajuan-import` (kira-kira 170 bait) ditanya setiap 3–5 saat; halaman penuh dimuat semula sekali sahaja bila bacaan siap; tiada pertanyaan bila tab pelayar disembunyikan | [ ] |
+| 7.6g | Tetingkap Tambah institusi | Tambah institusi dari ePanduan (halaman bertukar ke tab Import ketika tetingkap masih terbuka) | Halaman baharu boleh di-scroll dan ditekan seperti biasa | [ ] |
+| 7.6h | Tab Import universiti ePanduan (cth. UIAM) | Lihat bahagian atas; tukar halaman jadual; tekan anak panah satu program | Jika tiada perubahan: satu baris "Sudah dikemas kini" (tiga langkah hanya semasa membaca atau ada perubahan); jadual hanya Baharu, Berubah, Tiada di ePanduan, 20 sehalaman; butiran dalam panel tepi, ditutup dengan X atau Escape; "Cara lain: prospektus PDF" boleh dibuka di bawah | [ ] |
+| 7.6i | Tab Import institusi tanpa kod ePanduan (cth. Sunway University) | Cuba "Baca prospektus" dengan PDF tetapi tanpa pautan rasmi | Hanya langkah prospektus PDF dipaparkan; bacaan tidak bermula sehingga pautan rasmi `https://` diisi | [ ] |
+| 7.6j | Tab Program UIAM | Pilih Peringkat "Ijazah sarjana muda" dan Kampus "Kuantan, Pahang"; cari `UY6145`; tekan tajuk lajur Kod | Tapisan: 13 program, "Kosongkan tapisan" muncul; carian kod: hanya program dengan kod itu; Kod disusun naik/turun; lajur Kod, Program (kampus di bawah), Peringkat, Syarat, Status | [ ] |
+| 7.6k | Tab Program UIAM, 10 baris sehalaman | Taip 5 dalam "Pergi ke halaman" dan tekan Pergi; taip 99 | Halaman 5 dibuka; 99 membuka halaman terakhir; bawah jadual tertulis "Menunjukkan 41–50 daripada 72" | [ ] |
+| 7.6l | Tab Program UIAM (BM dan EN) | Cari "tenaga pengajar", kemudian "educator"; buka satu program 0114 dalam BM dan EN | Kedua-dua carian jumpa program yang sama; BM: "0114 · Latihan Tenaga Pengajar dengan Pengkhususan Subjek", EN: nama rasmi Inggeris | [ ] |
+| 7.6m | Tab Program UIAM | Lihat atas jadual; tanda satu program; tekan Kosongkan | Sebelum tanda: satu ayat kecil dengan pautan "pilih semua"; selepas tanda: bar gelap "1 dipilih" dengan Terbitkan; Kosongkan kembali ke ayat kecil. Bawah jadual: Sebelum / nombor / Seterusnya, dropdown bilangan sehalaman | [ ] |
+| 7.7 | `/ms/admin/institusi` | Lihat kad setiap universiti | Kad universiti yang ada data kosong berada di atas, berbingkai merah, dengan bulatan merah bernombor di penjuru dan senarai data yang kosong (contoh: Tiada purata merit (tiada dalam ePanduan) 10, untuk UTeM); tab Ringkasan universiti itu menunjukkan empat angka di atas dan kad "Perlu perhatian" bertab, 5 program sehalaman dengan anak panah, dan butang Isi ke Sunting | [ ] |
+| 7.8 | Institusi, tab Ringkasan | "Baca semula" (syarat dari ePanduan) | Hanya program universiti itu dibaca; draf baharu dibuat untuk disemak; yang diterbitkan tidak berubah | [ ] |
+| 7.8a | Institusi yang ada syarat bermasalah, tab Ringkasan | Tekan angka "Syarat bermasalah"; buka `?tab=data` lama | Tab Syarat bermasalah dibuka dengan butang betulkan sekali gus yang berkaitan sahaja; alamat lama membuka Ringkasan, tiada tab Kualiti | [ ] |
 | 7.9 | Institusi, tab Import, bahagian **Prospektus PDF** (perlu `pnpm ai:start`) | Muat naik PDF prospektus rasmi (maksimum 20 MB) dengan pautan sumber | "Sedang dibaca", kemudian senarai program dengan petikan dan nombor halaman; program yang sudah ada bertanda "Sudah dalam katalog" | [ ] |
 | 7.10 | Senarai prospektus | Tekan "Tambah sebagai draf" | Borang program dibuka dengan nama, tahap, tempoh dan sumber sudah diisi | [ ] |
 | 7.11 | Prospektus PDF | Muat naik fail yang sama sekali lagi | Mesej "Fail yang sama sudah dibaca" | [ ] |
 | 7.12 | Prospektus PDF | Muat naik PDF imbasan (tiada teks) atau fail bukan PDF | Mesej ralat yang jelas; tiada bacaan dimulakan | [ ] |
 | 7.13 | Prospektus PDF tanpa `pnpm ai:start` | Muat naik PDF baharu | Bacaan gagal dengan mesej "Model AI tempatan tidak berjalan" | [ ] |
-| 7.14 | Kualiti data, tab Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
+| 7.14 | Kerjaya (`/ms/admin/draf-kerjaya`) | Buka halaman; tekan "Semak sekarang" | Tertulis bila sistem terakhir menyemak (sendiri setiap minggu). Bidang yang sudah dipilih menunjukkan "Pelajar nampak" dan tidak berubah; bidang baharu tanpa kerjaya berada di atas dengan senarai untuk ditanda | [ ] |
 | 7.15 | Tab Kerjaya | Tekan Ubah pada satu bidang, tanda atau buang tanda beberapa kerjaya, tekan "Simpan N kerjaya" | Pengesahan muncul; "Pelajar nampak" berubah | [ ] |
 | 7.15a | `/ms/admin` | Selepas import program dalam bidang yang tiada kerjaya di eMASCO, tunggu semakan mingguan atau tekan "Semak sekarang" | Kad "Pilih kerjaya" muncul di Utama; hilang selepas anda memilih atau menekan "Guna bidang terdekat" | [ ] |
 | 7.15b | Tab Kerjaya dengan beberapa bidang baharu | Tanda kerjaya pada bidang yang terbuka, kemudian cari atau tapis sebelum menyimpan; padam carian; simpan | Tanda tidak hilang; selepas simpan, bidang seterusnya terbuka sendiri dan bilangan pada tapisan berubah | [ ] |
@@ -131,7 +142,7 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 | 7.15c | Tab Kerjaya, lebih daripada satu bidang menunggu | Tekan "Guna bidang terdekat untuk semua N", sahkan | Semua bidang itu menunjukkan "Kerjaya bidang terdekat"; bidang yang sudah dipilih tidak berubah; mana-mana boleh diubah semula | [ ] |
 | 7.15d | `/ms/admin`, kad "Kemas kini di ePanduan" (perlu `EPANDUAN_WEEKLY_RECHECK=true` dalam `services/content/.env`) | Tekan satu institusi; kembali dan tekan butang sembunyi | Tab Import dibuka dengan program baharu atau berubah; selepas disembunyikan, institusi itu hilang dari kad dan hanya muncul semula apabila ada kemas kini lain | [ ] |
 | 7.16 | Halaman program pelajar dalam bidang itu | Buka selepas 1 minit (cache gateway 60 saat) | Hanya kerjaya yang dipilih, dengan nota "dipilih oleh admin EduLaunch" | [ ] |
-| 7.17 | `/ms/admin/data-belum-lengkap`, kad "NEC tiada kerjaya" | Selepas 7.15 | Program bidang itu tidak lagi disenaraikan | [ ] |
+| 7.17 | Institusi, tab Ringkasan, "Data belum lengkap" | Selepas 7.15 | Program bidang itu tidak lagi bertanda "NEC terlalu umum" | [ ] |
 | 7.18 | `/en/teroka`, kemudian satu program | Tukar bahasa ke English; cari "civil engineering" | Nama program dalam English; halaman program menunjukkan "Official name" (BM), syarat dalam English, dan "Show the official text" membuka ayat BM asal | [ ] |
 | 7.19 | Halaman satu program, butang **BM / EN** pada Maklumat dan Syarat kemasukan | Tukar antara BM dan EN; pada EN, tekan pensel di sebelah satu teks, ubah, simpan | Nama, kerjaya, catatan dan syarat bertukar bahasa di tempatnya; tetingkap menunjukkan teks rasmi dan berapa program yang menggunakannya; pembetulan terus kelihatan, dan halaman pelajar mengikut selepas kira-kira dua minit | [ ] |
 | 7.19a | Program, tapisan **Belum diterjemah** | Buka satu program, pilih EN dan tulis terjemahan pada teks bertanda kuning | Tanda kuning hilang; apabila semuanya siap, program keluar dari tapisan | [ ] |
@@ -145,7 +156,7 @@ Menu: **Kerja** (Utama, Sokongan, Notis keputusan) dan **Katalog** (Institusi, P
 |---|---|---|---|---|
 | 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
 | 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
-| 8.3 | `/ms/admin/sokongan` | Pilih soalan dari 6.1, tekan Ambil, kemudian hantar jawapan | Pelajar menerima notis (6.2) | [ ] |
+| 8.3 | `/ms/admin/sokongan`, `/ms/bantuan`, `/ms/hubungi` | Buka setiap satu | Halaman tidak dijumpai (ciri Sokongan dibuang); tiada pautan Sokongan, Bantuan atau Hubungi di menu dan footer | [ ] |
 | 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
 
 ## 9. Keselamatan dan ralat

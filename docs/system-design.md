@@ -15,7 +15,7 @@ There are only two roles.
 | Role | What they do |
 |---|---|
 | **Student** | Builds an academic profile, explores programmes, sees recommendations and offer chances, plans a study roadmap. |
-| **Admin** | Keeps the catalogue correct: universities, programmes, entry requirements, merit formulas, sources. Reviews content that the system collects. Handles support tickets. |
+| **Admin** | Keeps the catalogue correct: universities, programmes, entry requirements, merit formulas, sources. Reviews content that the system collects. |
 
 Parents, guardians and counsellors do **not** have accounts. A student under 18 confirms that a parent or guardian agreed before uploading documents; this is a consent checkbox, not a role.
 
@@ -162,9 +162,10 @@ Each module owns its tables. Other modules read through its API, never by writin
 - **Owns:** `IMPORT_RUN` (one read of an institution's programmes), `IMPORT_PROGRAM` (what a run found, cleaned plain values, per programme code) and `IMPORT_REQUIREMENT` (Syarat Khas per programme code and category, read for accepted programmes). They are staging and evidence: the catalogue changes only when an admin accepts. Links to `PROGRAM` are by programme code, without a foreign key across services. Search chunks and embeddings (`CONTENT_CHUNK`) are a technical table, left out of the documentation ERD.
 - **Rule:** the pipeline only creates **drafts**. An admin approves before anything reaches students.
 
-### 3.9 Notifications & Support
-- **Functions:** alert students when a saved programme's requirements change; announce result release dates; contact support; report wrong data.
-- **Owns:** `SUPPORT_TICKET`. `NOTIFICATION` is a technical table, left out of the documentation ERD.
+### 3.9 Notifications
+- **Functions:** alert students when a saved programme's requirements change; announce result release dates.
+- **Owns:** `RESULT_RELEASE`. `NOTIFICATION` is a technical table, left out of the documentation ERD.
+- Help and support (student questions, the public contact form and the admin Sokongan page) was removed on 21 Dec 2026.
 
 ### 3.10 Administration
 - **Functions:** manage institutions and programmes; manage requirements and merit formulas; review and publish pipeline drafts; manage admin accounts; view the audit log.

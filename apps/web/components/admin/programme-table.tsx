@@ -14,6 +14,8 @@ export interface TableSort {
 }
 
 const COLUMNS = 'lg:grid-cols-[minmax(0,1fr)_130px_minmax(150px,220px)_64px_170px_96px]';
+/** One institution's programmes: the code first, the campus under the name; merit and last change are on the programme. */
+const INSTITUTION_COLUMNS = 'lg:grid-cols-[136px_minmax(0,1fr)_130px_minmax(150px,220px)_150px]';
 const SHOWN_ROUTES = 4;
 
 /**
@@ -21,7 +23,7 @@ const SHOWN_ROUTES = 4;
  * can already check against as small tags, its average merit, status and when it last changed. On a phone each row
  * stacks. Every link carries `from`, so the programme's breadcrumb returns to this page, sort and filter.
  */
-export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstitution = true, empty, holds }: {
+export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstitution = true, empty, holds, layout = 'full' }: {
   rows: ProgrammeRow[];
   locale: Locale;
   dict: Dictionary;
@@ -33,6 +35,8 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
   empty?: string;
   /** Inside a PublishSelection: rows get a checkbox, and one that is not ready yet says why instead. */
   holds?: Record<string, HoldReason[]>;
+  /** "institution": one institution's list, with the programme code and campuses, without merit and last change. */
+  layout?: 'full' | 'institution';
 }) {
   const t = dict.admin;
   const c = t.programmes.columns;
@@ -52,6 +56,85 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
     ) : (
       <span className={right ? 'text-right' : ''}>{label}</span>
     );
+
+  const requirementsCell = (p: ProgrammeRow) => (
+    <span className="flex flex-wrap items-center gap-1">
+      {p.publishedRoutes.slice(0, SHOWN_ROUTES).map((r) => (
+        <span key={r} title={routes[r] ?? r} className="rounded-[6px] bg-ok-soft px-1.5 py-0.5 text-[12px] font-semibold text-ok-ink">
+          {short[r] ?? r}
+        </span>
+      ))}
+      {p.publishedRoutes.length > SHOWN_ROUTES && (
+        <span title={p.publishedRoutes.map((r) => routes[r] ?? r).join(', ')} className="text-[12px] font-semibold text-muted">
+          +{p.publishedRoutes.length - SHOWN_ROUTES}
+        </span>
+      )}
+      {p.publishedRoutes.length === 0 && p.openDrafts === 0 && <span className={`text-[13px] ${p.status === 'published' ? 'font-semibold text-warn-ink' : 'text-muted'}`}>{t.programmes.noRequirements}</span>}
+      {p.openDrafts > 0 && <span className="rounded-[6px] border border-dashed border-idle px-1.5 py-0.5 text-[12px] font-medium text-idle-ink">{format(t.programmes.openDrafts, { count: p.openDrafts })}</span>}
+    </span>
+  );
+  const statusCell = (p: ProgrammeRow) => (
+    <span className="flex flex-wrap items-center gap-1 max-lg:order-first">
+      <StatusChip status={p.status} t={t} />
+      {p.pendingStatus && (
+        <Chip tone="warn" icon="pencil" title={t.programmes.changeHint}>
+          {t.programmes.changeBadge}
+        </Chip>
+      )}
+    </span>
+  );
+  const holdLine = (p: ProgrammeRow) =>
+    !!holds?.[p.id]?.length && (
+      <p className="flex items-center gap-1.5 text-[13px] font-medium text-warn-ink">
+        <AdminIcon name="alert" size={13} className="shrink-0" />
+        {holds[p.id]!.map((r) => t.programmes.publish.reasons[r]).join(' · ')}
+      </p>
+    );
+
+  if (layout === 'institution') {
+    return (
+      <div className={listStyle.shell}>
+        <div className={`${listStyle.head} ${INSTITUTION_COLUMNS}`}>
+          <span className="flex items-center gap-3">
+            {holds && <PickPage label={t.programmes.publish.selectPage} />}
+            {header('code', c.code)}
+          </span>
+          {header('name', c.programme)}
+          {header('level', c.level)}
+          <span>{c.requirements}</span>
+          {header('status', c.status)}
+        </div>
+        <ul>
+          {rows.map((p) => (
+            <li key={p.id} className={`${listStyle.row} ${INSTITUTION_COLUMNS}`}>
+              <div className="flex min-w-0 items-start gap-3 max-lg:hidden">
+                {holds && <PickRow id={hasUnpublished(p) && !holds[p.id]?.length ? p.id : null} label={format(t.programmes.publish.selectRow, { name: p.name })} />}
+                <span className="pt-px font-mono text-[12.5px] text-muted">{p.programCode ?? '—'}</span>
+              </div>
+              <div className="flex min-w-0 items-start gap-3">
+                {holds && (
+                  <span className="lg:hidden">
+                    <PickRow id={hasUnpublished(p) && !holds[p.id]?.length ? p.id : null} label={format(t.programmes.publish.selectRow, { name: p.name })} />
+                  </span>
+                )}
+                <div className="min-w-0 text-[15px] leading-snug lg:text-sm">
+                  <RowLink href={withFrom(`/${locale}/admin/program/${p.id}`, from)}>{p.name}</RowLink>
+                  {(p.campuses.length > 0 || p.faculty) && <p className={listStyle.sub}>{[...p.campuses, ...(p.faculty ? [p.faculty] : [])].join(' · ')}</p>}
+                  {holdLine(p)}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 lg:contents">
+                {p.programCode && <span className="font-mono text-[12.5px] text-muted lg:hidden">{p.programCode}</span>}
+                <span className="text-[13px] text-muted lg:text-navy">{dict.levels[p.studyLevel]}</span>
+                {requirementsCell(p)}
+                {statusCell(p)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className={listStyle.shell}>

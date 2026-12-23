@@ -21,7 +21,7 @@ interface HigherResultsFormProps {
   grades: readonly string[];
   fields: Array<{ value: string; label: string }>;
   /** NEC fields (detailed fields of study), each with the broad field it belongs to. */
-  necFields?: Array<{ code: string; name: string; fieldId: string | null }>;
+  necFields?: Array<{ code: string; name: string; official?: string; fieldId: string | null }>;
   years: number[];
   initial: {
     examYear: number | null;
@@ -63,7 +63,7 @@ export function HigherResultsForm({ locale, qualification, t, academic, subjects
   const [nec, setNec] = useState(initial.necCode ?? '');
   const necOptions = necFields
     .filter((n) => !field || customField !== null || n.fieldId === field)
-    .map((n) => ({ value: n.code, label: `${n.code} ${n.name}`, keywords: [n.name] }));
+    .map((n) => ({ value: n.code, label: `${n.code} ${n.name}`, keywords: [n.name, n.official ?? ''] }));
   // Two semesters to start with (most programmes); students add more for 2-year or 3-semester programmes.
   const [semesters, setSemesters] = useState<string[]>(() => {
     const saved = (initial.semesterGpas ?? []).map((g) => (g === null ? '' : g.toFixed(2)));

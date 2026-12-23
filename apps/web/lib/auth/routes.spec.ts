@@ -6,7 +6,7 @@ const admin = { role: 'admin' as const };
 
 describe('guard', () => {
   it('keeps the public website open to visitors and to anyone signed in', () => {
-    for (const page of ['tentang', 'panduan', 'privasi', 'terma', 'hubungi']) {
+    for (const page of ['tentang', 'panduan', 'privasi', 'terma']) {
       expect(guard(`/ms/${page}`, null)).toBeNull();
       expect(guard(`/en/${page}`, { role: 'student' })).toBeNull();
       expect(guard(`/ms/${page}`, { role: 'admin' })).toBeNull();

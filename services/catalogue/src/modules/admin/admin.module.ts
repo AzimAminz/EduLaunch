@@ -32,10 +32,12 @@ export type DataGap = (typeof DataGaps)[number];
 export interface DataGapRow {
   programmeId: string;
   programmeName: string;
+  institutionId: string | null;
   institutionName: string | null;
   studyLevel: string;
   necCode: string | null;
   necName: string | null;
+  necNameMs: string | null;
   gaps: DataGap[];
 }
 
@@ -74,10 +76,12 @@ export class AdminQueries {
       .select({
         programmeId: programs.id,
         programmeName: programs.name,
+        institutionId: programs.institutionId,
         institutionName: institutions.name,
         studyLevel: programs.studyLevel,
         necCode: programs.necCode,
         necName: necFields.name,
+        necNameMs: necFields.nameMs,
         noNec: sql<boolean>`${programs.necCode} is null and not ${stream}`,
         necNoCareers: sql<boolean>`${programs.necCode} is not null and not exists (select 1 from catalogue.masco_occupation_nec n where n.nec_code like left(${programs.necCode}, 3) || '%') and not exists (select 1 from catalogue.career_draft d where d.nec_code = ${programs.necCode} and d.status = 'approved')`,
         noRequirement: sql<boolean>`not exists (select 1 from ${requirements} r where r.program_id = ${programs.id} and r.review_status = 'published')`,
@@ -96,7 +100,7 @@ export class AdminQueries {
       const gaps = DataGaps.filter((g) => flags[g]);
       if (!gaps.length) continue;
       for (const g of gaps) counts[g] += 1;
-      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, gaps });
+      items.push({ programmeId: r.programmeId, programmeName: r.programmeName, institutionId: r.institutionId, institutionName: r.institutionName, studyLevel: r.studyLevel, necCode: r.necCode, necName: r.necName, necNameMs: r.necNameMs, gaps });
     }
     return { items, counts };
   }
@@ -110,13 +114,40 @@ export class AdminQueries {
     withChanges?: boolean;
     /** Programmes with text that has no wording in the other language yet. */
     untranslated?: boolean;
+    level?: (typeof schema.studyLevel.enumValues)[number];
+    /** One campus exactly as ePanduan writes it ("Gombak, Selangor"). */
+    campus?: string;
+    faculty?: string;
+    /** Requirements: none written, drafts waiting, or at least one published. */
+    requirements?: RequirementFilter;
     sort?: ProgrammeSort;
     direction?: 'asc' | 'desc';
     page: number;
     pageSize: number;
   }) {
     const filters: SQL[] = [];
-    if (q.query) filters.push(or(ilike(programs.name, `%${q.query}%`), ilike(institutions.name, `%${q.query}%`))!);
+    if (q.query) {
+      // The name, the institution, the programme code (UY6145001) and the NEC field, by code or by name.
+      const like = `%${q.query}%`;
+      filters.push(
+        or(
+          ilike(programs.name, like),
+          ilike(institutions.name, like),
+          ilike(programs.programCode, like),
+          ilike(programs.necCode, like),
+          exists(this.db.select({ x: sql`1` }).from(necFields).where(and(eq(necFields.code, programs.necCode), or(ilike(necFields.name, like), ilike(necFields.nameMs, like))))),
+        )!,
+      );
+    }
+    if (q.level) filters.push(eq(programs.studyLevel, q.level));
+    if (q.campus) filters.push(sql`${q.campus} = any(${programs.campuses})`);
+    if (q.faculty) filters.push(eq(programs.faculty, q.faculty));
+    if (q.requirements) {
+      const written = (statuses: Status[]) => this.db.select({ id: requirements.id }).from(requirements).where(and(eq(requirements.programId, programs.id), inArray(requirements.reviewStatus, statuses)));
+      if (q.requirements === 'none') filters.push(notExists(written([...OPEN, 'published'])));
+      if (q.requirements === 'drafts') filters.push(exists(written(OPEN)));
+      if (q.requirements === 'published') filters.push(exists(written(['published'])));
+    }
     if (q.status) filters.push(eq(programs.publishStatus, q.status));
     if (q.institutionId) filters.push(eq(programs.institutionId, q.institutionId));
     if (q.withChanges) filters.push(this.hasChanges());
@@ -140,6 +171,8 @@ export class AdminQueries {
           programCode: programs.programCode,
           necCode: programs.necCode,
           durationSemesters: programs.durationSemesters,
+          campuses: programs.campuses,
+          faculty: programs.faculty,
           updatedAt: programs.updatedAt,
         })
         .from(programs)
@@ -193,8 +226,26 @@ export class AdminQueries {
     return { items, total: total?.value ?? 0, page: q.page, pageSize: q.pageSize };
   }
 
-  /** Every institution with how many programmes it has, by status, for the institutions page. */
+  /** What the programme list of one institution can be filtered by: its levels, campuses and faculties, with counts. */
+  async programmeFacets(institutionId: string) {
+    const rows = await this.db.execute<{ kind: string; value: string; n: number }>(sql`
+      select 'level' as kind, study_level::text as value, count(*)::int as n from ${programs} where institution_id = ${institutionId} group by 2
+      union all
+      select 'campus', c, count(*)::int from ${programs} p, unnest(p.campuses) c where p.institution_id = ${institutionId} and btrim(c) <> '' group by 2
+      union all
+      select 'faculty', faculty, count(*)::int from ${programs} where institution_id = ${institutionId} and btrim(coalesce(faculty, '')) <> '' group by 2
+      order by 1, 2`);
+    const of = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => ({ value: r.value, count: Number(r.n) }));
+    return { levels: of('level'), campuses: of('campus'), faculties: of('faculty') };
+  }
+
+  /** Every institution with how many programmes it has, by status, and the campuses its programmes are offered at. */
   async institutions() {
+    // Campuses come from the programmes (ePanduan lists them per programme), so a multi-campus university shows them all.
+    const campusRows = await this.db.execute<{ institution_id: string; campuses: string[] }>(
+      sql`select p.institution_id, array_agg(distinct c order by c) as campuses from ${programs} p, unnest(p.campuses) c where p.publish_status <> 'archived' and btrim(c) <> '' group by p.institution_id`,
+    );
+    const campuses = new Map(campusRows.map((r) => [r.institution_id, r.campuses]));
     const rows = await this.db
       .select({
         id: institutions.id,
@@ -222,11 +273,12 @@ export class AdminQueries {
       programmes: number;
       published: number;
       open: number;
+      campuses: string[];
     };
     const byId = new Map<string, Item>();
     for (const r of rows) {
       const { status: _status, n: _n, ...base } = r;
-      const item = byId.get(r.id) ?? { ...base, programmes: 0, published: 0, open: 0 };
+      const item = byId.get(r.id) ?? { ...base, programmes: 0, published: 0, open: 0, campuses: campuses.get(r.id) ?? [] };
       if (r.status) {
         item.programmes += r.n;
         if (r.status === 'published') item.published += r.n;
@@ -510,12 +562,14 @@ export class AdminQueries {
   }
 }
 
-export const ProgrammeSorts = ['name', 'institution', 'level', 'status', 'updated'] as const;
+export const ProgrammeSorts = ['name', 'code', 'institution', 'level', 'status', 'updated'] as const;
+export const RequirementFilters = ['none', 'drafts', 'published'] as const;
+type RequirementFilter = (typeof RequirementFilters)[number];
 export type ProgrammeSort = (typeof ProgrammeSorts)[number];
 
 function sortOrder(sort: ProgrammeSort, direction: 'asc' | 'desc'): SQL[] {
   const dir = direction === 'desc' ? desc : asc;
-  const column = { name: programs.name, institution: institutions.name, level: programs.studyLevel, status: programs.publishStatus, updated: programs.updatedAt }[sort];
+  const column = { name: programs.name, code: programs.programCode, institution: institutions.name, level: programs.studyLevel, status: programs.publishStatus, updated: programs.updatedAt }[sort];
   return sort === 'name' ? [dir(column)] : [dir(column), asc(programs.name)];
 }
 
@@ -526,6 +580,10 @@ const ProgrammesQuery = z.object({
   missingRequirements: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   withChanges: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   untranslated: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  level: z.enum(schema.studyLevel.enumValues).optional(),
+  campus: z.string().trim().min(1).max(160).optional(),
+  faculty: z.string().trim().min(1).max(160).optional(),
+  requirements: z.enum(RequirementFilters).optional(),
   sort: z.enum(ProgrammeSorts).optional(),
   direction: z.enum(['asc', 'desc']).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -551,11 +609,20 @@ export class AdminController {
       missingRequirements: q.missingRequirements,
       withChanges: q.withChanges,
       untranslated: q.untranslated,
+      level: q.level,
+      campus: q.campus,
+      faculty: q.faculty,
+      requirements: q.requirements,
       sort: q.sort,
       direction: q.direction,
       page: q.page,
       pageSize: q.pageSize,
     });
+  }
+
+  @Get('programmes/facets')
+  programmeFacets(@Query('institutionId', new ParseUUIDPipe()) institutionId: string) {
+    return this.queries.programmeFacets(institutionId);
   }
 
   @Get('data-gaps')
