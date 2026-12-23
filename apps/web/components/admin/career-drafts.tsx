@@ -300,10 +300,9 @@ function FieldDetail({ locale, field, ticked, onTick, onSaved, t }: {
       </div>
 
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3 border-t border-line p-5 max-lg:px-0">
-        <legend className="sr-only">{t.question}</legend>
-        <div aria-hidden className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold">{t.question}</span>
-          <span className="text-[13px] text-muted">{t.chipHint}</span>
+        <div className="flex flex-col gap-0.5">
+          <legend className="float-left text-sm font-semibold">{t.question}</legend>
+          <span className="clear-left text-[13px] text-muted">{t.chipHint}</span>
         </div>
         {options.length === 0 ? (
           <p className="text-[13px] text-muted">{t.noOptions}</p>
