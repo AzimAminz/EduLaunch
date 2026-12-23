@@ -577,14 +577,16 @@
         "checkNote": "The translation. Check it against the {lang} text, then save.",
         "auto": "Translate",
         "all": "Translate all ({n})",
-        "fillFirst": "Fill it in {lang} first.",
         "failed": "Could not be translated. Type it yourself or try again.",
         "careersInfo": "Add or remove careers in {lang}.",
         "noCareers": "No careers yet.",
         "askTitle": "Translate to {lang}?",
         "ask": "{n} texts are not in {lang} yet. Translate them now and check first? If you just save, the system translates them later.",
         "askYes": "Translate & check",
-        "askNo": "Just save"
+        "askNo": "Just save",
+        "from": "Translate from {lang}",
+        "backHint": "Press \"Translate from\" on the {lang} side to fill the {lang} field.",
+        "allFrom": "Translate all from {lang} ({n})"
       }
     },
     "programme": {

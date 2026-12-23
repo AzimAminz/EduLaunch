@@ -577,14 +577,16 @@
         "checkNote": "Terjemahan. Semak dengan teks {lang}, kemudian simpan.",
         "auto": "Terjemah",
         "all": "Terjemah semua ({n})",
-        "fillFirst": "Isi dalam {lang} dahulu.",
         "failed": "Tidak dapat diterjemah. Taip sendiri atau cuba lagi.",
         "careersInfo": "Tambah atau buang kerjaya dalam {lang}.",
         "noCareers": "Belum ada kerjaya.",
         "askTitle": "Terjemah ke {lang}?",
         "ask": "{n} teks belum ada dalam {lang}. Terjemah sekarang dan semak dahulu? Kalau simpan sahaja, sistem akan terjemah kemudian.",
         "askYes": "Terjemah & semak",
-        "askNo": "Simpan sahaja"
+        "askNo": "Simpan sahaja",
+        "from": "Terjemah dari {lang}",
+        "backHint": "Tekan \"Terjemah dari\" di bahagian {lang} untuk isi medan {lang}.",
+        "allFrom": "Terjemah semua dari {lang} ({n})"
       }
     },
     "programme": {

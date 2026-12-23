@@ -139,40 +139,56 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
   // In ePanduan's order: programme, study, admission, more details (a Form 4 stream has the first two only).
   const steps = isStream ? [f.sections.identity, f.sections.academic] : [f.sections.identity, f.sections.academic, f.sections.admission, f.sections.more];
   const stepKeys = (['identity', 'academic', 'admission', 'more'] as const).slice(0, steps.length);
-  const [other, setOther] = useState<Map<string, string>>(
-    () => new Map(texts.filter((x) => OWN_PARTS.has(x.part) && x.translated && x.status !== 'rejected').map((x) => [x.source, x.translated!])),
-  );
-  const [changedOther, setChangedOther] = useState<Set<string>>(() => new Set());
+  // What each text reads in the other language. Name, fees and note keep their own (the admin may write the other
+  // language first, then translate it back); a career's follows that career.
+  const [known] = useState(() => new Map(texts.filter((x) => OWN_PARTS.has(x.part) && x.translated && x.status !== 'rejected').map((x) => [x.source, x.translated!])));
+  const knownOf = (text: string) => known.get(text.trim()) ?? '';
+  const [otherName, setOtherName] = useState(() => knownOf(name));
+  const [otherFees, setOtherFees] = useState(() => knownOf(fees));
+  const [otherNote, setOtherNote] = useState(() => knownOf(note));
+  const [otherCareers, setOtherCareers] = useState<Map<string, string>>(() => new Map());
   const [busyOther, setBusyOther] = useState<Set<string>>(() => new Set());
   const [failedOther, setFailedOther] = useState<Set<string>>(() => new Set());
-  const writeOther = (source: string, value: string) => {
-    setOther((m) => new Map(m).set(source, value));
-    setChangedOther((x) => new Set(x).add(source));
-    setFailedOther((x) => (x.has(source) ? new Set([...x].filter((y) => y !== source)) : x));
-  };
-  /** The texts this form holds now, each with its kind for the translator. */
-  const ownTexts: Array<{ kind: TextKind; source: string; field: 'name' | 'career' | 'fees' | 'note' }> = [
-    ...(name.trim() ? [{ kind: 'programme_name' as const, source: name.trim(), field: 'name' as const }] : []),
-    ...(isStream ? [] : careers.map((c) => ({ kind: 'career' as const, source: c, field: 'career' as const }))),
-    ...(!isStream && fees.trim() ? [{ kind: 'detail' as const, source: fees.trim(), field: 'fees' as const }] : []),
-    ...(!isStream && note.trim() ? [{ kind: 'detail' as const, source: note.trim(), field: 'note' as const }] : []),
+  type Slot = { key: string; kind: TextKind; field: 'name' | 'career' | 'fees' | 'note'; source: string; other: string; setOther: (v: string) => void; setSource?: (v: string) => void };
+  /** Every text of the form, with its wording in both languages. */
+  const slots: Slot[] = [
+    { key: 'name', kind: 'programme_name', field: 'name', source: name.trim(), other: otherName, setOther: setOtherName, setSource: setName },
+    ...(isStream
+      ? []
+      : [
+          ...careers.map((c): Slot => ({ key: `career:${c}`, kind: 'career', field: 'career', source: c, other: otherCareers.get(c) ?? knownOf(c), setOther: (v) => setOtherCareers((m) => new Map(m).set(c, v)) })),
+          { key: 'fees', kind: 'detail', field: 'fees', source: fees.trim(), other: otherFees, setOther: setOtherFees, setSource: setFees } satisfies Slot,
+          { key: 'note', kind: 'detail', field: 'note', source: note.trim(), other: otherNote, setOther: setOtherNote, setSource: setNote } satisfies Slot,
+        ]),
   ];
-  const missingOther = ownTexts.filter((x) => !other.get(x.source)?.trim());
-  /** Asks the model for each text's other language, one after another, and fills what comes back for the admin to check. */
-  const translateTexts = async (items: typeof ownTexts) => {
+  const slotOf = (key: string) => slots.find((x) => x.key === key)!;
+  const ownTexts = slots.filter((x) => x.source);
+  const missingOther = ownTexts.filter((x) => !x.other.trim());
+  /** Written in the other language only: the official side can be filled from them. */
+  const missingOfficial = slots.filter((x) => !x.source && x.other.trim() && x.setSource);
+  const mark = (key: string, on: boolean, set: typeof setBusyOther) => set((b) => (on ? new Set(b).add(key) : new Set([...b].filter((y) => y !== key))));
+  /**
+   * Asks the model for each text in the other language, one after another, and fills what comes back for the admin
+   * to check. `back` goes the other way: from what the admin wrote in the other language into the official one.
+   */
+  const translateTexts = async (items: Slot[], back = false) => {
     for (const x of items) {
-      setBusyOther((b) => new Set(b).add(x.source));
-      const out = await suggestText(locale, x.kind, x.source, official).catch(() => ({ ok: false, translated: null }));
-      setBusyOther((b) => new Set([...b].filter((y) => y !== x.source)));
-      if (out.translated) writeOther(x.source, out.translated);
-      else setFailedOther((f2) => new Set(f2).add(x.source));
+      const text = back ? x.other.trim() : x.source;
+      if (!text) continue;
+      mark(x.key, true, setBusyOther);
+      mark(x.key, false, setFailedOther);
+      const out = await suggestText(locale, x.kind, text, back ? otherLang : official).catch(() => ({ ok: false, translated: null }));
+      mark(x.key, false, setBusyOther);
+      if (!out.translated) mark(x.key, true, setFailedOther);
+      else if (back) x.setSource?.(out.translated);
+      else x.setOther(out.translated);
     }
   };
   const translatingAll = busyOther.size > 0;
-  /** What the admin wrote or checked for the other language, sent with the form. */
+  /** Both languages of each text the admin wrote or checked, sent with the form. */
   const keptOther = ownTexts
-    .filter((x) => changedOther.has(x.source) && other.get(x.source)?.trim())
-    .map((x) => ({ kind: x.kind, source: x.source, sourceLanguage: official, translated: other.get(x.source)!.trim() }));
+    .filter((x) => x.other.trim() && x.other.trim() !== knownOf(x.source))
+    .map((x) => ({ kind: x.kind, source: x.source, sourceLanguage: official, translated: x.other.trim() }));
   // Saving with texts that have no other language asks once whether to translate them first.
   const [askTranslate, setAskTranslate] = useState(false);
   const askedTranslate = useRef(false);
@@ -213,6 +229,8 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
       if (Object.keys(found).length) {
         setStepErrors(found);
         setStep(n);
+        // The required fields are on the official side; show it so the problem is in view.
+        setShownLang(official);
         return;
       }
     }
@@ -236,6 +254,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
       e.preventDefault();
       setStepErrors(problemsIn(firstProblem));
       setStep(firstProblem);
+      setShownLang(official);
       return;
     }
     if (!askedTranslate.current && missingOther.length && !translatingAll) {
@@ -412,19 +431,37 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
     differs.has(field) ? <EpanduanHint label={f.fill.differs} value={shown(field)} use={f.fill.use} onUse={() => use(field)} /> : null;
 
   /** One text's other side: its translation, a button to fill it, and the official wording under it to check against. */
-  const otherProps = (source: string) => ({
-    source,
-    value: source ? (other.get(source) ?? '') : '',
-    onChange: (v: string) => source && writeOther(source, v),
-    onTranslate: () => {
-      const item = ownTexts.find((x) => x.source === source);
-      if (item) void translateTexts([item]);
-    },
-    busy: busyOther.has(source),
-    failed: failedOther.has(source),
-    code: CODE[official],
-    t: f.translate,
-  });
+  const otherProps = (key: string) => {
+    const x = slotOf(key);
+    return {
+      source: x.source,
+      value: x.other,
+      onChange: (v: string) => {
+        x.setOther(v);
+        mark(key, false, setFailedOther);
+      },
+      onTranslate: () => void translateTexts([x]),
+      busy: busyOther.has(key),
+      failed: failedOther.has(key),
+      code: CODE[official],
+      t: f.translate,
+    };
+  };
+  /** Under an official field: fill it from what was written in the other language. */
+  const backButton = (key: string) => {
+    const x = slotOf(key);
+    if (!x.other.trim()) return null;
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => void translateTexts([x], true)} disabled={busyOther.has(key)} className={`${buttonClass('ghost', 'sm')} -ml-2`}>
+          <IconText icon="sparkle" busy={busyOther.has(key)}>
+            {format(f.translate.from, { lang: CODE[otherLang] })}
+          </IconText>
+        </button>
+        {failedOther.has(key) && <span className="text-[13px] text-warn-ink">{f.translate.failed}</span>}
+      </div>
+    );
+  };
 
   return (
     <form ref={formRef} onSubmit={submit} className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]" noValidate>
@@ -485,6 +522,13 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           </div>
           {/* The note is for the roomy side panel; on a phone the switch alone keeps the top short. */}
           <p className="text-[13px] text-muted max-lg:hidden">{otherSide ? format(f.translate.checkNote, { lang: CODE[official] }) : f.translate.officialNote}</p>
+          {!otherSide && missingOfficial.length > 0 && (
+            <button type="button" onClick={() => void translateTexts(missingOfficial, true)} disabled={translatingAll} className={buttonClass('secondary', 'sm')}>
+              <IconText icon="sparkle" busy={translatingAll}>
+                {format(f.translate.allFrom, { lang: CODE[otherLang], n: missingOfficial.length })}
+              </IconText>
+            </button>
+          )}
           {otherSide && missingOther.length > 0 && (
             <button type="button" onClick={() => void translateTexts(missingOther)} disabled={translatingAll} className={buttonClass('secondary', 'sm')}>
               <IconText icon="sparkle" busy={translatingAll}>
@@ -595,8 +639,9 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
         <div hidden={otherSide} className="flex flex-col gap-1.5">
           <TextField name="name" label={f.name} mark placeholder={f.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} error={fieldError('name')} />
           {hint('name')}
+          {backButton('name')}
         </div>
-        {otherSide && <OtherText {...otherProps(name.trim())} label={f.name} />}
+        {otherSide && <OtherText {...otherProps('name')} label={f.name} />}
         {!isStream && (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name="internalCode" label={f.internalCode} placeholder={f.internalPlaceholder} defaultValue={values?.internalCode ?? ''} maxLength={20} />
@@ -739,7 +784,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
                 <ul className="flex flex-col gap-2">
                   {careers.map((c) => (
                     <li key={c}>
-                      <OtherText {...otherProps(c)} label={c} compact />
+                      <OtherText {...otherProps(`career:${c}`)} label={c} compact />
                     </li>
                   ))}
                 </ul>
@@ -761,11 +806,13 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           {hint('careers')}
           <Area name="fees" label={f.fees} placeholder={f.feesPlaceholder} value={fees} onChange={setFees} max={1000} />
           {hint('fees')}
+          {backButton('fees')}
           <Area name="note" label={f.note} placeholder={f.notePlaceholder} value={note} onChange={setNote} max={2000} />
           {hint('note')}
+          {backButton('note')}
           </div>
-          {otherSide && <OtherText {...otherProps(fees.trim())} label={f.fees} multiline />}
-          {otherSide && <OtherText {...otherProps(note.trim())} label={f.note} multiline />}
+          {otherSide && <OtherText {...otherProps('fees')} label={f.fees} multiline />}
+          {otherSide && <OtherText {...otherProps('note')} label={f.note} multiline />}
           <TextField
             name="sourceUrl"
             label={f.sourceUrl}
@@ -892,19 +939,18 @@ function OtherText({ label, source, value, onChange, onTranslate, busy, failed, 
           </button>
         )}
       </div>
-      {/* Nothing written in the official language yet: no empty box, only where to fill it. */}
-      {source &&
-        (multiline ? (
-          <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={fieldClass} />
-        ) : (
-          <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass} />
-        ))}
+      {multiline ? (
+        <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={fieldClass} />
+      ) : (
+        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass} />
+      )}
       {!compact && source && (
         <p className="line-clamp-2 text-[13px] text-muted">
           <span className="font-semibold">{code}:</span> {source}
         </p>
       )}
-      {!source && <p className="text-[13px] text-muted">{format(t.fillFirst, { lang: code })}</p>}
+      {/* Written here first: the official side then has "Translate from …" under the same field. */}
+      {!source && value.trim() && <p className="text-[13px] text-muted">{format(t.backHint, { lang: code })}</p>}
       {failed && <p className="text-[13px] text-warn-ink">{t.failed}</p>}
     </div>
   );

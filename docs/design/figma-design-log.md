@@ -847,3 +847,5 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Semasa simpan, jika ada teks tanpa terjemahan: tetingkap "Terjemah ke EN?" dengan **Terjemah & semak** (isi automatik, buka bahagian bahasa itu untuk disemak, tidak disimpan lagi) atau **Simpan sahaja** (sistem terjemah kemudian di latar belakang).
 - Terjemahan yang ditulis atau disemak admin disimpan bersama program sebagai teks admin; terjemahan automatik di latar belakang tidak menimpanya.
 - Figma belum dikemas kini untuk perubahan ini.
+- Dua hala dalam borang: pengisi yang menulis dalam Bahasa Inggeris boleh isi bahagian EN dahulu (walaupun BM masih kosong), kemudian di bahagian BM tekan **Terjemah dari EN** di bawah medan, atau **Terjemah semua dari EN (N)** di bawah butang bahasa. Program baharu yang dibuka di laman EN mula dengan EN sebagai bahasa asal.
+- Bila medan wajib kosong semasa ke langkah seterusnya atau simpan, borang beralih ke bahagian bahasa asal supaya ralat kelihatan.
