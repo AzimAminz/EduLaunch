@@ -175,11 +175,8 @@ export function InterestTest({ locale, questions, saved, progress, t }: Props) {
   }, [banner]);
   useEffect(() => {
     if (submitIn === null) return;
-    if (submitIn <= 0) {
-      openReview();
-      return;
-    }
-    const id = setTimeout(() => setSubmitIn((s) => (s === null ? null : s - 1)), 1000);
+    // The review opens from the timer when the count runs out (not from the effect itself); it clears the count.
+    const id = setTimeout(() => (submitIn <= 1 ? openReview() : setSubmitIn(submitIn - 1)), submitIn <= 0 ? 0 : 1000);
     return () => clearTimeout(id);
   }, [submitIn, openReview]);
 
