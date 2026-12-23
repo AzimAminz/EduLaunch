@@ -995,7 +995,6 @@
     <string name="interest_game_facts_2">~5 minutes</string>
     <string name="interest_game_facts_3">No wrong answers</string>
     <string name="interest_game_start">Start</string>
-    <string name="interest_game_level">LV {n}/{of}</string>
     <string name="interest_game_question">Question {n}</string>
     <string name="interest_game_flag">Flag</string>
     <string name="interest_game_flagged">Flagged</string>
@@ -1407,6 +1406,19 @@
     <string name="riasec_s">Social</string>
     <string name="riasec_e">Enterprising</string>
     <string name="riasec_c">Conventional</string>
+    <string name="quiz_howto_eyebrow">HOW IT WORKS</string>
+    <string name="quiz_howto_title">Before you start</string>
+    <string name="quiz_howto_1">You will see {count} everyday activities, one at a time.</string>
+    <string name="quiz_howto_2">For each one, choose how much you would like doing it (from Strongly like to Strongly dislike), then press Next.</string>
+    <string name="quiz_howto_3">Think about whether you would ENJOY it, not whether you are good at it or how much it pays.</string>
+    <string name="quiz_howto_4">Not sure? Choose \"Unsure\", or press Skip and come back later. Press Flag to mark a question to check again.</string>
+    <string name="quiz_howto_5">Your answers save by themselves. You can stop and carry on later.</string>
+    <string name="quiz_howto_6">At the end you get your interest code (your top 3 of 6 types), which helps your programme recommendations.</string>
+    <string name="quiz_howto_ready">I\'m ready, start</string>
+    <string name="quiz_howto_back">Back to the questions</string>
+    <string name="quiz_next">Next</string>
+    <string name="quiz_question_list">Question list</string>
+    <string name="quiz_howto_link">How it works</string>
     <string name="catalogue_one_year">1 year</string>
     <string name="home_next_title">Discover what makes you curious.</string>
     <string name="home_next_start">Discover yourself</string>

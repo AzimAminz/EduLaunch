@@ -41,7 +41,6 @@ import my.utem.ftmk.edulaunch.ui.shortDate
 /** Opens the test again over an earlier result (the result stays until the new one is worked out). */
 const val EXTRA_RETAKE = "retake"
 private const val EXTRA_FRESH = "fresh"
-private const val PER_LEVEL = 6
 
 /** M04 / Psychometric question and M04b (an answer picked): one activity at a time. */
 class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false) {
@@ -53,6 +52,8 @@ class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false)
     private var current = 0
     private var started = false
     private var review = false
+    /** The "How it works" page: before the first question, or opened again from a question. */
+    private var howTo = false
     private var save = Save.IDLE
 
     /** Saves run one after another, so the last one written is the last one made. */
@@ -87,6 +88,7 @@ class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false)
             return
         }
         when {
+            howTo -> howTo(test)
             !started -> start(test)
             review -> review(test)
             else -> question(test)
@@ -102,21 +104,55 @@ class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false)
         chips(listOf(R.string.interest_game_facts_1, R.string.interest_game_facts_2, R.string.interest_game_facts_3).map {
             ChipSpec(if (it == R.string.interest_game_facts_1) str(it).replace("30", test.questions.size.toString()) else str(it), Tone.BLUE, semibold = true, sizeSp = 12f)
         })
-        button(R.string.interest_game_start, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16, top = 20) { started = true; rebuild() }
+        button(R.string.interest_game_start, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16, top = 20) { howTo = true; rebuild() }
         source()
+    }
+
+    /** How to answer, before question 1 (and again from the link on a question). */
+    private fun Blocks.howTo(test: InterestTest) {
+        eyebrow(R.string.quiz_howto_eyebrow)
+        title(R.string.quiz_howto_title, 26f)
+        card(radius = 18, padding = 16, innerGap = 10) {
+            listOf(
+                say(R.string.quiz_howto_1, "count" to test.questions.size),
+                str(R.string.quiz_howto_2), str(R.string.quiz_howto_3), str(R.string.quiz_howto_4),
+                str(R.string.quiz_howto_5), str(R.string.quiz_howto_6),
+            ).forEachIndexed { i, line -> marked("${i + 1}.", line, R.color.navy, 15f, top = if (i == 0) 0 else 10) }
+        }
+        if (started) {
+            button(R.string.quiz_howto_back, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16, top = 16) { howTo = false; rebuild() }
+        } else {
+            button(R.string.quiz_howto_ready, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 16, top = 16) { howTo = false; started = true; rebuild() }
+        }
     }
 
     private fun Blocks.question(test: InterestTest) {
         val total = test.questions.size
-        val levels = (total + PER_LEVEL - 1) / PER_LEVEL
         val question = test.questions[current]
         val answered = test.questions.count { it.id in answers }
-        chips(listOf(
-            ChipSpec(say(R.string.interest_game_level, "n" to current / PER_LEVEL + 1, "of" to levels), Tone.YELLOW, semibold = true, sizeSp = 12f),
-            ChipSpec(say(R.string.interest_game_answered, "count" to answered, "total" to total), Tone.BLUE, semibold = true, sizeSp = 12f),
-        ))
+        chips(listOf(ChipSpec(say(R.string.interest_game_answered, "count" to answered, "total" to total), Tone.BLUE, semibold = true, sizeSp = 12f)))
         progress(answered.toFloat() / total)
-        eyebrow(R.string.interest_game_question).text = say(R.string.interest_game_question, "n" to current + 1)
+        // "Question 5" with a small flag beside it, to mark the question to check again.
+        val flagged = question.id in flags
+        val number = textView(say(R.string.interest_game_question, "n" to current + 1), 12f, R.font.outfit_semibold, R.color.muted)
+        val flag = textView(str(if (flagged) R.string.interest_game_flagged else R.string.interest_game_flag), 13f, R.font.outfit_semibold, R.color.navy).apply {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(if (flagged) R.drawable.ic_action_bookmark_filled else R.drawable.ic_action_bookmark, 0, 0, 0)
+            compoundDrawablePadding = dp(6)
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(44)
+            setPadding(dp(8), 0, 0, 0)
+            isSelected = flagged
+        }
+        clickable(flag) {
+            flags = if (flagged) flags - question.id else flags + question.id
+            persist(null)
+            rebuild()
+        }
+        add(LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(number, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(flag)
+        })
         title(question.label(activity.english), 26f)
         intro(R.string.interest_game_prompt)
         picture(R.drawable.rimau_detective, 75)
@@ -137,17 +173,21 @@ class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false)
             }
         }
         val back = button(R.string.interest_game_back, style = ButtonStyle.OUTLINED, radius = 14) { goTo(current - 1) }.apply { enableWhen(current > 0) }
-        val skip = button(R.string.interest_game_skip, style = ButtonStyle.OUTLINED, radius = 14) {
-            if (current < total - 1) goTo(current + 1) else { review = true; rebuild() }
+        // Picking an answer only marks it; "Skip" turns into "Next" once there is one.
+        val hasAnswer = question.id in answers
+        val skip = button(if (hasAnswer) R.string.quiz_next else R.string.interest_game_skip,
+            if (hasAnswer) R.drawable.ic_arrow_right else null, iconAtEnd = true,
+            style = if (hasAnswer) ButtonStyle.PRIMARY else ButtonStyle.OUTLINED, radius = 14) {
+            if (current < total - 1) goTo(current + 1) else { review = true; rebuild(); scrollTop() }
         }
         row(back, skip)
-        val flagged = question.id in flags
-        button(if (flagged) R.string.interest_game_flagged else R.string.interest_game_flag, R.drawable.ic_action_bookmark, style = ButtonStyle.PLAIN, radius = 14, top = 6) {
-            flags = if (flagged) flags - question.id else flags + question.id
-            persist(null)
-            rebuild()
-        }.isSelected = flagged
-        button(R.string.interest_game_review, R.drawable.ic_arrow_right, iconAtEnd = true, style = ButtonStyle.PLAIN, radius = 14, top = 0) { review = true; rebuild() }
+        // Until every question has an answer this only opens the list of questions; then it is "Submit".
+        button(if (answered == total) R.string.interest_game_review else R.string.quiz_question_list, R.drawable.ic_arrow_right, iconAtEnd = true,
+            style = ButtonStyle.PLAIN, radius = 14, top = 6) { review = true; rebuild(); scrollTop() }
+        text("ⓘ  " + str(R.string.quiz_howto_link), 14f, R.font.outfit_semibold, R.color.muted, top = 4).also {
+            it.minHeight = dp(44); it.gravity = Gravity.CENTER
+            clickable(it) { howTo = true; rebuild() }
+        }
         saveLine()
     }
 
@@ -192,18 +232,8 @@ class QuizActivity : BlockActivity(activeTab = null, gap = 12, showTabs = false)
     private fun choose(test: InterestTest, value: Int) {
         val question = test.questions[current]
         answers[question.id] = value
-        val next = if (current + 1 < test.questions.size && test.questions[current + 1].id !in answers) current + 1 else test.nextOpen(current, answers)
-        current = next ?: current
         persist(question.id to value)
         rebuild()
-        // A short pause so the picked answer shows before the next activity.
-        advance?.cancel()
-        advance = lifecycleScope.launch {
-            delay(300)
-            if (next == null) review = true
-            rebuild()
-            scrollTop()
-        }
     }
 
     private fun goTo(index: Int, force: Boolean = false) {
