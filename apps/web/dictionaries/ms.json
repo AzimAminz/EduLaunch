@@ -654,7 +654,17 @@
         "editFromEpanduan": "Guna teks ePanduan",
         "readyFromEpanduan": "Teks ePanduan sedia",
         "newVersion": "Versi baharu",
-        "epanduanText": "Teks asal ePanduan"
+        "epanduanText": "Teks asal ePanduan",
+        "copyRoute": {
+          "menu": "Salin ke laluan lain",
+          "title": "Salin syarat ke laluan lain",
+          "intro": "Semua baris syarat {route} disalin ke draf baharu untuk laluan yang dipilih. Semak dan ubah apa yang berbeza, kemudian terbitkan.",
+          "label": "Laluan baharu",
+          "placeholder": "Pilih laluan",
+          "submit": "Salin & buka",
+          "none": "Semua laluan program ini sudah ada syarat.",
+          "cancel": "Batal"
+        }
       },
       "workflow": {
         "draft": "Pelajar belum melihatnya. Semak maklumat dan syarat, kemudian terbitkan.",
@@ -1301,7 +1311,8 @@
         "replaceConfirm": "Gantikan {count} baris yang ada dengan syarat dari ePanduan?",
         "replaceYes": "Ya, gantikan",
         "autoFilled": "{count} baris diisi dari ePanduan. Semak, kemudian simpan.",
-        "copied": "{count} baris disalin. Semak untuk program ini."
+        "copied": "{count} baris disalin. Semak untuk program ini.",
+        "copyFailed": "Syarat tidak dapat disalin ke laluan ini (subjeknya tidak sesuai untuk laluan ini, atau draf ini sudah ada baris). Tulis atau isi dari ePanduan."
       },
       "join": {
         "and": "DAN",

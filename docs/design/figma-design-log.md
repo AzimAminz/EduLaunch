@@ -877,3 +877,9 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Terjemah dua hala dengan model AI pada setiap baris: di EN butang **Terjemah dari BM**, di BM butang **Terjemah dari EN** (setiap kali sisi satu lagi ada teks, bukan hanya bila kosong). Ayat BM yang diterjemah dari EN dibaca semula untuk jenis dan nilai jika jenisnya sama (contoh: Grade B in Malay Language menjadi Gred B Bahasa Melayu).
 - "Apa yang berubah" kini jadual tiga lajur: Beza (Baharu / Dibuang / Diubah / Sama), Lama (vN), Baharu (vN). Syarat dengan tajuk sama tetapi butiran lain ditunjuk sebagai Diubah dalam satu baris. Baris yang sama diletak di bawah, lebih pudar. Tajuk berganda dibuang.
 - "Tambah bahagian" ditukar kepada **Tambah tajuk peperiksaan** (EN: Add exam heading), dengan ikon info: "Guna jika syarat melibatkan lebih dari satu peperiksaan. Contoh: pilih SPM, tulis syarat SPM di bawahnya. Kemudian pilih MUET, tulis syarat MUET di bawahnya."
+
+## 53. Tab Syarat: salin syarat ke laluan lain (23 Dis 2026)
+
+- Menu ⋯ pada laluan yang sudah ada syarat kini ada **Salin ke laluan lain**. Tetingkap kecil meminta laluan baharu (laluan tanpa syarat sahaja; laluan biasa untuk peringkat program di atas), kemudian **Salin & buka** mencipta draf untuk laluan itu dengan semua baris disalin dan terus membuka editor untuk disemak.
+- Kategori ePanduan tidak ikut disalin ke laluan lain; draf baharu kekal dengan kategori laluannya sendiri.
+- Jika syarat tidak dapat disalin (contoh subjek tidak sesuai untuk laluan itu), editor dibuka dengan amaran kuning dan pengguna boleh tulis atau isi dari ePanduan.

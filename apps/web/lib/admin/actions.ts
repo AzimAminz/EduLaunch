@@ -480,9 +480,11 @@ export async function startRequirement(_prev: AdminFormState, form: FormData): P
   }
   // Copied from published requirements of another programme: saved into the new draft at once, for the admin to check.
   const copyFrom = text(form, 'copyFrom');
-  if (z.uuid().safeParse(copyFrom).success && (await copyInto(token, id, copyFrom))) {
+  if (z.uuid().safeParse(copyFrom).success) {
+    // Copied or not, the draft opens; when nothing could be copied the editor says so.
+    const copied = await copyInto(token, id, copyFrom);
     refresh();
-    redirect(withFrom(`/${locale}/admin/syarat/${id}?disalin=1`, fromOf(form)));
+    redirect(withFrom(`/${locale}/admin/syarat/${id}?disalin=${copied ? '1' : 'gagal'}`, fromOf(form)));
   }
   refresh();
   // From an ePanduan category: the editor fills an empty draft from its text, for the admin to check and save.
@@ -497,7 +499,8 @@ async function copyInto(token: string, draftId: string, sourceId: string): Promi
     if (draft.rules.length || !source.rules.length) return false;
     await api.saveRequirementDraft(token, draftId, {
       sourceUrl: source.sourceUrl,
-      sourceCategory: source.sourceCategory,
+      // Another route (or the same programme's other route) keeps the draft's own ePanduan category.
+      sourceCategory: source.entryRoute === draft.entryRoute ? source.sourceCategory : draft.sourceCategory,
       rules: source.rules.map((r) => ({ ...r, officialText: r.officialText ?? '' })),
     });
     return true;

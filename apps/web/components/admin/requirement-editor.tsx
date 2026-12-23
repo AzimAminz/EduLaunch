@@ -70,7 +70,7 @@ interface RequirementEditorProps {
   /** ePanduan category (`jenprog:category`) to fill an empty draft from when it opens. */
   autoFill?: string | null;
   /** The draft was just made from approved requirements of another programme (copy) or from ePanduan's text. */
-  copied?: 'copy' | 'epanduan' | null;
+  copied?: 'copy' | 'epanduan' | 'failed' | null;
   dict: EditorDict;
   /** This version's sentences with their wording in the other language. */
   texts?: ProgrammeText[];
@@ -407,7 +407,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
 
           {step === 1 && autoFilled && (
             <Callout
-              tone="ok"
+              tone={copied === 'failed' ? 'warn' : 'ok'}
               role="status"
               action={
                 <button type="button" onClick={() => setAutoFilled(false)} aria-label={dict.admin.nav.close} className={iconButtonClass}>
@@ -415,7 +415,7 @@ export function RequirementEditor(props: RequirementEditorProps) {
                 </button>
               }
             >
-              {format(start.filled || copied === 'epanduan' ? t.fill.autoFilled : t.fill.copied, { count: lines.length })}
+              {copied === 'failed' && !start.filled ? t.fill.copyFailed : format(start.filled || copied === 'epanduan' ? t.fill.autoFilled : t.fill.copied, { count: lines.length })}
             </Callout>
           )}
           {step === 1 && confirmFill !== null && (

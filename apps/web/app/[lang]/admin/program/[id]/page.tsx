@@ -2,10 +2,10 @@ import { Suspense, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
-import { EntryRoutes } from '@edulaunch/contracts';
+import { EntryRoutes, EntryRoutesByLevel } from '@edulaunch/contracts';
 import { ProgrammeChanges, ProgrammeDetails, type DetailNames } from '@/components/admin/programme-details';
 import { ProgrammeWorkflowPanel } from '@/components/admin/programme-workflow-panel';
-import { RouteTabs, type RouteTab } from '@/components/admin/route-tabs';
+import { RouteTabs, type CopyTarget, type RouteTab } from '@/components/admin/route-tabs';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { TranslationsWaiting, Wording } from '@/components/admin/wording';
 import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, LoadError, StatusChip, who } from '@/components/admin/ui';
@@ -259,13 +259,34 @@ async function Requirements({ locale, dict, programme, me, from, ...view }: { lo
       startHref: withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat?laluan=${slot.route}${slot.category ? `&kategori=${encodeURIComponent(slot.category)}` : ''}`, from),
       groups: slot.group ? [slot.group] : [],
       ready: !!slot.group && slot.versions.length === 0,
+      copyFrom: target?.id ?? null,
       removable:
         !published
           ? { draftId: open?.id ?? null, programId: programme.id, entryRoute: slot.route, categories: slot.categories, name: detail ? `${name} (${detail})` : name }
           : null,
     };
   });
-  return <RouteTabs locale={locale} programId={programme.id} tabs={tabs} addHref={withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat`, from)} t={r} m={m} moreLabel={t.moreActions} errors={t.errors} />;
+  // Where a written requirement can be copied: tabs with nothing written yet, then the other routes (usual for the level first).
+  const covered = new Set(slots.map((x) => x.route));
+  const usual = (EntryRoutesByLevel[programme.studyLevel] ?? []) as readonly string[];
+  const copyTargets: CopyTarget[] = [
+    ...slots.flatMap((slot, i) => (slot.versions.length ? [] : [{ value: `${slot.route}|${slot.category ?? ''}`, label: tabs[i]!.detail ? `${tabs[i]!.name} (${tabs[i]!.detail})` : tabs[i]!.name }])),
+    ...[...usual, ...EntryRoutes.filter((x) => !usual.includes(x))].filter((x) => !covered.has(x)).map((x) => ({ value: `${x}|`, label: routes[x] ?? x })),
+  ];
+  return (
+    <RouteTabs
+      locale={locale}
+      programId={programme.id}
+      tabs={tabs}
+      addHref={withFrom(`/${locale}/admin/program/${programme.id}/tambah-syarat`, from)}
+      copyTargets={copyTargets}
+      noMatches={dict.directory.noMatches}
+      t={r}
+      m={m}
+      moreLabel={t.moreActions}
+      errors={t.errors}
+    />
+  );
 }
 
 /** The language the requirements are read in, and how their official sentences are shown in it. */

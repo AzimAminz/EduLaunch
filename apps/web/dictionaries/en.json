@@ -654,7 +654,17 @@
         "editFromEpanduan": "Use the ePanduan text",
         "readyFromEpanduan": "ePanduan text ready",
         "newVersion": "New version",
-        "epanduanText": "Original ePanduan text"
+        "epanduanText": "Original ePanduan text",
+        "copyRoute": {
+          "menu": "Copy to another route",
+          "title": "Copy requirements to another route",
+          "intro": "Every line of the {route} requirements is copied into a new draft for the chosen route. Check and change what differs, then publish.",
+          "label": "New route",
+          "placeholder": "Choose a route",
+          "submit": "Copy & open",
+          "none": "Every route of this programme already has requirements.",
+          "cancel": "Cancel"
+        }
       },
       "workflow": {
         "draft": "Students cannot see it yet. Check the details and requirements, then publish.",
@@ -1301,7 +1311,8 @@
         "replaceConfirm": "Replace the {count} lines here with the requirements from ePanduan?",
         "replaceYes": "Yes, replace",
         "autoFilled": "{count} lines filled from ePanduan. Check them, then save.",
-        "copied": "{count} lines copied. Check them for this programme."
+        "copied": "{count} lines copied. Check them for this programme.",
+        "copyFailed": "The requirements could not be copied to this route (their subjects do not fit this route, or this draft already has lines). Write them or fill from ePanduan."
       },
       "join": {
         "and": "AND",
