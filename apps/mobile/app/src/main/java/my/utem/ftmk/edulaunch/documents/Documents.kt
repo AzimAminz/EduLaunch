@@ -88,7 +88,8 @@ class DocumentsActivity : BlockActivity(activeTab = null, showTabs = false) {
     override fun Blocks.build() {
         eyebrow(R.string.docs_eyebrow)
         title(R.string.docs_title)
-        intro(R.string.docs_intro)
+        // Grade targets exist only for Form 4–5 students, so only they are pointed to them.
+        if (LevelStore.load(activity)?.level == EducationLevel.FORM4_5) intro(R.string.docs_intro)
         infoCard(str(R.string.docs_upload_title), str(R.string.docs_upload_body), Tone.BLUE)
         button(R.string.docs_choose_file, R.drawable.ic_upload, radius = 16) {
             picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp"))

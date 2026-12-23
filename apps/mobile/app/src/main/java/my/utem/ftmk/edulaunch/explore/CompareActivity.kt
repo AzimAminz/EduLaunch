@@ -116,7 +116,7 @@ class CompareActivity : BlockActivity(Tab.EXPLORE, gap = 14) {
         val rows = listOf(
             row(R.string.compare_institution, ::institution),
             row(R.string.detail_level) { str(levelName(it.programme.studyLevel)) },
-            row(R.string.detail_duration) { o -> o.programme.durationSemesters?.let { str(R.string.detail_semesters, it, formatYears(it)) } },
+            row(R.string.detail_duration) { o -> o.programme.durationSemesters?.let { activity.semestersText(it) } },
             row(R.string.detail_mode) { o -> o.details.studyMode?.let { activity.modeName(it) } },
             row(R.string.detail_info_campuses) { it.details.campuses.joinToString(", ") },
             row(R.string.compare_average_merit) { o -> o.programme.averageMerit?.let { "${it.value.fixed()} (${it.intakeYear})" } },

@@ -323,6 +323,7 @@
     <string name="detail_official_name">Nama rasmi: %1$s</string>
     <string name="detail_level">Peringkat</string>
     <string name="detail_semesters">%1$d semester (± %2$s tahun)</string>
+    <string name="detail_semesters_one_year">%1$d semester (± 1 tahun)</string>
     <string name="detail_mode">Mod pengajian</string>
     <string name="detail_merit">Purata merit</string>
     <string name="detail_merit_year">Purata merit %1$d</string>
@@ -994,7 +995,6 @@
     <string name="interest_game_facts_2">±5 minit</string>
     <string name="interest_game_facts_3">Tiada jawapan salah</string>
     <string name="interest_game_start">Mula</string>
-    <string name="interest_game_level">LV {n}/{of}</string>
     <string name="interest_game_question">Soalan {n}</string>
     <string name="interest_game_flag">Tanda</string>
     <string name="interest_game_flagged">Ditanda</string>
@@ -1359,6 +1359,20 @@
     <string name="riasec_s">Sosial</string>
     <string name="riasec_e">Keusahawanan</string>
     <string name="riasec_c">Konvensional</string>
+    <string name="quiz_howto_eyebrow">CARA IA BERFUNGSI</string>
+    <string name="quiz_howto_title">Sebelum anda mula</string>
+    <string name="quiz_howto_1">Anda akan melihat {count} aktiviti harian, satu demi satu.</string>
+    <string name="quiz_howto_2">Bagi setiap satu, pilih sejauh mana anda suka melakukannya (Sangat suka hingga Sangat tidak suka), kemudian tekan Seterusnya.</string>
+    <string name="quiz_howto_3">Fikirkan sama ada anda akan SERONOK melakukannya, bukan sama ada anda pandai atau berapa gajinya.</string>
+    <string name="quiz_howto_4">Tidak pasti? Pilih \"Tidak pasti\", atau tekan Langkau dan kembali kemudian. Tekan Tanda untuk menyemak soalan itu semula.</string>
+    <string name="quiz_howto_5">Jawapan anda disimpan sendiri. Anda boleh berhenti dan sambung kemudian.</string>
+    <string name="quiz_howto_6">Di akhir, anda mendapat kod minat anda (3 teratas daripada 6 jenis), yang membantu cadangan program anda.</string>
+    <string name="quiz_howto_ready">Saya sedia, mula</string>
+    <string name="quiz_howto_back">Kembali ke soalan</string>
+    <string name="quiz_next">Seterusnya</string>
+    <string name="quiz_question_list">Senarai soalan</string>
+    <string name="quiz_howto_link">Cara ia berfungsi</string>
+    <string name="catalogue_one_year">1 tahun</string>
     <string name="home_next_title">Kenali apa yang membuat anda ingin tahu.</string>
     <string name="home_next_start">Mula kenali diri</string>
     <string name="saved_eyebrow">SENARAI PENDEK</string>

@@ -136,6 +136,11 @@ internal fun Context.modeName(mode: String): String = when (mode) {
 
 internal fun formatYears(semesters: Int): String = if (semesters % 2 == 0) "${semesters / 2}" else "${semesters / 2}.5"
 
+/** "8 semesters (± 4 years)", with "1 year" for a two-semester programme. */
+internal fun Context.semestersText(semesters: Int): String = formatYears(semesters).let { y ->
+    if (y == "1") getString(R.string.detail_semesters_one_year, semesters) else getString(R.string.detail_semesters, semesters, y)
+}
+
 /** "Universiti Contoh A · Diploma · 3 tahun": where, what level and how long. Streams are run by schools. */
 internal fun Context.programmeMeta(reference: Reference?, institutionId: String?, studyLevel: String, semesters: Int?, withInstitution: Boolean = true): String = listOfNotNull(
     when {
@@ -144,7 +149,7 @@ internal fun Context.programmeMeta(reference: Reference?, institutionId: String?
         else -> reference?.institution(institutionId)?.name
     },
     getString(levelName(studyLevel)),
-    semesters?.let { getString(R.string.catalogue_years, formatYears(it)) },
+    semesters?.let { formatYears(it).let { y -> if (y == "1") getString(R.string.catalogue_one_year) else getString(R.string.catalogue_years, y) } },
 ).joinToString("  ·  ")
 
 internal fun Context.programmeMeta(p: Programme, reference: Reference?, withInstitution: Boolean = true): String =
