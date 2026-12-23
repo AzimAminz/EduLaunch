@@ -21,7 +21,7 @@ const props = {
   locale: 'ms' as const,
   ...studentNav('ms', ms.nav),
   homeHref: '/ms/teroka',
-  labels: { toggleSidebar: ms.nav.toggleSidebar, signOut: ms.auth.signOut, signedInAs: ms.auth.signedInAs },
+  labels: { toggleSidebar: ms.nav.toggleSidebar, signOut: ms.auth.signOut, signedInAs: ms.auth.signedInAs, viewProfile: ms.auth.viewProfile },
   logoutConfirm: ms.auth.logoutConfirm,
   language: ms.language,
 };
@@ -34,9 +34,12 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Teroka program' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows who is logged in, linking to their profile, with a log out button', () => {
-    render(<Sidebar {...props} account={{ name: 'Aina', email: 'aina@contoh.com', href: '/ms/profil' }} />);
-    expect(screen.getByRole('link', { name: /Aina/ })).toHaveAttribute('href', '/ms/profil');
+  it('combines Settings and profile into one account card, with a separate log out button', () => {
+    render(<Sidebar {...props} account={{ name: 'Aina', email: 'aina@contoh.com', avatarUrl: null, href: '/ms/tetapan' }} />);
+    const profileLink = screen.getByRole('link', { name: /Aina/ });
+    expect(profileLink).toHaveAttribute('href', '/ms/tetapan');
+    expect(profileLink).toHaveTextContent(ms.auth.viewProfile);
+    expect(screen.queryByRole('link', { name: ms.nav.settings })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Log keluar' })).toBeInTheDocument();
   });
 

@@ -20,7 +20,7 @@
     "compare": "Banding",
     "saved": "Pilihan disimpan",
     "groupPlan": "Rancang",
-    "meritLab": "Merit Lab",
+    "meritLab": "Kalkulator Merit",
     "roadmap": "Roadmap saya",
     "groupSelf": "Kenali diri",
     "interest": "Penilaian minat",
@@ -30,7 +30,10 @@
     "updates": "Kemas kini",
     "toggleSidebar": "Togol sidebar",
     "skipToContent": "Langkau ke kandungan utama",
-    "settings": "Tetapan"
+    "settings": "Tetapan",
+    "crumbProfile": "Profil",
+    "crumbProgrammeDetail": "Butiran program",
+    "crumbRecordDetail": "Rekod tersimpan"
   },
   "levels": {
     "form4_stream": "Aliran Tingkatan 4",
@@ -190,6 +193,7 @@
     "signIn": "Log masuk",
     "signOut": "Log keluar",
     "signedInAs": "Log masuk sebagai",
+    "viewProfile": "Tetapan akaun",
     "logoutConfirm": {
       "title": "Sahkan Log Keluar",
       "message": "Adakah anda pasti mahu log keluar?",
@@ -304,7 +308,7 @@
       },
       "form4_5": {
         "title": "Tingkatan 4–5",
-        "body": "Subjek SPM, gred semasa dan sasaran, simulasi Merit Lab.",
+        "body": "Subjek SPM, gred semasa dan sasaran, simulasi Kalkulator Merit.",
         "short": "Tingkatan {form}"
       },
       "after_spm": {
@@ -1688,7 +1692,7 @@
     },
     "intros": {
       "school": "Pilihan sahaja. Gred sekolah membantu cadangan aliran Tingkatan 4 — bukan keputusan peperiksaan awam.",
-      "target": "Gred sasaran digunakan untuk simulasi Merit Lab dan semakan kelayakan berlabel sasaran.",
+      "target": "Gred sasaran digunakan untuk simulasi Kalkulator Merit dan semakan kelayakan berlabel sasaran.",
       "actual": "Masukkan gred seperti dalam slip keputusan. Buang subjek yang tidak diambil, tambah yang belum ada.",
       "basic": "Hampir semua program ijazah awam meminta kepujian Bahasa Melayu dan lulus Sejarah SPM. Masukkan keputusan SPM anda di sini; PNGK dan MUET diisi di tab Kelayakan."
     },
@@ -1838,6 +1842,7 @@
     },
     "view": {
       "back": "Kembali ke dokumen akademik",
+      "backToProfile": "Kembali ke profil",
       "readOnly": "Rekod yang anda simpan sebelum ini. Jika ada yang salah, tekan Sunting untuk membetulkannya.",
       "edit": "Sunting",
       "editTitle": "Sunting {record}",
@@ -1889,6 +1894,17 @@
     "sideBody": "Data dan kemajuan dipautkan kepada akaun yang sama.",
     "openProfile": "Buka profil saya",
     "levelSaved": "Tahap pendidikan dikemas kini.",
+    "levelEditor": {
+      "edit": "Sunting",
+      "saveChanges": "Simpan perubahan",
+      "cancel": "Batal",
+      "levelLabel": "Tahap pendidikan",
+      "levelPlaceholder": "Pilih tahap pendidikan",
+      "qualificationLabel": "Kelayakan",
+      "qualificationPlaceholder": "Pilih kelayakan",
+      "formLabel": "Tingkatan",
+      "notSet": "Belum ditetapkan"
+    },
     "merit": {
       "title": "MERIT ANDA",
       "titleTarget": "MERIT SASARAN ANDA",
@@ -1896,8 +1912,8 @@
       "fromCgpa": "Dikira automatik daripada PNGK anda, dengan formula rasmi.",
       "fromTarget": "Dikira automatik daripada gred sasaran SPM anda. Ini anggaran, bukan keputusan sebenar.",
       "empty": "Isi keputusan anda, dan merit akan dikira secara automatik.",
-      "tryIt": "Cuba dalam Merit Lab",
-      "open": "Buka Merit Lab",
+      "tryIt": "Cuba dalam Kalkulator Merit",
+      "open": "Buka Kalkulator Merit",
       "label": "Merit anda",
       "labelTarget": "Merit sasaran anda"
     },
@@ -2111,9 +2127,9 @@
     }
   },
   "meritLab": {
-    "eyebrow": "MERIT LAB",
-    "title": "Kira merit anda.",
-    "intro": "Markah merit dikira daripada keputusan anda dengan formula rasmi. Tukar gred untuk melihat kesannya; profil anda tidak berubah.",
+    "eyebrow": "KALKULATOR MERIT",
+    "title": "Jom kira merit anda!",
+    "intro": "Terokai markah merit anda menggunakan formula rasmi. Cuba gred berbeza dan lihat kesannya tanpa mengubah keputusan sebenar anda.",
     "gradesTitle": "Keputusan SPM anda",
     "cgpaTitle": "PNGK anda",
     "fromActual": "Diambil daripada keputusan SPM sebenar dalam profil anda.",
@@ -2141,6 +2157,12 @@
     "wasGrade": "asalnya {grade}",
     "gradeFor": "Gred {subject}",
     "remove": "Buang {subject}",
+    "confirmRemove": {
+      "title": "Buang subjek?",
+      "body": "Teruskan membuang {subject} daripada simulasi ini?",
+      "cancel": "Kekalkan",
+      "confirm": "Buang"
+    },
     "addSubject": "Tambah subjek",
     "add": "Tambah",
     "cgpa": "PNGK (0.00 – 4.00)",
@@ -2180,7 +2202,7 @@
       "now": [
         "Kenali minat anda supaya pilihan aliran di Tingkatan 4 lebih yakin.",
         "Teroka program universiti dan lihat subjek SPM yang biasanya diperlukan.",
-        "Bila anda masuk Tingkatan 4, isi gred sasaran SPM dalam profil; Merit Lab akan muncul di menu."
+        "Bila anda masuk Tingkatan 4, isi gred sasaran SPM dalam profil; Kalkulator Merit akan muncul di menu."
       ],
       "interest": "Mula penilaian minat"
     }
@@ -2195,7 +2217,7 @@
       "below": "Merit anda {merit} adalah {gap} mata di bawah purata merit calon yang ditawarkan pada {year} ({average})."
     },
     "note": "Purata ialah merit purata calon yang mendapat tawaran, jadi ada yang ditawarkan dengan merit lebih rendah. Ia bukan jaminan atau ramalan tawaran.",
-    "openLab": "Cuba dalam Merit Lab",
+    "openLab": "Cuba dalam Kalkulator Merit",
     "targetNote": "Ini merit sasaran, dikira daripada gred sasaran SPM anda."
   },
   "pathways": {
@@ -2239,10 +2261,29 @@
     "intro": "Urus akaun, keselamatan dan pilihan anda.",
     "save": "Simpan",
     "saved": "Disimpan",
+    "view": {
+      "saveChanges": "Simpan Perubahan",
+      "cancel": "Batal",
+      "notSet": "Belum ditetapkan",
+      "on": "Aktif",
+      "off": "Tidak aktif",
+      "editProfile": "Sunting Profil",
+      "changeEmail": "Tukar E-mel",
+      "changePassword": "Tukar Kata Laluan",
+      "editPreferences": "Sunting Pilihan",
+      "discardTitle": "Buang perubahan belum disimpan?",
+      "discardBody": "Perubahan dalam bahagian ini belum disimpan dan akan hilang.",
+      "keepEditing": "Terus menyunting",
+      "discard": "Buang perubahan"
+    },
     "sections": {
       "profil": {
         "title": "Profil peribadi",
         "hint": "Gambar, nama dan sekolah"
+      },
+      "akademik": {
+        "title": "Profil akademik",
+        "hint": "Tahap, keputusan dan merit"
       },
       "log-masuk": {
         "title": "Log masuk & keselamatan",
@@ -2296,7 +2337,13 @@
       "devicesTitle": "Peranti lain",
       "devicesHint": "Terlupa log keluar di komputer sekolah atau perpustakaan? Log keluar dari semua peranti lain; peranti ini kekal log masuk.",
       "signOutOthers": "Log keluar dari peranti lain",
-      "signedOutOthers": "Peranti lain sudah dilog keluar."
+      "signedOutOthers": "Peranti lain sudah dilog keluar.",
+      "signOutOthersConfirm": {
+        "title": "Log keluar dari peranti lain?",
+        "body": "Anda akan dilog keluar dari EduLaunch pada semua telefon, tablet atau komputer lain. Peranti ini kekal log masuk.",
+        "cancel": "Batal",
+        "confirm": "Log keluar"
+      }
     },
     "notifications": {
       "title": "Makluman dalam portal",
@@ -2320,6 +2367,11 @@
       "consentNotNeeded": "Tidak diperlukan: anda berumur 18 tahun atau lebih.",
       "deleteTitle": "Padam akaun",
       "deleteHint": "Tindakan ini kekal dan tidak boleh dibuat asal.",
+      "deleteConfirmTitle": "Adakah anda pasti mahu memadam akaun anda?",
+      "deleteConfirmYes": "Ya, teruskan",
+      "deletePasswordTitle": "Sahkan dengan kata laluan anda",
+      "deletePasswordBody": "Masukkan kata laluan semasa untuk memadam akaun anda secara kekal.",
+      "deleteCancel": "Batal",
       "deleteWhat": [
         "Akaun log masuk, profil dan gambar anda dipadam.",
         "Keputusan akademik, program disimpan, notifikasi dan cadangan anda dipadam.",
@@ -2815,7 +2867,7 @@
     },
     "merit": {
       "title": "Merit",
-      "action": "Merit Lab",
+      "action": "Kalkulator Merit",
       "target": "Merit sasaran (daripada sasaran gred)",
       "actual": "Anggaran daripada keputusan anda",
       "none": "Isi keputusan anda untuk melihat merit."
@@ -3206,7 +3258,7 @@
         "body": "Tetapkan sasaran gred setiap subjek dan lihat program yang boleh dicapai — tanpa menunggu keputusan keluar.",
         "points": [
           "Sasaran gred untuk setiap subjek",
-          "Simulasi merit di Merit Lab (bukan markah rasmi)",
+          "Simulasi merit di Kalkulator Merit (bukan markah rasmi)",
           "Penilaian minat untuk kenali bidang"
         ],
         "cardLabel": "Merit simulasi",
@@ -3276,7 +3328,7 @@
           "points": [
             "Kenali minat melalui penilaian minat",
             "Tetapkan sasaran gred setiap subjek",
-            "Cuba Merit Lab dengan sasaran anda"
+            "Cuba Kalkulator Merit dengan sasaran anda"
           ]
         },
         {
@@ -3390,7 +3442,7 @@
       "points": [
         {
           "title": "Navigasi yang jelas",
-          "body": "Utama · Teroka · Roadmap · Merit Lab · Profil"
+          "body": "Utama · Teroka · Roadmap · Kalkulator Merit · Profil"
         },
         {
           "title": "Hasil tidak dijana semula",
@@ -3451,7 +3503,7 @@
         },
         {
           "q": "Bolehkah saya guna sebelum keputusan SPM?",
-          "a": "Boleh. Pelajar Tingkatan 1 hingga 5 boleh mengambil penilaian minat, menetapkan sasaran gred dan mencuba Merit Lab. Semua angka berlabel anggaran."
+          "a": "Boleh. Pelajar Tingkatan 1 hingga 5 boleh mengambil penilaian minat, menetapkan sasaran gred dan mencuba Kalkulator Merit. Semua angka berlabel anggaran."
         },
         {
           "q": "Adakah slip keputusan saya disimpan?",
@@ -3494,7 +3546,7 @@
           },
           {
             "title": "Kaedah kami",
-            "body": "Penilaian minat, semakan syarat program, Merit Lab dan roadmap — dalam satu akaun."
+            "body": "Penilaian minat, semakan syarat program, Kalkulator Merit dan roadmap — dalam satu akaun."
           },
           {
             "title": "Prinsip data",
@@ -3526,7 +3578,7 @@
         "items": [
           {
             "q": "Belum mengambil SPM?",
-            "a": "Pilih tahap anda semasa mendaftar. Ambil penilaian minat, tetapkan sasaran gred dan cuba Merit Lab; roadmap anda bermula dari aliran Tingkatan 4 atau peperiksaan SPM."
+            "a": "Pilih tahap anda semasa mendaftar. Ambil penilaian minat, tetapkan sasaran gred dan cuba Kalkulator Merit; roadmap anda bermula dari aliran Tingkatan 4 atau peperiksaan SPM."
           },
           {
             "q": "Bagaimana mengisi keputusan daripada slip?",

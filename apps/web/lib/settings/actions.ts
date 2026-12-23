@@ -138,17 +138,12 @@ export async function confirmParentConsent(_prev: SettingsState, form: FormData)
 }
 
 /**
- * Deletes the account for good, after the current password and the confirmation word typed out ("PADAM" or
- * "DELETE"), then signs out and opens the home page.
+ * Deletes the account for good after confirming the current password, then signs out and opens the home page.
  */
 export async function deleteAccount(_prev: SettingsState, form: FormData): Promise<SettingsState> {
   const locale = localeOf(form);
   const password = String(form.get('password') ?? '');
-  const word = text(form, 'confirmWord').toUpperCase();
-  const fieldErrors: SettingsState['fieldErrors'] = {};
-  if (!password) fieldErrors.password = 'required';
-  if (word !== 'PADAM' && word !== 'DELETE') fieldErrors.confirmWord = 'confirmWord';
-  if (Object.keys(fieldErrors).length) return { fieldErrors };
+  if (!password) return { fieldErrors: { password: 'required' } };
 
   const account = await getAccount();
   if (!account) return { error: 'generic' };

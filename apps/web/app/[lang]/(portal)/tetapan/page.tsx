@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { AvatarField } from '@/components/settings/avatar-field';
+import { AcademicProfilePanels } from '@/components/profile/profile-sections';
 import { InstallApp } from '@/components/settings/install-app';
 import { DeleteAccountForm, EmailForm, NotificationsForm, ParentConsentForm, PasswordForm, ProfileForm, SignOutOthers } from '@/components/settings/forms';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -12,7 +13,7 @@ import { getAccessToken, getAccount } from '@/lib/supabase/server';
 import { Pending } from '@/components/ui/pending';
 
 /** The settings areas, each its own view with its own address (?bahagian=…), as settings pages usually are. */
-const SETTINGS_SECTIONS = ['profil', 'log-masuk', 'notifikasi', 'privasi'] as const;
+const SETTINGS_SECTIONS = ['profil', 'akademik', 'log-masuk', 'notifikasi', 'privasi'] as const;
 type Section = (typeof SETTINGS_SECTIONS)[number];
 
 /**
@@ -98,9 +99,7 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
             <Panel title={t.profile.avatar} description={t.profile.avatarHint}>
               <AvatarField userId={account.id} name={name} url={account.avatarUrl} t={t.avatar} errors={dict.auth.errors} />
             </Panel>
-            <Panel title={t.profile.title} description={t.profile.hint}>
-              <ProfileForm locale={lang} values={{ fullName: account.name ?? '', schoolName: details.schoolName ?? '', dateOfBirth: details.dateOfBirth ?? '' }} t={t} errors={dict.auth.errors} />
-            </Panel>
+            <ProfileForm locale={lang} values={{ fullName: account.name ?? '', schoolName: details.schoolName ?? '', dateOfBirth: details.dateOfBirth ?? '' }} t={t} errors={dict.auth.errors} />
             <Panel title={t.profile.language} description={t.profile.languageHint}>
               <div className="flex gap-2">
                 {(['ms', 'en'] as const).map((l) => (
@@ -120,14 +119,11 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
             </Panel>
           </>
         )}
+        {section === 'akademik' && <AcademicProfilePanels lang={lang} dict={dict} token={token} />}
         {section === 'log-masuk' && (
           <>
-            <Panel title={t.security.emailTitle} description={t.security.emailHint}>
-              <EmailForm locale={lang} email={account.email} t={t} errors={dict.auth.errors} />
-            </Panel>
-            <Panel title={t.security.passwordTitle} description={t.security.passwordTitleHint}>
-              <PasswordForm locale={lang} t={t} errors={dict.auth.errors} />
-            </Panel>
+            <EmailForm locale={lang} email={account.email} t={t} errors={dict.auth.errors} />
+            <PasswordForm locale={lang} t={t} errors={dict.auth.errors} />
             <Panel title={t.security.devicesTitle} description={t.security.devicesHint}>
               <SignOutOthers t={t} errors={dict.auth.errors} />
             </Panel>
