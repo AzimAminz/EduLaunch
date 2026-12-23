@@ -3,6 +3,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Icon } from '@/components/ui/icon';
+import { InfoTip } from '@/components/ui/info-tip';
 
 const INPUT = 'w-full rounded-[10px] border bg-white px-4 py-3.5 text-[15px] text-navy placeholder:text-muted/80 outline-none focus:border-navy focus:ring-2 focus:ring-navy/15';
 
@@ -11,22 +12,31 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'classN
   label: string;
   error?: string;
   hint?: string;
+  /** A short note behind an "i" beside the label, for what most people do not need to read. */
+  info?: string;
+  /** Must be filled in: a red "*" after the label. */
+  mark?: boolean;
   trailing?: ReactNode;
 }
 
 /** A labelled input. Errors are announced and linked to the input, so screen readers read them too. */
-export function TextField({ label, error, hint, trailing, ...input }: FieldProps) {
+export function TextField({ label, error, hint, info, mark, trailing, ...input }: FieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+          {mark && <span aria-hidden className="ml-0.5 text-red">*</span>}
+        </label>
+        {info && <InfoTip text={info} />}
+      </div>
       <div className="relative">
         <input
           id={id}
           aria-invalid={error ? true : undefined}
+          aria-required={mark || undefined}
           aria-describedby={error || hint ? noteId : undefined}
           className={`${INPUT} ${error ? 'border-red' : 'border-[#9aa3b2]'} ${trailing ? 'pr-24' : ''}`}
           {...input}

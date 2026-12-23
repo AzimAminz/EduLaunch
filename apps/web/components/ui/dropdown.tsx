@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ui/icon';
+import { InfoTip } from '@/components/ui/info-tip';
 
 export interface DropdownOption {
   value: string;
@@ -15,6 +16,10 @@ export interface DropdownOption {
 
 interface DropdownProps {
   label: string;
+  /** A short note behind an "i" beside the label. */
+  info?: string;
+  /** Must be filled in: a red "*" after the label. */
+  mark?: boolean;
   /** Hide the label visually (it is still read by screen readers), e.g. inside a table row. */
   hideLabel?: boolean;
   labelClassName?: string;
@@ -45,6 +50,8 @@ const CREATE = '\u0000create';
  */
 export function Dropdown({
   label,
+  info,
+  mark,
   hideLabel,
   labelClassName = 'text-sm font-semibold',
   value,
@@ -178,6 +185,7 @@ export function Dropdown({
     'aria-controls': listId,
     'aria-labelledby': `${id}-label`,
     'aria-invalid': invalid || undefined,
+    'aria-required': mark || undefined,
     'aria-activedescendant': open && visible[active] ? `${id}-opt-${active}` : undefined,
     onKeyDown,
     onBlur,
@@ -188,9 +196,20 @@ export function Dropdown({
 
   return (
     <div className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
-      <label id={`${id}-label`} htmlFor={`${id}-field`} className={hideLabel ? 'sr-only' : labelClassName}>
-        {label}
-      </label>
+      {info && !hideLabel ? (
+        <div className="flex items-center gap-1.5">
+          <label id={`${id}-label`} htmlFor={`${id}-field`} className={labelClassName}>
+            {label}
+            {mark && <span aria-hidden className="ml-0.5 text-red">*</span>}
+          </label>
+          <InfoTip text={info} />
+        </div>
+      ) : (
+        <label id={`${id}-label`} htmlFor={`${id}-field`} className={hideLabel ? 'sr-only' : labelClassName}>
+          {label}
+          {mark && <span aria-hidden className="ml-0.5 text-red">*</span>}
+        </label>
+      )}
       <div
         ref={boxRef}
         className={`flex cursor-pointer items-center rounded-xl border-[1.5px] ${border} ${highlight ? 'bg-yellow' : 'bg-white'} focus-within:ring-2 focus-within:ring-yellow ${

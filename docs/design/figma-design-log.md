@@ -828,3 +828,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Kanan: "Langkah N daripada 4", tajuk langkah besar, satu ayat penerangan, kemudian medan. Bar Batal / Kembali / Seterusnya / Simpan duduk di hujung kad borang sahaja (tidak terapung semasa skrol).
 - Telefon: langkah jadi baris nombor kecil di atas, BM / EN sebaris dengannya (tanpa nota) supaya bahagian atas pendek.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 48. Borang program: penerangan dalam ikon info, tanda wajib merah (23 Dis 2026)
+
+- Ayat penerangan di bawah medan dibuang. Yang masih berguna dipindah ke ikon "i" di sebelah label: tunjuk bila hover, fokus atau tekan (telefon). Ayat dipendekkan, contoh "Bidang cadangan diisi ikut kod ini."
+- Ikon "i" pada: Kod program, Institusi, Bidang NEC, Bidang cadangan, Ciri program (tajuk baharu untuk kotak semak), Laluan masuk, Purata markah merit, Pautan sumber.
+- Dibuang terus: "Tekan Enter untuk tambah", "Satu kerjaya setiap item", ayat penerangan di bawah tajuk langkah. "± 3 tahun" di bawah Tempoh kekal kerana ia berubah ikut nilai.
+- Medan wajib bertanda "*" merah selepas label. Ayat "* wajib diisi" di bar bawah dibuang.
+- Tooltip tidak terkeluar dari skrin telefon.
+- Figma belum dikemas kini untuk perubahan ini.

@@ -447,7 +447,7 @@
       "newIntro": "Saved as a draft. Publish it once checked.",
       "institution": "Institution",
       "institutionPlaceholder": "Choose institution",
-      "noInstitution": "Institution not listed? Add it on the Institutions page first.",
+      "noInstitution": "Not listed? Add it on the Institutions page first.",
       "name": "Programme name",
       "namePlaceholder": "e.g. Diploma in Computer Science",
       "level": "Level",
@@ -478,7 +478,6 @@
       },
       "programCode": "Programme code (JPT / UPU)",
       "upuPlaceholder": "e.g. UC6522001",
-      "upuHint": "As in ePanduan or the prospectus.",
       "internalCode": "University code",
       "internalPlaceholder": "e.g. BELG",
       "faculty": "Faculty / school",
@@ -497,7 +496,7 @@
       "stem": "STEM programme",
       "tvet": "TVET programme",
       "bumiputera": "For Bumiputera only",
-      "flagsHint": "Shown to students with the programme's requirements.",
+      "flagsHint": "Students see these with the requirements.",
       "sourceUrl": "Source link",
       "sourcePlaceholder": "https://… (ePanduan or prospectus)",
       "sourceHint": "An official page or document.",
@@ -505,7 +504,6 @@
       "editIntroDraft": "A draft. Students cannot see it yet.",
       "editIntroPublished": "Save for later, or save and publish to students at once.",
       "locked": "It cannot be edited now.",
-      "required": "* required",
       "saveChange": "Save as a change",
       "cancel": "Cancel",
       "yearsHint": "± {years} years",
@@ -531,12 +529,10 @@
       },
       "campuses": "Campuses",
       "campusesPlaceholder": "e.g. UTM Johor Bahru, Johor",
-      "campusesHint": "Press Enter to add.",
       "jointDegree": "Joint degree with another university",
       "feeder": "Feeder programme (leads to a set degree)",
       "careers": "Careers",
       "careersPlaceholder": "e.g. Civil engineer",
-      "careersHint": "One career per item. Press Enter to add.",
       "fees": "Fees",
       "feesPlaceholder": "e.g. Fees are set by the university and stated in the offer letter.",
       "note": "Note",
@@ -561,7 +557,7 @@
       "entryRoutesHint": "Applies as soon as it is saved.",
       "merit": "Average merit score",
       "meritYear": "Merit data year",
-      "meritHint": "As on ePanduan, for example 83.29.",
+      "meritHint": "The average merit as shown on ePanduan.",
       "backToProgramme": "Back to the programme",
       "savePublish": "Save & publish",
       "stepShort": {
@@ -570,14 +566,12 @@
         "admission": "Features, routes, merit",
         "more": "Careers, fees, source"
       },
-      "stepIntro": {
-        "identity": "Start with the programme code. Fill from ePanduan fills every step for you to check.",
-        "academic": "NEC field, length of study, mode and campuses.",
-        "admission": "Programme features, entry routes and average merit.",
-        "more": "Careers, fees, a note and the source link."
-      },
       "stepOf": "Step {n} of {total}",
-      "language": "Text language"
+      "language": "Text language",
+      "info": {
+        "programCode": "The code as on ePanduan. Fill from ePanduan fills every step for you to check."
+      },
+      "flagsTitle": "Programme features"
     },
     "programme": {
       "preparedBy": "Prepared by {who}",

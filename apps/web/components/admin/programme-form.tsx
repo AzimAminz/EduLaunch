@@ -18,6 +18,7 @@ import { StepList, Stepper } from './stepper';
 import { useTwoLanguages } from './wording';
 import { Callout, IconText, buttonClass, fieldClass } from './ui';
 import { FromField } from './from-field';
+import { InfoTip } from '@/components/ui/info-tip';
 
 /** An NEC field as a dropdown option, with the broad EduLaunch field it suggests. */
 export type NecOption = DropdownOption & { fieldId: string | null };
@@ -334,7 +335,6 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
   };
   const hint = (field: EpanduanFormField | 'routes' | 'merit') =>
     differs.has(field) ? <EpanduanHint label={f.fill.differs} value={shown(field)} use={f.fill.use} onUse={() => use(field)} /> : null;
-  const required = (label: string) => `${label} *`;
 
   return (
     <form ref={formRef} onSubmit={submit} className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]" noValidate>
@@ -392,7 +392,6 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       <header className="flex flex-col gap-1">
         <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{format(f.stepOf, { n: step + 1, total: steps.length })}</p>
         <h2 className="text-[22px] font-bold leading-tight text-navy">{steps[step]}</h2>
-        <p className="text-sm text-muted">{f.stepIntro[stepKeys[step]!]}</p>
       </header>
       <FormAlert>{!pending && state.error ? t.errors[state.error] : undefined}</FormAlert>
 
@@ -404,7 +403,8 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
               <div className="min-w-0 flex-1">
                 <TextField
                   name="programCode"
-                  label={required(f.programCode)}
+                  label={f.programCode}
+                  mark
                   placeholder={f.upuPlaceholder}
                   value={upu}
                   onChange={(e) => {
@@ -413,7 +413,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
                   }}
                   onBlur={() => setTouched({ ...touched, programCode: true })}
                   maxLength={30}
-                  hint={f.upuHint}
+                  info={f.info.programCode}
                   error={upuError}
                 />
               </div>
@@ -449,7 +449,8 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Dropdown
-                label={required(f.level)}
+                label={f.level}
+                mark
                 value={level}
                 onChange={setLevel}
                 options={STUDY_LEVEL_OPTIONS.concat('stpm').map((l) => ({ value: l, label: levels[l] }))}
@@ -463,19 +464,17 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             {!isStream && (
               <div className="flex flex-col gap-2">
                 <Dropdown
-                  label={required(f.institution)}
+                  label={f.institution}
+                  mark
                   value={institutionId}
                   onChange={setInstitutionId}
                   options={institutions}
                   placeholder={f.institutionPlaceholder}
                   noMatchesLabel={noMatches}
                   invalid={!!fieldError('institutionId')}
+                  info={f.noInstitution}
                 />
-                {fieldError('institutionId') ? (
-                  <p className="text-[13px] text-bad-ink">{fieldError('institutionId')}</p>
-                ) : (
-                  !institutionId && <p className="text-[13px] text-muted">{f.noInstitution}</p>
-                )}
+                {fieldError('institutionId') && <p className="text-[13px] text-bad-ink">{fieldError('institutionId')}</p>}
               </div>
             )}
           </div>
@@ -486,7 +485,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           </dl>
         )}
         <div className="flex flex-col gap-1.5">
-          <TextField name="name" label={required(f.name)} placeholder={f.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} error={fieldError('name')} />
+          <TextField name="name" label={f.name} mark placeholder={f.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} error={fieldError('name')} />
           {hint('name')}
         </div>
         {!isStream && (
@@ -500,9 +499,8 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       <Section hidden={step !== 1}>
         {!isStream && (
           <div className="flex flex-col gap-2">
-            <Dropdown label={f.nec} value={necCode} onChange={chooseNec} options={necFields} placeholder={f.necPlaceholder} noMatchesLabel={noMatches} />
+            <Dropdown label={f.nec} info={f.necHint} value={necCode} onChange={chooseNec} options={necFields} placeholder={f.necPlaceholder} noMatchesLabel={noMatches} />
             {hint('necCode')}
-            <p className="text-[13px] text-muted">{f.necHint}</p>
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
@@ -535,7 +533,6 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             id="campuses"
             label={f.campuses}
             placeholder={f.campusesPlaceholder}
-            hint={f.campusesHint}
             items={campuses}
             onChange={setCampuses}
             most={20}
@@ -548,6 +545,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
         <div className="flex flex-col gap-2">
           <Dropdown
             label={f.fields}
+            info={f.fieldsHint}
             value=""
             onChange={(id) => id && !fieldIds.includes(id) && fieldIds.length < 10 && setFieldIds([...fieldIds, id])}
             options={fields.filter((o) => !fieldIds.includes(o.value))}
@@ -567,13 +565,13 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
               ))}
             </ul>
           )}
-          <p className="text-[13px] text-muted">{f.fieldsHint}</p>
         </div>
       </Section>
 
       {!isStream && (
         <Section hidden={step !== 2}>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <LabelWithInfo label={f.flagsTitle} info={f.flagsHint} />
+          <div className="-mt-2 grid gap-2 sm:grid-cols-2">
             {FLAGS.map((k) => (
               <Check
                 key={k}
@@ -586,11 +584,10 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           {FLAGS.filter((k) => differs.has(k)).map((k) => (
             <EpanduanHint key={k} label={`${fieldName[k]} · ${f.fill.differs}`} value={shown(k)} use={f.fill.use} onUse={() => use(k)} />
           ))}
-          <p className="text-[13px] text-muted">{f.flagsHint}</p>
 
           {/* Entry routes and the average merit: from ePanduan's candidate lists, kept with the programme. */}
           <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <p className="text-sm font-semibold">{f.entryRoutes}</p>
+            <LabelWithInfo label={f.entryRoutes} info={f.entryRoutesHint} />
             <div className="flex flex-wrap gap-2">
               {EntryRoutes.map((route) => {
                 const on = routeRows.some((r) => r.entryRoute === route);
@@ -610,10 +607,9 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
               })}
             </div>
             {hint('routes')}
-            <p className="text-[13px] text-muted">{f.entryRoutesHint}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(/[^\d.]/g, ''))} placeholder="83.29" hint={f.meritHint} />
+            <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(/[^\d.]/g, ''))} placeholder="83.29" info={f.meritHint} />
             <TextField name="meritYearInput" label={f.meritYear} inputMode="numeric" value={meritYear} onChange={(e) => setMeritYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="2026" />
           </div>
           {hint('merit')}
@@ -626,7 +622,6 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             id="careers"
             label={f.careers}
             placeholder={f.careersPlaceholder}
-            hint={f.careersHint}
             items={careers}
             onChange={setCareers}
             most={40}
@@ -647,7 +642,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             onChange={(e) => setSource(e.target.value)}
             onBlur={() => setTouched({ ...touched, sourceUrl: true })}
             inputMode="url"
-            hint={f.sourceHint}
+            info={f.sourceHint}
             error={sourceError}
           />
         </Section>
@@ -667,7 +662,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
               <IconText icon="arrowLeft">{f.steps.back}</IconText>
             </button>
           )}
-          <span className="ml-auto hidden text-[13px] text-muted sm:inline">{f.required}</span>
+          <span className="ml-auto" />
           {last ? (
             <>
             <button key="save" type="submit" disabled={pending} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
@@ -716,6 +711,16 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
   );
 }
 
+/** A group's name with its note behind an "i". */
+function LabelWithInfo({ label, info }: { label: string; info: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <p className="text-sm font-semibold">{label}</p>
+      <InfoTip text={info} />
+    </div>
+  );
+}
+
 function Section({ title, children, hidden }: { title?: string; children: ReactNode; hidden?: boolean }) {
   return (
     <section hidden={hidden} className="flex flex-col gap-4">
@@ -761,11 +766,10 @@ function Area({ name, label, placeholder, value, onChange, max }: { name: string
 }
 
 /** A list typed one item at a time (Enter or "add"), shown as removable chips: campuses, careers. */
-function ListInput({ id, label, placeholder, hint, items, onChange, most, max, add, remove }: {
+function ListInput({ id, label, placeholder, items, onChange, most, max, add, remove }: {
   id: string;
   label: string;
   placeholder: string;
-  hint: string;
   items: string[];
   onChange: (items: string[]) => void;
   most: number;
@@ -818,7 +822,6 @@ function ListInput({ id, label, placeholder, hint, items, onChange, most, max, a
           ))}
         </ul>
       )}
-      <p className="text-[13px] text-muted">{hint}</p>
     </div>
   );
 }

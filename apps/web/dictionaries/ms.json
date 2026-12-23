@@ -447,7 +447,7 @@
       "newIntro": "Disimpan sebagai draf. Terbitkan selepas disemak.",
       "institution": "Institusi",
       "institutionPlaceholder": "Pilih institusi",
-      "noInstitution": "Institusi tiada dalam senarai? Tambah di halaman Institusi dahulu.",
+      "noInstitution": "Tiada dalam senarai? Tambah di halaman Institusi dahulu.",
       "name": "Nama program",
       "namePlaceholder": "cth. Diploma Sains Komputer",
       "level": "Peringkat",
@@ -478,14 +478,13 @@
       },
       "programCode": "Kod program (JPT / UPU)",
       "upuPlaceholder": "cth. UC6522001",
-      "upuHint": "Seperti dalam ePanduan atau prospektus.",
       "internalCode": "Kod universiti",
       "internalPlaceholder": "cth. BELG",
       "faculty": "Fakulti / pusat pengajian",
       "facultyPlaceholder": "cth. Fakulti Teknologi dan Kejuruteraan Elektrik",
       "nec": "Bidang NEC",
       "necPlaceholder": "Cari kod atau nama, cth. 0712",
-      "necHint": "Bidang cadangan diisi daripada kod ini.",
+      "necHint": "Bidang cadangan diisi ikut kod ini.",
       "studyMode": "Mod pengajian",
       "studyModePlaceholder": "Pilih mod",
       "studyModes": {
@@ -497,7 +496,7 @@
       "stem": "Program STEM",
       "tvet": "Program TVET",
       "bumiputera": "Untuk Bumiputera sahaja",
-      "flagsHint": "Ditunjukkan kepada pelajar bersama syarat program.",
+      "flagsHint": "Pelajar nampak ini bersama syarat.",
       "sourceUrl": "Pautan sumber",
       "sourcePlaceholder": "https://… (ePanduan atau prospektus)",
       "sourceHint": "Halaman atau dokumen rasmi.",
@@ -505,7 +504,6 @@
       "editIntroDraft": "Draf. Pelajar belum melihatnya.",
       "editIntroPublished": "Simpan untuk kemudian, atau simpan dan terus terbitkan kepada pelajar.",
       "locked": "Tidak boleh disunting sekarang.",
-      "required": "* wajib diisi",
       "saveChange": "Simpan sebagai perubahan",
       "cancel": "Batal",
       "yearsHint": "± {years} tahun",
@@ -531,12 +529,10 @@
       },
       "campuses": "Kampus",
       "campusesPlaceholder": "cth. UTM Johor Bahru, Johor",
-      "campusesHint": "Tekan Enter untuk tambah.",
       "jointDegree": "Ijazah bersama dengan universiti lain",
       "feeder": "Program pengumpan (membawa ke ijazah tertentu)",
       "careers": "Kerjaya",
       "careersPlaceholder": "cth. Jurutera awam",
-      "careersHint": "Satu kerjaya setiap item. Tekan Enter untuk tambah.",
       "fees": "Yuran",
       "feesPlaceholder": "cth. Yuran ditetapkan oleh universiti dan dinyatakan dalam surat tawaran.",
       "note": "Catatan",
@@ -558,10 +554,10 @@
         "review": "Kemas kini"
       },
       "entryRoutes": "Laluan masuk",
-      "entryRoutesHint": "Digunakan sebaik sahaja disimpan.",
+      "entryRoutesHint": "Berkuat kuasa sebaik disimpan.",
       "merit": "Purata markah merit",
       "meritYear": "Tahun data merit",
-      "meritHint": "Seperti di ePanduan, contohnya 83.29.",
+      "meritHint": "Purata merit seperti di ePanduan.",
       "backToProgramme": "Kembali ke program",
       "savePublish": "Simpan & terbitkan",
       "stepShort": {
@@ -570,14 +566,12 @@
         "admission": "Ciri program, laluan, merit",
         "more": "Kerjaya, yuran, sumber"
       },
-      "stepIntro": {
-        "identity": "Mula dengan kod program. Isi dari ePanduan mengisi semua langkah untuk anda semak.",
-        "academic": "Bidang NEC, tempoh pengajian, mod dan kampus.",
-        "admission": "Ciri program, laluan masuk dan purata merit.",
-        "more": "Kerjaya, yuran, catatan dan pautan sumber."
-      },
       "stepOf": "Langkah {n} daripada {total}",
-      "language": "Bahasa teks"
+      "language": "Bahasa teks",
+      "info": {
+        "programCode": "Kod seperti dalam ePanduan. Isi dari ePanduan mengisi semua langkah untuk anda semak."
+      },
+      "flagsTitle": "Ciri program"
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",
