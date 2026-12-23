@@ -7,12 +7,12 @@ import { ProgrammeChanges, ProgrammeDetails, type DetailNames } from '@/componen
 import { ProgrammeWorkflowPanel } from '@/components/admin/programme-workflow-panel';
 import { RouteTabs, type RouteTab } from '@/components/admin/route-tabs';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
-import { LanguageSwitch, Wording } from '@/components/admin/wording';
+import { TranslationsWaiting, Wording } from '@/components/admin/wording';
 import { AdminHeading, AdminTabs, ButtonLink, Callout, Card, Chip, LoadError, StatusChip, who } from '@/components/admin/ui';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutions, listNecFields, listSpecialRequirements, type PendingDetails, type ProgrammeDetail, type ProgrammeText } from '@/lib/admin/api';
 import { differencesFromEpanduan, draftFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
-import { shownLanguage, wordingIn } from '@/lib/admin/wording';
+import { wordingIn } from '@/lib/admin/wording';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { readiness } from '@/lib/admin/readiness';
@@ -28,8 +28,8 @@ type Tab = (typeof TABS)[number];
 
 /**
  * One programme, read only: where it stands and the next action (status panel), a proposed change next to the
- * current version when there is one, and two tabs: details and entry requirements by route, both readable in BM or
- * English (`?bahasa=en`), where a translation is corrected on the spot. Editing happens on its
+ * current version when there is one, and two tabs: details and entry requirements by route, read in the language chosen in
+ * the sidebar, where a translation is corrected on the spot. Editing happens on its
  * own page (`/sunting`).
  */
 export default async function AdminProgrammePage({ params, searchParams }: Props) {
@@ -83,8 +83,9 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   const done = sp.selesai === 'draf' ? 'draft' : sp.selesai === 'terbit' ? 'published' : sp.selesai === 'dari-epanduan' ? 'drafted' : null;
   const t = dict.admin;
   // The programme's own words are read in this language; the panel around them stays in the admin's.
-  const shown = shownLanguage(sp.bahasa, locale);
-  const shownDict = shown === locale ? dict : await getDictionary(shown);
+  // Read in the language chosen in the sidebar.
+  const shown = locale;
+  const shownDict = dict;
 
   let programme: ProgrammeDetail;
   let names: DetailNames;
@@ -117,11 +118,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
   });
   const items = readiness(programme);
   const editHref = withFrom(`${base}/sunting`, from);
-  const asked = shown === locale ? '' : `bahasa=${shown}`;
-  const href = (tab: Tab, bahasa = asked) => {
-    const q = [tab === 'syarat' && 'tab=syarat', bahasa].filter(Boolean).join('&');
-    return withFrom(q ? `${base}?${q}` : base, from);
-  };
+  const href = (tab: Tab) => withFrom(tab === 'syarat' ? `${base}?tab=syarat` : base, from);
   const requirementsHref = href('syarat');
   const byText = new Map(texts.map((x) => [x.source, x]));
   const word = (source: string, chip = false) => <Wording key={source} locale={locale} source={source} text={byText.get(source)} shown={shown} chip={chip} t={t.programme.languages} />;
@@ -179,7 +176,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
         ]}
       />
 
-      <LanguageSwitch shown={shown} hrefs={{ ms: href(tab, 'bahasa=ms'), en: href(tab, 'bahasa=en') }} waiting={inTab.filter((x) => x.waiting).length} t={t.programme.languages} />
+      <TranslationsWaiting waiting={inTab.filter((x) => x.waiting).length} t={t.programme.languages} />
 
       {tab === 'maklumat' ? (
         <>

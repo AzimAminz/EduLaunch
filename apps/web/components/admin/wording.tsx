@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useTransition, type ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { ProgrammeText, TranslationDecision } from '@/lib/admin/api';
@@ -15,24 +14,17 @@ type T = Dictionary['admin']['programme']['languages'];
 const CODE = { ms: 'BM', en: 'EN' } as const;
 const segment = (current: boolean) => `inline-flex h-9 min-w-14 items-center justify-center rounded-[7px] px-3.5 text-sm font-semibold transition-colors duration-150 ${focusRing} ${current ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`;
 
-/** BM | EN over a programme's details or requirements: the same page, as a reader of that language sees it. */
-export function LanguageSwitch({ shown, hrefs, waiting, t }: { shown: Locale; hrefs: Record<Locale, string>; waiting: number; t: T }) {
+/**
+ * How many texts on the page still wait for a translation. The page is read in the language chosen in the sidebar
+ * (BM | EN there), so an admin checks the other language by switching it.
+ */
+export function TranslationsWaiting({ waiting, t }: { waiting: number; t: T }) {
+  if (waiting === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <nav aria-label={t.label} className="inline-flex rounded-[10px] border border-line bg-white p-1">
-        {(['ms', 'en'] as const).map((l) => (
-          <Link key={l} href={hrefs[l]} scroll={false} replace aria-current={shown === l ? 'true' : undefined} className={segment(shown === l)}>
-            {CODE[l]}
-          </Link>
-        ))}
-      </nav>
-      {waiting > 0 && (
-        <p className="flex items-center gap-1.5 text-[13px] text-warn-ink">
-          <AdminIcon name="alert" size={15} className="shrink-0" />
-          {format(t.waiting, { n: waiting })}
-        </p>
-      )}
-    </div>
+    <p className="flex items-center gap-1.5 text-[13px] text-warn-ink">
+      <AdminIcon name="alert" size={15} className="shrink-0" />
+      {format(t.waiting, { n: waiting })}
+    </p>
   );
 }
 

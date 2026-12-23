@@ -9,11 +9,11 @@ import { CopyRequirement } from '@/components/admin/copy-requirement';
 import { NewVersionButton } from '@/components/admin/new-version-button';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { AdminIcon } from '@/components/admin/icons';
-import { EditInTwoLanguages, LanguageSwitch, Wording } from '@/components/admin/wording';
+import { EditInTwoLanguages, TranslationsWaiting, Wording } from '@/components/admin/wording';
 import { AdminHeading, Callout, Card, LoadError, StatusChip, buttonClass, who } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type AdminRule, type RequirementDetail } from '@/lib/admin/api';
 import { groupCategories } from '@/lib/admin/epanduan-text';
-import { shownLanguage, wordingIn } from '@/lib/admin/wording';
+import { wordingIn } from '@/lib/admin/wording';
 import { linesFromRules } from '@/lib/admin/requirement-form';
 import { getReferenceData, localName, localNec } from '@/lib/catalogue/api';
 import { describeRequirement, type RequirementItem } from '@/lib/catalogue/requirements';
@@ -129,18 +129,13 @@ async function Requirement({ locale, dict, params, searchParams }: {
   }
 
   const note = req.status === 'published' ? t.requirement.notes.published : t.requirement.notes.archived;
-  const shown = shownLanguage(sp.bahasa, locale);
-  const shownDict = shown === locale ? dict : await getDictionary(shown);
+  // Read in the language chosen in the sidebar.
+  const shown = locale;
+  const shownDict = dict;
   const byText = new Map(texts.map((x) => [x.source, x]));
-  const here = `/${locale}/admin/syarat/${id}`;
   const lines = (
     <Card title={t.requirement.review.lines} icon="listChecks">
-      <LanguageSwitch
-        shown={shown}
-        hrefs={{ ms: withFrom(`${here}?bahasa=ms`, from), en: withFrom(`${here}?bahasa=en`, from) }}
-        waiting={texts.filter((x) => x.waiting).length}
-        t={t.programme.languages}
-      />
+      <TranslationsWaiting waiting={texts.filter((x) => x.waiting).length} t={t.programme.languages} />
       <RequirementLinesView
         rules={req.rules}
         subjectNames={new Map(reference.subjects.map((s) => [s.id, localName(s, shown)]))}

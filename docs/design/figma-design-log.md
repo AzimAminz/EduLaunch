@@ -804,3 +804,10 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Kotak status besar diganti dengan satu baris di bawah tajuk ("Disemak 1 hari lalu · sistem menyemak sendiri setiap minggu") dan butang Semak sekarang di kanan tajuk. Dropdown susun dibuang; bidang yang perlu dipilih sentiasa di atas.
 - Figma belum dikemas kini untuk perubahan ini.
 - Paging senarai bidang: 6 bidang sehalaman. Dalam lajur kiri yang sempit, pager padat: kiraan di atas, anak panah dan nombor di bawah.
+
+## 45. Halaman satu program: butang BM / EN dalam halaman dibuang (23 Dis 2026)
+
+- Butang BM / EN di atas tab Maklumat dan Syarat kemasukan dibuang. Bahasa kandungan kini ikut butang BM / EN di sidebar sahaja (alamat `/ms/...` atau `/en/...`); parameter `?bahasa=` tidak digunakan lagi.
+- Amaran "N teks belum diterjemah" kekal, sebagai satu baris kecil di tempat butang tadi.
+- Butang BM / EN dalam borang Sunting maklumat dan Sunting draf syarat kekal, kerana di situ ia menukar borang yang sedang disunting.
+- Figma belum dikemas kini untuk perubahan ini.
