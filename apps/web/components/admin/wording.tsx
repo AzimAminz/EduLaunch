@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useTransition, type ReactNode } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { ProgrammeText, TranslationDecision } from '@/lib/admin/api';
 import { decideText } from '@/lib/admin/programme-text-actions';
@@ -136,7 +136,7 @@ function CorrectionModal({ locale, text, shown, open, onClose, t }: { locale: Lo
  * An edit page in two languages: the form holds the official text, and the other language lists its translations to
  * correct. The form stays mounted while hidden, so nothing typed is lost when switching.
  */
-export function EditInTwoLanguages({ locale, texts, t, children, inside = false }: { locale: Locale; texts: ProgrammeText[]; t: T; children: ReactNode; inside?: boolean }) {
+export function EditInTwoLanguages({ locale, texts, t, children }: { locale: Locale; texts: ProgrammeText[]; t: T; children: ReactNode }) {
   // Nearly every source is in BM; a programme written in English is edited in English.
   const official: Locale = texts.filter((x) => x.sourceLanguage === 'en').length * 2 > texts.length ? 'en' : 'ms';
   const [shown, setShown] = useState<Locale>(official);
@@ -177,8 +177,6 @@ export function EditInTwoLanguages({ locale, texts, t, children, inside = false 
       ))}
     </ul>
   );
-  // Inside: the form places the switch and the list itself (see useTwoLanguages).
-  if (inside) return <TwoLanguages.Provider value={{ toggle, note, list, translating: shown !== official }}>{children}</TwoLanguages.Provider>;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -191,7 +189,3 @@ export function EditInTwoLanguages({ locale, texts, t, children, inside = false 
   );
 }
 
-const TwoLanguages = createContext<{ toggle: ReactNode; note: ReactNode; list: ReactNode; translating: boolean } | null>(null);
-
-/** The BM | EN switch, its note and the translation list, for a form inside `EditInTwoLanguages inside`; else null. */
-export const useTwoLanguages = () => useContext(TwoLanguages);

@@ -571,7 +571,21 @@
       "info": {
         "programCode": "Kod seperti dalam ePanduan. Isi dari ePanduan mengisi semua langkah untuk anda semak."
       },
-      "flagsTitle": "Ciri program"
+      "flagsTitle": "Ciri program",
+      "translate": {
+        "officialNote": "Teks asal. Ubah di sini.",
+        "checkNote": "Terjemahan. Semak dengan teks {lang}, kemudian simpan.",
+        "auto": "Terjemah",
+        "all": "Terjemah semua ({n})",
+        "fillFirst": "Isi dalam {lang} dahulu.",
+        "failed": "Tidak dapat diterjemah. Taip sendiri atau cuba lagi.",
+        "careersInfo": "Tambah atau buang kerjaya dalam {lang}.",
+        "noCareers": "Belum ada kerjaya.",
+        "askTitle": "Terjemah ke {lang}?",
+        "ask": "{n} teks belum ada dalam {lang}. Terjemah sekarang dan semak dahulu? Kalau simpan sahaja, sistem akan terjemah kemudian.",
+        "askYes": "Terjemah & semak",
+        "askNo": "Simpan sahaja"
+      }
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",

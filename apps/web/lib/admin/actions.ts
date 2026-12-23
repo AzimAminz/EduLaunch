@@ -250,10 +250,31 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
     return { error: errorKey(err) };
   }
   await saveAdmission(token, id, form).catch(() => null);
+  await keepFormTranslations(token, form);
   // Typed with an ePanduan code: Syarat Khas is read in the background, as for accepted programmes.
   if (details.programCode) await api.readSpecialRequirements(token, details.programCode.slice(0, 2), [details.programCode]).catch(() => null);
   refresh();
   redirect(`/${locale}/admin/program/${id}`);
+}
+
+const FormTranslations = z.array(
+  z.object({ kind: z.enum(['programme_name', 'career', 'detail']), source: z.string().trim().min(1).max(3000), sourceLanguage: z.enum(['ms', 'en']), translated: z.string().trim().min(1).max(3000) }),
+).max(60);
+
+/**
+ * The other language the admin wrote or checked in the programme form (name, careers, fees, note). Kept after the
+ * programme is saved; when it fails, the automatic translation still fills the gap later.
+ */
+async function keepFormTranslations(token: string, form: FormData) {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text(form, 'translations') || '[]');
+  } catch {
+    return;
+  }
+  const items = FormTranslations.safeParse(raw);
+  if (!items.success || !items.data.length) return;
+  await api.keepTranslations(token, items.data).then(() => updateTag('catalogue-translations')).catch(() => null);
 }
 
 /**
@@ -316,6 +337,7 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   try {
     await api.updateProgramme(token, id, { ...details, ...placement });
     await saveAdmission(token, id, form);
+    await keepFormTranslations(token, form);
     if (text(form, 'intent') === 'publish') await api.publishProgrammes(token, [id]);
   } catch (err) {
     return { error: errorKey(err) };

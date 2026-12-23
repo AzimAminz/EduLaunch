@@ -610,6 +610,14 @@ export type TranslationDecision = { action: 'approve' | 'reject' | 'reset' } | {
 export const getProgrammeTexts = (token: string, programmeId: string) => call(token, `/admin/programmes/${programmeId}/translations`, z.array(ProgrammeText));
 export const decideTranslation = (token: string, id: string, decision: TranslationDecision) => call(token, `/admin/translations/${id}`, z.object({ ok: z.boolean() }), send(decision, 'PUT'));
 
+export type TextKind = 'programme_name' | 'requirement' | 'career' | 'detail';
+/** A suggestion for the other language of one text a form holds (either way); nothing is stored. Null when it could not be read safely. */
+export const suggestTranslation = (token: string, body: { kind: TextKind; text: string; from: 'ms' | 'en' }) =>
+  call(token, '/admin/translations/suggest', z.object({ from: z.enum(['ms', 'en']), translated: z.string().nullable() }), send(body));
+/** The other language of a form's texts, as the admin wrote or checked it. */
+export type KeptTranslation = { kind: TextKind; source: string; sourceLanguage: 'ms' | 'en'; translated: string };
+export const keepTranslations = (token: string, items: KeptTranslation[]) => call(token, '/admin/translations', z.object({ kept: z.number() }), send({ items }, 'PUT'));
+
 const ProspectusRun = z.object({
   id: z.uuid(),
   fileName: z.string(),

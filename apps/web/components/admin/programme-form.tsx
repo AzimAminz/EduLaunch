@@ -1,10 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { StudyModes } from '@edulaunch/contracts';
 import { createProgramme, lookupEpanduanProgramme, updateProgramme, type AdminFormState } from '@/lib/admin/actions';
-import type { PendingDetails } from '@/lib/admin/api';
+import type { PendingDetails, ProgrammeText, TextKind } from '@/lib/admin/api';
+import { suggestText } from '@/lib/admin/programme-text-actions';
 import { EntryRoutes } from '@edulaunch/contracts';
 import { differencesFromEpanduan, draftFromFound, entryRoutesFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
 import { STUDY_LEVEL_OPTIONS } from '@/lib/catalogue/presentation';
@@ -15,8 +16,7 @@ import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon } from './icons';
 import { StepList, Stepper } from './stepper';
-import { useTwoLanguages } from './wording';
-import { Callout, IconText, buttonClass, fieldClass } from './ui';
+import { Callout, IconText, buttonClass, fieldClass, focusRing } from './ui';
 import { FromField } from './from-field';
 import { InfoTip } from '@/components/ui/info-tip';
 
@@ -47,7 +47,14 @@ interface ProgrammeFormProps {
   /** Names of the entry routes ("Lepasan STPM"). */
   routeNames: Record<string, string>;
   cancelHref: string;
+  /** The programme's texts with their other language (edit page); a new programme starts with none. */
+  texts?: ProgrammeText[];
+  /** The form's words in the site's other language, shown when the admin switches the form to it (BM | EN). */
+  inOther?: FormWords;
 }
+
+/** Everything the form says, in one language: labels, levels, routes, and the names in its lists. */
+export type FormWords = Pick<ProgrammeFormProps, 't' | 'levels' | 'noMatches' | 'fields' | 'necFields' | 'routeNames'>;
 
 type RouteRow = { entryRoute: string; sourceCategory: string | null };
 
@@ -61,6 +68,8 @@ interface FromEpanduan {
 }
 
 const URL_PATTERN = /^https?:\/\/\S+$/;
+const OWN_PARTS = new Set(['name', 'career', 'fees', 'note']);
+const CODE = { ms: 'BM', en: 'EN' } as const;
 const FLAGS = ['hasInterview', 'bumiputeraOnly', 'isStem', 'isTvet', 'jointDegree', 'feeder'] as const;
 type Flag = (typeof FLAGS)[number];
 
@@ -70,7 +79,20 @@ type Flag = (typeof FLAGS)[number];
  * With a programme code, "fill from ePanduan" fills every step from the last ePanduan reading, for the admin to
  * check; without one (a private college, a programme not on ePanduan) everything is typed in the same fields.
  */
-export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fields, necFields, mode, values, initialInstitutionId, prefill, admission, routeNames, cancelHref }: ProgrammeFormProps) {
+export function ProgrammeForm(props: ProgrammeFormProps) {
+  const { locale, institutions, mode, values, initialInstitutionId, prefill, admission, cancelHref, texts = [], inOther } = props;
+  // The form's texts (name, careers, fees, note) in both languages. The language they are written in is the
+  // official one (BM nearly always; a programme written in English is edited in English; a new one in the site's
+  // language); the other side is the same form, with each text's translation to write, or to fill automatically.
+  const [official] = useState<Locale>(() => {
+    const own = texts.filter((x) => OWN_PARTS.has(x.part));
+    return own.length ? (own.filter((x) => x.sourceLanguage === 'en').length * 2 > own.length ? 'en' : 'ms') : locale;
+  });
+  const otherLang: Locale = official === 'ms' ? 'en' : 'ms';
+  const [shownLang, setShownLang] = useState<Locale>(official);
+  const otherSide = shownLang !== official;
+  // The whole form reads in the language shown: switching to EN turns every label, step and list into English.
+  const { t, levels, noMatches, fields, necFields, routeNames } = shownLang !== locale && inOther ? inOther : props;
   const f = t.programmeForm;
   const [state, onSubmit, pending] = useFormAction<AdminFormState>(mode === 'new' ? createProgramme : updateProgramme, {});
   const [institutionId, setInstitutionId] = useState(values?.institutionId ?? initialInstitutionId ?? '');
@@ -117,9 +139,56 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
   // In ePanduan's order: programme, study, admission, more details (a Form 4 stream has the first two only).
   const steps = isStream ? [f.sections.identity, f.sections.academic] : [f.sections.identity, f.sections.academic, f.sections.admission, f.sections.more];
   const stepKeys = (['identity', 'academic', 'admission', 'more'] as const).slice(0, steps.length);
-  // On the edit page the BM | EN switch sits under the steps; EN shows the translations in place of the form.
-  const languages = useTwoLanguages();
-  const translating = !!languages?.translating;
+  const [other, setOther] = useState<Map<string, string>>(
+    () => new Map(texts.filter((x) => OWN_PARTS.has(x.part) && x.translated && x.status !== 'rejected').map((x) => [x.source, x.translated!])),
+  );
+  const [changedOther, setChangedOther] = useState<Set<string>>(() => new Set());
+  const [busyOther, setBusyOther] = useState<Set<string>>(() => new Set());
+  const [failedOther, setFailedOther] = useState<Set<string>>(() => new Set());
+  const writeOther = (source: string, value: string) => {
+    setOther((m) => new Map(m).set(source, value));
+    setChangedOther((x) => new Set(x).add(source));
+    setFailedOther((x) => (x.has(source) ? new Set([...x].filter((y) => y !== source)) : x));
+  };
+  /** The texts this form holds now, each with its kind for the translator. */
+  const ownTexts: Array<{ kind: TextKind; source: string; field: 'name' | 'career' | 'fees' | 'note' }> = [
+    ...(name.trim() ? [{ kind: 'programme_name' as const, source: name.trim(), field: 'name' as const }] : []),
+    ...(isStream ? [] : careers.map((c) => ({ kind: 'career' as const, source: c, field: 'career' as const }))),
+    ...(!isStream && fees.trim() ? [{ kind: 'detail' as const, source: fees.trim(), field: 'fees' as const }] : []),
+    ...(!isStream && note.trim() ? [{ kind: 'detail' as const, source: note.trim(), field: 'note' as const }] : []),
+  ];
+  const missingOther = ownTexts.filter((x) => !other.get(x.source)?.trim());
+  /** Asks the model for each text's other language, one after another, and fills what comes back for the admin to check. */
+  const translateTexts = async (items: typeof ownTexts) => {
+    for (const x of items) {
+      setBusyOther((b) => new Set(b).add(x.source));
+      const out = await suggestText(locale, x.kind, x.source, official).catch(() => ({ ok: false, translated: null }));
+      setBusyOther((b) => new Set([...b].filter((y) => y !== x.source)));
+      if (out.translated) writeOther(x.source, out.translated);
+      else setFailedOther((f2) => new Set(f2).add(x.source));
+    }
+  };
+  const translatingAll = busyOther.size > 0;
+  /** What the admin wrote or checked for the other language, sent with the form. */
+  const keptOther = ownTexts
+    .filter((x) => changedOther.has(x.source) && other.get(x.source)?.trim())
+    .map((x) => ({ kind: x.kind, source: x.source, sourceLanguage: official, translated: other.get(x.source)!.trim() }));
+  // Saving with texts that have no other language asks once whether to translate them first.
+  const [askTranslate, setAskTranslate] = useState(false);
+  const askedTranslate = useRef(false);
+  const submitter = useRef<HTMLElement | null>(null);
+  const translateThenCheck = () => {
+    askedTranslate.current = true;
+    setAskTranslate(false);
+    setShownLang(otherLang);
+    setStep(missingOther.some((x) => x.field === 'name') ? 0 : steps.length - 1);
+    void translateTexts(missingOther);
+  };
+  const saveAnyway = () => {
+    askedTranslate.current = true;
+    setAskTranslate(false);
+    formRef.current?.requestSubmit(submitter.current ?? undefined);
+  };
   const last = step >= steps.length - 1;
   const STEP_OF: Record<string, number> = { studyLevel: 0, institutionId: 0, name: 0, programCode: 0, durationSemesters: 1, sourceUrl: 3 };
 
@@ -167,6 +236,12 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       e.preventDefault();
       setStepErrors(problemsIn(firstProblem));
       setStep(firstProblem);
+      return;
+    }
+    if (!askedTranslate.current && missingOther.length && !translatingAll) {
+      e.preventDefault();
+      submitter.current = (e.nativeEvent as SubmitEvent).submitter;
+      setAskTranslate(true);
       return;
     }
     onSubmit(e);
@@ -336,11 +411,27 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
   const hint = (field: EpanduanFormField | 'routes' | 'merit') =>
     differs.has(field) ? <EpanduanHint label={f.fill.differs} value={shown(field)} use={f.fill.use} onUse={() => use(field)} /> : null;
 
+  /** One text's other side: its translation, a button to fill it, and the official wording under it to check against. */
+  const otherProps = (source: string) => ({
+    source,
+    value: source ? (other.get(source) ?? '') : '',
+    onChange: (v: string) => source && writeOther(source, v),
+    onTranslate: () => {
+      const item = ownTexts.find((x) => x.source === source);
+      if (item) void translateTexts([item]);
+    },
+    busy: busyOther.has(source),
+    failed: failedOther.has(source),
+    code: CODE[official],
+    t: f.translate,
+  });
+
   return (
     <form ref={formRef} onSubmit={submit} className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <FromField />
       {values && <input type="hidden" name="id" value={values.id} />}
+      <input type="hidden" name="translations" value={JSON.stringify(keptOther)} />
       {canPlace && <input type="hidden" name="studyLevel" value={level} />}
       {canPlace && <input type="hidden" name="institutionId" value={isStream ? '' : institutionId} />}
       <input type="hidden" name="necCode" value={isStream ? '' : necCode} />
@@ -376,19 +467,36 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
         <div className="max-lg:hidden">
           <StepList labels={steps} hints={stepKeys.map((k) => f.stepShort[k])} step={step} onStep={goTo} />
         </div>
-        {languages && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-2.5 pb-1 pt-3 lg:flex-col lg:items-start">
-            <p className="text-[12px] font-semibold text-muted">{f.language}</p>
-            <div className="flex">{languages.toggle}</div>
-            {/* The note is for the roomy side panel; on a phone the switch alone keeps the top short. */}
-            <div className="max-lg:hidden">{languages.note}</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-2.5 pb-1 pt-3 lg:flex-col lg:items-start">
+          <p className="text-[12px] font-semibold text-muted">{f.language}</p>
+          <div role="group" aria-label={f.language} className="inline-flex rounded-[10px] border border-line bg-white p-1">
+            {([official, otherLang] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={shownLang === l}
+                onClick={() => setShownLang(l)}
+                className={`inline-flex h-9 min-w-14 items-center justify-center gap-1.5 rounded-[7px] px-3.5 text-sm font-semibold transition-colors duration-150 ${focusRing} ${shownLang === l ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
+              >
+                {CODE[l]}
+                {l === otherLang && missingOther.length > 0 && <span className="min-w-5 rounded-full bg-yellow px-1.5 text-center text-[12px] leading-5 tabular-nums text-navy">{missingOther.length}</span>}
+              </button>
+            ))}
           </div>
-        )}
+          {/* The note is for the roomy side panel; on a phone the switch alone keeps the top short. */}
+          <p className="text-[13px] text-muted max-lg:hidden">{otherSide ? format(f.translate.checkNote, { lang: CODE[official] }) : f.translate.officialNote}</p>
+          {otherSide && missingOther.length > 0 && (
+            <button type="button" onClick={() => void translateTexts(missingOther)} disabled={translatingAll} className={buttonClass('secondary', 'sm')}>
+              <IconText icon="sparkle" busy={translatingAll}>
+                {format(f.translate.all, { n: missingOther.length })}
+              </IconText>
+            </button>
+          )}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col rounded-[14px] border border-line bg-white">
-      {translating && <div className="p-4 sm:p-6">{languages?.list}</div>}
-      <div hidden={translating} className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-col gap-1">
         <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{format(f.stepOf, { n: step + 1, total: steps.length })}</p>
         <h2 className="text-[22px] font-bold leading-tight text-navy">{steps[step]}</h2>
@@ -484,10 +592,11 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
             <Fact label={f.level} value={values ? levels[values.studyLevel] : '—'} />
           </dl>
         )}
-        <div className="flex flex-col gap-1.5">
+        <div hidden={otherSide} className="flex flex-col gap-1.5">
           <TextField name="name" label={f.name} mark placeholder={f.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} error={fieldError('name')} />
           {hint('name')}
         </div>
+        {otherSide && <OtherText {...otherProps(name.trim())} label={f.name} />}
         {!isStream && (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField name="internalCode" label={f.internalCode} placeholder={f.internalPlaceholder} defaultValue={values?.internalCode ?? ''} maxLength={20} />
@@ -618,6 +727,26 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
 
       {!isStream && (
         <Section hidden={step !== 3}>
+          {otherSide && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm font-semibold">{f.careers}</p>
+                <InfoTip text={format(f.translate.careersInfo, { lang: CODE[official] })} />
+              </div>
+              {careers.length === 0 ? (
+                <p className="text-[13px] text-muted">{f.translate.noCareers}</p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {careers.map((c) => (
+                    <li key={c}>
+                      <OtherText {...otherProps(c)} label={c} compact />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <div hidden={otherSide} className="flex flex-col gap-4">
           <ListInput
             id="careers"
             label={f.careers}
@@ -634,6 +763,9 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
           {hint('fees')}
           <Area name="note" label={f.note} placeholder={f.notePlaceholder} value={note} onChange={setNote} max={2000} />
           {hint('note')}
+          </div>
+          {otherSide && <OtherText {...otherProps(fees.trim())} label={f.fees} multiline />}
+          {otherSide && <OtherText {...otherProps(note.trim())} label={f.note} multiline />}
           <TextField
             name="sourceUrl"
             label={f.sourceUrl}
@@ -650,7 +782,7 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
 
       </div>
       {/* One bar on every step, at the foot of the form (it does not float over the fields): back on the left, forward on the right. */}
-      <div hidden={translating} className="rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:px-6 lg:px-8">
+      <div className="rounded-b-[14px] border-t border-line bg-white px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           {/* Each button has its own key, so a click on "Next" can never land on the "Save" button that replaces it. */}
           {step === 0 ? (
@@ -689,6 +821,23 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
       </div>
       </div>
       <Modal
+        open={askTranslate}
+        onClose={() => setAskTranslate(false)}
+        icon={<AdminIcon name="sparkle" size={20} />}
+        title={format(f.translate.askTitle, { lang: CODE[otherLang] })}
+        description={format(f.translate.ask, { n: missingOther.length, lang: CODE[otherLang] })}
+        footer={
+          <>
+            <button type="button" onClick={saveAnyway} className={buttonClass('secondary')}>
+              {f.translate.askNo}
+            </button>
+            <button type="button" onClick={translateThenCheck} className={buttonClass('primary')} data-autofocus>
+              <IconText icon="sparkle">{f.translate.askYes}</IconText>
+            </button>
+          </>
+        }
+      />
+      <Modal
         open={leaving}
         onClose={() => setLeaving(false)}
         alert
@@ -708,6 +857,56 @@ export function ProgrammeForm({ locale, t, levels, noMatches, institutions, fiel
         }
       />
     </form>
+  );
+}
+
+/**
+ * A text in the other language: what to write (or fill with "Translate"), with the official wording under it to
+ * check against. Without the official text there is nothing to translate yet.
+ */
+function OtherText({ label, source, value, onChange, onTranslate, busy, failed, code, t, multiline, compact }: {
+  label: string;
+  source: string;
+  value: string;
+  onChange: (v: string) => void;
+  onTranslate: () => void;
+  busy: boolean;
+  failed: boolean;
+  code: string;
+  t: Dictionary['admin']['programmeForm']['translate'];
+  multiline?: boolean;
+  compact?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className={`flex flex-col gap-2 ${compact ? 'rounded-[12px] border border-line p-3' : ''}`}>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className={compact ? 'text-[13px] font-medium text-muted' : 'text-sm font-semibold'}>
+          {label}
+        </label>
+        {source && (
+          <button type="button" onClick={onTranslate} disabled={busy} className={buttonClass('ghost', 'sm')}>
+            <IconText icon="sparkle" busy={busy}>
+              {t.auto}
+            </IconText>
+          </button>
+        )}
+      </div>
+      {/* Nothing written in the official language yet: no empty box, only where to fill it. */}
+      {source &&
+        (multiline ? (
+          <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={fieldClass} />
+        ) : (
+          <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass} />
+        ))}
+      {!compact && source && (
+        <p className="line-clamp-2 text-[13px] text-muted">
+          <span className="font-semibold">{code}:</span> {source}
+        </p>
+      )}
+      {!source && <p className="text-[13px] text-muted">{format(t.fillFirst, { lang: code })}</p>}
+      {failed && <p className="text-[13px] text-warn-ink">{t.failed}</p>}
+    </div>
   );
 }
 

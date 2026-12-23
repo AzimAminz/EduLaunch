@@ -837,3 +837,13 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Medan wajib bertanda "*" merah selepas label. Ayat "* wajib diisi" di bar bawah dibuang.
 - Tooltip tidak terkeluar dari skrin telefon.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 49. Borang program: BM / EN dengan borang yang sama, terjemah automatik dengan AI (23 Dis 2026)
+
+- Butang BM / EN di bawah langkah kini menukar seluruh borang ke bahasa itu: label, langkah, butang, nama peringkat, laluan dan senarai bidang.
+- Bahasa asal (biasanya BM) ialah tempat teks ditulis. Bahasa satu lagi menunjukkan borang yang sama; medan teks (nama program, setiap kerjaya, yuran, catatan) menjadi medan terjemahan, dengan teks asal kecil di bawahnya untuk disemak, dan butang **Terjemah** di sebelah label. Medan lain (kod, NEC, tempoh, kampus, ciri) sama untuk kedua-dua bahasa.
+- **Terjemah semua (N)** di bawah butang BM / EN mengisi semua medan terjemahan yang kosong. Lencana kuning pada butang bahasa menunjukkan bilangan yang belum diterjemah.
+- Terjemahan dibuat oleh model AI tempatan untuk kedua-dua arah (BM ke EN dan EN ke BM), kerana susunan ayat berbeza. Tajuk kerjaya rasmi MASCO, glosari dan pembetulan admin diberi kepada model sebagai contoh. Model diarahkan menulis Bahasa Melayu Malaysia (temu duga, bukan wawancara).
+- Semasa simpan, jika ada teks tanpa terjemahan: tetingkap "Terjemah ke EN?" dengan **Terjemah & semak** (isi automatik, buka bahagian bahasa itu untuk disemak, tidak disimpan lagi) atau **Simpan sahaja** (sistem terjemah kemudian di latar belakang).
+- Terjemahan yang ditulis atau disemak admin disimpan bersama program sebagai teks admin; terjemahan automatik di latar belakang tidak menimpanya.
+- Figma belum dikemas kini untuk perubahan ini.

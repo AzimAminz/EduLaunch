@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Get, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Put,
+  Body, Controller, Get, HttpCode, Inject, Injectable, Logger, Module, Param, ParseUUIDPipe, Post, Put,
   type CallHandler, type ExecutionContext, type NestInterceptor, type OnApplicationBootstrap, type OnModuleDestroy,
 } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
@@ -54,7 +54,7 @@ export class LocalTranslator {
           temperature: 0,
           max_tokens: 700,
           messages: [
-            { role: 'system', content: `${PROMPT[kind](LANGUAGE[from], to)} Keep every number, grade, abbreviation and name in brackets exactly as written. Add nothing and leave nothing out. Answer with the ${to} text only, on one line.` },
+            { role: 'system', content: `${PROMPT[kind](LANGUAGE[from], to)} Keep every number, grade, abbreviation and name in brackets exactly as written. Add nothing and leave nothing out. Answer with the ${to} text only, on one line.${to === 'Malay' ? ' Write Malaysian Malay as Malaysian universities use it, never Indonesian words (temu duga, not wawancara; kemasukan, not penerimaan).' : ''}` },
             ...examples.flatMap((x) => [{ role: 'user', content: x[from] }, { role: 'assistant', content: x[other(from)] }]),
             { role: 'user', content: text },
           ],
@@ -294,7 +294,7 @@ export class Translations {
   }
 
   /** One text read by the model, paragraph by paragraph. `translated` is null when a number, grade or acronym was lost. */
-  async read(row: { kind: Kind; source: string; sourceLanguage: 'ms' | 'en' }, known: readonly Pair[]) {
+  async read(row: { kind: Kind; source: string; sourceLanguage: 'ms' | 'en' }, known: readonly Pair[], { modelOnly = false } = {}) {
     const one = async (text: string, from: 'ms' | 'en') => (await this.model.translate(row.kind, text, from, nearestPairs(text, from, known))).trim();
     const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
     if (row.kind === 'career') {
@@ -311,7 +311,7 @@ export class Translations {
     for (const line of row.source.split('\n')) {
       const [, mark = '', text = ''] = /^([•-] )?(.*)$/.exec(line.trim())!;
       // A line the glossary or the official job titles already know needs no model.
-      const sure = !text ? '' : row.sourceLanguage === 'ms' ? (translateRequirement(text) ?? translateCareer(text) ?? known.find((p) => same(p.ms, text))?.en) : undefined;
+      const sure = !text ? '' : !modelOnly && row.sourceLanguage === 'ms' ? (translateRequirement(text) ?? translateCareer(text) ?? known.find((p) => same(p.ms, text))?.en) : undefined;
       const out = sure ?? (await one(text, row.sourceLanguage));
       const kept = sure !== undefined || (keepsFacts(text, out, row.sourceLanguage) && !(row.sourceLanguage === 'en' && INDONESIAN.test(out))) || (same(out, text) && sameInBoth(text));
       if (!kept) asWritten++;
@@ -323,6 +323,34 @@ export class Translations {
   }
 
   tidyStored = () => tidyStoredTexts(this.db);
+
+  /**
+   * One text in the other language, for an admin filling both languages of a form, either way (BM to English or
+   * English to BM), always read by the model on this machine. The official job titles, the glossary's pairs and the
+   * admins' own corrections go with it as examples, so its wording follows ours. Nothing is stored; the admin checks
+   * it and saves. Null when a number, grade or acronym was lost.
+   */
+  async suggest(kind: Kind, text: string, from: 'ms' | 'en'): Promise<{ from: 'ms' | 'en'; translated: string | null }> {
+    const known = await this.known();
+    const out = await this.read({ kind, source: text.trim(), sourceLanguage: from }, known(kind), { modelOnly: true });
+    return { from: out.sourceLanguage, translated: out.translated };
+  }
+
+  /**
+   * Keeps what an admin wrote (or checked) for the other language of a form's texts, as their own wording: the
+   * automatic runs leave it alone from then on. The same text in another programme reads the same.
+   */
+  async keep(caller: Caller, items: z.infer<typeof KeepBody>['items']) {
+    const now = new Date();
+    for (const x of items) {
+      const values = { kind: x.kind, sourceLanguage: x.sourceLanguage, translated: x.translated, method: 'admin', status: 'approved', decidedBy: caller.userId, decidedAt: now } as const;
+      await this.db
+        .insert(translations)
+        .values({ source: x.source, ...values })
+        .onConflictDoUpdate({ target: translations.source, set: { ...values, updatedAt: now } });
+    }
+    return { kept: items.length };
+  }
 
   /** MASCO's job titles, official in both languages. */
   private async titles(): Promise<Pair[]> {
@@ -382,6 +410,12 @@ export class TranslationSync implements NestInterceptor, OnApplicationBootstrap,
   }
 }
 
+const KindSchema = z.enum(['programme_name', 'requirement', 'career', 'detail']);
+const SuggestBody = z.object({ kind: KindSchema, text: z.string().trim().min(1).max(3000), from: z.enum(['ms', 'en']) });
+const KeepBody = z.object({
+  items: z.array(z.object({ kind: KindSchema, source: z.string().trim().min(1).max(3000), sourceLanguage: z.enum(['ms', 'en']), translated: z.string().trim().min(1).max(3000) })).max(60),
+});
+
 const DecideBody = z.discriminatedUnion('action', [
   z.object({ action: z.enum(['approve', 'reject', 'reset']) }),
   z.object({ action: z.literal('edit'), translated: z.string().trim().min(2).max(3000) }),
@@ -402,6 +436,21 @@ export class TranslationsController {
   @Get('admin/programmes/:id/translations')
   ofProgramme(@Param('id', ParseUUIDPipe) id: string) {
     return this.translations.ofProgramme(id);
+  }
+
+  /** A suggestion for the other language of one text a form holds (nothing is stored). */
+  @Roles('admin')
+  @Post('admin/translations/suggest')
+  @HttpCode(200)
+  suggest(@Body(new ZodPipe(SuggestBody)) body: z.infer<typeof SuggestBody>) {
+    return this.translations.suggest(body.kind, body.text, body.from);
+  }
+
+  /** The other language of a form's texts, as the admin wrote or checked it. */
+  @Roles('admin')
+  @Put('admin/translations')
+  keep(@CurrentCaller() caller: Caller, @Body(new ZodPipe(KeepBody)) body: z.infer<typeof KeepBody>) {
+    return this.translations.keep(caller, body.items);
   }
 
   @Roles('admin')
