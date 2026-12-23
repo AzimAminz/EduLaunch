@@ -322,6 +322,7 @@
     <string name="detail_official_name">Official name: %1$s</string>
     <string name="detail_level">Level</string>
     <string name="detail_semesters">%1$d semesters (± %2$s years)</string>
+    <string name="detail_semesters_one_year">%1$d semesters (± 1 year)</string>
     <string name="detail_mode">Study mode</string>
     <string name="detail_merit">Average merit</string>
     <string name="detail_merit_year">Average merit %1$d</string>
@@ -1406,6 +1407,7 @@
     <string name="riasec_s">Social</string>
     <string name="riasec_e">Enterprising</string>
     <string name="riasec_c">Conventional</string>
+    <string name="catalogue_one_year">1 year</string>
     <string name="home_next_title">Discover what makes you curious.</string>
     <string name="home_next_start">Discover yourself</string>
     <string name="saved_eyebrow">SHORTLIST</string>

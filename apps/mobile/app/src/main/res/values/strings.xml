@@ -325,6 +325,7 @@
     <string name="detail_official_name">Nama rasmi: %1$s</string>
     <string name="detail_level">Peringkat</string>
     <string name="detail_semesters">%1$d semester (± %2$s tahun)</string>
+    <string name="detail_semesters_one_year">%1$d semester (± 1 tahun)</string>
     <string name="detail_mode">Mod pengajian</string>
     <string name="detail_merit">Purata merit</string>
     <string name="detail_merit_year">Purata merit %1$d</string>
@@ -1408,6 +1409,7 @@
     <string name="riasec_s">Sosial</string>
     <string name="riasec_e">Keusahawanan</string>
     <string name="riasec_c">Konvensional</string>
+    <string name="catalogue_one_year">1 tahun</string>
     <string name="home_next_title">Kenali apa yang membuat anda ingin tahu.</string>
     <string name="home_next_start">Mula kenali diri</string>
     <string name="saved_eyebrow">SENARAI PENDEK</string>

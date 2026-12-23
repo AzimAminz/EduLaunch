@@ -323,7 +323,7 @@ class ProgramDetailActivity : BlockActivity(Tab.EXPLORE) {
         card(Tone.BLUE, radius = 18, padding = 16, innerGap = 6) {
             pairs(listOf(
                 str(R.string.detail_level) to str(levelName(p.studyLevel)),
-                str(R.string.detail_duration) to (p.durationSemesters?.let { str(R.string.detail_semesters, it, formatYears(it)) } ?: "—"),
+                str(R.string.detail_duration) to (p.durationSemesters?.let { activity.semestersText(it) } ?: "—"),
                 str(R.string.detail_mode) to (d.studyMode?.let { modeName(it) } ?: "—"),
                 (p.averageMerit?.let { str(R.string.detail_merit_year, it.intakeYear) } ?: str(R.string.detail_merit)) to
                     (p.averageMerit?.let { "%.2f".format(it.value) } ?: "—"),
