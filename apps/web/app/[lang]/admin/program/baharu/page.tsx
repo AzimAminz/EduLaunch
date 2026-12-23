@@ -3,9 +3,10 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
-import { AdminHeading, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, LoadError } from '@/components/admin/ui';
 import { listInstitutions, listNecFields } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
+import { formWords } from '@/lib/admin/form-words';
 import { fieldName, getReferenceData } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -63,8 +64,7 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             : [{ label: t.nav.programmes, href: `/${locale}/admin/program` }]
         }
       />
-      <Card className="max-w-[820px]">
-        <FreshOnNavigate>
+      <FreshOnNavigate>
           <ProgrammeForm
             locale={locale}
             t={t}
@@ -76,11 +76,11 @@ async function NewProgramme({ locale, dict, searchParams }: { locale: Locale; di
             prefill={prefill}
             mode="new"
             routeNames={dict.requirements.routes}
+            inOther={await formWords(locale === 'ms' ? 'en' : 'ms', nec, reference)}
             cancelHref={from ? `/${locale}/admin/institusi/${from.id}?tab=program` : `/${locale}/admin/program`}
             fields={reference.fields.map((f) => ({ value: f.id, label: fieldName(f, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))}
           />
         </FreshOnNavigate>
-      </Card>
     </>
   );
 }

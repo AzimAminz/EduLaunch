@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import type { CategoryGroup } from '@/lib/admin/epanduan-text';
-import { draftFromEpanduan, type AdminFormState } from '@/lib/admin/actions';
+import { draftFromEpanduan, startRequirement, type AdminFormState } from '@/lib/admin/actions';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
+import { Dropdown } from '@/components/ui/dropdown';
+import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { CategoryTabs } from './category-tabs';
 import { FromField } from './from-field';
@@ -40,6 +42,14 @@ export interface RouteTab {
   groups: CategoryGroup[];
   /** What deleting the route removes (null when it cannot be deleted). */
   removable: { draftId: string | null; programId: string; entryRoute: string; categories: string[]; name: string } | null;
+  /** The requirement its lines can be copied from into another route (null when nothing is written). */
+  copyFrom: string | null;
+}
+
+/** A route a requirement can be copied into: `route|category` and its name. */
+export interface CopyTarget {
+  value: string;
+  label: string;
 }
 
 type Texts = Dictionary['admin']['programme']['requirements'];
@@ -56,11 +66,14 @@ function Mark({ status }: { status: Status }) {
  * The programme's requirements by route: the routes on the left with where each stands, and the chosen one on the
  * right with its main action and its lines. A route's ePanduan text stays one press away once it is written.
  */
-export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, errors }: {
+export function RouteTabs({ locale, programId, tabs, addHref, copyTargets, noMatches, t, m, moreLabel, errors }: {
   locale: Locale;
   programId: string;
   tabs: RouteTab[];
   addHref: string;
+  /** Routes without requirements yet, to copy a written one into. */
+  copyTargets: CopyTarget[];
+  noMatches: string;
   t: Texts;
   m: Dictionary['admin']['institutions']['import'];
   moreLabel: string;
@@ -70,6 +83,7 @@ export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, e
   // The route to remove stays set while the dialog closes, so its text does not vanish mid-animation.
   const [removing, setRemoving] = useState<RouteTab['removable']>(null);
   const [confirming, setConfirming] = useState(false);
+  const [copying, setCopying] = useState(false);
   const tab = tabs[Math.min(active, tabs.length - 1)];
   const readyCount = tabs.filter((x) => x.ready).length;
   const add = (
@@ -132,8 +146,14 @@ export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, e
                 <IconText icon="plus">{t.start}</IconText>
               </Link>
             )}
-            {tab.removable && (
+            {(tab.removable || tab.copyFrom) && (
               <Menu label={moreLabel}>
+                {tab.copyFrom && (
+                  <button type="button" role="menuitem" onClick={() => setCopying(true)} className={menuItemClass()}>
+                    <IconText icon="copy">{t.copyRoute.menu}</IconText>
+                  </button>
+                )}
+                {tab.removable && (
                 <button
                   type="button"
                   role="menuitem"
@@ -145,6 +165,7 @@ export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, e
                 >
                   <IconText icon="trash">{t.manage.removeRoute}</IconText>
                 </button>
+                )}
               </Menu>
             )}
           </div>
@@ -167,6 +188,9 @@ export function RouteTabs({ locale, programId, tabs, addHref, t, m, moreLabel, e
         {!tab.lines && tab.groups.length === 0 && <p className="text-sm text-muted">{tab.statusText}</p>}
       </div>
 
+      {tab.copyFrom && (
+        <CopyToRoute key={tab.key} locale={locale} programId={programId} from={tab.copyFrom} fromName={tab.detail ? `${tab.name} (${tab.detail})` : tab.name} open={copying} onClose={() => setCopying(false)} targets={copyTargets} noMatches={noMatches} t={t.copyRoute} errors={errors} />
+      )}
       <RemoveDraftModal locale={locale} open={confirming} target={removing} texts={t.removeModal} errors={errors} onClose={() => setConfirming(false)} />
     </div>
   );
@@ -192,5 +216,68 @@ function DraftFromEpanduan({ locale, programId, slot, label, errors }: { locale:
         </p>
       )}
     </form>
+  );
+}
+
+/**
+ * Copies one route's requirements into another route of the same programme, as a new draft that opens at once: for
+ * routes whose requirements are the same, only the route differs.
+ */
+function CopyToRoute({ locale, programId, from, fromName, open, onClose, targets, noMatches, t, errors }: {
+  locale: Locale;
+  programId: string;
+  from: string;
+  fromName: string;
+  open: boolean;
+  onClose: () => void;
+  targets: CopyTarget[];
+  noMatches: string;
+  t: Texts['copyRoute'];
+  errors: Dictionary['admin']['errors'];
+}) {
+  const [state, onSubmit, pending] = useFormAction<AdminFormState>(startRequirement, {});
+  const [target, setTarget] = useState('');
+  const [entryRoute = '', category = ''] = target.split('|');
+  const formId = `copy-route-${from}`;
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      busy={pending}
+      icon={<AdminIcon name="copy" size={20} />}
+      title={t.title}
+      description={format(t.intro, { route: fromName })}
+      footer={
+        <>
+          <button type="button" onClick={onClose} disabled={pending} className={buttonClass('secondary')}>
+            {t.cancel}
+          </button>
+          <button type="submit" form={formId} disabled={pending || !target} className={buttonClass('primary')}>
+            <IconText icon="copy" busy={pending}>
+              {t.submit}
+            </IconText>
+          </button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-3">
+        <input type="hidden" name="locale" value={locale} />
+        <FromField />
+        <input type="hidden" name="programId" value={programId} />
+        <input type="hidden" name="copyFrom" value={from} />
+        <input type="hidden" name="entryRoute" value={entryRoute} />
+        {category && <input type="hidden" name="category" value={category} />}
+        {targets.length === 0 ? (
+          <p className="text-sm text-muted">{t.none}</p>
+        ) : (
+          <Dropdown label={t.label} value={target} onChange={setTarget} options={targets} placeholder={t.placeholder} noMatchesLabel={noMatches} />
+        )}
+        {!pending && state.error && (
+          <p role="alert" className="text-[13px] text-bad-ink">
+            {errors[state.error]}
+          </p>
+        )}
+      </form>
+    </Modal>
   );
 }

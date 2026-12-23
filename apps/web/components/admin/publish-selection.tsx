@@ -59,7 +59,7 @@ export function PickPage({ label }: { label: string }) {
 export function PublishSelection({ locale, filters, page, total, t, errors, children }: {
   locale: Locale;
   /** The list's filters, which "all" means everything under. */
-  filters: { institutionId?: string; status?: string; q?: string; level?: string; campus?: string; faculty?: string; requirements?: string };
+  filters: { institutionId?: string; status?: string; q?: string; level?: string; campus?: string; state?: string; faculty?: string; requirements?: string };
   /** Programmes on this page that are ready to publish. */
   page: string[];
   /** Unpublished programmes under the filters, on every page. */
@@ -102,6 +102,7 @@ export function PublishSelection({ locale, filters, page, total, t, errors, chil
         <input type="hidden" name="q" value={filters.q ?? ''} />
         <input type="hidden" name="level" value={filters.level ?? ''} />
         <input type="hidden" name="campus" value={filters.campus ?? ''} />
+        <input type="hidden" name="state" value={filters.state ?? ''} />
         <input type="hidden" name="faculty" value={filters.faculty ?? ''} />
         <input type="hidden" name="requirements" value={filters.requirements ?? ''} />
         {everything && <input type="hidden" name="all" value="1" />}
@@ -109,9 +110,9 @@ export function PublishSelection({ locale, filters, page, total, t, errors, chil
       </form>
       {/* Nothing ticked: one quiet line. Ticking a programme brings up the bar (like a mail inbox). */}
       {total > 0 && count === 0 && (
-        <p aria-live="polite" className="flex flex-wrap items-center gap-x-1.5 px-1 text-[13px] text-muted">
-          <AdminIcon name="info" size={14} className="shrink-0" />
-          <span>{format(t.hint, { n: total })}</span>
+        <p aria-live="polite" className="px-1 text-[13px] leading-relaxed text-muted">
+          <AdminIcon name="info" size={14} className="mr-1.5 inline-block align-[-2px]" />
+          {format(t.hint, { n: total })}{' '}
           <button type="button" onClick={() => setEverything(true)} className="rounded-sm font-semibold text-info-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50">
             {format(t.selectAllLower, { n: total })}
           </button>

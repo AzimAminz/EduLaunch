@@ -2,10 +2,9 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { keepNearestForAll, prepareDrafts, saveCareers } from '@/lib/admin/career-draft-actions';
-import { CAREER_SORTS, careerSuggestions, careerView, type CareerFieldView, type CareerFilter, type CareerSort } from '@/lib/admin/careers';
+import { careerSuggestions, careerView, type CareerFieldView, type CareerFilter } from '@/lib/admin/careers';
 import { pageOf } from '@/lib/admin/list-params';
 import { format, type Dictionary } from '@/lib/i18n/locale';
-import { Dropdown } from '@/components/ui/dropdown';
 import { Modal } from '@/components/ui/modal';
 import { AdminIcon } from './icons';
 import { SearchSuggest } from './search-suggest';
@@ -15,9 +14,10 @@ import { Chip, EmptyState, IconText, Pagination, buttonClass, focusRing } from '
 type T = Dictionary['admin']['careerDrafts'];
 
 /** Proposals shown before "more": the closest ones. */
-const FIRST = 6;
-/** Careers named on a closed field; the rest are counted. */
-const NAMED = 5;
+const FIRST = 8;
+/** Fields on one page of the list. */
+const PAGE = 6;
+const WIDE = '(min-width: 1024px)';
 
 /** Runs the weekly search now. */
 export function CheckNow({ locale, t }: { locale: string; t: T }) {
@@ -42,69 +42,75 @@ export function CheckNow({ locale, t }: { locale: string; t: T }) {
   );
 }
 
+const sameSet = (a: ReadonlySet<string>, b: readonly string[]) => a.size === b.length && b.every((x) => a.has(x));
+
 /**
- * The fields of study, one open at a time. The first undecided field is open; saving it opens the next, so a long
- * list is worked through without scrolling or looking for what is left.
+ * The fields of study as a list on the left and the chosen one on the right (a full-screen panel on a phone): what
+ * students see now and the proposed careers as chips to add. Ticks not saved yet are kept per field, so moving to
+ * another field and back loses nothing; saving a field that waited moves on to the next one.
  */
 export function CareerFields({ locale, fields, t, paging }: { locale: string; fields: CareerFieldView[]; t: T; paging: Dictionary['admin']['pagination'] }) {
-  const [sort, setSort] = useState<CareerSort>('waiting');
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
   const top = useRef<HTMLDivElement>(null);
-  const sorted = careerView(fields, 'all', '', sort);
-  const waiting = sorted.filter((f) => f.waiting);
-  // Undefined follows the list by itself: what is left to choose, and the first of it open.
+  const waiting = fields.filter((f) => f.waiting);
+  // Undefined follows the list by itself: what is left to choose, when some is.
   const [filter, setFilter] = useState<CareerFilter>();
   const [q, setQ] = useState('');
-  const [picked, setOpen] = useState<string | null>();
+  const [picked, setPicked] = useState<string>();
+  const [sheet, setSheet] = useState(false);
+  const [ticks, setTicks] = useState<Record<string, ReadonlySet<string>>>({});
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
-  const counts = { all: fields.length, waiting: waiting.length, chosen: fields.filter((f) => f.options.some((o) => o.chosen)).length, nearest: fields.filter((f) => !f.waiting && !f.options.some((o) => o.chosen)).length };
-  // Everything decided while looking at what was left: the list goes back to all of them.
-  // A search with no filter chosen looks through every field.
+  const has = (f: CareerFieldView) => f.options.some((o) => o.chosen);
+  const counts = { all: fields.length, waiting: waiting.length, chosen: fields.filter(has).length, nearest: fields.filter((f) => !f.waiting && !has(f)).length };
+  // A search with no filter chosen looks through every field; everything decided goes back to all of them.
   const shownFilter = filter ? (counts[filter] ? filter : 'all') : !q.trim() && waiting.length && waiting.length < fields.length ? 'waiting' : 'all';
-  const found = careerView(fields, shownFilter, q, sort);
-  const shown = pageOf(found, page, size);
-  const visible = new Set(shown.items.map((f) => f.nec));
-  const open = picked === undefined ? shown.items.find((f) => f.waiting)?.nec : picked;
-  const turnTo = (p: number) => () => {
-    setPage(p);
-    setOpen(undefined);
-    top.current?.scrollIntoView({ block: 'start' });
+  const found = careerView(fields, shownFilter, q, 'waiting');
+  const shown = pageOf(found, page, PAGE);
+  const current = fields.find((f) => f.nec === picked) ?? shown.items[0];
+  const saved = (f: CareerFieldView) => f.options.filter((o) => o.chosen).map((o) => o.code);
+  const ticked = (f: CareerFieldView): ReadonlySet<string> => ticks[f.nec] ?? new Set(saved(f));
+  const unsaved = (f: CareerFieldView) => !sameSet(ticked(f), saved(f));
+
+  const open = (f: CareerFieldView) => {
+    setPicked(f.nec);
+    if (!window.matchMedia(WIDE).matches) setSheet(true);
   };
+  const forget = (nec: string) => setTicks((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== nec)));
+
+  const detail = current && (
+    <FieldDetail
+      key={current.nec}
+      locale={locale}
+      field={current}
+      ticked={ticked(current)}
+      onTick={(next) => setTicks((all) => ({ ...all, [current.nec]: next }))}
+      onSaved={() => {
+        forget(current.nec);
+        // The next field still waiting, so a long list is worked through without looking for what is left.
+        const next = current.waiting ? found.find((f) => f.waiting && f.nec !== current.nec) : undefined;
+        if (next) setPicked(next.nec);
+        else setSheet(false);
+      }}
+      t={t}
+    />
+  );
 
   return (
     <div ref={top} className="flex scroll-mt-20 flex-col gap-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <SearchSuggest
-          value={q}
-          onChange={(value) => {
-            setQ(value);
-            setPage(1);
-          }}
-          // A suggestion can be a field outside the filter, which would show an empty list.
-          onChoose={() => setFilter('all')}
-          suggestions={careerSuggestions(fields, q).map((s) => ({ text: s.text, kind: t.kinds[s.kind] }))}
-          label={t.search}
-          hint={t.searchHint}
-          className="min-w-0 flex-1 sm:max-w-[420px]"
-        />
-        <Dropdown
-          label={t.sort}
-          hideLabel
-          size="sm"
-          searchable={false}
-          value={sort}
-          onChange={(value) => {
-            setSort(value as CareerSort);
-            setPage(1);
-          }}
-          options={CAREER_SORTS.map((value) => ({ value, label: t.sorts[value] }))}
-          placeholder={t.sort}
-          noMatchesLabel={t.noMatch}
-          className="sm:w-[230px]"
-        />
-      </div>
+      <SearchSuggest
+        value={q}
+        onChange={(value) => {
+          setQ(value);
+          setPage(1);
+        }}
+        // A suggestion can be a field outside the filter, which would show an empty list.
+        onChoose={() => setFilter('all')}
+        suggestions={careerSuggestions(fields, q).map((s) => ({ text: s.text, kind: t.kinds[s.kind] }))}
+        label={t.search}
+        hint={t.searchHint}
+        className="min-w-0 sm:max-w-[420px]"
+      />
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <div role="group" aria-label={t.filter} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0">
           {(['all', 'waiting', 'chosen', 'nearest'] as const)
@@ -132,34 +138,58 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
         )}
       </div>
 
-      {visible.size === 0 && <EmptyState icon="search" text={t.noMatch} />}
-      {sorted.map((f) => (
-        // Hidden, not removed: ticks not saved yet survive a search, a filter or a page turn.
-        // A saved choice (or new proposals) starts the field's list afresh.
-        <div key={`${f.nec}:${f.options.map((o) => o.code + Number(o.chosen)).sort().join()}`} hidden={!visible.has(f.nec)}>
-          <CareerField
-            locale={locale}
-            field={f}
-            open={open === f.nec}
-            onOpen={() => setOpen(f.nec)}
-            onClose={() => setOpen(null)}
-            onSaved={() => setOpen(f.waiting ? undefined : null)}
-            t={t}
-          />
+      {found.length === 0 ? (
+        <EmptyState icon="search" text={t.noMatch} />
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2" aria-label={t.filter}>
+              {shown.items.map((f) => {
+                const on = f.nec === current?.nec;
+                const n = saved(f).length;
+                return (
+                  <li key={f.nec}>
+                    <button
+                      type="button"
+                      onClick={() => open(f)}
+                      aria-current={on ? 'true' : undefined}
+                      className={`flex w-full items-start gap-3 rounded-[14px] border bg-white p-4 text-left transition-colors duration-150 ${focusRing} ${on ? 'lg:border-navy lg:shadow-[0_0_0_1px_var(--color-navy)]' : 'border-line hover:border-navy/30'}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-[15px] font-semibold leading-snug ${on ? 'lg:text-info-ink' : ''}`}>{f.name}</span>
+                        <span className="mt-0.5 block text-[13px] text-muted">{format(t.programmes, { n: f.programmes.length })}</span>
+                        <span className="mt-2 flex flex-wrap gap-1.5">
+                          {f.waiting ? <Chip tone="warn">{t.filters.waiting}</Chip> : n ? <Chip tone="ok" icon="check">{format(t.chosenCount, { n })}</Chip> : <Chip>{t.nearest}</Chip>}
+                          {unsaved(f) && <Chip tone="info">{t.unsaved}</Chip>}
+                        </span>
+                      </span>
+                      <AdminIcon name="chevronRight" size={16} className="mt-1 text-muted lg:hidden" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <Pagination
+              page={shown.page}
+              pageSize={PAGE}
+              total={found.length}
+              unit={t.fieldsUnit}
+              compact
+              href={(p) => () => {
+                setPage(p);
+                top.current?.scrollIntoView({ block: 'start' });
+              }}
+              t={paging}
+            />
+          </div>
+          {/* Beside the list on a wide screen; on a phone the same panel opens over it. */}
+          <div className="sticky top-3 hidden lg:block">{detail}</div>
         </div>
-      ))}
+      )}
 
-      <Pagination
-        page={shown.page}
-        pageSize={size}
-        total={found.length}
-        href={turnTo}
-        sizeHref={(n) => () => {
-          setSize(n);
-          setPage(1);
-        }}
-        t={paging}
-      />
+      <Modal open={sheet} onClose={() => setSheet(false)} side closeLabel={t.close} title={current?.name ?? ''}>
+        {detail}
+      </Modal>
 
       <Modal
         open={confirming}
@@ -183,7 +213,7 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
                   const n = waiting.length;
                   const r = await keepNearestForAll(locale, waiting.map((f) => f.nec));
                   setConfirming(false);
-                  setOpen(undefined);
+                  setPicked(undefined);
                   toast(r.ok ? format(t.nearestAllDone, { n }) : t.saveError, r.ok ? 'ok' : 'bad');
                 })
               }
@@ -200,122 +230,127 @@ export function CareerFields({ locale, fields, t, paging }: { locale: string; fi
   );
 }
 
-/** One field: what students see now, and behind its button the proposals as a list to tick and save together. */
-function CareerField({ locale, field, open, onOpen, onClose, onSaved, t }: {
+/** One field: what students see now, and the proposed careers as chips to add or take away, saved together. */
+function FieldDetail({ locale, field, ticked, onTick, onSaved, t }: {
   locale: string;
   field: CareerFieldView;
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
+  ticked: ReadonlySet<string>;
+  onTick: (next: ReadonlySet<string>) => void;
   onSaved: () => void;
   t: T;
 }) {
-  const { nec, name, programmes, options, waiting } = field;
+  const { nec, name, programmes, options, waiting, group } = field;
   const saved = options.filter((o) => o.chosen);
   const [all, setAll] = useState(false);
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(saved.map((o) => o.code)));
   const [pending, start] = useTransition();
-  const changed = ticked.size !== saved.length || saved.some((o) => !ticked.has(o.code));
+  const changed = !sameSet(ticked, saved.map((o) => o.code));
+  const groupName = group ? `${group.name} (${group.code})` : nec.slice(0, 3);
+  // Chosen ones first, then the closest proposals.
+  const ordered = [...options].sort((a, b) => Number(ticked.has(b.code)) - Number(ticked.has(a.code)));
+  const limit = Math.max(FIRST, ticked.size);
 
   const save = (chosen: string[]) =>
     start(async () => {
       const r = await saveCareers(locale, { nec, chosen });
       if (!r.ok) return toast(t.saveError, 'bad');
-      setTicked(new Set(chosen));
       onSaved();
       toast(chosen.length ? format(t.saved, { n: chosen.length, field: name }) : format(t.savedNearest, { field: name }));
     });
-  const toggle = (code: string) =>
-    setTicked((current) => {
-      const next = new Set(current);
-      if (!next.delete(code)) next.add(code);
-      return next;
-    });
-  const close = () => {
-    setTicked(new Set(saved.map((o) => o.code)));
-    onClose();
+  const toggle = (code: string) => {
+    const next = new Set(ticked);
+    if (!next.delete(code)) next.add(code);
+    onTick(next);
   };
 
   return (
-    <section aria-labelledby={`field-${nec}`} className={`rounded-[14px] border bg-white ${waiting ? 'border-yellow' : 'border-line'}`}>
-      <div className="flex items-start gap-3 p-4 sm:px-5">
-        <div className="min-w-0 flex-1">
-          <h2 id={`field-${nec}`} className="text-[15px] font-semibold">
-            {name}
-          </h2>
-          <p className="truncate text-[13px] text-muted" title={programmes.join(', ')}>
-            {format(t.programmes, { n: programmes.length })}
-            {programmes.length > 0 && `: ${programmes.join(', ')}`}
-          </p>
-        </div>
-        {!open && changed && <Chip tone="warn">{t.unsaved}</Chip>}
-        {!open && options.length > 0 && (
-          <button type="button" onClick={onOpen} aria-label={`${waiting ? t.choose : t.change}: ${name}`} className={buttonClass('secondary', 'sm')}>
-            <IconText icon={waiting ? 'listChecks' : 'pencil'}>{waiting ? t.choose : t.change}</IconText>
-          </button>
+    <section aria-labelledby={`field-${nec}`} className="flex flex-col rounded-[14px] border border-line bg-white max-lg:border-0">
+      <div className="flex flex-col gap-1 p-5 max-lg:px-0 max-lg:pt-0">
+        <h2 id={`field-${nec}`} className="text-[20px] font-bold leading-tight max-lg:sr-only">
+          {name}
+        </h2>
+        <p className="text-[13px] text-muted">
+          {format(t.necCode, { code: nec })} · {format(t.programmes, { n: programmes.length })}
+        </p>
+        {programmes.length > 0 && (
+          <details className="group mt-1 text-[13px]">
+            <summary className={`inline-flex cursor-pointer list-none items-center gap-1 rounded-sm font-semibold text-info-ink hover:underline ${focusRing}`}>
+              {format(t.seeProgrammes, { n: programmes.length })}
+              <AdminIcon name="chevronDown" size={14} className="transition-transform group-open:rotate-180" />
+            </summary>
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-navy">
+              {programmes.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </details>
         )}
       </div>
 
-      {!open ? (
-        <div className="flex flex-wrap items-center gap-1.5 px-4 pb-4 sm:px-5">
-          <span className="mr-1 text-[13px] text-muted">{t.studentsSee}</span>
-          {saved.length ? (
-            <>
-              {saved.slice(0, NAMED).map((o) => (
-                <Chip key={o.code} tone="ok">
-                  <span className="truncate">{o.title}</span>
-                </Chip>
-              ))}
-              {saved.length > NAMED && <Chip title={saved.slice(NAMED).map((o) => o.title).join(', ')}>{`+${saved.length - NAMED}`}</Chip>}
-            </>
-          ) : (
-            <Chip>{t.nearest}</Chip>
-          )}
-        </div>
-      ) : (
-        <>
-          <fieldset disabled={pending} className="min-w-0 px-4 pb-4 sm:px-5">
-            <legend className="pb-2 text-sm font-medium">{t.question}</legend>
-            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {options.slice(0, all ? undefined : Math.max(FIRST, saved.length)).map((o) => {
-                const on = ticked.has(o.code);
-                return (
-                  <li key={o.code} className="min-w-0">
-                    <label className={`flex h-full min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-info/50 ${on ? 'border-ok bg-ok-soft' : 'border-line hover:border-navy/30'}`}>
-                      <input type="checkbox" checked={on} onChange={() => toggle(o.code)} className="size-[18px] shrink-0 accent-navy outline-none" />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold leading-snug">{o.title}</span>
-                        <span className="block truncate text-[12px] text-muted">{o.unit}</span>
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-            {!all && options.length > Math.max(FIRST, saved.length) && (
-              <button type="button" onClick={() => setAll(true)} className={`mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-sm text-sm font-semibold text-info hover:underline ${focusRing}`}>
-                <AdminIcon name="chevronDown" size={15} />
-                {format(t.more, { n: options.length - Math.max(FIRST, saved.length) })}
-              </button>
-            )}
-          </fieldset>
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-5">
-            {waiting ? (
-              <button type="button" disabled={pending} onClick={() => save([])} className={buttonClass('secondary')}>
-                {t.keepNearest}
-              </button>
-            ) : (
-              <button type="button" disabled={pending} onClick={close} className={buttonClass('secondary')}>
-                {t.cancel}
-              </button>
-            )}
-            <button type="button" disabled={pending || !changed} onClick={() => save([...ticked])} className={buttonClass('primary')}>
-              <IconText icon="check" busy={pending}>
-                {ticked.size ? format(t.save, { n: ticked.size }) : t.saveNone}
-              </IconText>
-            </button>
+      <div className="flex flex-col gap-2 border-t border-line p-5 max-lg:px-0">
+        <h3 className="text-sm font-semibold">{t.studentsSee}</h3>
+        {saved.length ? (
+          <div className="flex flex-wrap gap-1.5">
+            {saved.map((o) => (
+              <Chip key={o.code} tone="ok">
+                <span className="truncate">{o.title}</span>
+              </Chip>
+            ))}
           </div>
-        </>
+        ) : (
+          <p className="text-[13px] text-muted">{format(t.nearestExplain, { group: groupName })}</p>
+        )}
+      </div>
+
+      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3 border-t border-line p-5 max-lg:px-0">
+        <div className="flex flex-col gap-0.5">
+          <legend className="float-left text-sm font-semibold">{t.question}</legend>
+          <span className="clear-left text-[13px] text-muted">{t.chipHint}</span>
+        </div>
+        {options.length === 0 ? (
+          <p className="text-[13px] text-muted">{t.noOptions}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {ordered.slice(0, all ? undefined : limit).map((o) => {
+              const on = ticked.has(o.code);
+              return (
+                <li key={o.code} className="min-w-0 max-w-full">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    title={o.unit}
+                    onClick={() => toggle(o.code)}
+                    className={`inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border-2 px-4 text-left text-[13px] font-semibold transition-colors duration-150 ${focusRing} ${on ? 'border-ok bg-ok-soft text-ok-ink' : 'border-navy/20 bg-white text-navy hover:border-navy/50'}`}
+                  >
+                    {on && <AdminIcon name="check" size={14} />}
+                    <span className="min-w-0">{o.title}</span>
+                    {!on && <AdminIcon name="plus" size={14} />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!all && options.length > limit && (
+          <button type="button" onClick={() => setAll(true)} className={`inline-flex min-h-10 items-center gap-1.5 self-start rounded-sm text-sm font-semibold text-info-ink underline underline-offset-2 ${focusRing}`}>
+            {format(t.more, { n: options.length - limit })}
+            <AdminIcon name="chevronDown" size={15} />
+          </button>
+        )}
+      </fieldset>
+
+      {options.length > 0 && (
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-4 max-lg:sticky max-lg:bottom-0 max-lg:bg-white max-lg:px-0">
+          {(waiting || saved.length > 0) && (
+            <button type="button" disabled={pending} onClick={() => save([])} className={buttonClass('secondary')}>
+              {t.keepNearest}
+            </button>
+          )}
+          <button type="button" disabled={pending || !changed || ticked.size === 0} onClick={() => save([...ticked])} className={buttonClass('primary')}>
+            <IconText icon="check" busy={pending}>
+              {ticked.size ? format(t.save, { n: ticked.size }) : t.pickFirst}
+            </IconText>
+          </button>
+        </div>
       )}
     </section>
   );

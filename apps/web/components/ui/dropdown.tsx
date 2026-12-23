@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ui/icon';
+import { InfoTip } from '@/components/ui/info-tip';
 
 export interface DropdownOption {
   value: string;
@@ -15,6 +16,10 @@ export interface DropdownOption {
 
 interface DropdownProps {
   label: string;
+  /** A short note behind an "i" beside the label. */
+  info?: string;
+  /** Must be filled in: a red "*" after the label. */
+  mark?: boolean;
   /** Hide the label visually (it is still read by screen readers), e.g. inside a table row. */
   hideLabel?: boolean;
   labelClassName?: string;
@@ -45,6 +50,8 @@ const CREATE = '\u0000create';
  */
 export function Dropdown({
   label,
+  info,
+  mark,
   hideLabel,
   labelClassName = 'text-sm font-semibold',
   value,
@@ -115,22 +122,37 @@ export function Dropdown({
       });
     };
     measure();
+    // The page (or a box around the field) moved: follow it. Scrolling the list itself changes nothing.
+    const onScroll = (e: Event) => {
+      if (!document.getElementById(listId)?.contains(e.target as Node)) measure();
+    };
     window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
-  }, [open]);
+  }, [open, listId]);
 
-  // Keyboard moves keep the highlighted option in view.
+  // On opening and on arrow keys the highlighted option is brought into view by scrolling the list alone: never
+  // scrollIntoView, which also scrolls the page (and did, before the list had its place, dropping the page down).
+  const follow = useRef(false);
   useEffect(() => {
-    if (open) document.getElementById(`${id}-opt-${active}`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [active, id, open]);
+    if (!open || !place || !follow.current) return;
+    follow.current = false;
+    const list = document.getElementById(listId);
+    const option = document.getElementById(`${id}-opt-${active}`);
+    if (!list || !option) return;
+    const top = option.offsetTop;
+    const bottom = top + option.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+  }, [active, id, listId, open, place]);
 
   function openList() {
     if (open) return;
     setActive(Math.max(0, options.findIndex((o) => o.value === value)));
+    follow.current = true;
     setOpen(true);
   }
 
@@ -153,6 +175,7 @@ export function Dropdown({
       e.preventDefault();
       if (!open) return openList();
       const step = e.key === 'ArrowDown' ? 1 : -1;
+      follow.current = true;
       setActive((i) => (visible.length ? (i + step + visible.length) % visible.length : 0));
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
@@ -178,6 +201,7 @@ export function Dropdown({
     'aria-controls': listId,
     'aria-labelledby': `${id}-label`,
     'aria-invalid': invalid || undefined,
+    'aria-required': mark || undefined,
     'aria-activedescendant': open && visible[active] ? `${id}-opt-${active}` : undefined,
     onKeyDown,
     onBlur,
@@ -188,9 +212,20 @@ export function Dropdown({
 
   return (
     <div className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
-      <label id={`${id}-label`} htmlFor={`${id}-field`} className={hideLabel ? 'sr-only' : labelClassName}>
-        {label}
-      </label>
+      {info && !hideLabel ? (
+        <div className="flex items-center gap-1.5">
+          <label id={`${id}-label`} htmlFor={`${id}-field`} className={labelClassName}>
+            {label}
+            {mark && <span aria-hidden className="ml-0.5 text-red">*</span>}
+          </label>
+          <InfoTip text={info} />
+        </div>
+      ) : (
+        <label id={`${id}-label`} htmlFor={`${id}-field`} className={hideLabel ? 'sr-only' : labelClassName}>
+          {label}
+          {mark && <span aria-hidden className="ml-0.5 text-red">*</span>}
+        </label>
+      )}
       <div
         ref={boxRef}
         className={`flex cursor-pointer items-center rounded-xl border-[1.5px] ${border} ${highlight ? 'bg-yellow' : 'bg-white'} focus-within:ring-2 focus-within:ring-yellow ${
@@ -234,7 +269,8 @@ export function Dropdown({
             id={listId}
             role="listbox"
             aria-label={label}
-            style={place ?? { visibility: 'hidden' }}
+            // Fixed from the first frame, so the list never sits at the foot of the page while it is placed.
+            style={place ?? { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}
             className="z-[60] overflow-y-auto overscroll-contain rounded-xl border border-line bg-white py-1 shadow-lg"
           >
           {visible.length === 0 ? (

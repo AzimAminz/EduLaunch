@@ -105,26 +105,7 @@ export class AdminQueries {
     return { items, counts };
   }
 
-  async programmes(q: {
-    query?: string;
-    status?: Status;
-    institutionId?: string;
-    missingRequirements?: boolean;
-    /** Published programmes with changes or requirement drafts not published yet. */
-    withChanges?: boolean;
-    /** Programmes with text that has no wording in the other language yet. */
-    untranslated?: boolean;
-    level?: (typeof schema.studyLevel.enumValues)[number];
-    /** One campus exactly as ePanduan writes it ("Gombak, Selangor"). */
-    campus?: string;
-    faculty?: string;
-    /** Requirements: none written, drafts waiting, or at least one published. */
-    requirements?: RequirementFilter;
-    sort?: ProgrammeSort;
-    direction?: 'asc' | 'desc';
-    page: number;
-    pageSize: number;
-  }) {
+  private programmeWhere(q: ProgrammeFilters): SQL | undefined {
     const filters: SQL[] = [];
     if (q.query) {
       // The name, the institution, the programme code (UY6145001) and the NEC field, by code or by name.
@@ -140,6 +121,7 @@ export class AdminQueries {
       );
     }
     if (q.level) filters.push(eq(programs.studyLevel, q.level));
+    if (q.state) filters.push(sql`${q.state} = any((${programmeStates()})::text[])`);
     if (q.campus) filters.push(sql`${q.campus} = any(${programs.campuses})`);
     if (q.faculty) filters.push(eq(programs.faculty, q.faculty));
     if (q.requirements) {
@@ -153,12 +135,50 @@ export class AdminQueries {
     if (q.withChanges) filters.push(this.hasChanges());
     if (q.untranslated) filters.push(programmeWaits());
     // Programmes students can see but cannot be checked against: no published requirement on any route.
-    if (q.missingRequirements) {
-      filters.push(eq(programs.publishStatus, 'published'));
-      filters.push(notExists(this.db.select({ id: requirements.id }).from(requirements).where(and(eq(requirements.programId, programs.id), eq(requirements.reviewStatus, 'published')))));
-    }
-    const where = filters.length ? and(...filters) : undefined;
+    if (q.missingRequirements) filters.push(this.lacksPublishedRequirements());
+    return filters.length ? and(...filters) : undefined;
+  }
 
+  /**
+   * How many programmes each tab of the programme list would show under the same search and dropdown filters, in one
+   * request: all, each status, published with changes, published without requirements, and waiting for translation.
+   */
+  async programmeCounts(q: ProgrammeFilters) {
+    const base = this.programmeWhere(q);
+    const total = (extra?: SQL) =>
+      this.db
+        .select({ value: count() })
+        .from(programs)
+        .leftJoin(institutions, eq(institutions.id, programs.institutionId))
+        .where(extra ? and(base, extra) : base)
+        .then(([r]) => r?.value ?? 0);
+    const [byStatus, withChanges, missingRequirements, untranslated] = await Promise.all([
+      this.db
+        .select({ status: programs.publishStatus, value: count() })
+        .from(programs)
+        .leftJoin(institutions, eq(institutions.id, programs.institutionId))
+        .where(base)
+        .groupBy(programs.publishStatus),
+      total(this.hasChanges()),
+      total(this.lacksPublishedRequirements()),
+      total(programmeWaits()),
+    ]);
+    return {
+      all: byStatus.reduce((n, r) => n + r.value, 0),
+      byStatus: Object.fromEntries(byStatus.map((r) => [r.status, r.value])) as Partial<Record<Status, number>>,
+      withChanges,
+      missingRequirements,
+      untranslated,
+    };
+  }
+
+  /** Published, so students see it, but with no published requirement on any route. */
+  private lacksPublishedRequirements() {
+    return and(eq(programs.publishStatus, 'published'), notExists(this.db.select({ id: requirements.id }).from(requirements).where(and(eq(requirements.programId, programs.id), eq(requirements.reviewStatus, 'published')))))!;
+  }
+
+  async programmes(q: ProgrammeFilters & { sort?: ProgrammeSort; direction?: 'asc' | 'desc'; page: number; pageSize: number }) {
+    const where = this.programmeWhere(q);
     const [rows, [total]] = await Promise.all([
       this.db
         .select({
@@ -166,6 +186,7 @@ export class AdminQueries {
           name: programs.name,
           studyLevel: programs.studyLevel,
           institutionName: institutions.name,
+          institutionShortName: institutions.shortName,
           status: programs.publishStatus,
           pendingStatus: programs.pendingStatus,
           programCode: programs.programCode,
@@ -226,17 +247,20 @@ export class AdminQueries {
     return { items, total: total?.value ?? 0, page: q.page, pageSize: q.pageSize };
   }
 
-  /** What the programme list of one institution can be filtered by: its levels, campuses and faculties, with counts. */
-  async programmeFacets(institutionId: string) {
+  /** What the programme list (of one institution, or of all) can be filtered by: levels, states, campuses and faculties, with counts. */
+  async programmeFacets(institutionId?: string) {
+    const mine = institutionId ? sql`${programs.institutionId} = ${institutionId}` : sql`true`;
     const rows = await this.db.execute<{ kind: string; value: string; n: number }>(sql`
-      select 'level' as kind, study_level::text as value, count(*)::int as n from ${programs} where institution_id = ${institutionId} group by 2
+      select 'level' as kind, ${programs.studyLevel}::text as value, count(*)::int as n from ${programs} where ${mine} group by 2
       union all
-      select 'campus', c, count(*)::int from ${programs} p, unnest(p.campuses) c where p.institution_id = ${institutionId} and btrim(c) <> '' group by 2
+      select 'state', s, count(*)::int from ${programs} left join ${institutions} on ${institutions.id} = ${programs.institutionId}, unnest(${programmeStates()}) s where ${mine} group by 2
       union all
-      select 'faculty', faculty, count(*)::int from ${programs} where institution_id = ${institutionId} and btrim(coalesce(faculty, '')) <> '' group by 2
+      select 'campus', c, count(*)::int from ${programs}, unnest(${programs.campuses}) c where ${mine} and btrim(c) <> '' group by 2
+      union all
+      select 'faculty', ${programs.faculty}, count(*)::int from ${programs} where ${mine} and btrim(coalesce(${programs.faculty}, '')) <> '' group by 2
       order by 1, 2`);
     const of = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => ({ value: r.value, count: Number(r.n) }));
-    return { levels: of('level'), campuses: of('campus'), faculties: of('faculty') };
+    return { levels: of('level'), states: of('state'), campuses: of('campus'), faculties: of('faculty') };
   }
 
   /** Every institution with how many programmes it has, by status, and the campuses its programmes are offered at. */
@@ -563,6 +587,37 @@ export class AdminQueries {
 }
 
 export const ProgrammeSorts = ['name', 'code', 'institution', 'level', 'status', 'updated'] as const;
+
+/** What the admin programme list can be narrowed by. */
+interface ProgrammeFilters {
+  query?: string;
+  status?: Status;
+  institutionId?: string;
+  missingRequirements?: boolean;
+  /** Published programmes with changes or requirement drafts not published yet. */
+  withChanges?: boolean;
+  /** Programmes with text that has no wording in the other language yet. */
+  untranslated?: boolean;
+  level?: (typeof schema.studyLevel.enumValues)[number];
+  /** One campus exactly as ePanduan writes it ("Gombak, Selangor"). */
+  campus?: string;
+  /** A state, as `programmeStates` gives it. */
+  state?: string;
+  faculty?: string;
+  /** Requirements: none written, drafts waiting, or at least one published. */
+  requirements?: RequirementFilter;
+}
+
+/**
+ * The states a programme is offered in: from its campuses ("Gombak, Selangor"), or its institution's state when no
+ * campus names one. "Wilayah Persekutuan X" is written "WP X", as the institution form does.
+ */
+const programmeStates = () => sql`(
+  select coalesce(
+    nullif(array(select distinct regexp_replace(substring(c from ', ([^,]+)$'), '^Wilayah Persekutuan ', 'WP ') from unnest(${programs.campuses}) c where c ~ ', [^,]+$'), '{}'),
+    case when ${institutions.state} is null then '{}'::text[] else array[${institutions.state}::text] end
+  )
+)`;
 export const RequirementFilters = ['none', 'drafts', 'published'] as const;
 type RequirementFilter = (typeof RequirementFilters)[number];
 export type ProgrammeSort = (typeof ProgrammeSorts)[number];
@@ -582,6 +637,7 @@ const ProgrammesQuery = z.object({
   untranslated: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   level: z.enum(schema.studyLevel.enumValues).optional(),
   campus: z.string().trim().min(1).max(160).optional(),
+  state: z.string().trim().min(1).max(80).optional(),
   faculty: z.string().trim().min(1).max(160).optional(),
   requirements: z.enum(RequirementFilters).optional(),
   sort: z.enum(ProgrammeSorts).optional(),
@@ -611,6 +667,7 @@ export class AdminController {
       untranslated: q.untranslated,
       level: q.level,
       campus: q.campus,
+      state: q.state,
       faculty: q.faculty,
       requirements: q.requirements,
       sort: q.sort,
@@ -621,8 +678,13 @@ export class AdminController {
   }
 
   @Get('programmes/facets')
-  programmeFacets(@Query('institutionId', new ParseUUIDPipe()) institutionId: string) {
+  programmeFacets(@Query('institutionId', new ParseUUIDPipe({ optional: true })) institutionId?: string) {
     return this.queries.programmeFacets(institutionId);
+  }
+
+  @Get('programmes/counts')
+  programmeCounts(@Query(new ZodPipe(ProgrammesQuery)) q: z.infer<typeof ProgrammesQuery>) {
+    return this.queries.programmeCounts({ query: q.q, institutionId: q.institutionId, level: q.level, campus: q.campus, state: q.state, faculty: q.faculty, requirements: q.requirements });
   }
 
   @Get('data-gaps')

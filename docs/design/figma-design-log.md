@@ -786,3 +786,100 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Halaman di bawah jadual: kiraan di kiri ("Menunjukkan 1–10 daripada 72 program"), "Sebelum 1 2 … 8 Seterusnya" di tengah, dan dropdown "10 sehalaman" serta "Pergi ke halaman" di kanan. Halaman semasa tidak lagi kotak gelap. Di telefon hanya anak panah dan nombor.
 - Bar "belum diterbitkan" diganti dengan satu ayat kecil ("72 program belum diterbitkan. Tanda kotak program untuk menerbitkan, atau pilih semua 72"). Bar gelap dengan butang Terbitkan muncul hanya selepas program ditanda.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 43. Halaman Program (semua institusi): lajur seperti tab institusi, tapisan negeri, baru dikemas kini dahulu (23 Dis 2026)
+
+- Lajur: Kod, Program (singkatan institusi dan kampus kecil di bawah; nama penuh institusi sebagai tooltip), Peringkat, Syarat, Status, Dikemas kini. Merit dibuang daripada senarai (ada di halaman program).
+- Baris dropdown di bawah carian: Institusi, Peringkat, Negeri, Syarat (tiada / ada draf / diterbitkan); pil status dan kerja (Draf, Diterbitkan, Ada perubahan, Tiada syarat, Belum diterjemah) kekal di bawahnya. Negeri diambil daripada kampus program ("Kuantan, Pahang"), atau negeri institusi bila kampus tidak menyebut negeri; "Wilayah Persekutuan" ditulis "WP".
+- Susunan asal: Dikemas kini, terbaru dahulu. Carian meliputi nama, kod program, kod NEC, nama NEC dan institusi.
+- Butang "Tambah program" dibuang daripada halaman ini; program ditambah dari halaman institusi.
+- Kelajuan: kiraan "Belum diterjemah" ditulis semula (5.3 s kepada kira-kira 20 ms); lapan kiraan pil kini satu permintaan (`/admin/programmes/counts`); halaman dimuat kira-kira 0.75 s.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 44. Halaman Kerjaya: senarai kiri, butiran kanan, chip untuk pilih kerjaya (23 Dis 2026)
+
+- Susun atur senarai dan butiran: kiri kad ringkas setiap bidang (nama, bilangan program, satu label: Perlu dipilih / N kerjaya dipilih / Kerjaya umum, dan "Belum disimpan" bila ada pilihan belum disimpan); kanan butiran bidang yang dipilih. Di telefon, kad dibuka sebagai panel penuh.
+- Butiran: kod NEC dan bilangan program (senarai program boleh dibuka), "Pelajar nampak sekarang", kemudian cadangan kerjaya sebagai chip; tekan untuk tambah (hijau bertanda), tekan lagi untuk buang; 8 pertama, kemudian "Lihat N lagi". Butang: Guna kerjaya umum, Simpan N kerjaya. Selepas menyimpan bidang yang menunggu, bidang seterusnya dibuka.
+- Istilah "bidang terdekat" diganti dengan "kerjaya umum", dengan nama kumpulan bidang sebenar (contoh: "Kerjaya umum bagi kumpulan bidang Bahasa (0230)").
+- Kotak status besar diganti dengan satu baris di bawah tajuk ("Disemak 1 hari lalu · sistem menyemak sendiri setiap minggu") dan butang Semak sekarang di kanan tajuk. Dropdown susun dibuang; bidang yang perlu dipilih sentiasa di atas.
+- Figma belum dikemas kini untuk perubahan ini.
+- Paging senarai bidang: 6 bidang sehalaman. Dalam lajur kiri yang sempit, pager padat: kiraan di atas, anak panah dan nombor di bawah.
+
+## 45. Halaman satu program: butang BM / EN dalam halaman dibuang (23 Dis 2026)
+
+- Butang BM / EN di atas tab Maklumat dan Syarat kemasukan dibuang. Bahasa kandungan kini ikut butang BM / EN di sidebar sahaja (alamat `/ms/...` atau `/en/...`); parameter `?bahasa=` tidak digunakan lagi.
+- Amaran "N teks belum diterjemah" kekal, sebagai satu baris kecil di tempat butang tadi.
+- Butang BM / EN dalam borang Sunting maklumat dan Sunting draf syarat kekal, kerana di situ ia menukar borang yang sedang disunting.
+- Figma belum dikemas kini untuk perubahan ini.
+- Butang sunting dipindahkan dari panel status ke kad baharu "Maklumat program" (tajuk di kiri, butang kecil **Sunting** di kanan), jadi ia hanya kelihatan dalam tab Maklumat. Label ditukar daripada "Sunting maklumat" / "Sunting perubahan" kepada "Sunting" sahaja. Panel status kini hanya untuk Terbitkan dan menu ⋯.
+
+## 46. Halaman satu program: panel status jadi satu baris nipis (23 Dis 2026)
+
+- Kotak ikon besar dan kotak kuning dibuang. Panel kini satu baris: titik warna (hijau diterbitkan, kelabu draf/disembunyikan, kuning ada perubahan), satu ayat status, dan nota kecil berwarna kuning bila ada syarat draf ("1 syarat masih draf, belum dilihat pelajar.").
+- Butang di kanan, saiz kecil: Terbitkan / Terbitkan N (satu butang utama) dan menu ⋯. Di telefon butang turun ke bawah ayat.
+- Chip semakan draf (Bidang NEC, Tempoh, Syarat) kekal di bawah baris untuk program draf.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 47. Borang program (Tambah dan Sunting): langkah di kiri, borang di kanan, lebar penuh (23 Dis 2026)
+
+- Had lebar 820px dibuang; borang guna lebar penuh kandungan.
+- Kiri: panel melekat dengan 4 langkah menegak (nombor, nama, penerangan pendek: "Kod, nama, fakulti", "NEC, tempoh, kampus", "Ciri program, laluan, merit", "Kerjaya, yuran, sumber"). Langkah siap bertanda hijau; setiap langkah boleh ditekan.
+- Di bawah langkah (halaman Sunting sahaja): "Bahasa teks" dengan butang BM / EN dan notanya. EN menunjukkan senarai terjemahan di tempat borang.
+- Kanan: "Langkah N daripada 4", tajuk langkah besar, satu ayat penerangan, kemudian medan. Bar Batal / Kembali / Seterusnya / Simpan duduk di hujung kad borang sahaja (tidak terapung semasa skrol).
+- Telefon: langkah jadi baris nombor kecil di atas, BM / EN sebaris dengannya (tanpa nota) supaya bahagian atas pendek.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 48. Borang program: penerangan dalam ikon info, tanda wajib merah (23 Dis 2026)
+
+- Ayat penerangan di bawah medan dibuang. Yang masih berguna dipindah ke ikon "i" di sebelah label: tunjuk bila hover, fokus atau tekan (telefon). Ayat dipendekkan, contoh "Bidang cadangan diisi ikut kod ini."
+- Ikon "i" pada: Kod program, Institusi, Bidang NEC, Bidang cadangan, Ciri program (tajuk baharu untuk kotak semak), Laluan masuk, Purata markah merit, Pautan sumber.
+- Dibuang terus: "Tekan Enter untuk tambah", "Satu kerjaya setiap item", ayat penerangan di bawah tajuk langkah. "± 3 tahun" di bawah Tempoh kekal kerana ia berubah ikut nilai.
+- Medan wajib bertanda "*" merah selepas label. Ayat "* wajib diisi" di bar bawah dibuang.
+- Tooltip tidak terkeluar dari skrin telefon.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 49. Borang program: BM / EN dengan borang yang sama, terjemah automatik dengan AI (23 Dis 2026)
+
+- Butang BM / EN di bawah langkah kini menukar seluruh borang ke bahasa itu: label, langkah, butang, nama peringkat, laluan dan senarai bidang.
+- Bahasa asal (biasanya BM) ialah tempat teks ditulis. Bahasa satu lagi menunjukkan borang yang sama; medan teks (nama program, setiap kerjaya, yuran, catatan) menjadi medan terjemahan, dengan teks asal kecil di bawahnya untuk disemak, dan butang **Terjemah** di sebelah label. Medan lain (kod, NEC, tempoh, kampus, ciri) sama untuk kedua-dua bahasa.
+- **Terjemah semua (N)** di bawah butang BM / EN mengisi semua medan terjemahan yang kosong. Lencana kuning pada butang bahasa menunjukkan bilangan yang belum diterjemah.
+- Terjemahan dibuat oleh model AI tempatan untuk kedua-dua arah (BM ke EN dan EN ke BM), kerana susunan ayat berbeza. Tajuk kerjaya rasmi MASCO, glosari dan pembetulan admin diberi kepada model sebagai contoh. Model diarahkan menulis Bahasa Melayu Malaysia (temu duga, bukan wawancara).
+- Semasa simpan, jika ada teks tanpa terjemahan: tetingkap "Terjemah ke EN?" dengan **Terjemah & semak** (isi automatik, buka bahagian bahasa itu untuk disemak, tidak disimpan lagi) atau **Simpan sahaja** (sistem terjemah kemudian di latar belakang).
+- Terjemahan yang ditulis atau disemak admin disimpan bersama program sebagai teks admin; terjemahan automatik di latar belakang tidak menimpanya.
+- Figma belum dikemas kini untuk perubahan ini.
+- Dua hala dalam borang: pengisi yang menulis dalam Bahasa Inggeris boleh isi bahagian EN dahulu (walaupun BM masih kosong), kemudian di bahagian BM tekan **Terjemah dari EN** di bawah medan, atau **Terjemah semua dari EN (N)** di bawah butang bahasa. Program baharu yang dibuka di laman EN mula dengan EN sebagai bahasa asal.
+- Bila medan wajib kosong semasa ke langkah seterusnya atau simpan, borang beralih ke bahagian bahasa asal supaya ralat kelihatan.
+
+## 50. Sunting syarat kemasukan: susun atur dan terjemahan sama seperti borang program (23 Dis 2026)
+
+- Editor syarat kini sama dengan borang program: langkah di kiri (Syarat Am, Syarat Khas, Semak & terbitkan, dengan nota pendek), butang BM / EN di bawahnya, dan borang lebar penuh di kanan dengan "Langkah N daripada 3" dan tajuk langkah.
+- **Sumber ePanduan** dan **Apa pelajar nampak** kini butang di atas borang yang membuka panel dari tepi kanan (panel penuh di telefon), supaya borang guna seluruh lebar.
+- Bar butang (Kembali, Simpan draf, Seterusnya / Terbitkan, menu) kekal di kaki kad, tidak terapung.
+- Penerangan dipendekkan: nota Syarat Am / Syarat Khas, petunjuk ayat dan petunjuk bidang NEC kini di belakang ikon info; contoh jenis syarat hanya dalam senarai pilihan. Pautan sumber dan ayat syarat bertanda * merah.
+- EN (bahasa satu lagi): seluruh editor dalam Bahasa Inggeris. Setiap ayat ditunjuk di bawah tajuk bahagiannya sebagai medan terjemahan dengan butang **Terjemah**, ayat BM di bawahnya, dan **Terjemah semua (N)**. Langkah semak menunjukkan syarat dalam bahasa itu.
+- Dua hala: baris yang ditulis dalam EN sahaja boleh diisi ke BM dengan **Terjemah dari EN** (di bawah medan ayat) atau **Terjemah semua dari EN (N)**; ayat yang diterjemah dibaca semula untuk mengisi jenis dan nilai.
+- Semasa simpan atau terbit, jika ada ayat tanpa terjemahan: tetingkap "Terjemah ke EN?" yang sama seperti borang program. Terjemahan admin disimpan sebagai teks admin.
+- Senarai terjemahan lama (pembalut BM / EN di atas editor) dibuang.
+- Figma belum dikemas kini untuk perubahan ini.
+
+## 51. Sunting syarat: dua lajur macam paparan pelajar, tanpa pratonton (23 Dis 2026)
+
+- Langkah kini 2: **Tulis syarat** (Syarat Am dan Syarat Khas sebelah-menyebelah, atas-bawah di telefon) dan **Terbitkan** (pautan sumber rasmi, bilangan syarat setiap bahagian, ayat yang belum diterjemah).
+- Setiap baris ditulis seperti pelajar membacanya: ikon bulat, syarat yang disemak (tebal), ayat rasmi (kelabu), tanda DAN / ATAU di antara baris. Tajuk bahagian (SPM, STPM, MUET) ditunjuk sebagai label dalam senarai, bukan tab.
+- Tekan satu baris untuk sunting di tempat; Naikkan, Turunkan, Padam dan Selesai ada di atas editor baris itu.
+- "Apa pelajar nampak" (panel, langkah semak dan kotak "Pelajar perlu:") dibuang, kerana borang sudah sama dengan paparan pelajar.
+- Bahagian EN juga dua lajur, dengan medan terjemahan setiap ayat.
+- Di telefon, Kembali dan Simpan draf jadi butang ikon supaya bar kekal satu baris.
+
+## 52. Sunting syarat: EN guna borang yang sama; "Apa yang berubah" jadi jadual (23 Dis 2026)
+
+- Bahagian EN kini borang yang sama dengan BM (dua lajur, baris yang sama, sunting di tempat, tambah/alih/padam baris). Medan "Ayat syarat" di EN menyunting terjemahan, dengan ayat BM kecil di bawahnya. Baris yang belum diterjemah ditanda "Belum diterjemah ke EN".
+- Terjemah dua hala dengan model AI pada setiap baris: di EN butang **Terjemah dari BM**, di BM butang **Terjemah dari EN** (setiap kali sisi satu lagi ada teks, bukan hanya bila kosong). Ayat BM yang diterjemah dari EN dibaca semula untuk jenis dan nilai jika jenisnya sama (contoh: Grade B in Malay Language menjadi Gred B Bahasa Melayu).
+- "Apa yang berubah" kini jadual tiga lajur: Beza (Baharu / Dibuang / Diubah / Sama), Lama (vN), Baharu (vN). Syarat dengan tajuk sama tetapi butiran lain ditunjuk sebagai Diubah dalam satu baris. Baris yang sama diletak di bawah, lebih pudar. Tajuk berganda dibuang.
+- "Tambah bahagian" ditukar kepada **Tambah tajuk peperiksaan** (EN: Add exam heading), dengan ikon info: "Guna jika syarat melibatkan lebih dari satu peperiksaan. Contoh: pilih SPM, tulis syarat SPM di bawahnya. Kemudian pilih MUET, tulis syarat MUET di bawahnya."
+
+## 53. Tab Syarat: salin syarat ke laluan lain (23 Dis 2026)
+
+- Menu ⋯ pada laluan yang sudah ada syarat kini ada **Salin ke laluan lain**. Tetingkap kecil meminta laluan baharu (laluan tanpa syarat sahaja; laluan biasa untuk peringkat program di atas), kemudian **Salin & buka** mencipta draf untuk laluan itu dengan semua baris disalin dan terus membuka editor untuk disemak.
+- Kategori ePanduan tidak ikut disalin ke laluan lain; draf baharu kekal dengan kategori laluannya sendiri.
+- Jika syarat tidak dapat disalin (contoh subjek tidak sesuai untuk laluan itu), editor dibuka dengan amaran kuning dan pengguna boleh tulis atau isi dari ePanduan.

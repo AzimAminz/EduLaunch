@@ -362,6 +362,7 @@ export function Pagination({
   sizeHref,
   sizes = [10, 20, 50],
   unit,
+  compact = false,
   t,
 }: {
   page: number;
@@ -372,6 +373,8 @@ export function Pagination({
   sizes?: readonly number[];
   /** What the list counts, after the number ("program"). */
   unit?: string;
+  /** For a narrow column: the count above, arrows and numbers below, nothing else. */
+  compact?: boolean;
   t: AdminDict['pagination'];
 }) {
   if (total === 0) return null;
@@ -386,7 +389,7 @@ export function Pagination({
   const cell = 'inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-[13px] tabular-nums';
   const step = (target: number | null, dir: 'previous' | 'next') => {
     const icon = <AdminIcon name={dir === 'previous' ? 'arrowLeft' : 'arrowRight'} size={15} />;
-    const label = <span className="max-sm:sr-only">{dir === 'previous' ? t.previousShort : t.nextShort}</span>;
+    const label = <span className={compact ? 'sr-only' : 'max-sm:sr-only'}>{dir === 'previous' ? t.previousShort : t.nextShort}</span>;
     const body = dir === 'previous' ? [icon, label] : [label, icon];
     const look = 'inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-semibold';
     return target === null ? (
@@ -402,13 +405,13 @@ export function Pagination({
     );
   };
   return (
-    <nav aria-label={t.label} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1 lg:grid lg:grid-cols-[auto_1fr_auto]">
+    <nav aria-label={t.label} className={compact ? 'flex flex-col gap-2 px-1' : 'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1 lg:grid lg:grid-cols-[auto_1fr_auto]'}>
       <p className="text-[13px] tabular-nums text-muted">
         {format(t.range, { from, to, total })}
         {unit ? ` ${unit}` : ''}
       </p>
       {pages > 1 ? (
-        <div className="flex items-center gap-1 max-sm:w-full max-sm:justify-between lg:justify-center">
+        <div className={`flex items-center gap-1 ${compact ? 'w-full justify-between' : 'max-sm:w-full max-sm:justify-between lg:justify-center'}`}>
           {step(page > 1 ? page - 1 : null, 'previous')}
           <span className="flex items-center gap-0.5 px-1">
             {shown.map((p, i) => (
@@ -428,8 +431,9 @@ export function Pagination({
           {step(page < pages ? page + 1 : null, 'next')}
         </div>
       ) : (
-        <span className="max-lg:hidden" />
+        !compact && <span className="max-lg:hidden" />
       )}
+      {!compact && (
       <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 max-sm:hidden lg:flex-nowrap">
         {sizeLinks.length > 0 &&
           (sizeLinks.every((x) => typeof x.to === 'string') ? (
@@ -448,6 +452,7 @@ export function Pagination({
           ))}
         {jump && <PageJump template={jump} marker={JUMP_MARKER} page={page} pages={pages} label={t.jump} go={t.go} />}
       </div>
+      )}
     </nav>
   );
 }

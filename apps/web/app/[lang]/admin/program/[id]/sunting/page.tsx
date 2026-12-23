@@ -4,10 +4,10 @@ import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { FreshOnNavigate } from '@/components/admin/fresh';
 import { ProgrammeForm } from '@/components/admin/programme-form';
-import { EditInTwoLanguages } from '@/components/admin/wording';
-import { AdminHeading, ButtonLink, Callout, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, ButtonLink, Callout, LoadError } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, getProgrammeTexts, listInstitutions, listNecFields, type ProgrammeDetail } from '@/lib/admin/api';
 import { necOptions } from '@/lib/admin/nec';
+import { formWords } from '@/lib/admin/form-words';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { fieldName, getReferenceData } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -89,9 +89,6 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
   return (
     <>
       {heading}
-      <div className="max-w-[820px]">
-        <EditInTwoLanguages locale={locale} texts={texts.filter((x) => own.has(x.source))} t={t.programme.languages}>
-          <Card>
             {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
             <FreshOnNavigate>
               <ProgrammeForm
@@ -107,13 +104,12 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
                 mode={published ? 'change' : 'draft'}
                 values={values}
                 routeNames={dict.requirements.routes}
+                inOther={await formWords(locale === 'ms' ? 'en' : 'ms', nec, reference)}
                 admission={{ entryRouteRows: programme.entryRouteRows, averageMerit: programme.averageMerit }}
                 cancelHref={back}
+                texts={texts.filter((x) => own.has(x.source))}
               />
             </FreshOnNavigate>
-          </Card>
-        </EditInTwoLanguages>
-      </div>
     </>
   );
 }

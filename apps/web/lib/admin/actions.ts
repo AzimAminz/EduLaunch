@@ -250,10 +250,31 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
     return { error: errorKey(err) };
   }
   await saveAdmission(token, id, form).catch(() => null);
+  await keepFormTranslations(token, form);
   // Typed with an ePanduan code: Syarat Khas is read in the background, as for accepted programmes.
   if (details.programCode) await api.readSpecialRequirements(token, details.programCode.slice(0, 2), [details.programCode]).catch(() => null);
   refresh();
   redirect(`/${locale}/admin/program/${id}`);
+}
+
+const FormTranslations = z.array(
+  z.object({ kind: z.enum(['programme_name', 'career', 'detail', 'requirement']), source: z.string().trim().min(1).max(3000), sourceLanguage: z.enum(['ms', 'en']), translated: z.string().trim().min(1).max(3000) }),
+).max(60);
+
+/**
+ * The other language the admin wrote or checked in the programme form (name, careers, fees, note) or the requirement
+ * editor (sentences). Kept after the form is saved; when it fails, the automatic translation still fills the gap later.
+ */
+async function keepFormTranslations(token: string, form: FormData) {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text(form, 'translations') || '[]');
+  } catch {
+    return;
+  }
+  const items = FormTranslations.safeParse(raw);
+  if (!items.success || !items.data.length) return;
+  await api.keepTranslations(token, items.data).then(() => updateTag('catalogue-translations')).catch(() => null);
 }
 
 /**
@@ -316,6 +337,7 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   try {
     await api.updateProgramme(token, id, { ...details, ...placement });
     await saveAdmission(token, id, form);
+    await keepFormTranslations(token, form);
     if (text(form, 'intent') === 'publish') await api.publishProgrammes(token, [id]);
   } catch (err) {
     return { error: errorKey(err) };
@@ -394,6 +416,7 @@ export async function publishMany(_prev: AdminFormState, form: FormData): Promis
         ? {
             level: StudyLevel.safeParse(text(form, 'level')).data,
             campus: text(form, 'campus').slice(0, 160) || undefined,
+            state: text(form, 'state').slice(0, 80) || undefined,
             faculty: text(form, 'faculty').slice(0, 160) || undefined,
             requirements: z.enum(api.RequirementFilters).safeParse(text(form, 'requirements')).data,
           }
@@ -457,9 +480,11 @@ export async function startRequirement(_prev: AdminFormState, form: FormData): P
   }
   // Copied from published requirements of another programme: saved into the new draft at once, for the admin to check.
   const copyFrom = text(form, 'copyFrom');
-  if (z.uuid().safeParse(copyFrom).success && (await copyInto(token, id, copyFrom))) {
+  if (z.uuid().safeParse(copyFrom).success) {
+    // Copied or not, the draft opens; when nothing could be copied the editor says so.
+    const copied = await copyInto(token, id, copyFrom);
     refresh();
-    redirect(withFrom(`/${locale}/admin/syarat/${id}?disalin=1`, fromOf(form)));
+    redirect(withFrom(`/${locale}/admin/syarat/${id}?disalin=${copied ? '1' : 'gagal'}`, fromOf(form)));
   }
   refresh();
   // From an ePanduan category: the editor fills an empty draft from its text, for the admin to check and save.
@@ -474,7 +499,8 @@ async function copyInto(token: string, draftId: string, sourceId: string): Promi
     if (draft.rules.length || !source.rules.length) return false;
     await api.saveRequirementDraft(token, draftId, {
       sourceUrl: source.sourceUrl,
-      sourceCategory: source.sourceCategory,
+      // Another route (or the same programme's other route) keeps the draft's own ePanduan category.
+      sourceCategory: source.entryRoute === draft.entryRoute ? source.sourceCategory : draft.sourceCategory,
       rules: source.rules.map((r) => ({ ...r, officialText: r.officialText ?? '' })),
     });
     return true;
@@ -505,6 +531,7 @@ export async function saveRequirement(_prev: AdminFormState, form: FormData): Pr
   const token = await adminToken(locale);
   try {
     await api.saveRequirementDraft(token, id, { sourceUrl, sourceCategory: state.sourceCategory, rules });
+    await keepFormTranslations(token, form);
     if (publish) await api.publishRequirement(token, id);
   } catch (err) {
     return { error: errorKey(err) };

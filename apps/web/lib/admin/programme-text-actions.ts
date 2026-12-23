@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { isLocale } from '../i18n/locale';
 import { getAccessToken, getAccount } from '../supabase/server';
-import { decideTranslation, type TranslationDecision } from './api';
+import { decideTranslation, suggestTranslation, type TextKind, type TranslationDecision } from './api';
 
 async function token(locale: string): Promise<string> {
   const account = await getAccount();
@@ -29,5 +29,23 @@ export async function decideText(locale: string, id: string, decision: Translati
     return { ok: true };
   } catch {
     return { ok: false };
+  }
+}
+
+const Suggest = z.object({ kind: z.enum(['programme_name', 'requirement', 'career', 'detail']), text: z.string().trim().min(1).max(3000), from: z.enum(['ms', 'en']) });
+
+/**
+ * The other language of one text in a form, BM to English or English to BM: the glossary and official job titles
+ * first, then the model on this machine. `translated` is null when no safe translation came back.
+ */
+export async function suggestText(locale: string, kind: TextKind, text: string, from: 'ms' | 'en'): Promise<{ ok: boolean; translated: string | null }> {
+  const parsed = Suggest.safeParse({ kind, text, from });
+  if (!parsed.success) return { ok: false, translated: null };
+  const t = await token(locale);
+  try {
+    const out = await suggestTranslation(t, parsed.data);
+    return { ok: true, translated: out.translated };
+  } catch {
+    return { ok: false, translated: null };
   }
 }

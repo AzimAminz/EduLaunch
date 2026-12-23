@@ -444,14 +444,17 @@
         "drafts": "Ada draf syarat",
         "published": "Syarat diterbitkan"
       },
-      "unit": "program"
+      "unit": "program",
+      "searchAll": "Cari nama, kod program, kod NEC atau institusi",
+      "state": "Negeri",
+      "allStates": "Semua negeri"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
       "newIntro": "Disimpan sebagai draf. Terbitkan selepas disemak.",
       "institution": "Institusi",
       "institutionPlaceholder": "Pilih institusi",
-      "noInstitution": "Institusi tiada dalam senarai? Tambah di halaman Institusi dahulu.",
+      "noInstitution": "Tiada dalam senarai? Tambah di halaman Institusi dahulu.",
       "name": "Nama program",
       "namePlaceholder": "cth. Diploma Sains Komputer",
       "level": "Peringkat",
@@ -482,14 +485,13 @@
       },
       "programCode": "Kod program (JPT / UPU)",
       "upuPlaceholder": "cth. UC6522001",
-      "upuHint": "Seperti dalam ePanduan atau prospektus.",
       "internalCode": "Kod universiti",
       "internalPlaceholder": "cth. BELG",
       "faculty": "Fakulti / pusat pengajian",
       "facultyPlaceholder": "cth. Fakulti Teknologi dan Kejuruteraan Elektrik",
       "nec": "Bidang NEC",
       "necPlaceholder": "Cari kod atau nama, cth. 0712",
-      "necHint": "Bidang cadangan diisi daripada kod ini.",
+      "necHint": "Bidang cadangan diisi ikut kod ini.",
       "studyMode": "Mod pengajian",
       "studyModePlaceholder": "Pilih mod",
       "studyModes": {
@@ -501,7 +503,7 @@
       "stem": "Program STEM",
       "tvet": "Program TVET",
       "bumiputera": "Untuk Bumiputera sahaja",
-      "flagsHint": "Ditunjukkan kepada pelajar bersama syarat program.",
+      "flagsHint": "Pelajar nampak ini bersama syarat.",
       "sourceUrl": "Pautan sumber",
       "sourcePlaceholder": "https://… (ePanduan atau prospektus)",
       "sourceHint": "Halaman atau dokumen rasmi.",
@@ -509,7 +511,6 @@
       "editIntroDraft": "Draf. Pelajar belum melihatnya.",
       "editIntroPublished": "Simpan untuk kemudian, atau simpan dan terus terbitkan kepada pelajar.",
       "locked": "Tidak boleh disunting sekarang.",
-      "required": "* wajib diisi",
       "saveChange": "Simpan sebagai perubahan",
       "cancel": "Batal",
       "yearsHint": "± {years} tahun",
@@ -535,12 +536,10 @@
       },
       "campuses": "Kampus",
       "campusesPlaceholder": "cth. UTM Johor Bahru, Johor",
-      "campusesHint": "Tekan Enter untuk tambah.",
       "jointDegree": "Ijazah bersama dengan universiti lain",
       "feeder": "Program pengumpan (membawa ke ijazah tertentu)",
       "careers": "Kerjaya",
       "careersPlaceholder": "cth. Jurutera awam",
-      "careersHint": "Satu kerjaya setiap item. Tekan Enter untuk tambah.",
       "fees": "Yuran",
       "feesPlaceholder": "cth. Yuran ditetapkan oleh universiti dan dinyatakan dalam surat tawaran.",
       "note": "Catatan",
@@ -562,12 +561,40 @@
         "review": "Kemas kini"
       },
       "entryRoutes": "Laluan masuk",
-      "entryRoutesHint": "Digunakan sebaik sahaja disimpan.",
+      "entryRoutesHint": "Berkuat kuasa sebaik disimpan.",
       "merit": "Purata markah merit",
       "meritYear": "Tahun data merit",
-      "meritHint": "Seperti di ePanduan, contohnya 83.29.",
+      "meritHint": "Purata merit seperti di ePanduan.",
       "backToProgramme": "Kembali ke program",
-      "savePublish": "Simpan & terbitkan"
+      "savePublish": "Simpan & terbitkan",
+      "stepShort": {
+        "identity": "Kod, nama, fakulti",
+        "academic": "NEC, tempoh, kampus",
+        "admission": "Ciri program, laluan, merit",
+        "more": "Kerjaya, yuran, sumber"
+      },
+      "stepOf": "Langkah {n} daripada {total}",
+      "language": "Bahasa teks",
+      "info": {
+        "programCode": "Kod seperti dalam ePanduan. Isi dari ePanduan mengisi semua langkah untuk anda semak."
+      },
+      "flagsTitle": "Ciri program",
+      "translate": {
+        "officialNote": "Teks asal. Ubah di sini.",
+        "checkNote": "Terjemahan. Semak dengan teks {lang}, kemudian simpan.",
+        "auto": "Terjemah",
+        "all": "Terjemah semua ({n})",
+        "failed": "Tidak dapat diterjemah. Taip sendiri atau cuba lagi.",
+        "careersInfo": "Tambah atau buang kerjaya dalam {lang}.",
+        "noCareers": "Belum ada kerjaya.",
+        "askTitle": "Terjemah ke {lang}?",
+        "ask": "{n} teks belum ada dalam {lang}. Terjemah sekarang dan semak dahulu? Kalau simpan sahaja, sistem akan terjemah kemudian.",
+        "askYes": "Terjemah & semak",
+        "askNo": "Simpan sahaja",
+        "from": "Terjemah dari {lang}",
+        "backHint": "Tekan \"Terjemah dari\" di bahagian {lang} untuk isi medan {lang}.",
+        "allFrom": "Terjemah semua dari {lang} ({n})"
+      }
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",
@@ -627,7 +654,17 @@
         "editFromEpanduan": "Guna teks ePanduan",
         "readyFromEpanduan": "Teks ePanduan sedia",
         "newVersion": "Versi baharu",
-        "epanduanText": "Teks asal ePanduan"
+        "epanduanText": "Teks asal ePanduan",
+        "copyRoute": {
+          "menu": "Salin ke laluan lain",
+          "title": "Salin syarat ke laluan lain",
+          "intro": "Semua baris syarat {route} disalin ke draf baharu untuk laluan yang dipilih. Semak dan ubah apa yang berbeza, kemudian terbitkan.",
+          "label": "Laluan baharu",
+          "placeholder": "Pilih laluan",
+          "submit": "Salin & buka",
+          "none": "Semua laluan program ini sudah ada syarat.",
+          "cancel": "Batal"
+        }
       },
       "workflow": {
         "draft": "Pelajar belum melihatnya. Semak maklumat dan syarat, kemudian terbitkan.",
@@ -636,8 +673,7 @@
         "archived": "Disembunyikan daripada pelajar."
       },
       "act": {
-        "edit": "Sunting maklumat",
-        "editChange": "Sunting perubahan",
+        "edit": "Sunting",
         "discard": "Buang perubahan",
         "discardConfirm": "Buang perubahan ini? Versi semasa kekal.",
         "discardYes": "Ya, buang",
@@ -674,8 +710,8 @@
       "entryRoutes": "Laluan masuk",
       "alongside": {
         "published": "Diterbitkan bersama {n} syarat. Pelajar kini melihatnya.",
-        "pending": "{n} syarat masih draf. Pelajar belum melihatnya.",
-        "publish": "Terbitkan {n}"
+        "publish": "Terbitkan {n}",
+        "note": "{n} syarat masih draf, belum dilihat pelajar."
       },
       "merit": {
         "label": "Purata merit",
@@ -736,7 +772,8 @@
           "sentence": "Syarat",
           "heading": "Tajuk bahagian"
         }
-      }
+      },
+      "detailsTitle": "Maklumat program"
     },
     "institutions": {
       "title": "Institusi",
@@ -1160,9 +1197,8 @@
       "meta": "{institution} · {route} · versi {version}",
       "steps": [
         "Laluan",
-        "Syarat Am",
-        "Syarat Khas",
-        "Semak & terbitkan"
+        "Tulis syarat",
+        "Terbitkan"
       ],
       "source": {
         "label": "Pautan sumber rasmi",
@@ -1237,7 +1273,13 @@
         "source": "Sumber rasmi",
         "lines": "Semua syarat",
         "noChange": "Tiada beza dengan versi diterbitkan.",
-        "unchanged": "{n} syarat lain tidak berubah."
+        "unchanged": "{n} syarat lain tidak berubah.",
+        "requirement": "Syarat",
+        "before": "Lama (v{n})",
+        "after": "Baharu (v{n})",
+        "edited": "Diubah",
+        "same": "Sama",
+        "status": "Beza"
       },
       "and": "DAN",
       "lineTitle": "Syarat {n}",
@@ -1269,7 +1311,8 @@
         "replaceConfirm": "Gantikan {count} baris yang ada dengan syarat dari ePanduan?",
         "replaceYes": "Ya, gantikan",
         "autoFilled": "{count} baris diisi dari ePanduan. Semak, kemudian simpan.",
-        "copied": "{count} baris disalin. Semak untuk program ini."
+        "copied": "{count} baris disalin. Semak untuk program ini.",
+        "copyFailed": "Syarat tidak dapat disalin ke laluan ini (subjeknya tidak sesuai untuk laluan ini, atau draf ini sudah ada baris). Tulis atau isi dari ePanduan."
       },
       "join": {
         "and": "DAN",
@@ -1301,7 +1344,8 @@
         "changedSentence": "Ayat ini telah diubah. Mahu sistem membacanya semula dan mengemas kini butiran di bawah?",
         "necFields": "Bidang yang diterima (kod NEC)",
         "addNec": "Tambah bidang NEC",
-        "necHint": "Kod yang berakhir dengan 0 (contoh 0610 ICT) meliputi seluruh kumpulannya. Pelajar yang hanya memilih bidang luas akan diminta mengesahkan syarat ini sendiri."
+        "necHint": "Kod yang berakhir dengan 0 (contoh 0610 ICT) meliputi seluruh kumpulannya. Pelajar yang hanya memilih bidang luas akan diminta mengesahkan syarat ini sendiri.",
+        "noTranslation": "Belum diterjemah ke {lang}"
       },
       "kinds": {
         "min_grade": "Satu subjek dengan gred minimum",
@@ -1347,14 +1391,15 @@
       "sections": {
         "label": "Bahagian",
         "general": "Umum",
-        "add": "Tambah bahagian",
+        "add": "Tambah tajuk peperiksaan",
         "addLine": "Tambah baris {section}",
         "remove": "Buang bahagian",
         "removeButton": "Buang bahagian {section}",
         "removeConfirm": "Buang bahagian {section} bersama {count} barisnya?",
         "yes": "Ya, buang",
         "cancel": "Batal",
-        "empty": "Bahagian ini belum ada baris."
+        "empty": "Bahagian ini belum ada baris.",
+        "addInfo": "Guna jika syarat melibatkan lebih dari satu peperiksaan. Contoh: pilih SPM, tulis syarat SPM di bawahnya. Kemudian pilih MUET, tulis syarat MUET di bawahnya."
       },
       "phrase": {
         "title": "Isi butirannya",
@@ -1405,7 +1450,12 @@
           "draft_exists": "sudah ada draf terbuka untuk laluan ini"
         }
       },
-      "publish": "Terbitkan"
+      "publish": "Terbitkan",
+      "stepShort": [
+        "Syarat Am dan Syarat Khas",
+        "Pautan sumber, kemudian terbit"
+      ],
+      "untranslated": "{n} ayat belum ada dalam {lang}."
     },
     "errors": {
       "generic": "Tidak dapat disimpan. Cuba lagi sebentar.",
@@ -1514,36 +1564,29 @@
       "removeHint": "Pelajar tidak akan menerima notis ini."
     },
     "careerDrafts": {
-      "waiting": "{n} bidang ada cadangan kerjaya baharu",
-      "clear": "Tiada apa-apa perlu dibuat",
-      "weekly": "Sistem menyemak sendiri setiap minggu.",
-      "lastChecked": "Kali terakhir: {when}.",
       "checkNow": "Semak sekarang",
       "checking": "Menyemak…",
       "found": "Cadangan disediakan untuk {fields} bidang.",
       "foundNone": "Tiada bidang baharu yang perlukan kerjaya.",
       "programmes": "{n} program",
-      "studentsSee": "Pelajar nampak:",
-      "nearest": "Kerjaya bidang terdekat",
-      "change": "Ubah",
-      "question": "Kerjaya mana yang sesuai untuk lulusan bidang ini?",
+      "studentsSee": "Pelajar nampak",
+      "nearest": "Kerjaya umum",
+      "question": "Pilih kerjaya yang sesuai",
       "more": "Lihat {n} lagi",
-      "keepNearest": "Guna bidang terdekat",
+      "keepNearest": "Guna kerjaya umum",
       "cancel": "Batal",
       "save": "Simpan {n} kerjaya",
-      "saveNone": "Simpan",
       "saved": "{n} kerjaya kini dipaparkan untuk {field}.",
-      "savedNearest": "{field}: pelajar nampak kerjaya bidang terdekat.",
+      "savedNearest": "{field}: pelajar nampak kerjaya umum kumpulan bidangnya.",
       "saveError": "Tidak dapat disimpan. Cuba lagi.",
       "empty": "Semua bidang ada kerjaya di eMASCO.",
       "how": "Dari mana cadangan ini datang?",
-      "intro": "eMASCO, senarai pekerjaan rasmi Malaysia, tidak mengaitkan bidang ini dengan mana-mana pekerjaan. Sistem mencari pekerjaan eMASCO yang paling hampir. Pelajar hanya nampak yang anda pilih; jika tiada dipilih, mereka nampak kerjaya bidang terdekat, dilabel begitu.",
+      "intro": "eMASCO, senarai pekerjaan rasmi Malaysia, tidak mengaitkan bidang ini dengan mana-mana pekerjaan. Sistem mencari pekerjaan eMASCO yang paling hampir daripada kumpulan bidang yang sama (tiga digit pertama kod NEC). Pelajar hanya nampak kerjaya yang anda pilih. Jika tiada dipilih, mereka nampak kerjaya umum kumpulan bidang itu.",
       "errors": {
         "model": "Model teks tidak dapat dimuatkan. Semak sambungan internet untuk muat turun kali pertama.",
         "generic": "Tidak dapat menyemak. Cuba lagi."
       },
       "late": "Semakan mingguan belum berjaya dan akan dicuba lagi sendiri.",
-      "choose": "Pilih",
       "unsaved": "Belum disimpan",
       "search": "Cari bidang, program atau kerjaya",
       "filter": "Tapis bidang",
@@ -1551,26 +1594,30 @@
         "all": "Semua",
         "waiting": "Perlu dipilih",
         "chosen": "Sudah dipilih",
-        "nearest": "Bidang terdekat"
+        "nearest": "Kerjaya umum"
       },
       "noMatch": "Tiada bidang yang sepadan.",
-      "nearestAll": "Guna bidang terdekat untuk semua {n}",
-      "nearestAllTitle": "Guna bidang terdekat untuk {n} bidang?",
-      "nearestAllBody": "Pelajar terus nampak kerjaya bidang terdekat, dilabel begitu. Anda boleh mengubah mana-mana bidang kemudian.",
-      "nearestAllDone": "{n} bidang menggunakan kerjaya bidang terdekat.",
+      "nearestAll": "Guna kerjaya umum untuk semua {n}",
+      "nearestAllTitle": "Guna kerjaya umum untuk {n} bidang?",
+      "nearestAllBody": "Pelajar akan nampak kerjaya umum kumpulan bidang masing-masing. Anda boleh memilih kerjaya untuk mana-mana bidang kemudian.",
+      "nearestAllDone": "{n} bidang menggunakan kerjaya umum.",
       "searchHint": "Taip nama bidang, program atau kerjaya yang dipilih",
       "kinds": {
         "field": "Bidang",
         "programme": "Program",
         "career": "Kerjaya"
       },
-      "sort": "Susun",
-      "sorts": {
-        "waiting": "Perlu dipilih dahulu",
-        "name": "Nama A–Z",
-        "nameDesc": "Nama Z–A",
-        "programmes": "Program terbanyak"
-      }
+      "chosenCount": "{n} kerjaya dipilih",
+      "necCode": "Kod NEC {code}",
+      "seeProgrammes": "Lihat {n} program",
+      "nearestExplain": "Kerjaya umum bidang {group}. Pilih kerjaya di bawah supaya lebih tepat.",
+      "chipHint": "Yang paling hampir di depan. Tekan lagi untuk buang.",
+      "noOptions": "Belum ada cadangan kerjaya untuk bidang ini. Tekan Semak sekarang untuk mencari.",
+      "close": "Tutup",
+      "checkedLine": "Disemak {when} · sistem menyemak sendiri setiap minggu",
+      "neverChecked": "Belum pernah disemak · sistem menyemak sendiri setiap minggu",
+      "pickFirst": "Pilih kerjaya untuk disimpan",
+      "fieldsUnit": "bidang"
     },
     "find": {
       "open": "Cari",

@@ -444,14 +444,17 @@
         "drafts": "Has requirement drafts",
         "published": "Requirements published"
       },
-      "unit": "programmes"
+      "unit": "programmes",
+      "searchAll": "Search name, programme code, NEC code or institution",
+      "state": "State",
+      "allStates": "All states"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
       "newIntro": "Saved as a draft. Publish it once checked.",
       "institution": "Institution",
       "institutionPlaceholder": "Choose institution",
-      "noInstitution": "Institution not listed? Add it on the Institutions page first.",
+      "noInstitution": "Not listed? Add it on the Institutions page first.",
       "name": "Programme name",
       "namePlaceholder": "e.g. Diploma in Computer Science",
       "level": "Level",
@@ -482,7 +485,6 @@
       },
       "programCode": "Programme code (JPT / UPU)",
       "upuPlaceholder": "e.g. UC6522001",
-      "upuHint": "As in ePanduan or the prospectus.",
       "internalCode": "University code",
       "internalPlaceholder": "e.g. BELG",
       "faculty": "Faculty / school",
@@ -501,7 +503,7 @@
       "stem": "STEM programme",
       "tvet": "TVET programme",
       "bumiputera": "For Bumiputera only",
-      "flagsHint": "Shown to students with the programme's requirements.",
+      "flagsHint": "Students see these with the requirements.",
       "sourceUrl": "Source link",
       "sourcePlaceholder": "https://… (ePanduan or prospectus)",
       "sourceHint": "An official page or document.",
@@ -509,7 +511,6 @@
       "editIntroDraft": "A draft. Students cannot see it yet.",
       "editIntroPublished": "Save for later, or save and publish to students at once.",
       "locked": "It cannot be edited now.",
-      "required": "* required",
       "saveChange": "Save as a change",
       "cancel": "Cancel",
       "yearsHint": "± {years} years",
@@ -535,12 +536,10 @@
       },
       "campuses": "Campuses",
       "campusesPlaceholder": "e.g. UTM Johor Bahru, Johor",
-      "campusesHint": "Press Enter to add.",
       "jointDegree": "Joint degree with another university",
       "feeder": "Feeder programme (leads to a set degree)",
       "careers": "Careers",
       "careersPlaceholder": "e.g. Civil engineer",
-      "careersHint": "One career per item. Press Enter to add.",
       "fees": "Fees",
       "feesPlaceholder": "e.g. Fees are set by the university and stated in the offer letter.",
       "note": "Note",
@@ -565,9 +564,37 @@
       "entryRoutesHint": "Applies as soon as it is saved.",
       "merit": "Average merit score",
       "meritYear": "Merit data year",
-      "meritHint": "As on ePanduan, for example 83.29.",
+      "meritHint": "The average merit as shown on ePanduan.",
       "backToProgramme": "Back to the programme",
-      "savePublish": "Save & publish"
+      "savePublish": "Save & publish",
+      "stepShort": {
+        "identity": "Code, name, faculty",
+        "academic": "NEC, duration, campuses",
+        "admission": "Features, routes, merit",
+        "more": "Careers, fees, source"
+      },
+      "stepOf": "Step {n} of {total}",
+      "language": "Text language",
+      "info": {
+        "programCode": "The code as on ePanduan. Fill from ePanduan fills every step for you to check."
+      },
+      "flagsTitle": "Programme features",
+      "translate": {
+        "officialNote": "The original text. Change it here.",
+        "checkNote": "The translation. Check it against the {lang} text, then save.",
+        "auto": "Translate",
+        "all": "Translate all ({n})",
+        "failed": "Could not be translated. Type it yourself or try again.",
+        "careersInfo": "Add or remove careers in {lang}.",
+        "noCareers": "No careers yet.",
+        "askTitle": "Translate to {lang}?",
+        "ask": "{n} texts are not in {lang} yet. Translate them now and check first? If you just save, the system translates them later.",
+        "askYes": "Translate & check",
+        "askNo": "Just save",
+        "from": "Translate from {lang}",
+        "backHint": "Press \"Translate from\" on the {lang} side to fill the {lang} field.",
+        "allFrom": "Translate all from {lang} ({n})"
+      }
     },
     "programme": {
       "preparedBy": "Prepared by {who}",
@@ -627,7 +654,17 @@
         "editFromEpanduan": "Use the ePanduan text",
         "readyFromEpanduan": "ePanduan text ready",
         "newVersion": "New version",
-        "epanduanText": "Original ePanduan text"
+        "epanduanText": "Original ePanduan text",
+        "copyRoute": {
+          "menu": "Copy to another route",
+          "title": "Copy requirements to another route",
+          "intro": "Every line of the {route} requirements is copied into a new draft for the chosen route. Check and change what differs, then publish.",
+          "label": "New route",
+          "placeholder": "Choose a route",
+          "submit": "Copy & open",
+          "none": "Every route of this programme already has requirements.",
+          "cancel": "Cancel"
+        }
       },
       "workflow": {
         "draft": "Students cannot see it yet. Check the details and requirements, then publish.",
@@ -636,8 +673,7 @@
         "archived": "Hidden from students."
       },
       "act": {
-        "edit": "Edit details",
-        "editChange": "Edit the change",
+        "edit": "Edit",
         "discard": "Discard the change",
         "discardConfirm": "Discard this change? The current version stays.",
         "discardYes": "Yes, discard",
@@ -674,8 +710,8 @@
       "entryRoutes": "Entry routes",
       "alongside": {
         "published": "Published with {n} requirements. Students see it now.",
-        "pending": "{n} requirements are still drafts. Students do not see them yet.",
-        "publish": "Publish {n}"
+        "publish": "Publish {n}",
+        "note": "Draft requirements students cannot see yet: {n}."
       },
       "merit": {
         "label": "Average merit",
@@ -736,7 +772,8 @@
           "sentence": "Requirement",
           "heading": "Section heading"
         }
-      }
+      },
+      "detailsTitle": "Programme details"
     },
     "institutions": {
       "title": "Institutions",
@@ -1160,9 +1197,8 @@
       "meta": "{institution} · {route} · version {version}",
       "steps": [
         "Route",
-        "General requirements",
-        "Special requirements",
-        "Check & publish"
+        "Write requirements",
+        "Publish"
       ],
       "source": {
         "label": "Link to the official source",
@@ -1237,7 +1273,13 @@
         "source": "Official source",
         "lines": "All requirements",
         "noChange": "No difference from the published version.",
-        "unchanged": "{n} other requirements are unchanged."
+        "unchanged": "{n} other requirements are unchanged.",
+        "requirement": "Requirement",
+        "before": "Old (v{n})",
+        "after": "New (v{n})",
+        "edited": "Changed",
+        "same": "Same",
+        "status": "Difference"
       },
       "and": "AND",
       "lineTitle": "Requirement {n}",
@@ -1269,7 +1311,8 @@
         "replaceConfirm": "Replace the {count} lines here with the requirements from ePanduan?",
         "replaceYes": "Yes, replace",
         "autoFilled": "{count} lines filled from ePanduan. Check them, then save.",
-        "copied": "{count} lines copied. Check them for this programme."
+        "copied": "{count} lines copied. Check them for this programme.",
+        "copyFailed": "The requirements could not be copied to this route (their subjects do not fit this route, or this draft already has lines). Write them or fill from ePanduan."
       },
       "join": {
         "and": "AND",
@@ -1301,7 +1344,8 @@
         "changedSentence": "This sentence has changed. Read it again and update the details below?",
         "necFields": "Fields accepted (NEC codes)",
         "addNec": "Add an NEC field",
-        "necHint": "A code ending in 0 (for example 0610 ICT) covers its whole group. Students who only chose a broad field are asked to confirm this condition themselves."
+        "necHint": "A code ending in 0 (for example 0610 ICT) covers its whole group. Students who only chose a broad field are asked to confirm this condition themselves.",
+        "noTranslation": "Not translated to {lang} yet"
       },
       "kinds": {
         "min_grade": "One subject with a minimum grade",
@@ -1347,14 +1391,15 @@
       "sections": {
         "label": "Sections",
         "general": "General",
-        "add": "Add section",
+        "add": "Add exam heading",
         "addLine": "Add {section} line",
         "remove": "Remove section",
         "removeButton": "Remove {section} section",
         "removeConfirm": "Remove the {section} section with its {count} lines?",
         "yes": "Yes, remove",
         "cancel": "Cancel",
-        "empty": "This section has no lines yet."
+        "empty": "This section has no lines yet.",
+        "addInfo": "Use this when the requirements cover more than one exam. Example: choose SPM and write the SPM requirements under it. Then choose MUET and write the MUET requirements under it."
       },
       "phrase": {
         "title": "Fill in the details",
@@ -1405,7 +1450,12 @@
           "draft_exists": "an open draft for this route already exists"
         }
       },
-      "publish": "Publish"
+      "publish": "Publish",
+      "stepShort": [
+        "General and special requirements",
+        "Source link, then publish"
+      ],
+      "untranslated": "{n} sentences are not in {lang} yet."
     },
     "errors": {
       "generic": "Could not save. Please try again shortly.",
@@ -1514,36 +1564,29 @@
       "removeHint": "Students will not get this notice."
     },
     "careerDrafts": {
-      "waiting": "{n} fields have new career proposals",
-      "clear": "Nothing to do here",
-      "weekly": "The system checks by itself every week.",
-      "lastChecked": "Last time: {when}.",
       "checkNow": "Check now",
       "checking": "Checking…",
       "found": "Proposals are ready for {fields} fields.",
       "foundNone": "No new field needs careers.",
       "programmes": "Programmes ({n})",
-      "studentsSee": "Students see:",
-      "nearest": "Careers of the nearest field",
-      "change": "Change",
-      "question": "Which careers suit graduates of this field?",
+      "studentsSee": "Students see",
+      "nearest": "General careers",
+      "question": "Pick the careers that fit",
       "more": "Show {n} more",
-      "keepNearest": "Use the nearest field",
+      "keepNearest": "Use general careers",
       "cancel": "Cancel",
       "save": "Save {n} careers",
-      "saveNone": "Save",
       "saved": "{n} careers now show for {field}.",
-      "savedNearest": "{field}: students see the careers of the nearest field.",
+      "savedNearest": "{field}: students see the general careers of its field group.",
       "saveError": "Could not save. Try again.",
       "empty": "Every field has careers on eMASCO.",
       "how": "Where do these proposals come from?",
-      "intro": "eMASCO, Malaysia's official list of occupations, links no occupation to these fields. The system looks for the closest eMASCO occupations. Students see only the ones you choose; when none is chosen they see the careers of the nearest field, labelled as such.",
+      "intro": "eMASCO, Malaysia's official list of occupations, links no occupation to these fields. The system looks for the closest eMASCO occupations in the same field group (the first three digits of the NEC code). Students see only the careers you choose. When none is chosen, they see the general careers of that field group.",
       "errors": {
         "model": "The text model could not be loaded. Check the internet connection for the first download.",
         "generic": "Could not check. Try again."
       },
       "late": "The weekly check has not succeeded yet and will be tried again by itself.",
-      "choose": "Choose",
       "unsaved": "Not saved",
       "search": "Search field, programme or career",
       "filter": "Filter fields",
@@ -1551,26 +1594,30 @@
         "all": "All",
         "waiting": "To choose",
         "chosen": "Chosen",
-        "nearest": "Nearest field"
+        "nearest": "General careers"
       },
       "noMatch": "No field matches.",
-      "nearestAll": "Use the nearest field for all {n}",
-      "nearestAllTitle": "Use the nearest field for {n} fields?",
-      "nearestAllBody": "Students keep seeing the careers of the nearest field, labelled as such. You can change any field later.",
-      "nearestAllDone": "{n} fields use the careers of the nearest field.",
+      "nearestAll": "Use general careers for all {n}",
+      "nearestAllTitle": "Use general careers for {n} fields?",
+      "nearestAllBody": "Students will see the general careers of each field's group. You can choose careers for any field later.",
+      "nearestAllDone": "{n} fields use general careers.",
       "searchHint": "Type a field, a programme or a chosen career",
       "kinds": {
         "field": "Field",
         "programme": "Programme",
         "career": "Career"
       },
-      "sort": "Sort",
-      "sorts": {
-        "waiting": "To choose first",
-        "name": "Name A–Z",
-        "nameDesc": "Name Z–A",
-        "programmes": "Most programmes"
-      }
+      "chosenCount": "{n} careers chosen",
+      "necCode": "NEC code {code}",
+      "seeProgrammes": "See {n} programmes",
+      "nearestExplain": "General careers for {group}. Pick careers below to be more specific.",
+      "chipHint": "Closest first. Press again to remove.",
+      "noOptions": "No career proposals for this field yet. Press Check now to look for some.",
+      "close": "Close",
+      "checkedLine": "Checked {when} · the system checks by itself every week",
+      "neverChecked": "Not checked yet · the system checks by itself every week",
+      "pickFirst": "Pick careers to save",
+      "fieldsUnit": "fields"
     },
     "find": {
       "open": "Search",

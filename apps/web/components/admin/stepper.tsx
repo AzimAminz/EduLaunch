@@ -38,3 +38,31 @@ export function Stepper({ labels, step, onStep, from = 0, label }: { labels: rea
     </ol>
   );
 }
+
+/**
+ * The steps of a long form as a list down the side: each with its name and a short note of what it holds. Done
+ * steps carry a tick, the current one is filled and shaded; every step can be pressed.
+ */
+export function StepList({ labels, hints, step, onStep, label }: { labels: readonly string[]; hints: readonly string[]; step: number; onStep: (index: number) => void; label?: string }) {
+  return (
+    <ol aria-label={label} className="flex flex-col gap-1">
+      {labels.map((name, i) => {
+        const now = i === step;
+        const done = i < step;
+        return (
+          <li key={name} aria-current={now ? 'step' : undefined}>
+            <button type="button" onClick={() => onStep(i)} className={`flex w-full items-start gap-3 rounded-[10px] px-2.5 py-2.5 text-left transition-colors duration-150 ${now ? 'bg-bg' : 'hover:bg-bg'} ${focusRing}`}>
+              <span className={`mt-px flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums ${done ? 'bg-ok text-white' : now ? 'bg-navy text-white' : 'bg-idle-soft text-idle-ink'}`}>
+                {done ? <AdminIcon name="check" size={14} /> : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className={`block text-sm font-semibold ${now ? 'text-navy' : 'text-ink'}`}>{name}</span>
+                <span className="block text-[12px] leading-snug text-muted">{hints[i]}</span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
