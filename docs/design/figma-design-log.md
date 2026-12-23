@@ -861,3 +861,12 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Semasa simpan atau terbit, jika ada ayat tanpa terjemahan: tetingkap "Terjemah ke EN?" yang sama seperti borang program. Terjemahan admin disimpan sebagai teks admin.
 - Senarai terjemahan lama (pembalut BM / EN di atas editor) dibuang.
 - Figma belum dikemas kini untuk perubahan ini.
+
+## 51. Sunting syarat: dua lajur macam paparan pelajar, tanpa pratonton (23 Dis 2026)
+
+- Langkah kini 2: **Tulis syarat** (Syarat Am dan Syarat Khas sebelah-menyebelah, atas-bawah di telefon) dan **Terbitkan** (pautan sumber rasmi, bilangan syarat setiap bahagian, ayat yang belum diterjemah).
+- Setiap baris ditulis seperti pelajar membacanya: ikon bulat, syarat yang disemak (tebal), ayat rasmi (kelabu), tanda DAN / ATAU di antara baris. Tajuk bahagian (SPM, STPM, MUET) ditunjuk sebagai label dalam senarai, bukan tab.
+- Tekan satu baris untuk sunting di tempat; Naikkan, Turunkan, Padam dan Selesai ada di atas editor baris itu.
+- "Apa pelajar nampak" (panel, langkah semak dan kotak "Pelajar perlu:") dibuang, kerana borang sudah sama dengan paparan pelajar.
+- Bahagian EN juga dua lajur, dengan medan terjemahan setiap ayat.
+- Di telefon, Kembali dan Simpan draf jadi butang ikon supaya bar kekal satu baris.

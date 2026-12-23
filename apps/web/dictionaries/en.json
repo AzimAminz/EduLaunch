@@ -1187,9 +1187,8 @@
       "meta": "{institution} · {route} · version {version}",
       "steps": [
         "Route",
-        "General requirements",
-        "Special requirements",
-        "Check & publish"
+        "Write requirements",
+        "Publish"
       ],
       "source": {
         "label": "Link to the official source",
@@ -1434,10 +1433,10 @@
       },
       "publish": "Publish",
       "stepShort": [
-        "SPM, STPM, MUET",
-        "Subjects, grades, CGPA",
-        "Check what students see"
-      ]
+        "General and special requirements",
+        "Source link, then publish"
+      ],
+      "untranslated": "{n} sentences are not in {lang} yet."
     },
     "errors": {
       "generic": "Could not save. Please try again shortly.",

@@ -1187,9 +1187,8 @@
       "meta": "{institution} · {route} · versi {version}",
       "steps": [
         "Laluan",
-        "Syarat Am",
-        "Syarat Khas",
-        "Semak & terbitkan"
+        "Tulis syarat",
+        "Terbitkan"
       ],
       "source": {
         "label": "Pautan sumber rasmi",
@@ -1434,10 +1433,10 @@
       },
       "publish": "Terbitkan",
       "stepShort": [
-        "SPM, STPM, MUET",
-        "Subjek, gred, PNGK",
-        "Semak apa pelajar nampak"
-      ]
+        "Syarat Am dan Syarat Khas",
+        "Pautan sumber, kemudian terbit"
+      ],
+      "untranslated": "{n} ayat belum ada dalam {lang}."
     },
     "errors": {
       "generic": "Tidak dapat disimpan. Cuba lagi sebentar.",
