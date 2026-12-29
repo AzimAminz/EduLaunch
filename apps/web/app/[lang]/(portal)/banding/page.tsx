@@ -11,6 +11,7 @@ import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { getEligibility, getRecommendations, type Recommendation } from '@/lib/recommendation/api';
+import { standingOf, type Standing } from '@/lib/recommendation/standing';
 import { CHANCE_LEVEL } from '@/lib/recommendation/present';
 import { getAccessToken } from '@/lib/supabase/server';
 
@@ -37,7 +38,7 @@ export default async function ComparePage({ searchParams }: PageProps<'/[lang]/b
   );
 }
 
-type Status = 'eligible' | 'almost' | 'not_yet' | null;
+type Status = Standing | null;
 
 async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: PageProps<'/[lang]/banding'>['searchParams'] }) {
   const t = dict.compare;
@@ -79,9 +80,9 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   const statuses: Status[] = await Promise.all(
     chosen.map(async (p) => {
       const rec = inList.get(p.id);
-      if (rec) return rec.eligibility;
+      if (rec) return standingOf(rec.eligibility, rec.details.generalOnly);
       const answer = await getEligibility(token, p.id).catch(() => null);
-      return answer?.state === 'checked' ? answer.status : null;
+      return answer?.state === 'checked' ? standingOf(answer.status, answer.generalOnly) : null;
     }),
   );
   const myMerit = merit ? studentMerit(merit) : null;

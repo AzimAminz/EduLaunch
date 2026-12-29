@@ -2196,12 +2196,14 @@
     "status": {
       "eligible": "You meet the requirements",
       "almost": "Almost eligible",
-      "not_yet": "Not eligible yet"
+      "not_yet": "Not eligible yet",
+      "general_only": "General requirements met, check the programme requirements with the university"
     },
     "statusBody": {
       "eligible": "Your results meet every requirement listed for the {route} route.",
       "almost": "One requirement is still slightly short. See the ones marked ✗ below.",
-      "not_yet": "Some requirements are not met yet. See the ones marked ✗ below."
+      "not_yet": "Some requirements are not met yet. See the ones marked ✗ below.",
+      "general_only": "Your results meet the general requirements for the {route} route. Our official source does not list this programme's own requirements (Syarat Khas) for your route, so this does not mean you are eligible yet. Ask the university about the minimum CGPA and the fields it accepts."
     },
     "targetNote": "Based on your target grades, not actual results.",
     "oneOf": "One of:",
@@ -2245,7 +2247,9 @@
       "result": "With these grades: {status}",
       "error": "Could not check right now. Please try again shortly."
     },
-    "masteryUnknown": "{subject}: {required} needed, your TP is not entered"
+    "masteryUnknown": "{subject}: {required} needed, your TP is not entered",
+    "improveTitleGeneral": "Grades that meet the general requirements",
+    "improveBodyGeneral": "If you reach these grades, you meet the general requirements. The programme's own requirements still need checking with the university:"
   },
   "meritLab": {
     "eyebrow": "MERIT CALCULATOR",
@@ -2372,7 +2376,8 @@
     },
     "status": {
       "eligible": "Eligible",
-      "almost": "Almost eligible"
+      "almost": "Almost eligible",
+      "general_only": "General requirements met"
     },
     "stepNote": "Finishing a route does not guarantee a place. Check this programme's requirements for that route.",
     "none": "No other routes in the catalogue for this programme yet. The list grows as more requirements are verified."
@@ -2676,12 +2681,14 @@
     "tabs": {
       "eligible": "Eligible · {n}",
       "almost": "Almost eligible · {n}",
-      "not_yet": "Not yet eligible · {n}"
+      "not_yet": "Not yet eligible · {n}",
+      "general_only": "General requirements met · {n}"
     },
     "status": {
       "eligible": "Eligible",
       "almost": "Almost eligible",
-      "not_yet": "Not yet eligible"
+      "not_yet": "Not yet eligible",
+      "general_only": "General requirements met"
     },
     "targetSuffix": " · based on targets",
     "topMatch": "Top match",
@@ -2927,7 +2934,11 @@
       }
     },
     "offeredAt": "{n} vocational colleges",
-    "collegeList": "See the {n} colleges that offer this course"
+    "collegeList": "See the {n} colleges that offer this course",
+    "generalOnly": {
+      "title": "Check the programme requirements before you apply",
+      "body": "These programmes were checked against the general requirements only. Our official source does not list programme requirements (Syarat Khas) for Diploma, DVM and DKM holders. Ask the university about the minimum CGPA and the fields it accepts."
+    }
   },
   "home": {
     "loading": "Loading your home…",
@@ -2964,7 +2975,8 @@
       "notYetBody": "See which requirements are not met yet for each programme in Suggestions.",
       "fillSpm": "Enter SPM results",
       "seeWhy": "See why",
-      "closest": "Closest to your interests"
+      "closest": "Closest to your interests",
+      "reasonGeneral": "General requirements met; check the programme requirements with the university"
     },
     "steps": {
       "label": "Next step",
@@ -3257,7 +3269,8 @@
         },
         "packages": "{count} packages",
         "courses": "{count} courses",
-        "colleges": "{count} colleges"
+        "colleges": "{count} colleges",
+        "generalOnly": "General requirements met"
       },
       "now": {
         "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
@@ -3281,7 +3294,8 @@
         "eligibility": {
           "eligible": "Eligible",
           "almost": "Almost eligible",
-          "not_yet": "Not yet eligible"
+          "not_yet": "Not yet eligible",
+          "general_only": "General requirements met"
         },
         "merit": "Average merit {year}",
         "hint": "Make this programme your target, then choose a career under it.",

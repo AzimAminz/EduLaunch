@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { PathwayOption, PathwaysAnswer } from '@/lib/recommendation/api';
+import { standingOf } from '@/lib/recommendation/standing';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 
 interface PathwaysProps {
@@ -29,7 +30,7 @@ export function Pathways({ locale, answer, t, levelNames, institutionName }: Pat
             {[institutionName(o.institutionId), levelNames[o.studyLevel]].filter(Boolean).join(' · ')}
           </span>
         </span>
-        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-navy ${o.status === 'eligible' ? 'bg-mint' : 'bg-cream'}`}>{t.status[o.status]}</span>
+        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-navy ${o.status !== 'eligible' ? 'bg-cream' : o.generalOnly ? 'bg-blue' : 'bg-mint'}`}>{t.status[standingOf(o.status, o.generalOnly) as keyof typeof t.status]}</span>
       </Link>
     </li>
   );

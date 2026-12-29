@@ -711,8 +711,16 @@ async function syncEpanduanDrafts(
     }
     // A first draft, made from Syarat Am before Syarat Khas was read, and not edited since: take Syarat Khas too.
     const [only1] = slot.versions;
-    if (slot.versions.length !== 1 || only1!.status !== 'draft' || slot.group.special?.status !== 'done') continue;
+    if (slot.versions.length !== 1 || only1!.status !== 'draft') continue;
+    if (slot.group.special && slot.group.special.status !== 'done') continue;
     const detail = await api.getRequirementDetail(token, only1!.id);
+    // Creating a draft and saving its rules are two requests: one that stopped in between left an empty draft.
+    if (detail.rules.length === 0 && rules.length > 0) {
+      await api.saveRequirementDraft(token, only1!.id, { sourceUrl: groupSourceUrl(slot.group), sourceCategory: slot.category, rules });
+      result.updated += 1;
+      continue;
+    }
+    if (!slot.group.special) continue;
     const withoutSpecial = rulesFromGroup({ ...slot.group, special: null }, reading.subjects, reading.validGrade);
     if (sameRules(detail.rules, withoutSpecial) && !sameRules(detail.rules, rules)) {
       await api.saveRequirementDraft(token, only1!.id, { sourceUrl: detail.sourceUrl ?? groupSourceUrl(slot.group), sourceCategory: slot.category, rules });

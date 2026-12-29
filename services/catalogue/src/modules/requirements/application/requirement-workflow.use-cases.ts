@@ -201,11 +201,11 @@ export class PublishRequirement implements UseCase<{ id: string; adminId: string
 }
 
 @Injectable()
-export class GetPublishedRequirements implements UseCase<{ programIds: string[] }, PublishedRequirement[]> {
+export class GetPublishedRequirements implements UseCase<{ programIds: string[]; entryRoutes?: string[] }, PublishedRequirement[]> {
   constructor(private readonly requirements: RequirementRepository) {}
 
-  async execute({ programIds }: { programIds: string[] }) {
-    const found = await this.requirements.findPublished(programIds);
+  async execute({ programIds, entryRoutes }: { programIds: string[]; entryRoutes?: string[] }) {
+    const found = await this.requirements.findPublished(programIds, entryRoutes);
     return found.map((r) => r.toPublishedDto());
   }
 }

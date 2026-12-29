@@ -22,6 +22,7 @@ const checked: Extract<EligibilityAnswer, { state: 'checked' }> = {
   entryRoute: 'spm',
   status: 'almost',
   isTargetBased: true,
+  generalOnly: false,
   groups: [
     { passed: true, rules: [{ type: 'min_grade', subjectId: 'bm', required: 'C', actual: 'B', passed: true }] },
     { passed: false, rules: [{ type: 'min_grade', subjectId: 'm', required: 'B', actual: 'C+', passed: false }] },
@@ -79,5 +80,18 @@ describe('EligibilityResult', () => {
     show({ ...checked, status: 'eligible', isTargetBased: false });
     expect(screen.getByText('Anda memenuhi syarat')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Kemas kini keputusan' })).not.toBeInTheDocument();
+  });
+
+  it('never says "you meet the requirements" when only Syarat Am was checked', () => {
+    show({ ...checked, entryRoute: 'diploma', status: 'eligible', isTargetBased: false, generalOnly: true });
+    expect(screen.getByText('Syarat am dipenuhi, semak Syarat Khas dengan universiti')).toBeInTheDocument();
+    expect(screen.getByText(/belum bermakna anda layak/)).toBeInTheDocument();
+    expect(screen.queryByText('Anda memenuhi syarat')).not.toBeInTheDocument();
+  });
+
+  it('keeps a missed general requirement as missed, and promises the general requirements only', () => {
+    show({ ...checked, entryRoute: 'diploma', isTargetBased: false, generalOnly: true });
+    expect(screen.getByText('Hampir layak')).toBeInTheDocument();
+    expect(screen.getByText('Gred yang memenuhi syarat am')).toBeInTheDocument();
   });
 });

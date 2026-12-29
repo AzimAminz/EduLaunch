@@ -15,6 +15,7 @@ import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe, listRecords, listSavedProgrammes } from '@/lib/profile/api';
 import { getRecommendations, type Recommendation } from '@/lib/recommendation/api';
+import { standingOf } from '@/lib/recommendation/standing';
 import { CHANCE_LEVEL, MATCH_STYLE, matchOf } from '@/lib/recommendation/present';
 import { isCollegeCourse } from '@/lib/roadmap/tree';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
@@ -207,7 +208,7 @@ function TopMatches(props: {
   const match = matchOf(top.score);
   // Why it is suggested, in a few lines, from what the list worked out (never invented).
   const reasons = [
-    top.eligibility === 'eligible' ? t.top.reasonEligible : top.eligibility === 'almost' ? format(t.top.reasonAlmost, { count: d.unmet.length }) : null,
+    top.eligibility === 'eligible' ? (d.generalOnly ? t.top.reasonGeneral : t.top.reasonEligible) : top.eligibility === 'almost' ? format(t.top.reasonAlmost, { count: d.unmet.length }) : null,
     d.interest && d.interest.sharedTypes.length ? format(t.top.reasonInterest, { types: d.interest.sharedTypes.map((x) => dict.interest.types[x].name).join(' & ') }) : null,
     d.continuity && d.continuity.fieldMatch && d.continuity.fieldMatch !== 'none' && d.continuity.name ? format(t.top.reasonContinuity, { name: d.continuity.name }) : null,
   ].filter((r): r is string => Boolean(r));
@@ -228,7 +229,7 @@ function TopMatches(props: {
         <div className="flex flex-wrap gap-2">
           {top.isTopMatch && <span className="rounded-full bg-yellow px-2.5 py-1 text-[12px] font-semibold">★ {dict.recommendations.topMatch}</span>}
           <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${MATCH_STYLE[match].badge}`}>{dict.recommendations.match[match]}</span>
-          <span className="rounded-full bg-bg px-2.5 py-1 text-[12px] font-semibold">{dict.recommendations.status[top.eligibility]}</span>
+          <span className="rounded-full bg-bg px-2.5 py-1 text-[12px] font-semibold">{dict.recommendations.status[standingOf(top.eligibility, d.generalOnly)]}</span>
           {chance && (
             <span className="rounded-full bg-bg px-2.5 py-1 text-[12px] font-semibold">
               {dict.recommendations.chance.label}: {dict.recommendations.chance[chance]}
@@ -267,8 +268,8 @@ function TopMatches(props: {
               <span className="truncate font-semibold">{o.programName}</span>
               <span className="truncate text-[13px] text-white/70">{institution(o.details.institutionId)}</span>
             </span>
-            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${o.eligibility === 'eligible' ? 'bg-mint text-[#145c3b]' : o.eligibility === 'almost' ? 'bg-cream text-[#7a4f06]' : 'bg-white/20'}`}>
-              {dict.recommendations.status[o.eligibility]}
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${o.eligibility === 'eligible' ? (o.details.generalOnly ? 'bg-blue text-navy' : 'bg-mint text-[#145c3b]') : o.eligibility === 'almost' ? 'bg-cream text-[#7a4f06]' : 'bg-white/20'}`}>
+              {dict.recommendations.status[standingOf(o.eligibility, o.details.generalOnly)]}
             </span>
           </Link>
         ))}
@@ -419,7 +420,7 @@ function Saved(props: {
   reference: Reference | null;
 }) {
   const { lang, t, dict, saved, items, known, reference } = props;
-  const status = new Map(items.map((i) => [i.programId, i.eligibility]));
+  const status = new Map(items.map((i) => [i.programId, standingOf(i.eligibility, i.details.generalOnly)]));
   const shown = saved.slice(0, 3).filter((s) => known.has(s.programId));
   return (
     <section className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:p-6">
@@ -445,7 +446,7 @@ function Saved(props: {
                     <span className="truncate font-semibold">{p.name}</span>
                     <span className="truncate text-[13px] text-muted">{reference?.institutions.find((i) => i.id === p.institutionId)?.name ?? dict.recommendations.streamProvider}</span>
                   </span>
-                  {st && <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${st === 'eligible' ? 'bg-mint text-[#145c3b]' : st === 'almost' ? 'bg-cream text-[#7a4f06]' : 'bg-bg'}`}>{dict.recommendations.status[st]}</span>}
+                  {st && <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${st === 'eligible' ? 'bg-mint text-[#145c3b]' : st === 'general_only' ? 'bg-blue text-navy' : st === 'almost' ? 'bg-cream text-[#7a4f06]' : 'bg-bg'}`}>{dict.recommendations.status[st]}</span>}
                 </Link>
               </li>
             );

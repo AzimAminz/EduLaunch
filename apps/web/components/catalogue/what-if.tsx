@@ -12,7 +12,7 @@ interface WhatIfProps {
   t: Dictionary['eligibility'];
 }
 
-const STATUS_STYLE = { eligible: 'bg-mint', almost: 'bg-cream', not_yet: 'bg-red/10' } as const;
+const STATUS_STYLE = { eligible: 'bg-mint', general_only: 'bg-blue', almost: 'bg-cream', not_yet: 'bg-red/10' } as const;
 
 /** "What if I get B in Mathematics?": the student changes grades and the service checks again. Nothing is saved. */
 export function WhatIf({ programId, grades, subjectNames, t }: WhatIfProps) {

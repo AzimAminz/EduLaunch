@@ -31,6 +31,8 @@ export const EligibilityAnswer = z.discriminatedUnion('state', [
     entryRoute: z.string(),
     status: z.enum(['eligible', 'almost', 'not_yet']),
     isTargetBased: z.boolean(),
+    /** Only Syarat Am is published for this route (see standingOf). */
+    generalOnly: z.boolean().default(false),
     groups: z.array(Group),
     /** Conditions the student confirms or the university checks (interview, citizenship, health). */
     toConfirm: z.array(z.string()).default([]),
@@ -72,6 +74,7 @@ const PathwayOption = z.object({
   necCode: z.string().nullable(),
   status: z.enum(['eligible', 'almost']),
   sameInstitution: z.boolean(),
+  generalOnly: z.boolean().default(false),
 });
 export type PathwayOption = z.infer<typeof PathwayOption>;
 
@@ -117,6 +120,7 @@ export const Recommendation = z.object({
     studyLevel: z.string(),
     durationSemesters: z.number().int().nullable(),
     entryRoute: z.string(),
+    generalOnly: z.boolean().default(false),
     entryRoutes: z.array(z.string()),
     averageMerit: z.object({ intakeYear: z.number().int(), value: z.number() }).nullable(),
     interest: z.object({ fit: z.number(), level: z.enum(['high', 'medium', 'low']), sharedTypes: z.array(RiasecType), fieldId: z.uuid().nullable(), specialisation: z.string().nullable().default(null) }).nullable(),

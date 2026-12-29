@@ -2196,12 +2196,14 @@
     "status": {
       "eligible": "Anda memenuhi syarat",
       "almost": "Hampir layak",
-      "not_yet": "Belum memenuhi syarat"
+      "not_yet": "Belum memenuhi syarat",
+      "general_only": "Syarat am dipenuhi, semak Syarat Khas dengan universiti"
     },
     "statusBody": {
       "eligible": "Keputusan anda memenuhi setiap syarat yang disenaraikan untuk laluan {route}.",
       "almost": "Satu syarat masih kurang sedikit. Lihat yang bertanda ✗ di bawah.",
-      "not_yet": "Beberapa syarat belum dipenuhi. Lihat yang bertanda ✗ di bawah."
+      "not_yet": "Beberapa syarat belum dipenuhi. Lihat yang bertanda ✗ di bawah.",
+      "general_only": "Keputusan anda memenuhi syarat am untuk laluan {route}. Sumber rasmi kami tidak menyenaraikan Syarat Khas program ini untuk laluan anda, jadi ini belum bermakna anda layak. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
     },
     "targetNote": "Berdasarkan gred sasaran anda, bukan keputusan sebenar.",
     "oneOf": "Salah satu daripada:",
@@ -2245,7 +2247,9 @@
       "result": "Dengan gred ini: {status}",
       "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
     },
-    "masteryUnknown": "{subject}: perlu {required}, TP anda belum diisi"
+    "masteryUnknown": "{subject}: perlu {required}, TP anda belum diisi",
+    "improveTitleGeneral": "Gred yang memenuhi syarat am",
+    "improveBodyGeneral": "Jika anda mencapai gred ini, anda memenuhi syarat am. Syarat Khas masih perlu disemak dengan universiti:"
   },
   "meritLab": {
     "eyebrow": "KALKULATOR MERIT",
@@ -2372,7 +2376,8 @@
     },
     "status": {
       "eligible": "Layak",
-      "almost": "Hampir layak"
+      "almost": "Hampir layak",
+      "general_only": "Syarat am dipenuhi"
     },
     "stepNote": "Tamat laluan ini tidak menjamin tempat. Semak syarat lepasan laluan tersebut untuk program ini.",
     "none": "Belum ada laluan lain dalam katalog untuk program ini. Senarai bertambah apabila lebih banyak syarat disahkan."
@@ -2676,12 +2681,14 @@
     "tabs": {
       "eligible": "Layak · {n}",
       "almost": "Hampir layak · {n}",
-      "not_yet": "Belum layak · {n}"
+      "not_yet": "Belum layak · {n}",
+      "general_only": "Syarat am dipenuhi · {n}"
     },
     "status": {
       "eligible": "Layak",
       "almost": "Hampir layak",
-      "not_yet": "Belum layak"
+      "not_yet": "Belum layak",
+      "general_only": "Syarat am dipenuhi"
     },
     "targetSuffix": " · berdasarkan sasaran",
     "topMatch": "Padanan teratas",
@@ -2927,7 +2934,11 @@
       }
     },
     "offeredAt": "{n} Kolej Vokasional",
-    "collegeList": "Lihat {n} kolej yang menawarkan kursus ini"
+    "collegeList": "Lihat {n} kolej yang menawarkan kursus ini",
+    "generalOnly": {
+      "title": "Semak Syarat Khas sebelum memohon",
+      "body": "Program ini disemak dengan syarat am sahaja. Sumber rasmi kami tidak menyenaraikan Syarat Khas untuk lepasan Diploma, DVM dan DKM. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
+    }
   },
   "home": {
     "loading": "Memuatkan halaman utama…",
@@ -2964,7 +2975,8 @@
       "notYetBody": "Lihat syarat yang belum dipenuhi bagi setiap program dalam Cadangan saya.",
       "fillSpm": "Isi keputusan SPM",
       "seeWhy": "Lihat sebabnya",
-      "closest": "Paling sepadan dengan minat anda"
+      "closest": "Paling sepadan dengan minat anda",
+      "reasonGeneral": "Syarat am dipenuhi; semak Syarat Khas dengan universiti"
     },
     "steps": {
       "label": "Langkah seterusnya",
@@ -3257,7 +3269,8 @@
         },
         "packages": "{count} pakej",
         "courses": "{count} kursus",
-        "colleges": "{count} kolej"
+        "colleges": "{count} kolej",
+        "generalOnly": "Syarat am dipenuhi"
       },
       "now": {
         "body": "Ini tempat anda sekarang. Tekan satu laluan di sebelah untuk melihat program yang anda boleh capai.",
@@ -3281,7 +3294,8 @@
         "eligibility": {
           "eligible": "Layak",
           "almost": "Hampir layak",
-          "not_yet": "Belum layak"
+          "not_yet": "Belum layak",
+          "general_only": "Syarat am dipenuhi"
         },
         "merit": "Purata merit {year}",
         "hint": "Jadikan program ini sasaran anda, kemudian pilih kerjaya di bawahnya.",

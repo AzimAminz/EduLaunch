@@ -8,13 +8,15 @@ import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { getEligibility, getRecommendations, type EligibilityAnswer } from '@/lib/recommendation/api';
+import { standingOf } from '@/lib/recommendation/standing';
 import { getAccessToken } from '@/lib/supabase/server';
 
 const PAGE_SIZE = 12;
 /** Where the student stands; when it cannot be checked, why (the programme's routes, missing results, no requirements yet). */
-type Status = 'eligible' | 'almost' | 'not_yet' | 'no_route' | 'ask_university' | 'no_results' | 'no_requirement';
+type Status = 'eligible' | 'general_only' | 'almost' | 'not_yet' | 'no_route' | 'ask_university' | 'no_results' | 'no_requirement';
 const STATUS_STYLE: Record<Status, string> = {
   eligible: 'bg-mint text-[#145c3b]',
+  general_only: 'bg-blue text-navy',
   almost: 'bg-cream text-[#7a4f06]',
   not_yet: 'bg-red/10 text-[#9c302b]',
   no_route: 'bg-bg text-muted',
@@ -46,7 +48,7 @@ export default async function SavedPage({ searchParams }: PageProps<'/[lang]/sim
   );
 }
 
-const statusOf = (answer: EligibilityAnswer | null): Status => (!answer ? 'no_requirement' : answer.state === 'checked' ? answer.status : answer.state === 'no_route' && answer.askUniversity ? 'ask_university' : answer.state);
+const statusOf = (answer: EligibilityAnswer | null): Status => (!answer ? 'no_requirement' : answer.state === 'checked' ? standingOf(answer.status, answer.generalOnly) : answer.state === 'no_route' && answer.askUniversity ? 'ask_university' : answer.state);
 
 async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: PageProps<'/[lang]/simpanan'>['searchParams'] }) {
   const t = dict.saved;
@@ -90,7 +92,7 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
     shown.map(async (s) => {
       const rec = inList.get(s.programId);
       const [programme, answer] = await Promise.all([getProgramme(s.programId, lang).catch(() => null), rec ? Promise.resolve(null) : getEligibility(token, s.programId).catch(() => null)]);
-      return { saved: s, programme, status: rec ? (rec.eligibility as Status) : statusOf(answer), name: programme?.name ?? rec?.programName ?? null };
+      return { saved: s, programme, status: rec ? standingOf(rec.eligibility, rec.details.generalOnly) : statusOf(answer), name: programme?.name ?? rec?.programName ?? null };
     }),
   );
 
@@ -106,7 +108,7 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
             <li key={s.programId} className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${STATUS_STYLE[status]}`}>{status === 'eligible' || status === 'almost' || status === 'not_yet' ? dict.recommendations.status[status] : t.cannotCheck[status]}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${STATUS_STYLE[status]}`}>{status === 'eligible' || status === 'general_only' || status === 'almost' || status === 'not_yet' ? dict.recommendations.status[status] : t.cannotCheck[status]}</span>
                   {s.savedAt && <span className="text-[12px] text-muted">{format(t.savedOn, { date: s.savedAt.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) })}</span>}
                 </div>
                 {name ? (

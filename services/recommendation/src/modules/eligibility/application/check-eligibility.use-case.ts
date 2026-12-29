@@ -5,7 +5,7 @@ import { DomainError } from '@edulaunch/ddd';
 import { GradeScales, asksUniversity } from '@edulaunch/contracts';
 import { CatalogueGateway, ProfileGateway } from '../../recommendations/application/ports.js';
 import { EligibilityEngine, type Eligibility, type GroupResult } from '../domain/eligibility-engine.js';
-import { bestOf, requirementsFor } from '../domain/entry-route.js';
+import { bestOf, isGeneralOnly, requirementsFor } from '../domain/entry-route.js';
 import { suggestImprovements, withGrades, type GradeChange } from '../domain/what-if.js';
 
 /**
@@ -26,6 +26,8 @@ export type EligibilityAnswer =
       entryRoute: string;
       status: Eligibility;
       isTargetBased: boolean;
+      /** Only Syarat Am is published for this route: "eligible" then means the general requirements alone. */
+      generalOnly: boolean;
       groups: GroupResult[];
       toConfirm: string[];
       improve: GradeChange[] | null;
@@ -72,6 +74,7 @@ export class CheckEligibility implements UseCase<{ caller: Caller; programId: st
       entryRoute: requirement.entryRoute,
       status: result.status,
       isTargetBased: snapshot.isTargetBased,
+      generalOnly: isGeneralOnly(requirement),
       groups: result.groups,
       toConfirm: result.toConfirm,
       improve,

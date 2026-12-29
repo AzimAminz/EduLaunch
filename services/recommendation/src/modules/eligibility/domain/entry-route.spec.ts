@@ -14,9 +14,17 @@ describe('routesFor', () => {
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'stpm' })).toEqual(['stpm']);
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'foundation' })).toEqual(['matrikulasi']);
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'diploma' })).toEqual(['diploma']);
-    expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'dvm' })).toEqual(['dvm', 'diploma']);
-    expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'dkm' })).toEqual(['dkm', 'diploma']);
+    expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'dvm' })).toEqual(['dvm']);
+    expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'dkm' })).toEqual(['dkm']);
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: null })).toEqual([]);
+  });
+
+  it('never lets a DVM or DKM holder in through the diploma route', () => {
+    for (const higherQualification of ['dvm', 'dkm'] as const) {
+      const student = { educationLevel: 'after_preu', higherQualification } as const;
+      expect(requirementsFor([req('diploma')], student)).toEqual([]);
+      expect(requirementsFor([req('diploma'), req('dvm'), req('dkm')], student).map((r) => r.entryRoute)).toEqual([higherQualification]);
+    }
   });
 
   it('never checks A-Level against STPM requirements, only against its own', () => {

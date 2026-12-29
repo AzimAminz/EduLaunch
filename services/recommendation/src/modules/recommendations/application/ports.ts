@@ -1,5 +1,5 @@
 import type { Caller } from '@edulaunch/nest-kit';
-import type { ProgramSummary, PublishedRequirement, StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
+import type { EntryRoute, ProgramSummary, PublishedRequirement, StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
 import type { Riasec } from '../domain/scoring.js';
 import type { RecommendationItem } from '../domain/recommendation-list.js';
 
@@ -8,7 +8,8 @@ export abstract class CatalogueGateway {
   abstract programmesAt(levels: StudyLevel[]): Promise<ProgramSummary[]>;
   /** One published programme; null when there is none (a draft, or a wrong id). */
   abstract programme(id: string): Promise<ProgramSummary | null>;
-  abstract publishedRequirements(programIds: string[]): Promise<PublishedRequirement[]>;
+  /** Every route's requirements, or only those of the routes given. */
+  abstract publishedRequirements(programIds: string[], entryRoutes?: EntryRoute[]): Promise<PublishedRequirement[]>;
   abstract subjectNames(): Promise<Map<string, string>>;
   /** NEC field (4 digits) -> the broad field it belongs to, for "diploma in a related field" lines. */
   abstract necFields(): Promise<Map<string, string | null>>;

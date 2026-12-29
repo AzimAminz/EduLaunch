@@ -4,7 +4,7 @@ import { EventBus } from '@edulaunch/nest-kit';
 import type { StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
 import { EligibilityEngine } from '../../eligibility/domain/eligibility-engine.js';
 import { Grade } from '../../eligibility/domain/grade.js';
-import { bestOf, requirementsFor } from '../../eligibility/domain/entry-route.js';
+import { bestOf, isGeneralOnly, requirementsFor, routesFor } from '../../eligibility/domain/entry-route.js';
 import { MatchScorer, OfferChanceEstimator, activityNudges, fitLevel, interestFit, nudgedFit, sharedTypes } from '../domain/scoring.js';
 import { programmeProfile, specialisationOf } from '../domain/specialisation.js';
 import { FieldRelations, continuityLevel, continuityScore, relativeSimilarity } from '../domain/continuity.js';
@@ -41,14 +41,16 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
     // What the student studied after SPM: the text model compares its name with every programme's (null without it).
     const prior = snapshot.priorStudy ?? null;
     const priorName = prior?.programmeName ?? prior?.fieldName ?? null;
-    const [requirements, subjectNames, fields, necField, similarities, activityField] = await Promise.all([
-      this.catalogue.publishedRequirements(programmes.map((p) => p.id)),
+    const [requirements, subjectNames, fields, necField, activityField] = await Promise.all([
+      this.catalogue.publishedRequirements(programmes.map((p) => p.id), routesFor(snapshot)),
       this.catalogue.subjectNames(),
       this.catalogue.fields(),
       this.catalogue.necFields(),
-      priorName ? this.embedder.similarity(priorName, programmes.map((p) => p.name)) : null,
       snapshot.activityRatings?.length ? this.catalogue.activityFields() : new Map<string, string>(),
     ]);
+    // After the calls above, not beside them: the model works on this service's CPU and would make them time out. Not at
+    // all when no programme has a requirement for this student's route.
+    const similarities = priorName && requirements.length ? await this.embedder.similarity(priorName, programmes.map((p) => p.name)) : null;
     // Exploration activities the student rated move their interest fit a little for that field.
     const nudges = snapshot.riasec ? activityNudges(snapshot.activityRatings ?? [], activityField) : new Map<string, number>();
     const fieldWeights = new Map(fields.map((f) => [f.id, f.riasecWeights]));
@@ -96,6 +98,7 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
           studyLevel: programme.studyLevel,
           durationSemesters: programme.durationSemesters,
           entryRoute: requirement.entryRoute,
+          generalOnly: isGeneralOnly(requirement),
           entryRoutes: programme.entryRoutes,
           averageMerit: programme.averageMerit,
           campuses: programme.campuses,

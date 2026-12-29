@@ -91,4 +91,15 @@ describe('CheckEligibility', () => {
     await expect(uc.execute({ caller, programId, overrides: [{ subjectId: bm, grade: 'Z' }] })).rejects.toThrow(/not a grade/);
     await expect(uc.execute({ caller, programId, overrides: [{ subjectId: '00000000-0000-4000-8000-000000000002', grade: 'A' }] })).rejects.toThrow(/subjects in your results/);
   });
+
+  it('marks a diploma route that lists Syarat Am only, until a Syarat Khas line is added; it is not a DVM route', async () => {
+    const line = spmRequirement.rules[0]!;
+    const diploma: PublishedRequirement = { ...spmRequirement, entryRoute: 'diploma', rules: [{ ...line, part: 'general' }] };
+    const student = snapshot({ educationLevel: 'after_preu', higherQualification: 'diploma' });
+    expect(await useCase([diploma], student).execute({ caller, programId })).toMatchObject({ status: 'eligible', generalOnly: true });
+    expect(await useCase([diploma], { ...student, higherQualification: 'dvm' }).execute({ caller, programId })).toEqual({ state: 'no_route', routes: ['diploma'], askUniversity: false });
+    const withSpecial = { ...diploma, rules: [...diploma.rules, { ...line, id: '00000000-0000-4000-9000-000000000002', orGroup: 2 }] };
+    expect(await useCase([withSpecial], student).execute({ caller, programId })).toMatchObject({ status: 'eligible', generalOnly: false });
+    expect(await useCase([spmRequirement], snapshot()).execute({ caller, programId })).toMatchObject({ generalOnly: false });
+  });
 });

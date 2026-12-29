@@ -12,6 +12,8 @@ export interface RecommendationDetails {
   durationSemesters: number | null;
   /** The entry route the student was checked on (spm, stpm, diploma…). */
   entryRoute: string;
+  /** Only Syarat Am is published for that route: "eligible" then means the general requirements alone. */
+  generalOnly?: boolean;
   /** Every entry route the programme takes, and its newest average merit: the web app compares the student's merit. */
   entryRoutes: string[];
   averageMerit: { intakeYear: number; value: number } | null;
@@ -60,8 +62,10 @@ export interface RecommendationItem {
  * Raised whenever the scoring changes (weights, new signals), so lists kept from before are worked out again on the
  * student's next visit instead of showing stale ranks. 2: earlier study (field continuity, programme-name similarity). 3: interest profiles per specialisation. 4: related fields by NEC code.
  * 5: Tahap Penguasaan conditions; the campuses of each programme. 6: A-Level is no longer checked against STPM requirements.
+ * 7: programmes checked on Syarat Am only are marked; average merits of the 2026 intake.
+ * 8: DVM and DKM holders are matched on their own route only, no longer on the diploma route.
  */
-export const SCORING_VERSION = 6;
+export const SCORING_VERSION = 8;
 /** Kept in place of the version when the catalogue changed since: the list is worked out again on the next visit. */
 export const STALE_VERSION = 0;
 

@@ -95,6 +95,12 @@ describe('DrizzleRequirementRepository (integration)', () => {
     expect(await repo.findPublished([])).toEqual([]);
   });
 
+  it('returns only the routes asked for', async () => {
+    const routes = async (asked: string[]) => (await repo.findPublished([programId], asked)).map((r) => r.toSnapshot().entryRoute);
+    expect(await routes(['matrikulasi', 'a_level'])).toEqual(['matrikulasi']);
+    expect(await routes([])).toEqual([]);
+  });
+
   it('finds the open draft and the latest published version of a route, and deletes a draft', async () => {
     const published = await newDraft('stpm', 'C');
     await publish(published);

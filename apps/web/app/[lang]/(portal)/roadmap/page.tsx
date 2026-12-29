@@ -137,7 +137,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       ? []
       : target
         ? [
-            { text: format(t.actions.check, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: rec?.eligibility === 'eligible' },
+            { text: format(t.actions.check, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: rec?.eligibility === 'eligible' && !rec.details.generalOnly },
             { text: format(t.actions.save, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: saved.some((s) => s.programId === target.id) },
           ]
         : []),
