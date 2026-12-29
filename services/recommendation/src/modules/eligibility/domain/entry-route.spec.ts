@@ -18,6 +18,12 @@ describe('routesFor', () => {
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: 'dkm' })).toEqual(['dkm', 'diploma']);
     expect(routesFor({ educationLevel: 'after_preu', higherQualification: null })).toEqual([]);
   });
+
+  it('never checks A-Level against STPM requirements, only against its own', () => {
+    const aLevel = { educationLevel: 'after_preu', higherQualification: 'a_level' } as const;
+    expect(requirementsFor([req('stpm')], aLevel)).toEqual([]);
+    expect(requirementsFor([req('stpm'), req('a_level')], aLevel).map((r) => r.entryRoute)).toEqual(['a_level']);
+  });
 });
 
 describe('requirementsFor', () => {

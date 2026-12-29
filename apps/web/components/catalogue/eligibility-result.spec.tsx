@@ -65,9 +65,12 @@ describe('EligibilityResult', () => {
   });
 
   it('explains a missing route and unverified requirements without guessing', () => {
-    const { unmount } = show({ state: 'no_route', routes: ['spm'] });
+    const { unmount } = show({ state: 'no_route', routes: ['spm'], askUniversity: false });
     expect(screen.getByText(/Syarat yang ada: Lepasan SPM/)).toBeInTheDocument();
     unmount();
+    const aLevel = show({ state: 'no_route', routes: ['stpm'], askUniversity: true });
+    expect(screen.getByText(/Semak dengan universiti/)).toBeInTheDocument();
+    aLevel.unmount();
     show({ state: 'no_requirement' });
     expect(screen.getByText(/belum disahkan/)).toBeInTheDocument();
   });

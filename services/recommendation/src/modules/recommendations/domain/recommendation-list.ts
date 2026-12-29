@@ -59,9 +59,9 @@ export interface RecommendationItem {
 /**
  * Raised whenever the scoring changes (weights, new signals), so lists kept from before are worked out again on the
  * student's next visit instead of showing stale ranks. 2: earlier study (field continuity, programme-name similarity). 3: interest profiles per specialisation. 4: related fields by NEC code.
- * 5: Tahap Penguasaan conditions; the campuses of each programme.
+ * 5: Tahap Penguasaan conditions; the campuses of each programme. 6: A-Level is no longer checked against STPM requirements.
  */
-export const SCORING_VERSION = 5;
+export const SCORING_VERSION = 6;
 /** Kept in place of the version when the catalogue changed since: the list is worked out again on the next visit. */
 export const STALE_VERSION = 0;
 

@@ -39,7 +39,7 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames,
       </h2>
 
       {answer.state === 'no_requirement' && <p className="text-sm text-muted">{t.noRequirement}</p>}
-      {answer.state === 'no_route' && <p className="text-sm text-muted">{format(t.noRoute, { routes: answer.routes.map(routeName).join(', ') })}</p>}
+      {answer.state === 'no_route' && <p className="text-sm text-muted">{answer.askUniversity ? t.askUniversity : format(t.noRoute, { routes: answer.routes.map(routeName).join(', ') })}</p>}
       {answer.state === 'no_results' && (
         <>
           <p className="text-sm text-muted">{format(answer.missing === 'cgpa' ? t.noCgpa : t.noGrades, { route: routeName(answer.entryRoute) })}</p>

@@ -94,11 +94,15 @@ export const MalaysianStates = [
 export const InstitutionSourceKinds = ['programme_page', 'prospectus', 'epanduan', 'other'] as const;
 export type InstitutionSourceKind = (typeof InstitutionSourceKinds)[number];
 
+/** Universities take these students, but the official source lists no requirements for them: they ask the university. */
+export const asksUniversity = (higherQualification: string | null | undefined): boolean => higherQualification === 'a_level';
+
 /**
  * Which entry routes apply to a student, best match first. A programme can publish requirements
  * per route (after SPM, after STPM, after matriculation/foundation, after diploma, Form 3 streams).
  * SVM, SKM, DVM and DKM holders use their own route when the programme has one, then the closest general
- * route: SVM → certificate → SPM, SKM → SPM, DVM/DKM → diploma.
+ * route: SVM → certificate → SPM, SKM → SPM, DVM/DKM → diploma. A-Level has no such fallback: its subjects are not
+ * STPM subjects, so checking it against STPM requirements told every A-Level student they do not qualify.
  */
 export function routesFor(snapshot: { educationLevel: string | null; higherQualification?: string | null }): EntryRoute[] {
   switch (snapshot.educationLevel) {
@@ -121,7 +125,7 @@ export function routesFor(snapshot: { educationLevel: string | null; higherQuali
         case 'stpm':
           return ['stpm'];
         case 'a_level':
-          return ['a_level', 'stpm'];
+          return ['a_level'];
         case 'matriculation':
         case 'foundation':
           return ['matrikulasi'];

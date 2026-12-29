@@ -2215,6 +2215,7 @@
     "otherSubject": "Subjek",
     "noRequirement": "Syarat program ini belum disahkan, jadi kelayakan anda belum boleh disemak.",
     "noRoute": "Program ini belum menyenaraikan syarat untuk laluan anda. Syarat yang ada: {routes}.",
+    "askUniversity": "Tiada syarat rasmi untuk laluan anda dalam program ini. Semak dengan universiti sebelum memohon.",
     "noResults": "Isi dan sahkan keputusan anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
     "noGrades": "Syarat ini menyemak gred mata pelajaran SPM. Isi keputusan SPM anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
     "noCgpa": "Syarat ini menyemak PNGK. Isi PNGK anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
@@ -2756,6 +2757,10 @@
       "title": "Belum ada cadangan",
       "body": "Belum ada program pada tahap seterusnya anda yang syaratnya sudah disahkan admin. Cuba teroka program atau kembali kemudian."
     },
+    "askUniversity": {
+      "title": "Tiada syarat rasmi untuk A-Level",
+      "body": "Sumber rasmi kami tidak menyenaraikan syarat untuk lepasan A-Level, jadi kami tidak dapat menyemak kelayakan anda. Pilih program yang anda minati, kemudian semak syaratnya dengan universiti."
+    },
     "emptyTab": "Tiada program dalam kumpulan ini.",
     "explore": "Teroka program",
     "unavailable": "Cadangan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
@@ -3079,6 +3084,7 @@
     "followNote": "Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi.",
     "cannotCheck": {
       "no_route": "Bukan laluan peringkat anda",
+      "ask_university": "Semak dengan universiti",
       "no_results": "Isi keputusan untuk menyemak",
       "no_requirement": "Syarat belum diterbitkan"
     }

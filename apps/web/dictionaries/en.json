@@ -2215,6 +2215,7 @@
     "otherSubject": "Subject",
     "noRequirement": "This programme's requirements are not verified yet, so your eligibility cannot be checked.",
     "noRoute": "This programme does not list requirements for your route yet. Routes listed: {routes}.",
+    "askUniversity": "No official requirements are listed for your route in this programme. Check with the university before you apply.",
     "noResults": "Enter and confirm your results first to check eligibility for the {route} route.",
     "noGrades": "These requirements check SPM subject grades. Enter your SPM results first to check eligibility for the {route} route.",
     "noCgpa": "These requirements check your CGPA. Enter your CGPA first to check eligibility for the {route} route.",
@@ -2756,6 +2757,10 @@
       "title": "No recommendations yet",
       "body": "No programme at your next level has requirements verified by an admin yet. Explore programmes or come back later."
     },
+    "askUniversity": {
+      "title": "No official A-Level requirements",
+      "body": "Our official sources list no requirements for A-Level students, so we cannot check whether you qualify. Pick a programme you like, then check its requirements with the university."
+    },
     "emptyTab": "No programmes in this group.",
     "explore": "Explore programmes",
     "unavailable": "Recommendations cannot be loaded right now. Try again shortly.",
@@ -3079,6 +3084,7 @@
     "followNote": "Requirement change notices can be turned off in Settings › Notifications.",
     "cannotCheck": {
       "no_route": "Not a route for your level",
+      "ask_university": "Check with the university",
       "no_results": "Enter results to check",
       "no_requirement": "Requirements not published yet"
     }

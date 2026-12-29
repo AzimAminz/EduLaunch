@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { lang as rootLang } from 'next/root-params';
-import { routesFor, type ProgramDetail, type PublishedRequirement } from '@edulaunch/contracts';
+import { asksUniversity, routesFor, type ProgramDetail, type PublishedRequirement } from '@edulaunch/contracts';
 import { RequirementLinesView } from '@/components/admin/requirement-lines-view';
 import { EligibilityResult } from '@/components/catalogue/eligibility-result';
 import { NotFoundError, fieldName, getCareers, getProgramme, getPublishedRequirements, getReferenceData, getTranslator, localName, localNec } from '@/lib/catalogue/api';
@@ -330,7 +330,7 @@ function Requirements({
             </div>
           ) : (
             <div className="flex flex-col gap-2 rounded-[16px] bg-cream p-4 text-sm">
-              <p className="font-semibold">{yours ? format(f.notOffered, { route: yours }) : f.noLevel}</p>
+              <p className="font-semibold">{asksUniversity(student.higherQualification) ? dict.eligibility.askUniversity : yours ? format(f.notOffered, { route: yours }) : f.noLevel}</p>
               <p>{format(f.offered, { routes: offered })}</p>
               {(level === 'after_spm' || level === 'form4_5') && (
                 <>

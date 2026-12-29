@@ -66,7 +66,7 @@ describe('CheckEligibility', () => {
 
   it('says when the programme has nothing for the student route', async () => {
     const answer = await useCase([spmRequirement], snapshot({ educationLevel: 'after_preu', higherQualification: 'stpm' })).execute({ caller, programId });
-    expect(answer).toEqual({ state: 'no_route', routes: ['spm'] });
+    expect(answer).toEqual({ state: 'no_route', routes: ['spm'], askUniversity: false });
   });
 
   it('asks for results when none are confirmed', async () => {

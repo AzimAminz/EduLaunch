@@ -47,7 +47,9 @@ describe('Tahap Penguasaan conditions', () => {
   });
 
   it('leaves RBT or ASK to confirm when neither is entered', () => {
-    expect(check(kv, [[BM, 'A', 4]]).toConfirm).toEqual(['line 2', 'line 3']);
+    const r = check(kv, [[BM, 'A', 4]]);
+    expect(r.toConfirm).toEqual(['line 2', 'line 3']);
+    expect(r.groups[1]!.rules.every((x) => x.unknown)).toBe(true);
   });
 
   it('checks a grade and a TP of the same subject apart', () => {

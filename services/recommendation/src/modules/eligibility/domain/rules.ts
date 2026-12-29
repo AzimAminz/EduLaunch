@@ -65,10 +65,14 @@ export class MinGradeRule extends EligibilityRule {
     const taken = ctx.snapshot.grades.find((g) => g.subjectId === this.dto.subjectId);
     const level = masteryLevelOf(this.dto.minGrade);
     if (level !== null) return this.mastery(name, level, taken);
+    // Not taken: nothing to compare, and the student's main scale may not have the minimum (B- is an STPM grade, not SPM).
+    if (!taken) {
+      const letter = this.dto.minGrade!;
+      return { passed: false, gap: Infinity, reason: `${name} ${letter} needed — not taken`, detail: this.detail(letter, null, false) };
+    }
     // A subject belongs to one exam, so its grade and the minimum use that exam's scale (SPM, STPM…).
-    const scale = taken?.scale ?? ctx.snapshot.gradeScale;
+    const scale = taken.scale ?? ctx.snapshot.gradeScale;
     const minimum = Grade.of(scale, this.dto.minGrade!);
-    if (!taken) return { passed: false, gap: Infinity, reason: `${name} ${minimum.letter} needed — not taken`, detail: this.detail(minimum.letter, null, false) };
     const grade = Grade.of(scale, taken.grade);
     return grade.meets(minimum)
       ? { passed: true, gap: 0, reason: `${name} ${grade.letter} — minimum ${minimum.letter}`, detail: this.detail(minimum.letter, grade.letter, true) }

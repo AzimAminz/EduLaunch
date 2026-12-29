@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { UseCase } from '@edulaunch/ddd';
 import type { Caller } from '@edulaunch/nest-kit';
 import { DomainError } from '@edulaunch/ddd';
-import { GradeScales } from '@edulaunch/contracts';
+import { GradeScales, asksUniversity } from '@edulaunch/contracts';
 import { CatalogueGateway, ProfileGateway } from '../../recommendations/application/ports.js';
 import { EligibilityEngine, type Eligibility, type GroupResult } from '../domain/eligibility-engine.js';
 import { bestOf, requirementsFor } from '../domain/entry-route.js';
@@ -12,13 +12,14 @@ import { suggestImprovements, withGrades, type GradeChange } from '../domain/wha
  * "Can I enter this programme?" for the signed-in student.
  * - no_requirement: the programme has no verified requirement yet (never guess).
  * - no_route: it has requirements, but none for the student's route (e.g. only "after SPM" for a diploma holder).
+ *   `askUniversity`: the route does lead here, but no official requirements are listed for it (A-Level).
  * - no_results: the student has not confirmed the results this route needs.
  * - checked: the outcome, with every rule as data for the web app to explain; when the student is not eligible, the
  *   fewest grade raises that would get them in (checked by the engine), and their grades for trying others.
  */
 export type EligibilityAnswer =
   | { state: 'no_requirement' }
-  | { state: 'no_route'; routes: string[] }
+  | { state: 'no_route'; routes: string[]; askUniversity: boolean }
   | { state: 'no_results'; entryRoute: string; missing: 'grades' | 'cgpa' }
   | {
       state: 'checked';
@@ -52,7 +53,7 @@ export class CheckEligibility implements UseCase<{ caller: Caller; programId: st
     if (requirements.length === 0) return { state: 'no_requirement' };
 
     const forRoute = requirementsFor(requirements, snapshot);
-    if (forRoute.length === 0) return { state: 'no_route', routes: [...new Set(requirements.map((r) => r.entryRoute))] };
+    if (forRoute.length === 0) return { state: 'no_route', routes: [...new Set(requirements.map((r) => r.entryRoute))], askUniversity: asksUniversity(own.higherQualification) };
 
     // Grade rules need grades; CGPA and MUET rules need those numbers.
     const rules = forRoute.flatMap((r) => r.rules);

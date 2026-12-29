@@ -3,6 +3,7 @@ import { NotFoundError } from '@edulaunch/ddd';
 import { DRIZZLE, Roles, ZodPipe, type Database } from '@edulaunch/nest-kit';
 import { and, asc, count, desc, eq, exists, ilike, inArray, isNotNull, isNull, ne, notExists, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
+import { containing } from '../../infrastructure/db/like.js';
 import * as schema from '../../infrastructure/db/schema.js';
 import { programmeWaits } from '../translations/waiting.js';
 
@@ -109,7 +110,7 @@ export class AdminQueries {
     const filters: SQL[] = [];
     if (q.query) {
       // The name, the institution, the programme code (UY6145001) and the NEC field, by code or by name.
-      const like = `%${q.query}%`;
+      const like = containing(q.query);
       filters.push(
         or(
           ilike(programs.name, like),

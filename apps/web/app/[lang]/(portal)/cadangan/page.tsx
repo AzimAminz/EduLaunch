@@ -2,6 +2,7 @@ import { CampusList } from '@/components/catalogue/campus-list';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { asksUniversity } from '@edulaunch/contracts';
 import { lang as rootLang } from 'next/root-params';
 import { RefreshButton } from '@/components/recommendations/refresh-button';
 import { Icon } from '@/components/ui/icon';
@@ -119,6 +120,8 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
         <div className="flex flex-col gap-4">
           {noResults && list.items.length === 0 ? (
             <Prompt title={t.noResults.title} body={t.noResults.body} href={`/${lang}/dokumen`} action={t.noResults.action} />
+          ) : list.items.length === 0 && asksUniversity(merit.higherQualification) ? (
+            <Prompt title={t.askUniversity.title} body={t.askUniversity.body} href={`/${lang}/teroka`} action={t.explore} />
           ) : list.items.length === 0 ? (
             <Prompt title={t.empty.title} body={t.empty.body} href={`/${lang}/teroka`} action={t.explore} />
           ) : (

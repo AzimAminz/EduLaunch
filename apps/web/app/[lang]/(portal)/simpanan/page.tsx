@@ -12,12 +12,13 @@ import { getAccessToken } from '@/lib/supabase/server';
 
 const PAGE_SIZE = 12;
 /** Where the student stands; when it cannot be checked, why (the programme's routes, missing results, no requirements yet). */
-type Status = 'eligible' | 'almost' | 'not_yet' | 'no_route' | 'no_results' | 'no_requirement';
+type Status = 'eligible' | 'almost' | 'not_yet' | 'no_route' | 'ask_university' | 'no_results' | 'no_requirement';
 const STATUS_STYLE: Record<Status, string> = {
   eligible: 'bg-mint text-[#145c3b]',
   almost: 'bg-cream text-[#7a4f06]',
   not_yet: 'bg-red/10 text-[#9c302b]',
   no_route: 'bg-bg text-muted',
+  ask_university: 'bg-bg text-muted',
   no_results: 'bg-bg text-muted',
   no_requirement: 'bg-bg text-muted',
 };
@@ -45,7 +46,7 @@ export default async function SavedPage({ searchParams }: PageProps<'/[lang]/sim
   );
 }
 
-const statusOf = (answer: EligibilityAnswer | null): Status => (!answer ? 'no_requirement' : answer.state === 'checked' ? answer.status : answer.state);
+const statusOf = (answer: EligibilityAnswer | null): Status => (!answer ? 'no_requirement' : answer.state === 'checked' ? answer.status : answer.state === 'no_route' && answer.askUniversity ? 'ask_university' : answer.state);
 
 async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: PageProps<'/[lang]/simpanan'>['searchParams'] }) {
   const t = dict.saved;
