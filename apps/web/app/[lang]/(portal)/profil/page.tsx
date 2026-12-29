@@ -188,7 +188,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               <Link href={`/${lang}/dokumen`} className={`${button} bg-navy text-white hover:bg-navy/90`}>
                 {t.updateResults}
               </Link>
-              <Link href={`/${lang}/dokumen/rekod/${record.id}`} className={`${button} border border-line bg-white hover:bg-bg`}>
+              <Link href={`/${lang}/dokumen/rekod/${record.id}?dari=profil`} className={`${button} border border-line bg-white hover:bg-bg`}>
                 {t.viewRecord}
               </Link>
             </div>
@@ -217,7 +217,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                     {r.cgpa !== null && ` · ${t.cgpa} ${r.cgpa.toFixed(2)}`}
                   </span>
                 </span>
-                <Link href={`/${lang}/dokumen/rekod/${r.id}`} className="text-sm font-semibold underline underline-offset-2">
+                <Link href={`/${lang}/dokumen/rekod/${r.id}?dari=profil`} className="text-sm font-semibold underline underline-offset-2">
                   {dict.academic.history.open}
                 </Link>
               </li>

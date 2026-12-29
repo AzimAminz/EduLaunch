@@ -36,10 +36,7 @@ const GROUPS: Array<{ title?: keyof Nav; items: Item[] }> = [
   },
 ];
 
-const FOOTER: Item[] = [
-  { key: 'updates', slug: 'kemas-kini', icon: 'bell' },
-  { key: 'settings', slug: 'tetapan', icon: 'settings' },
-];
+const FOOTER: Item[] = [{ key: 'updates', slug: 'kemas-kini', icon: 'bell' }];
 
 /** Menu items that do not apply yet at a level: merit starts at Form 4, when SPM subjects and a stream exist. */
 const HIDDEN_AT: Partial<Record<string, Array<keyof Nav>>> = { form1_3: ['meritLab'] };

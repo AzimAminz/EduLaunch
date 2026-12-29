@@ -24,14 +24,9 @@ export default async function RecordPage({ params, searchParams }: PageProps<'/[
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <>
-      <Link href={`/${lang}/dokumen`} className="text-sm font-semibold hover:underline">
-        ← {dict.academic.view.back}
-      </Link>
-      <Pending label={dict.academic.loading} variant="form">
-        <SavedRecord lang={lang} dict={dict} params={params} searchParams={searchParams} />
-      </Pending>
-    </>
+    <Pending label={dict.academic.loading} variant="form">
+      <SavedRecord lang={lang} dict={dict} params={params} searchParams={searchParams} />
+    </Pending>
   );
 }
 
@@ -57,6 +52,8 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
   const t = dict.academic;
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const editing = sp.sunting === '1';
+  const dari = typeof sp.dari === 'string' ? sp.dari : undefined;
+  const dariQuery = dari ? `dari=${encodeURIComponent(dari)}` : '';
   if (!z.uuid().safeParse(id).success) notFound();
   const token = await getAccessToken();
   if (!token) notFound();
@@ -144,7 +141,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
             />
           )}
         </section>
-        <Link href={here} className="self-start text-sm font-semibold underline underline-offset-2">
+        <Link href={`${here}${dariQuery ? `?${dariQuery}` : ''}`} className="self-start text-sm font-semibold underline underline-offset-2">
           {t.view.doneEditing}
         </Link>
       </>
@@ -157,7 +154,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
         <p className="text-xs font-semibold tracking-wide text-muted">{t.eyebrow}</p>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-[32px] font-bold leading-tight lg:text-[44px]">{title}</h1>
-          <Link href={`${here}?sunting=1`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
+          <Link href={`${here}?sunting=1${dariQuery ? `&${dariQuery}` : ''}`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
             {t.view.edit}
           </Link>
         </div>

@@ -24,7 +24,8 @@ export interface NavGroup {
 export interface SidebarAccount {
   name: string | null;
   email: string;
-  /** The account page (the student profile, or the admin home). */
+  avatarUrl?: string | null;
+  /** The account page (Personal Profile tab in Settings). */
   href: string;
   /** A short tag under the name, such as "Super admin". */
   tag?: string;
@@ -36,7 +37,7 @@ interface SidebarProps {
   footer: NavLink[];
   /** Where the logo leads. */
   homeHref: string;
-  labels: { toggleSidebar: string; signOut: string; signedInAs: string };
+  labels: { toggleSidebar: string; signOut: string; signedInAs: string; viewProfile: string };
   logoutConfirm: Dictionary['auth']['logoutConfirm'];
   language: Dictionary['language'];
   account: SidebarAccount | null;
@@ -159,12 +160,39 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, logoutConfir
         {footer.map(link)}
         {account && (
           <div className={`mt-2 flex flex-col gap-2 border-t border-line pt-3 ${narrow ? 'lg:items-center' : ''}`}>
-            <Link href={account.href} aria-current={pathname === account.href ? 'page' : undefined} className={`min-w-0 rounded-[10px] px-3 py-1.5 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:hidden' : ''} ${pathname === account.href ? 'bg-blue' : ''}`}>
-              <p className="text-xs text-muted">{labels.signedInAs}</p>
-              <p className="truncate text-sm font-semibold" title={account.email}>
-                {account.name ?? account.email} ›
-              </p>
-              {account.tag && <p className="mt-1 inline-flex rounded-full bg-yellow px-2 py-0.5 text-[11px] font-semibold">{account.tag}</p>}
+            <Link
+              href={account.href}
+              title={narrow ? `${account.name ?? account.email} · ${labels.viewProfile}` : account.email}
+              aria-current={pathname === account.href || pathname.startsWith(`${account.href}/`) ? 'page' : undefined}
+              className={`group flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-2 transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:p-1.5' : ''} ${pathname === account.href || pathname.startsWith(`${account.href}/`) ? 'bg-blue' : ''}`}
+            >
+              {account.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={account.avatarUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-yellow text-xs font-bold text-navy">
+                  {(account.name ?? account.email).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')}
+                </span>
+              )}
+              <span className={`min-w-0 flex-1 ${narrow ? 'lg:sr-only' : ''}`}>
+                <span className="block truncate text-sm font-semibold leading-tight text-navy">{account.name ?? account.email}</span>
+                <span className="block truncate text-xs text-muted">{labels.viewProfile}</span>
+                {account.tag && <span className="mt-1 inline-flex rounded-full bg-yellow px-2 py-0.5 text-[11px] font-semibold">{account.tag}</span>}
+              </span>
+              <svg
+                aria-hidden
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={`shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy ${narrow ? 'lg:hidden' : ''}`}
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
             </Link>
             <LogoutButton
               locale={locale}

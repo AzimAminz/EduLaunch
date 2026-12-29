@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
+import { PortalBreadcrumbs } from '@/components/portal/breadcrumbs';
 import { Sidebar } from '@/components/portal/sidebar';
 import { studentNav } from '@/components/portal/student-nav';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -23,7 +24,20 @@ export default async function PortalLayout({ children, params }: LayoutProps<'/[
         <PortalSidebar locale={lang} dict={dict} />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6 lg:px-10 lg:pt-9">
-        <div className="mx-auto flex max-w-[1088px] flex-col gap-[22px]">{children}</div>
+        <div className="mx-auto flex max-w-[1088px] flex-col gap-[22px]">
+          <PortalBreadcrumbs
+            locale={lang}
+            nav={dict.nav}
+            settingsSections={{
+              profil: dict.settings.sections.profil.title,
+              akademik: dict.settings.sections.akademik.title,
+              'log-masuk': dict.settings.sections['log-masuk'].title,
+              notifikasi: dict.settings.sections.notifikasi.title,
+              privasi: dict.settings.sections.privasi.title,
+            }}
+          />
+          {children}
+        </div>
       </main>
     </div>
   );
@@ -42,10 +56,10 @@ async function PortalSidebar({ locale, dict }: { locale: Locale; dict: Dictionar
       locale={locale}
       {...studentNav(locale, dict.nav, level, { updates: unread })}
       homeHref={`/${locale}/utama`}
-      labels={{ toggleSidebar: dict.nav.toggleSidebar, signOut: dict.auth.signOut, signedInAs: dict.auth.signedInAs }}
+      labels={{ toggleSidebar: dict.nav.toggleSidebar, signOut: dict.auth.signOut, signedInAs: dict.auth.signedInAs, viewProfile: dict.auth.viewProfile }}
       logoutConfirm={dict.auth.logoutConfirm}
       language={dict.language}
-      account={{ name: account.name, email: account.email, href: `/${locale}/profil` }}
+      account={{ name: account.name, email: account.email, avatarUrl: account.avatarUrl, href: `/${locale}/tetapan` }}
     />
   );
 }

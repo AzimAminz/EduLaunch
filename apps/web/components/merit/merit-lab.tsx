@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { GradeScales, MeritSources, SpmStreams, cgpaMerit, diplomaMerit, isSpmUniversal, spmMerit, suggestSpmStream, type SpmStream } from '@edulaunch/contracts';
+import { Modal } from '@/components/ui/modal';
 import { format, type Dictionary } from '@/lib/i18n/locale';
 
 type T = Dictionary['meritLab'];
@@ -43,6 +44,7 @@ export function MeritLab({
   cocurricular,
   cookieName,
   t,
+  afterResult,
 }: {
   mode: 'spm' | 'cgpa' | 'diploma';
   /** What the starting values come from. */
@@ -57,6 +59,8 @@ export function MeritLab({
   /** Where the co-curricular mark is remembered, so programme pages use the same one. */
   cookieName: string;
   t: T;
+  /** Optional content shown right under the merit display card in the right column. */
+  afterResult?: ReactNode;
 }) {
   const start = (): Row[] => {
     const rows = subjects.map((s) => ({ ...s, saved: s.grade }));
@@ -91,6 +95,7 @@ export function MeritLab({
   };
   const [pngk, setPngk] = useState(cgpa === null ? '' : cgpa.toFixed(2));
   const [adding, setAdding] = useState('');
+  const [removing, setRemoving] = useState<{ name: string; label: string } | null>(null);
 
   const kokoValue = Math.min(Math.max(Number.parseFloat(koko) || 0, 0), 10);
   const pngkValue = Math.min(Math.max(Number.parseFloat(pngk) || 0, 0), 4);
@@ -152,7 +157,7 @@ export function MeritLab({
                     {!universal && (
                       <button
                         type="button"
-                        onClick={() => setRows(rows.filter((_, j) => j !== i))}
+                        onClick={() => setRemoving({ name: r.name, label: r.label })}
                         aria-label={format(t.remove, { subject: r.label })}
                         className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40"
                       >
@@ -205,6 +210,7 @@ export function MeritLab({
         )}
       </section>
 
+      <div className="flex flex-col gap-6">
       <section aria-live="polite" className="flex flex-col gap-4 rounded-[18px] bg-yellow p-5 sm:p-6">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{basis === 'target' ? t.resultTitleTarget : t.resultTitle}</h2>
@@ -257,6 +263,44 @@ export function MeritLab({
         </p>
         <p className="text-[12px] text-navy/75">{t.disclaimer}</p>
       </section>
+      {afterResult}
+      </div>
+
+      <Modal
+        open={removing !== null}
+        onClose={() => setRemoving(null)}
+        alert
+        tone="danger"
+        title={t.confirmRemove.title}
+        description={removing ? format(t.confirmRemove.body, { subject: removing.label }) : undefined}
+        icon={
+          <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        }
+        footer={
+          <>
+            <button
+              type="button"
+              data-autofocus
+              onClick={() => setRemoving(null)}
+              className="inline-flex h-11 items-center justify-center rounded-[12px] border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50"
+            >
+              {t.confirmRemove.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (removing) setRows(rows.filter((x) => x.name !== removing.name));
+                setRemoving(null);
+              }}
+              className="inline-flex h-11 items-center justify-center rounded-[12px] bg-[#b33a35] px-4 text-sm font-semibold text-white hover:bg-[#9c302b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b33a35]/50"
+            >
+              {t.confirmRemove.confirm}
+            </button>
+          </>
+        }
+      />
     </div>
   );
 }
