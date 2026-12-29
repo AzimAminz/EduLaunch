@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, real, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, numeric, pgSchema, primaryKey, real, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import type { KvSnapshot } from '../../seed/form4/kv-snapshot.js';
 
 /**
  * Tables owned by the catalogue service. IDs that point to other services
@@ -337,6 +338,28 @@ export const jobRuns = catalogue.table('job_run', {
   name: text('name').primaryKey(),
   finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
 });
+
+/**
+ * Each time the data for the choices after Form 3 was looked at. `kv`: a reading of KPM's Kolej Vokasional portal, by the
+ * service itself each July or when an admin asks, with what it said (not_open: the next session is not up yet).
+ * `kpm`: an admin read the circulars on the school packages. `loaded_at`: its drafts were made, or it changed nothing.
+ */
+export const afterForm3Readings = catalogue.table(
+  'after_form3_reading',
+  {
+    id: id(),
+    source: text('source').$type<'kv' | 'kpm'>().notNull(),
+    status: text('status').$type<'running' | 'done' | 'not_open' | 'failed'>().notNull(),
+    pagesRead: integer('pages_read').notNull().default(0),
+    snapshot: jsonb('snapshot').$type<KvSnapshot>(),
+    error: text('error'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    loadedAt: timestamp('loaded_at', { withTimezone: true }),
+  },
+  // One reading of a source at a time.
+  (t) => [uniqueIndex('after_form3_reading_running').on(t.source).where(sql`${t.status} = 'running'`)],
+);
 
 export const translationStatus = catalogue.enum('translation_status', ['missing', 'pending', 'approved', 'rejected']);
 

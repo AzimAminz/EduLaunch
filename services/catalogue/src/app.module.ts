@@ -10,6 +10,7 @@ import { CareersModule } from './modules/careers/careers.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { CareerDraftsModule } from './modules/career-drafts/career-drafts.module.js';
+import { AfterForm3Module } from './modules/after-form3/after-form3.module.js';
 import { TranslationsModule } from './modules/translations/translations.module.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { TranslationsModule } from './modules/translations/translations.module.j
     AdminModule,
     CareerDraftsModule,
     TranslationsModule,
+    AfterForm3Module,
   ],
 })
 export class AppModule {}

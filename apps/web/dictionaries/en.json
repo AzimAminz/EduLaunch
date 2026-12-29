@@ -1220,7 +1220,66 @@
           "KV": "One institution for every Kolej Vokasional. Each college is a campus of its programmes, e.g. KV Kluang, Johor."
         }
       },
-      "campusCount": "{campuses} campuses · {states} states"
+      "campusCount": "{campuses} campuses · {states} states",
+      "afterForm3": {
+        "how": "How does this work?",
+        "sources": "Official sources",
+        "drafts": "Make drafts",
+        "draftsNow": "Programmes and requirements are saved as drafts to check and publish.",
+        "draftsDone": "This data is on the Programmes tab already.",
+        "load": "Make drafts",
+        "toProgrammes": "Open Programmes tab",
+        "more": "{n} more",
+        "result": "{created} new programmes, {updated} drafts updated, {proposed} changes to published programmes.",
+        "left": "Not changed because you are editing them: {names}",
+        "gone": "No longer on the portal, check and archive yourself: {names}",
+        "withoutRequirement": "{n} programmes got no requirements because the wording on the portal has changed.",
+        "nothingYet": "No programmes yet. Open Import to add the official KPM data.",
+        "sourceShort": {
+          "kv": "KPM Kolej Vokasional portal",
+          "kpm": "KPM circulars"
+        },
+        "kv": {
+          "title": "Courses from the KPM Kolej Vokasional portal",
+          "intro": "KV courses are not in ePanduan. The system reads them from SPSKT4, KPM's official application portal. From 1 July each year it reads the portal by itself, and tries again every week until the new session opens. You check the changes and make the drafts. Nothing is published by itself, and drafts you edited are not changed.",
+          "read": "Read the KPM portal",
+          "facts": "Session {session}: {courses} courses at {colleges} colleges",
+          "reading": "Reading the portal… {pages} pages",
+          "readWhen": "Read {when}",
+          "notOpen": "Checked {when}. Session {session} is not open yet; it is checked again next week.",
+          "failed": "The reading failed {when}. The data you have was not changed.",
+          "readNow": "Read now",
+          "review": "Check changes",
+          "nothingNew": "No changes waiting.",
+          "reviewBelow": "See the list below.",
+          "yearOnly": "Same colleges and courses. Only the year or small details changed.",
+          "changesTitle": "Changes in session {session}",
+          "newColleges": "New colleges",
+          "goneColleges": "Colleges no longer listed",
+          "newOffers": "New courses at colleges",
+          "goneOffers": "Courses no longer offered",
+          "renamedCourses": "Renamed courses",
+          "changedDescriptions": "Changed course descriptions",
+          "conditionsChanged": "The wording of the entry conditions on the portal has changed. Programmes can still become drafts, but their requirements must be written by hand or updated by a developer first.",
+          "sourceNames": [
+            "Courses and colleges",
+            "Entry conditions"
+          ]
+        },
+        "kpm": {
+          "title": "Form 4 packages from KPM circulars",
+          "intro": "Subject packages are not in ePanduan. They follow KPM circulars, PDF documents with no fixed address, so the system does not read them by itself. Every July you are reminded to check for a new circular.",
+          "checked": "Checked on {date}",
+          "dueBody": "Check whether KPM issued a new circular. If something changed, edit the packages on the Programmes tab first, then press this button.",
+          "okBody": "The next reminder comes in July.",
+          "confirm": "Checked",
+          "packages": "{n} packages",
+          "sourceNames": [
+            "Subject packages circular (SPI 6/2019)",
+            "STEM package criteria (2021)"
+          ]
+        }
+      }
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",
@@ -1706,6 +1765,29 @@
         "missing": "No longer listed: {n}",
         "hide": "Hide",
         "hidden": "Hidden. Later updates will show here."
+      },
+      "reminders": {
+        "title": "Yearly reminder: after Form 3",
+        "ready": {
+          "title": "New Kolej Vokasional data has been read",
+          "body": "Check the changes, then make the drafts."
+        },
+        "waiting": {
+          "title": "Waiting for KPM to open the new Kolej Vokasional session",
+          "body": "The portal is checked every week by itself. Nothing to do."
+        },
+        "failed": {
+          "title": "The Kolej Vokasional portal could not be read",
+          "body": "The system tries again tomorrow. You can also try now."
+        },
+        "due": {
+          "title": "The new Kolej Vokasional session needs reading",
+          "body": "The system reads it by itself soon. You can also read it now."
+        },
+        "check": {
+          "title": "Check the KPM Form 4 packages",
+          "body": "See whether KPM issued a new circular this year."
+        }
       }
     },
     "moreActions": "More actions"

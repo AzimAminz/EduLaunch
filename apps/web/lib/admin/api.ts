@@ -498,6 +498,43 @@ const EpanduanRun = z.object({
 });
 export type EpanduanRun = z.infer<typeof EpanduanRun>;
 
+/** The choices after Form 3, kept up to date from their own official sources: KPM's Kolej Vokasional portal and circulars. */
+const AfterForm3Status = z.object({
+  kv: z.object({
+    session: z.string(),
+    collectedAt: z.coerce.date(),
+    colleges: z.number(),
+    courses: z.number(),
+    expectedSession: z.string(),
+    /** A newer session is expected (from 1 July) and not read yet. */
+    due: z.boolean(),
+    last: z.object({ status: z.enum(['running', 'done', 'not_open', 'failed']), pagesRead: z.number(), error: z.string().nullable(), startedAt: z.coerce.date(), finishedAt: z.coerce.date().nullable() }).nullable(),
+    changes: z
+      .object({ newColleges: z.array(z.string()), goneColleges: z.array(z.string()), newOffers: z.array(z.string()), goneOffers: z.array(z.string()), renamedCourses: z.array(z.string()), changedDescriptions: z.array(z.string()), conditionsChanged: z.boolean() })
+      .nullable(),
+    conditionsKnown: z.boolean(),
+    sources: z.array(z.string()),
+  }),
+  kpm: z.object({ packages: z.array(z.string()), checkedAt: z.coerce.date(), due: z.boolean(), sources: z.array(z.string()) }),
+});
+export type AfterForm3Status = z.infer<typeof AfterForm3Status>;
+const AfterForm3Report = z.object({
+  newProgrammes: z.array(z.string()),
+  updatedDrafts: z.array(z.string()),
+  proposedChanges: z.array(z.string()),
+  leftToAdmin: z.array(z.string()),
+  noLongerListed: z.array(z.string()),
+  withoutRequirement: z.number(),
+});
+export type AfterForm3Report = z.infer<typeof AfterForm3Report>;
+export type AfterForm3Source = 'kv' | 'kpm';
+
+export const getAfterForm3 = (token: string) => call(token, '/admin/after-form3', AfterForm3Status);
+/** Starts reading the Kolej Vokasional portal (a few minutes, in the background). */
+export const startKvReading = (token: string) => call(token, '/admin/after-form3/kv/readings', z.object({ id: z.uuid() }), send({}));
+export const loadAfterForm3 = (token: string, source: AfterForm3Source) => call(token, `/admin/after-form3/${source}/drafts`, AfterForm3Report, send({}));
+export const markPackagesChecked = (token: string) => call(token, '/admin/after-form3/kpm/checks', z.undefined(), send({}));
+
 /** Starts reading one institution's programmes from ePanduan (it takes a minute or two). */
 export const startEpanduanRun = (token: string, institutionCode: string) =>
   callService('content', token, '/epanduan/runs', z.object({ id: z.uuid(), status: z.string() }), send({ institutionCode }));

@@ -78,3 +78,12 @@ export function buildForm4Plan(kv: KvSnapshot): Form4Plan {
   );
   return { institutions: [SCHOOLS, KV], programmes: [...school, ...vocational] };
 }
+
+export type AfterForm3Source = 'kv' | 'kpm';
+
+/** The same plan for Kolej Vokasional or the KPM schools only. */
+export function planFor(source: AfterForm3Source, kv: KvSnapshot): Form4Plan {
+  const { id } = source === 'kv' ? KV : SCHOOLS;
+  const plan = buildForm4Plan(kv);
+  return { institutions: plan.institutions.filter((i) => i.id === id), programmes: plan.programmes.filter((p) => p.institutionId === id) };
+}

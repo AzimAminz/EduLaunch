@@ -148,6 +148,8 @@ export class Form4Loader {
   }
 
   private async gone(db: Db, plan: Form4Plan): Promise<string[]> {
+    // A plan with the schools only says nothing about the portal's courses.
+    if (!plan.institutions.some((i) => i.type === 'vocational_college')) return [];
     const { programs, institutions } = schema;
     const listed = new Set(plan.programmes.map((p) => p.id));
     const rows = await db

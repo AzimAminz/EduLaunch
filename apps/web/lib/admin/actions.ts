@@ -8,6 +8,7 @@ import { readFrom, withFrom } from './trail';
 import { isLocale, type Locale } from '../i18n/locale';
 import { getAccount, getAccessToken } from '../supabase/server';
 import * as api from './api';
+import { afterForm3Source } from './after-form3';
 import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
 import { markInstitutionSeen } from './epanduan-updates';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
@@ -52,6 +53,8 @@ export interface AdminFormState {
   published?: PublishSummary;
   /** Reading requirements again from ePanduan: drafts made or refilled, slots already the same, and slots left alone. */
   reread?: RereadSummary;
+  /** Drafts made from the official data for the choices after Form 3. */
+  afterForm3?: api.AfterForm3Report;
 }
 
 /** What a publish did. */
@@ -139,8 +142,8 @@ export async function saveInstitution(_prev: AdminFormState, form: FormData): Pr
   // The directory filters list institutions from a cached copy; this refreshes it.
   updateTag('catalogue-reference');
   refresh();
-  // A new institution opens on its profile; one from ePanduan opens on Import, where its programmes are read next.
-  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode ? '?tab=import' : ''}`);
+  // A new institution opens on its profile; one from ePanduan, KPM or Kolej Vokasional opens on Import, where its programmes are read next.
+  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode || afterForm3Source(body.type) ? '?tab=import' : ''}`);
   return { savedAt: Date.now() };
 }
 
@@ -816,6 +819,45 @@ export async function startEpanduanImport(_prev: AdminFormState, form: FormData)
   } catch (err) {
     // Already being read (for example from another tab): the tab simply shows that run.
     if (!(err instanceof api.AdminApiError && err.code === 'run_in_progress')) return { error: errorKey(err) };
+  }
+  refresh();
+  return { savedAt: Date.now() };
+}
+
+/** Reads the Kolej Vokasional portal now, instead of waiting for the yearly reading. */
+export async function readKvPortal(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  try {
+    await api.startKvReading(token);
+  } catch (err) {
+    // Already being read: the tab simply shows that reading.
+    if (!(err instanceof api.AdminApiError && err.code === 'run_in_progress')) return { error: errorKey(err) };
+  }
+  refresh();
+  return { savedAt: Date.now() };
+}
+
+/** Makes the drafts of Kolej Vokasional or the school packages from the newest official data. Nothing is published. */
+export async function loadAfterForm3Drafts(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const source = text(form, 'source');
+  if (source !== 'kv' && source !== 'kpm') return { error: 'generic' };
+  const token = await adminToken(localeOf(form));
+  try {
+    const afterForm3 = await api.loadAfterForm3(token, source);
+    refresh();
+    return { savedAt: Date.now(), afterForm3 };
+  } catch (err) {
+    return { error: errorKey(err) };
+  }
+}
+
+/** The admin read KPM's circulars for this year; the reminder goes until next July. */
+export async function confirmPackagesChecked(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  try {
+    await api.markPackagesChecked(token);
+  } catch (err) {
+    return { error: errorKey(err) };
   }
   refresh();
   return { savedAt: Date.now() };

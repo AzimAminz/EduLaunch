@@ -143,14 +143,19 @@ SPSKT4 portal through the snapshot `services/catalogue/src/seed/data/form4-kv.js
 `services/catalogue/src/seed/form4/school-packages.ts` and are updated by hand when KPM issues a new circular.
 Everything is loaded as drafts; an admin reviews and publishes.
 
-Yearly refresh (about July, when applications open), each command run as `pnpm --filter @edulaunch/catalogue-service <command>`:
+Yearly refresh, without commands: from 1 July the catalogue service reads the portal by itself (one page a week until the
+new session opens, the next day after a failure) and keeps the result in `after_form3_reading`. The admin home page shows a
+reminder; the Import tab of Kolej Vokasional lists what changed and turns it into drafts. Drafts edited by an admin are left
+alone, published records get a change to approve, and courses no longer offered are only listed. If the entry conditions on
+the portal changed, KV requirements are not written until `kv-rules.ts` is updated. The school packages follow PDF circulars
+without a fixed address, so an admin is reminded each July to read them and confirms on the KPM Import tab.
 
-1. `form4:collect` reads the portal, updates the snapshot file and prints what changed. It never touches the database.
-2. Review the file's changes in git, then run `build`.
-3. `form4:check` shows what would change in the database and saves nothing.
-4. `form4:load` saves it. Drafts edited by an admin are left alone, published records get a change to approve, and courses no
-   longer offered are only listed. If the entry conditions on the portal changed, KV requirements are not written until
-   `kv-rules.ts` is updated.
+The same can be done by command (`pnpm --filter @edulaunch/catalogue-service <command>`): `form4:collect` updates the snapshot
+file that new installations start from, `form4:check` shows what loading that file would change, `form4:load` makes the drafts.
+
+**after_form3_reading**: each reading of the portal or check of the circulars. `source` (kv, kpm); `status` (running, done,
+not_open, failed); `pages_read`; `snapshot`; `error`; `started_at`; `finished_at`; `loaded_at` (its drafts were made, or it
+changed nothing).
 
 **masco_release**: the edition loaded. `edition` (MASCO 2020); `source`; `url`; `retrieved_at`.
 

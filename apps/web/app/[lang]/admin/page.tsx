@@ -38,7 +38,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan } = data;
+  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan, reminders } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? toFixCount(gaps.items) : 0;
@@ -62,7 +62,9 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           ? format(h.finding.careers, { count: careerFields })
           : updates.length
             ? h.epanduan.title
-            : h.finding.clear;
+            : reminders.length
+              ? h.reminders.title
+              : h.finding.clear;
 
   const updateText = (u: (typeof updates)[number]) =>
     [u.fresh && format(h.epanduan.fresh, { n: u.fresh }), u.changed && format(h.epanduan.changed, { n: u.changed }), u.missing && format(h.epanduan.missing, { n: u.missing })].filter(Boolean).join(' · ');
@@ -97,7 +99,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       />
 
       {actions.length === 0 ? (
-        updates.length === 0 && <Callout tone="ok">{h.clear}</Callout>
+        updates.length === 0 && reminders.length === 0 && <Callout tone="ok">{h.clear}</Callout>
       ) : (
         <nav aria-label={h.todo}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -120,6 +122,24 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       )}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
+          {reminders.length > 0 && (
+            <Card flush title={h.reminders.title} icon="calendar">
+              <ul className="pb-2">
+                {reminders.map((r) => (
+                  <li key={r.source}>
+                    <Link href={`${base}/institusi/${r.institutionId}?tab=import`} className={`flex items-center gap-3 px-4 py-2.5 hover:bg-[#f7f9fd] sm:px-5 ${focusRing} focus-visible:ring-inset`}>
+                      <Monogram shortName={r.source.toUpperCase()} name={r.source.toUpperCase()} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{h.reminders[r.kind].title}</span>
+                        <span className="block text-[13px] text-muted">{h.reminders[r.kind].body}</span>
+                      </span>
+                      <AdminIcon name="chevronRight" size={16} className="shrink-0 text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {updates.length > 0 && (
             <Card flush title={h.epanduan.title} icon="rotate" action={<span className="text-[13px] text-muted">{epanduan?.checkedAt ? format(h.epanduan.checked, { when: timeAgo(epanduan.checkedAt, now, t) }) : null}</span>}>
               <ul className="pb-2">

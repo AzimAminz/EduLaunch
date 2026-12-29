@@ -1220,7 +1220,66 @@
           "KV": "Satu institusi untuk semua Kolej Vokasional. Setiap kolej ialah kampus pada programnya, cth. KV Kluang, Johor."
         }
       },
-      "campusCount": "{campuses} kampus · {states} negeri"
+      "campusCount": "{campuses} kampus · {states} negeri",
+      "afterForm3": {
+        "how": "Bagaimana ini berfungsi?",
+        "sources": "Sumber rasmi",
+        "drafts": "Jadikan draf",
+        "draftsNow": "Program dan syarat disimpan sebagai draf untuk disemak dan diterbitkan.",
+        "draftsDone": "Data ini sudah ada di tab Program.",
+        "load": "Jadikan draf",
+        "toProgrammes": "Buka tab Program",
+        "more": "{n} lagi",
+        "result": "{created} program baharu, {updated} draf dikemas kini, {proposed} perubahan pada program yang sudah terbit.",
+        "left": "Tidak diubah kerana anda sedang menyuntingnya: {names}",
+        "gone": "Tiada lagi dalam portal, semak dan arkibkan sendiri: {names}",
+        "withoutRequirement": "{n} program tidak diberi syarat kerana ayat syarat di portal sudah berubah.",
+        "nothingYet": "Belum ada program. Buka Import untuk memasukkan data rasmi KPM.",
+        "sourceShort": {
+          "kv": "Portal Kolej Vokasional KPM",
+          "kpm": "Pekeliling KPM"
+        },
+        "kv": {
+          "title": "Kursus dari portal Kolej Vokasional KPM",
+          "intro": "Kursus KV tiada dalam ePanduan. Sistem membacanya dari SPSKT4, portal permohonan rasmi KPM. Mulai 1 Julai setiap tahun, sistem membaca portal itu sendiri dan mencuba lagi setiap minggu sehingga sesi baharu dibuka. Anda semak perubahan dan jadikan draf. Tiada apa diterbitkan sendiri, dan draf yang anda sunting tidak diubah.",
+          "read": "Baca portal KPM",
+          "facts": "Sesi {session}: {courses} kursus di {colleges} kolej",
+          "reading": "Membaca portal… {pages} halaman",
+          "readWhen": "Dibaca {when}",
+          "notOpen": "Disemak {when}. Sesi {session} belum dibuka; akan disemak lagi minggu depan.",
+          "failed": "Bacaan gagal {when}. Data sedia ada tidak diubah.",
+          "readNow": "Baca sekarang",
+          "review": "Semak perubahan",
+          "nothingNew": "Tiada perubahan menunggu.",
+          "reviewBelow": "Lihat senarai di bawah.",
+          "yearOnly": "Kolej dan kursus sama. Hanya tahun atau butiran kecil berubah.",
+          "changesTitle": "Perubahan sesi {session}",
+          "newColleges": "Kolej baharu",
+          "goneColleges": "Kolej tiada lagi",
+          "newOffers": "Kursus baharu di kolej",
+          "goneOffers": "Kursus tidak lagi ditawarkan",
+          "renamedCourses": "Nama kursus berubah",
+          "changedDescriptions": "Penerangan kursus berubah",
+          "conditionsChanged": "Ayat syarat kemasukan di portal sudah berubah. Program masih boleh dijadikan draf, tetapi syaratnya perlu ditulis sendiri atau dikemas kini oleh pembangun dahulu.",
+          "sourceNames": [
+            "Senarai kursus dan kolej",
+            "Syarat kemasukan"
+          ]
+        },
+        "kpm": {
+          "title": "Pakej Tingkatan 4 dari pekeliling KPM",
+          "intro": "Pakej mata pelajaran tiada dalam ePanduan. Ia mengikut pekeliling KPM, iaitu dokumen PDF yang tiada alamat tetap, jadi sistem tidak membacanya sendiri. Setiap Julai anda diingatkan untuk menyemak sama ada ada pekeliling baharu.",
+          "checked": "Disemak pada {date}",
+          "dueBody": "Semak sama ada KPM mengeluarkan pekeliling baharu. Jika ada perubahan, sunting pakej di tab Program dahulu, kemudian tekan butang ini.",
+          "okBody": "Peringatan seterusnya pada bulan Julai.",
+          "confirm": "Sudah semak",
+          "packages": "{n} pakej",
+          "sourceNames": [
+            "Pekeliling pakej mata pelajaran (SPI 6/2019)",
+            "Kriteria pakej STEM (2021)"
+          ]
+        }
+      }
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",
@@ -1706,6 +1765,29 @@
         "missing": "{n} tidak lagi disenaraikan",
         "hide": "Sembunyikan",
         "hidden": "Disembunyikan. Kemas kini seterusnya akan dipaparkan."
+      },
+      "reminders": {
+        "title": "Peringatan tahunan: selepas Tingkatan 3",
+        "ready": {
+          "title": "Data Kolej Vokasional baharu sudah dibaca",
+          "body": "Semak perubahan, kemudian jadikan draf."
+        },
+        "waiting": {
+          "title": "Menunggu KPM membuka sesi baharu Kolej Vokasional",
+          "body": "Portal disemak sendiri setiap minggu. Tiada apa perlu dibuat."
+        },
+        "failed": {
+          "title": "Portal Kolej Vokasional tidak dapat dibaca",
+          "body": "Sistem akan cuba lagi esok. Anda juga boleh cuba sekarang."
+        },
+        "due": {
+          "title": "Sesi baharu Kolej Vokasional perlu dibaca",
+          "body": "Sistem akan membacanya sendiri tidak lama lagi. Anda juga boleh baca sekarang."
+        },
+        "check": {
+          "title": "Semak pakej Tingkatan 4 KPM",
+          "body": "Lihat sama ada KPM mengeluarkan pekeliling baharu tahun ini."
+        }
       }
     },
     "moreActions": "Tindakan lain"

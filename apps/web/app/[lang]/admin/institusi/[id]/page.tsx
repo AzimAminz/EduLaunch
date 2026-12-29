@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
 import { EpanduanCategories, SharedEpanduanCodes, StudyLevel } from '@edulaunch/contracts';
+import { KpmImport, KvImport } from '@/components/admin/after-form3-import';
 import { EpanduanImport } from '@/components/admin/epanduan-import';
 import { RereadRequirements } from '@/components/admin/reread-requirements';
 import { CatalogueDataActions } from '@/components/admin/catalogue-data-actions';
@@ -18,11 +19,12 @@ import { PublishSelection } from '@/components/admin/publish-selection';
 import { ProspectusPanel } from '@/components/admin/prospectus-panel';
 import { AdminHeading, AdminTabs, ButtonLink, Card, EmptyState, FilterPills, IconTile, ListToolbar, LoadError, Monogram, MoreLink, Pagination, buttonClass, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { readFrom, withFrom } from '@/lib/admin/trail';
-import { AdminApiError, ProgrammeSorts, RequirementFilters, ReviewStatus, getDataGaps, getProgrammeFacets, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
+import { AdminApiError, ProgrammeSorts, RequirementFilters, ReviewStatus, getAfterForm3, getDataGaps, getProgrammeFacets, getInstitutionDetail, latestEpanduanRun, latestProspectusRun, listInstitutionProgrammes, listNecFields, listProgrammes, listSpecialRequirements, type InstitutionDetail } from '@/lib/admin/api';
 import { publishList } from '@/lib/admin/publish-list';
 import { fixHref, notFetched } from '@/lib/admin/data-gaps';
 import { campusSummary, placeOf } from '@/lib/admin/campuses';
 import { DataGaps } from '@/lib/admin/api';
+import { afterForm3Source } from '@/lib/admin/after-form3';
 import { compareFound } from '@/lib/admin/epanduan-import';
 import { listParamEntries, readListParams, type ListParams } from '@/lib/admin/list-params';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -184,9 +186,12 @@ async function Institution({ locale, dict, params, searchParams }: { locale: Loc
         </>
       )}
       {tab === 'import' && (
+        // KPM's schools and Kolej Vokasional have an import of their own; they are not in ePanduan.
         // ePanduan first when the institution has a code, with its prospectus PDF as a second way (for programmes
         // ePanduan does not list); the prospectus PDF only, for an institution outside ePanduan.
-        institution.epanduanCode ? (
+        afterForm3Source(institution.type) ? (
+          <AfterForm3Tab locale={locale} dict={dict} institution={institution} />
+        ) : institution.epanduanCode ? (
           <>
             <ImportTab locale={locale} dict={dict} institution={institution} />
             <details className="group rounded-[16px] border border-line bg-white">
@@ -344,6 +349,7 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
         )
       : (focus === 'ubah' ? changes : focus === 'draf' ? draft : null)?.items.map((p) => programmeRow(p.id, p.name, timeAgo(p.updatedAt, now, t))) ?? [];
 
+  const after3 = afterForm3Source(institution.type);
   const dash = <span className="text-muted">—</span>;
   // Campuses come from the programmes (ePanduan lists them per programme); an admin's state is the fallback.
   const campus = campusSummary(institution.campuses, institution.state);
@@ -375,11 +381,13 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
         dash
       ),
     ],
-    [i.epanduanCode, institution.epanduanCode ?? dash],
+    ...(after3 ? [] : ([[i.epanduanCode, institution.epanduanCode ?? dash]] as Array<[string, ReactNode]>)),
     [
-      s.lastImport,
+      after3 ? i.tabs.import : s.lastImport,
       <Link key="import" href={tabHref('import')} className="text-info hover:underline">
-        {!institution.epanduanCode
+        {after3
+          ? i.afterForm3.sourceShort[after3]
+          : !institution.epanduanCode
           ? s.noCode
           : !run
             ? s.neverImported
@@ -418,7 +426,7 @@ async function Summary({ locale, dict, institution, here, tabHref, sp }: { local
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           {institution.programmes === 0 ? (
-            <EmptyState icon="programme" text={s.nothingYet} action={<ButtonLink href={tabHref('import')} icon="rotate">{t.home.importAction}</ButtonLink>} />
+            <EmptyState icon="programme" text={after3 ? i.afterForm3.nothingYet : s.nothingYet} action={<ButtonLink href={tabHref('import')} icon="rotate">{after3 ? i.tabs.import : t.home.importAction}</ButtonLink>} />
           ) : !focus ? (
             <EmptyState done text={s.allClear} />
           ) : (
@@ -542,6 +550,24 @@ async function ProspectusCard({ locale, dict, institutionId, settingsHref }: { l
       settingsHref={settingsHref}
       setCodeLabel={dict.admin.institutions.import.setCode}
     />
+  );
+}
+
+/** The import of the two institutions after Form 3, each from its own official source. */
+async function AfterForm3Tab({ locale, dict, institution }: { locale: Locale; dict: Dictionary; institution: InstitutionDetail }) {
+  const t = dict.admin;
+  let status;
+  try {
+    status = await getAfterForm3((await getAccessToken())!);
+  } catch {
+    return <LoadError text={t.errors.generic} />;
+  }
+  const { kv, kpm } = status;
+  const common = { locale, institutionId: institution.id, programmes: institution.programmes, t };
+  return afterForm3Source(institution.type) === 'kv' ? (
+    <KvImport {...common} kv={kv} readWhen={kv.last ? timeAgo(kv.last.finishedAt ?? kv.last.startedAt, new Date().getTime(), t) : null} />
+  ) : (
+    <KpmImport {...common} kpm={kpm} checkedOn={kpm.checkedAt.toLocaleDateString(locale === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })} />
   );
 }
 

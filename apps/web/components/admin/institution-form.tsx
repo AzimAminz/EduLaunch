@@ -7,6 +7,7 @@ import { saveInstitution, type AdminFormState } from '@/lib/admin/actions';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { FormAlert, TextField } from '@/components/auth/fields';
 import { Dropdown } from '@/components/ui/dropdown';
+import { afterForm3Source } from '@/lib/admin/after-form3';
 import { useFormAction } from '@/components/ui/use-form-action';
 import { toast } from './toast';
 import { IconText, buttonClass } from './ui';
@@ -74,6 +75,8 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
       </div>
       )}
       <TextField name="websiteUrl" label={i.website} placeholder={i.websitePlaceholder} defaultValue={values?.websiteUrl ?? ''} inputMode="url" error={fieldError('websiteUrl')} />
+      {/* KPM's schools and Kolej Vokasional are not in ePanduan; they have an import of their own. */}
+      {!afterForm3Source(type) && (
       <div className="flex flex-col gap-2">
         <Dropdown
           label={i.epanduanCode}
@@ -85,6 +88,7 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
         />
         <p className="text-[13px] text-muted">{i.epanduanHint}</p>
       </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={buttonClass('primary')}>
           <IconText icon="save" busy={pending}>

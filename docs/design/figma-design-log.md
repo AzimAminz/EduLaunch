@@ -903,3 +903,9 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Maklumat program selepas Tingkatan 3 tidak menunjukkan NEC, fakulti, kod program, mod pengajian dan purata merit jika kosong, kerana kursus ini tidak memerlukannya. Tiada amaran kuning untuk medan itu.
 - Jadual keputusan Tingkatan 1 hingga 3 ada lajur **TP** (Tahap Penguasaan 1 hingga 6), pilihan. Pilihan kosong ditulis "–".
 - Roadmap Tingkatan 3 ada dua cabang: sekolah menengah KPM dan Kolej Vokasional.
+
+## 57. Import khas KV dan KPM, dan peringatan Julai (30 Dis 2026)
+
+- Tab **Import** bagi Kolej Vokasional dan Sekolah Menengah KPM tidak lagi menunjukkan ePanduan atau prospektus. KV: tiga langkah (Baca portal KPM, Semak perubahan, Jadikan draf) dengan senarai perubahan di bawah. KPM: tarikh semakan pekeliling, pautan rasmi, senarai pakej dan butang **Sudah semak**.
+- Kod ePanduan tidak ditunjukkan dalam Ringkasan dan Tetapan kedua-dua institusi ini.
+- **Utama** admin ada kad peringatan tahunan mulai 1 Julai. Setiap baris membuka tab Import yang berkaitan.

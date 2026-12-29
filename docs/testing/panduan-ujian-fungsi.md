@@ -13,7 +13,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | Docker | Buka Docker Desktop |
 | Pangkalan data | `pnpm db:start` |
 | RabbitMQ dan Redis | `pnpm infra:up` |
-| Migrasi | `pnpm db:migrate` (migrasi baharu: katalog 0016 dan 0017, engagement 0002, content 0006, profil 0016) |
+| Migrasi | `pnpm db:migrate` (migrasi baharu: katalog 0016, 0017 dan 0022, engagement 0002, content 0006, profil 0016) |
 | Kandungan aktiviti | `pnpm --filter @edulaunch/catalogue-service build && pnpm --filter @edulaunch/catalogue-service activities:load` (hanya aktiviti; tidak menyentuh program) |
 | Sistem | `pnpm dev`, tunggu `listening on :4000` dan halaman http://localhost:3000 terbuka |
 | AI tempatan (untuk bahagian 6.6, 7.9 dan 7.10) | `pnpm ai:start`, kemudian `pnpm ai:index` sekali |
@@ -168,6 +168,9 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ke
 | 7.19u | Institusi **Kolej Vokasional**, program **Teknologi Elektrik** | Buka tab Maklumat; tekan **57 kampus** | Satu institusi KV sahaja; kampus dikumpul ikut negeri; tiada amaran NEC, fakulti atau kod program | [ ] |
 | 7.19v | Pelajar Tingkatan 1 hingga 3, keputusan peperiksaan | Isi gred dan pilih TP (1 hingga 6); simpan; buka semula | Lajur TP ada dan nilainya kekal; TP boleh dikosongkan (–); peringkat lain tiada lajur ini | [ ] |
 | 7.19w | Pelajar Tingkatan 3, selepas admin menerbitkan pakej KPM dan kursus KV | Buka **Cadangan** dan **Roadmap** | Pakej sekolah dan kursus KV muncul; satu kad bagi setiap kursus KV dengan senarai kolej ikut negeri; roadmap ada dua cabang | [ ] |
+| 7.19x | Institusi **Kolej Vokasional**, tab **Import** | Buka tab; tekan **Baca sekarang** (membaca portal KPM sebenar, beberapa minit); tunggu siap | Tiada ePanduan; bilangan halaman bertambah; selepas siap, perubahan disenaraikan atau "Tiada perubahan menunggu"; tiada apa diterbitkan | [ ] |
+| 7.19y | Institusi **Sekolah Menengah KPM**, tab **Import** | Buka tab | 5 pakej, pautan pekeliling dan tarikh semakan; butang **Sudah semak** hanya ada mulai Julai | [ ] |
+| 7.19z | Halaman Utama admin, mulai 1 Julai | Buka Utama | Kad "Peringatan tahunan: selepas Tingkatan 3" dengan pautan ke tab Import KV dan KPM; hilang selepas selesai | [ ] |
 | 7.19l | **Sunting draf** syarat, tambah baris dalam EN | Di BM tambah baris kosong; tekan EN, taip ayat Inggeris pada baris itu; tekan BM, tekan **Terjemah dari EN** | Ayat BM diisi dan jenis/nilai dibaca daripadanya | [ ] |
 | 7.19m | **Sunting draf** syarat, simpan dengan ayat tanpa terjemahan | Tambah ayat BM baharu, tekan **Simpan draf** | Tetingkap "Terjemah ke EN?" muncul; **Simpan sahaja** menyimpan | [ ] |
 | 7.19c | Halaman satu program, tab Maklumat | Lihat panel status di atas, kemudian kad Maklumat program | Panel status hanya ada Terbitkan dan menu ⋯; butang **Sunting** ada di kanan tajuk kad Maklumat program dan membuka borang sunting; tab Syarat kemasukan tiada butang Sunting | [ ] |
