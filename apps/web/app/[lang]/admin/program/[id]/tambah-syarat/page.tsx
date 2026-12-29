@@ -2,15 +2,16 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
-import { EntryRoutes, EntryRoutesByLevel } from '@edulaunch/contracts';
+import { EntryRoutes } from '@edulaunch/contracts';
 import { RequirementSteps } from '@/components/admin/requirement-steps';
 import { RouteChooser, type RouteChoice } from '@/components/admin/route-chooser';
-import { AdminHeading, Card, LoadError } from '@/components/admin/ui';
+import { AdminHeading, LoadError } from '@/components/admin/ui';
 import { AdminApiError, getProgrammeDetail, listFoundProgrammes, listInstitutionProgrammes, listSpecialRequirements, type ProgrammeDetail } from '@/lib/admin/api';
 import { getPublishedRequirements } from '@/lib/catalogue/api';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
+import { routeGroups } from '@/lib/admin/routes-for-level';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
+import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getAccessToken, requireRole } from '@/lib/supabase/server';
 import { readFrom, trail, withFrom } from '@/lib/admin/trail';
 import { PageSkeleton } from '@/components/ui/skeleton';
@@ -76,6 +77,7 @@ async function Choose({ locale, dict, params, searchParams }: { locale: Locale; 
 
   const stateOf = (versions: ProgrammeDetail['requirements']): RouteChoice['state'] =>
     versions.some((v) => OPEN.has(v.status)) ? 'draft' : versions.some((v) => v.status === 'published') ? 'published' : null;
+  const publishedOf = (versions: ProgrammeDetail['requirements']) => versions.find((v) => v.status === 'published')?.versionNo ?? null;
   const categoryLabels = t.institutions.import.categories as Record<string, string>;
   // The same slots as the programme page: one per group of ePanduan categories with the same text, per route.
   const kept = new Set(programme.entryRoutes);
@@ -91,22 +93,26 @@ async function Choose({ locale, dict, params, searchParams }: { locale: Locale; 
       label: routes[slot.route] ?? slot.route,
       detail: slot.categories.map((x) => categoryLabels[x] ?? x).join(' · '),
       state: stateOf(slot.versions),
+      version: publishedOf(slot.versions),
     }));
   const covered = new Set(fromEpanduan.map((x) => x.route));
-  const suggested = EntryRoutesByLevel[programme.studyLevel] as readonly string[];
+  const offered = routeGroups(programme.studyLevel);
   // Routes without ePanduan text: their requirement is written by hand (category none).
   const manual = (route: string): RouteChoice => {
     const own = slots.find((slot) => slot.route === route && slot.category === null);
-    return { key: route, route, category: null, label: routes[route] ?? route, detail: null, state: stateOf(own?.versions ?? []) };
+    return { key: route, route, category: null, label: routes[route] ?? route, detail: null, state: stateOf(own?.versions ?? []), version: publishedOf(own?.versions ?? []) };
   };
-  const usual = suggested.filter((r) => !covered.has(r)).map(manual);
-  const rest = EntryRoutes.filter((r) => !covered.has(r) && !suggested.includes(r)).map(manual);
+  const usual = offered.usual.filter((r) => !covered.has(r)).map(manual);
+  const others = offered.others.map((g) => ({ level: dict.levels[g.level], choices: g.routes.filter((r) => !covered.has(r)).map(manual) }));
   // From a requirement's tab: that route and category are chosen already.
-  const all = [...fromEpanduan, ...usual, ...rest];
+  const all = [...fromEpanduan, ...usual, ...others.flatMap((g) => g.choices)];
   const initial =
     typeof sp.laluan === 'string'
       ? (all.find((x) => x.route === sp.laluan && x.category === (typeof sp.kategori === 'string' ? sp.kategori : null)) ?? all.find((x) => x.route === sp.laluan))?.key
       : undefined;
+
+  const from = readFrom(sp.dari, locale);
+  const back = withFrom(`/${locale}/admin/program/${id}?tab=syarat`, from);
 
   return (
     <>
@@ -114,33 +120,33 @@ async function Choose({ locale, dict, params, searchParams }: { locale: Locale; 
         crumbs={[
           ...trail({
             locale,
-            from: readFrom(sp.dari, locale),
+            from,
             labels: { home: t.nav.home, institutions: t.nav.institutions, programmes: t.nav.programmes },
             institution: programme.institutionId ? { id: programme.institutionId, name: programme.institutionName ?? '' } : null,
           }),
-          { label: programme.name, href: withFrom(`/${locale}/admin/program/${id}?tab=syarat`, readFrom(sp.dari, locale)) },
+          { label: programme.name, href: back },
         ]}
         current={c.title}
         title={c.title}
         intro={c.intro}
       />
-      <Card>
+      <RouteChooser
+        locale={locale}
+        programId={id}
+        groups={[
+          { title: c.groupEpanduan, choices: fromEpanduan },
+          { title: format(c.groupUsual, { level: dict.levels[programme.studyLevel] }), choices: usual },
+          ...others.map((g) => ({ title: format(c.groupUsual, { level: g.level }), note: format(c.otherNote, { level: g.level }), choices: g.choices, folded: true })),
+        ]}
+        initial={initial}
+        copies={copies}
+        cancelHref={back}
+        t={c}
+        errors={t.errors}
+        noMatches={dict.directory.noMatches}
+      >
         <RequirementSteps labels={t.requirement.steps} step={0} />
-        <RouteChooser
-          locale={locale}
-          programId={id}
-          groups={[
-            { title: c.groupEpanduan, choices: fromEpanduan },
-            { title: c.groupUsual, choices: usual },
-            { title: c.groupOther, choices: rest },
-          ]}
-          initial={initial}
-          copies={copies}
-          t={c}
-          errors={t.errors}
-          noMatches={dict.directory.noMatches}
-        />
-      </Card>
+      </RouteChooser>
     </>
   );
 }

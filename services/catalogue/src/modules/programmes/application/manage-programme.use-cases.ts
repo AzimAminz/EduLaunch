@@ -50,7 +50,10 @@ export type ProgrammeAction = { action: 'discard' | 'archive' | 'reopen' | 'unpu
 /** Status changes other than publishing (see the publishing module): one entry point so the rules stay in the aggregate. */
 @Injectable()
 export class ChangeProgrammeStatus implements UseCase<{ id: string; adminId: string } & ProgrammeAction, { status: string }> {
-  constructor(private readonly programs: ProgramRepository) {}
+  constructor(
+    private readonly programs: ProgramRepository,
+    @Inject(EventBus) private readonly events: EventBus,
+  ) {}
 
   async execute(input: { id: string; adminId: string } & ProgrammeAction) {
     const program = await this.programs.findById(input.id);
@@ -60,6 +63,8 @@ export class ChangeProgrammeStatus implements UseCase<{ id: string; adminId: str
     else if (input.action === 'reopen') program.reopen(input.adminId);
     else program.unpublish(input.adminId);
     await this.programs.save(program);
+    // Discarding a change or reopening an archived programme changes nothing students see.
+    if (input.action === 'archive' || input.action === 'unpublish') await this.events.publish([createEvent(Events.ProgrammeChanged, { programId: input.id })]);
     return { status: program.status };
   }
 }

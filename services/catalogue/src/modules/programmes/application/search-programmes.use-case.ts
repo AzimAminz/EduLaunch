@@ -30,6 +30,7 @@ export function toSummary(program: Program, facts?: AdmissionFacts): ProgramSumm
     fieldIds: s.fieldIds,
     necCode: s.necCode ?? null,
     entryRoutes: facts?.entryRoutes ?? [],
+    campuses: s.campuses ?? [],
     averageMerit: facts?.averageMerit ?? null,
   };
 }

@@ -14,7 +14,10 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node dist/seed/run-seed.js && node dist/seed/run-masco.js",
     "masco:load": "node dist/seed/run-masco.js",
-    "activities:load": "node dist/seed/run-activities.js"
+    "activities:load": "node dist/seed/run-activities.js",
+    "form4:collect": "node dist/seed/form4/collect.js",
+    "form4:check": "node dist/seed/form4/run-form4.js --check",
+    "form4:load": "node dist/seed/form4/run-form4.js"
   },
   "dependencies": {
     "@edulaunch/contracts": "workspace:*",

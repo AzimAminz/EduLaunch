@@ -36,7 +36,7 @@
     "crumbRecordDetail": "Saved record"
   },
   "levels": {
-    "form4_stream": "Form 4 stream",
+    "form4_stream": "After Form 3",
     "certificate": "Certificate",
     "skills": "Skills certificate (SKM)",
     "foundation": "Foundation",
@@ -115,7 +115,8 @@
       "nec": "NEC field",
       "fields": "Fields",
       "campuses": "Campuses",
-      "routes": "Entry routes"
+      "routes": "Entry routes",
+      "campusList": "See {n} campuses"
     },
     "careers": "Careers",
     "fees": "Fees",
@@ -451,7 +452,8 @@
       "unit": "programmes",
       "searchAll": "Search name, programme code, NEC code or institution",
       "state": "State",
-      "allStates": "All states"
+      "allStates": "All states",
+      "campusCount": "{n} campuses"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -598,7 +600,9 @@
         "from": "Translate from {lang}",
         "backHint": "Press \"Translate from\" on the {lang} side to fill the {lang} field.",
         "allFrom": "Translate all from {lang} ({n})"
-      }
+      },
+      "noInstitutionOption": "No institution (a package at any school)",
+      "institutionAfterForm3": "Only for a vocational college course, or a package under a special institution. Leave it empty for a general school package."
     },
     "programme": {
       "preparedBy": "Prepared by {who}",
@@ -726,7 +730,19 @@
         "none": "Not shown on ePanduan yet",
         "noneForRoutes": "Not given for these routes"
       },
-      "notFilled": "Not filled in:",
+      "blank": {
+        "label": "Not filled in",
+        "ignore": "Ignore",
+        "ignoreField": "Ignore {field}",
+        "ignored": "{n} empty fields ignored.",
+        "restore": "Show again",
+        "about": "Explain: {field} is not filled in",
+        "title": "{field} is not filled in",
+        "body": "The programme can still be published without this. Fill it in if you have it, or ignore it if there is none.",
+        "bodyRequired": "This is required. Fill it in before saving the form.",
+        "fill": "Fill in",
+        "cancel": "Cancel"
+      },
       "moreItems": "{n} more",
       "ready": {
         "nec": "NEC field",
@@ -809,6 +825,7 @@
         "community_college": "Community college",
         "matriculation_college": "Matriculation college",
         "vocational_college": "Vocational college",
+        "secondary_school": "Secondary school",
         "skills_institute": "Skills institute (ILKA, IKBN, ADTEC)",
         "private_college": "Private college"
       },
@@ -1193,6 +1210,14 @@
           "FB": "e.g. Politeknik Ungku Omar",
           "FC": "e.g. Kolej Komuniti Selayang",
           "OP": "e.g. Kolej Profesional MARA Beranang"
+        },
+        "afterForm3": "After Form 3 (KPM)",
+        "afterForm3Body": "KPM secondary schools and Kolej Vokasional. Pick one to add.",
+        "afterForm3Title": "Institutions after Form 3",
+        "afterForm3Hint": "Both are under the Ministry of Education Malaysia and are not in ePanduan.",
+        "afterForm3Rows": {
+          "KPM": "One institution for all secondary schools. Its programmes are the Form 4 and 5 subject packages.",
+          "KV": "One institution for every Kolej Vokasional. Each college is a campus of its programmes, e.g. KV Kluang, Johor."
         }
       },
       "campusCount": "{campuses} campuses · {states} states"
@@ -1375,22 +1400,29 @@
       },
       "chooser": {
         "title": "Add a route",
-        "intro": "Choose the route to write requirements for.",
-        "hasDraft": "Continue draft",
-        "hasPublished": "New version",
+        "intro": "Which qualification do applicants to this programme hold? Pick one, then write its requirements.",
+        "hasDraft": "Has a draft",
+        "hasPublished": "Published",
         "next": "Next",
         "required": "Choose a route first.",
-        "groupEpanduan": "On ePanduan",
-        "groupUsual": "Usual for this level",
-        "groupOther": "Other routes",
-        "startTitle": "Start with",
-        "startEpanduan": "ePanduan text",
-        "startCopy": "Copy published requirements",
-        "startCopyDetail": "From another programme at this institution.",
-        "startEmpty": "Empty, write them yourself",
-        "copyLabel": "Copy from",
+        "groupEpanduan": "Routes listed in ePanduan",
+        "groupUsual": "Suggested for a {level} programme",
+        "otherNote": "Applicants on these routes usually go to a {level} programme. Choose one only if this programme takes them too.",
+        "startTitle": "How to fill in the requirements",
+        "startEpanduan": "Fill from the ePanduan text",
+        "startCopy": "Copy from another programme",
+        "startCopyDetail": "Use requirements already published at this institution.",
+        "startEmpty": "Write them yourself",
+        "copyLabel": "Programme to copy",
         "copyPlaceholder": "Choose a programme",
-        "copyRequired": "Choose the programme to copy requirements from."
+        "copyRequired": "Choose the programme to copy.",
+        "emptyDetail": "Details of the route will show here.",
+        "isNew": "This route has no requirements yet.",
+        "isDraft": "This route already has a draft. You will continue it.",
+        "isPublished": "This route's requirements are published (version {n}). You will edit a copy. Students still see version {n} until you publish the new one.",
+        "chosen": "Chosen route",
+        "startEmptyDetail": "Start with an empty form.",
+        "cancel": "Cancel"
       },
       "sections": {
         "label": "Sections",
@@ -1875,6 +1907,11 @@
         "none": "No subjects could be read. Try the PDF from the results portal if you have it, or take the photo close up in good light so the subject table fills the screen. You can also fill in the table by hand.",
         "generic": "The slip could not be read right now. Try again shortly or fill it in by hand."
       }
+    },
+    "mastery": {
+      "column": "TP",
+      "levelFor": "Mastery level (TP) for {subject}",
+      "hint": "TP is the Tahap Penguasaan (mastery level, 1 to 6) in your PBD report. It is optional, but vocational colleges and STEM packages use it as a requirement."
     }
   },
   "profile": {
@@ -2124,7 +2161,8 @@
       "reset": "Reset",
       "result": "With these grades: {status}",
       "error": "Could not check right now. Please try again shortly."
-    }
+    },
+    "masteryUnknown": "{subject}: {required} needed, your TP is not entered"
   },
   "meritLab": {
     "eyebrow": "MERIT CALCULATOR",
@@ -2701,7 +2739,8 @@
           "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
           "other": "Your diploma field is not one of the accepted fields",
           "unknown": "Your diploma field needs your own confirmation"
-        }
+        },
+        "masteryUnknown": "This programme needs at least {required} in {subject}. Your TP is not entered"
       },
       "unmet": {
         "grade": "This programme needs at least {required} in {subject}, but you got {actual}",
@@ -2718,7 +2757,8 @@
           "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
           "other": "Your diploma field is not one of the accepted fields",
           "unknown": "Your diploma field needs your own confirmation"
-        }
+        },
+        "masteryUnknown": "This programme needs at least {required} in {subject}. Enter your TP so we can check it"
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2735,7 +2775,8 @@
           "notMet": "Different diploma field",
           "other": "Different diploma field",
           "unknown": "Diploma field to confirm"
-        }
+        },
+        "masteryUnknown": "{subject}: TP not entered"
       },
       "chipUnmet": {
         "grade": "{subject}: {required} needed, you have {actual}",
@@ -2752,7 +2793,8 @@
           "notMet": "Different diploma field",
           "other": "Different diploma field",
           "unknown": "Diploma field to confirm"
-        }
+        },
+        "masteryUnknown": "{subject}: {required} needed"
       }
     },
     "tiles": {
@@ -2796,7 +2838,9 @@
         "almost": "See almost eligible",
         "not_yet": "See not yet eligible"
       }
-    }
+    },
+    "offeredAt": "{n} vocational colleges",
+    "collegeList": "See the {n} colleges that offer this course"
   },
   "home": {
     "loading": "Loading your home…",
@@ -2903,10 +2947,10 @@
       "aProgramme": "a programme you saved"
     },
     "school": {
-      "title": "Next step: choose your Form 4 stream",
-      "lead": "Matched on your interest test. The final decision follows your school's offer.",
-      "leadNoInterest": "Take the Interest Quest first so we can match streams to your interests.",
-      "all": "See all streams",
+      "title": "Next step: after Form 3",
+      "lead": "Choose a package at a secondary school or a course at a vocational college. These matches rest on your interest test.",
+      "leadNoInterest": "Take the Interest Quest first so we can match packages and courses to your interests.",
+      "all": "See every option",
       "interest": "Your interests: {code}",
       "note": "Streams are usually chosen at the end of Form 3. Check the dates and requirements with your school.",
       "progress": "Your progress",
@@ -2916,7 +2960,9 @@
       "resultsTodo": "School results not entered yet",
       "fillResults": "Enter school results",
       "best": "Best fit",
-      "fit": "Interest: {level}"
+      "fit": "Interest: {level}",
+      "atSchool": "Secondary school, then SPM",
+      "atCollege": "{n} vocational colleges, for the SVM"
     },
     "after": "After {name}"
   },
@@ -3009,7 +3055,8 @@
     "differs": "differs",
     "legend": "Yellow marks where the programmes differ.",
     "pick": "Choose programmes to compare (up to {max})",
-    "update": "Compare"
+    "update": "Compare",
+    "campusCount": "{n} campuses"
   },
   "roadmap": {
     "eyebrow": "FUTURE MAP",
@@ -3020,7 +3067,7 @@
     "chooseLevel": "Choose level",
     "routes": {
       "form4_stream": {
-        "name": "Form 4 stream",
+        "name": "After Form 3",
         "detail": "Usually chosen at the end of Form 3"
       },
       "spm": {
@@ -3071,7 +3118,7 @@
         "programme": "Programme",
         "career": "Career",
         "path": "Option",
-        "stream": "Stream",
+        "stream": "Package or course",
         "next": "Career or programme"
       },
       "legendPlan": "Your plan",
@@ -3087,9 +3134,10 @@
         "route": "Route",
         "programme": "Programme",
         "career": "Career",
-        "stream": "Form 4 stream",
+        "stream": "Option after Form 3",
         "path": "After your diploma",
-        "more": "More programmes"
+        "more": "More programmes",
+        "branch": "Path after Form 3"
       },
       "nodes": {
         "reachable": "{count} matches",
@@ -3114,7 +3162,14 @@
         "addResult": "Add your result first",
         "chooseField": "Choose your diploma field",
         "preparing": "Being prepared",
-        "bothSub": "Compare salaries"
+        "bothSub": "Compare salaries",
+        "branches": {
+          "school": "Secondary school",
+          "college": "Vocational college"
+        },
+        "packages": "{count} packages",
+        "courses": "{count} courses",
+        "colleges": "{count} colleges"
       },
       "now": {
         "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
@@ -3165,9 +3220,13 @@
           "medium": "Medium",
           "low": "Low"
         },
-        "open": "See this stream",
+        "open": {
+          "school": "See this package",
+          "college": "See this course"
+        },
         "interest": "Take the Interest Quest",
-        "interestBody": "Answer the Interest Quest so we can suggest Form 4 streams that suit you."
+        "interestBody": "Answer the Interest Quest so we can suggest school packages and vocational college courses that suit you.",
+        "offeredAt": "Offered at"
       },
       "work": {
         "body": "Start working with your diploma. These careers are in your field of study according to eMASCO.",
@@ -3204,6 +3263,29 @@
         "title": "Next step",
         "all": "All steps ({count})",
         "done": "All steps done."
+      },
+      "branch": {
+        "duration": "Duration",
+        "award": "Certificate",
+        "next": "After that",
+        "apply": "How to enter",
+        "empty": "The options on this path are being prepared.",
+        "school": {
+          "body": "Study one subject package in Form 4 and 5, then sit for SPM.",
+          "duration": "2 years",
+          "award": "Sijil Pelajaran Malaysia (SPM)",
+          "next": "Foundation, Matriculation, Form 6, a diploma or TVET",
+          "apply": "Packages are offered by your school",
+          "pick": "Choose a package"
+        },
+        "college": {
+          "body": "Learn one skilled field hands-on at a vocational college (Kolej Vokasional).",
+          "duration": "2 years (4 semesters)",
+          "award": "Sijil Vokasional Malaysia (SVM) and SKM",
+          "next": "A diploma at a vocational college, or work",
+          "apply": "Apply on the KPM SPSKT4 portal while in Form 3",
+          "pick": "Choose a course"
+        }
       }
     }
   },

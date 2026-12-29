@@ -8,7 +8,7 @@ import { bestOf, requirementsFor } from '../../eligibility/domain/entry-route.js
 import { MatchScorer, OfferChanceEstimator, activityNudges, fitLevel, interestFit, nudgedFit, sharedTypes } from '../domain/scoring.js';
 import { programmeProfile, specialisationOf } from '../domain/specialisation.js';
 import { FieldRelations, continuityLevel, continuityScore, relativeSimilarity } from '../domain/continuity.js';
-import { RecommendationList } from '../domain/recommendation-list.js';
+import { PER_STATUS_LIMIT, RecommendationList, SCHOOL_LIMIT } from '../domain/recommendation-list.js';
 import { CatalogueGateway, ProfileGateway, RecommendationStore, TextEmbedder } from './ports.js';
 
 /** Which study options to consider for each education level. */
@@ -98,6 +98,7 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
           entryRoute: requirement.entryRoute,
           entryRoutes: programme.entryRoutes,
           averageMerit: programme.averageMerit,
+          campuses: programme.campuses,
           interest: snapshot.riasec
             ? { fit, level: fitLevel(fit), sharedTypes: sharedTypes(snapshot.riasec, bestField?.weights ?? null), fieldId: bestField?.id || null, specialisation: specialisation?.key ?? null }
             : null,
@@ -113,7 +114,7 @@ export class GenerateRecommendations implements UseCase<{ studentId: string }, R
       }];
     });
 
-    const list = RecommendationList.rank(studentId, candidates);
+    const list = RecommendationList.rank(studentId, candidates, snapshot.educationLevel === 'form1_3' ? SCHOOL_LIMIT : PER_STATUS_LIMIT);
     await this.store.replaceFor(studentId, [...list.items]);
     await this.events.publish(list.pullEvents());
     return list;

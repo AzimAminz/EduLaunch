@@ -84,7 +84,7 @@ export class DrizzleRequirementRepository extends RequirementRepository {
         })
         .onConflictDoUpdate({
           target: requirements.id,
-          set: { sourceUrl: s.sourceUrl, sourceCategory: s.sourceCategory, approvedBy: s.approvedBy, reviewStatus: s.status, returnReason: s.returnReason, updatedAt: new Date() },
+          set: { sourceUrl: s.sourceUrl, sourceCategory: s.sourceCategory, preparedBy: s.preparedBy, approvedBy: s.approvedBy, reviewStatus: s.status, returnReason: s.returnReason, updatedAt: new Date() },
         });
       await tx.delete(requirementConditions).where(eq(requirementConditions.requirementId, s.id));
       if (s.rules.length) {

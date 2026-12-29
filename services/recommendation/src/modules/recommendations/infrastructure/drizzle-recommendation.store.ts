@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DRIZZLE, type Database } from '@edulaunch/nest-kit';
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, ne, sql } from 'drizzle-orm';
 import * as schema from '../../../infrastructure/db/schema.js';
 import { RecommendationStore } from '../application/ports.js';
-import { SCORING_VERSION, type RecommendationItem } from '../domain/recommendation-list.js';
+import { SCORING_VERSION, STALE_VERSION, type RecommendationItem } from '../domain/recommendation-list.js';
 
 const { recommendations } = schema;
 
@@ -15,6 +15,8 @@ export class DrizzleRecommendationStore extends RecommendationStore {
 
   async replaceFor(studentId: string, items: RecommendationItem[]): Promise<void> {
     await this.db.transaction(async (tx) => {
+      // Two pages opened together can both work the list out: the second waits, then replaces the first's.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${studentId}, 0))`);
       await tx.delete(recommendations).where(eq(recommendations.studentId, studentId));
       if (items.length) {
         await tx.insert(recommendations).values(items.map((i) => ({ ...i, studentId, scoringVersion: SCORING_VERSION, offerMargin: i.offerMargin === null ? null : String(i.offerMargin) })));
@@ -32,9 +34,8 @@ export class DrizzleRecommendationStore extends RecommendationStore {
     return row ?? null;
   }
 
-  async studentsWithProgramme(programId: string): Promise<string[]> {
-    const rows = await this.db.selectDistinct({ id: recommendations.studentId }).from(recommendations).where(eq(recommendations.programId, programId));
-    return rows.map((r) => r.id);
+  async markAllStale(): Promise<void> {
+    await this.db.update(recommendations).set({ scoringVersion: STALE_VERSION }).where(ne(recommendations.scoringVersion, STALE_VERSION));
   }
 
   async forget(studentId: string): Promise<void> {

@@ -1,3 +1,4 @@
+import { CampusList } from '@/components/catalogue/campus-list';
 import { Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -105,7 +106,7 @@ async function Programme({ lang, dict, params }: { lang: Locale; dict: Dictionar
     [t.info.faculty, d.faculty],
     [t.info.nec, d.necCode ? `${d.necCode}${nec ? ` · ${nec.name}` : ''}` : null],
     [t.info.fields, fields.length ? fields.join(', ') : null],
-    [t.info.campuses, d.campuses.length ? d.campuses.join(' · ') : null],
+    [t.info.campuses, d.campuses.length > 6 ? <CampusList key="campuses" campuses={d.campuses} summary={format(t.info.campusList, { n: d.campuses.length })} /> : d.campuses.length ? d.campuses.join(' · ') : null],
     [t.info.routes, programme.entryRoutes.length ? programme.entryRoutes.map((r) => routes[r] ?? r).join(', ') : null],
   ];
 

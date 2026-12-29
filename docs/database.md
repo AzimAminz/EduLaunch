@@ -137,6 +137,21 @@ Facts and links from eMASCO (KESUMA), loaded from `services/catalogue/src/seed/d
 `pnpm --filter @edulaunch/catalogue-service masco:load` (also part of `pnpm db:seed`). eMASCO's terms forbid copying
 it for commercial use, so only titles, codes, the salary guide and labels are kept, each linked to its eMASCO page.
 
+**After Form 3 (Form 4 packages and Kolej Vokasional)**: two institutions, KPM (5 school packages) and KV (45 courses).
+The 86 colleges are stored as campuses of their courses ("KV Kluang, Johor"), not as institutions. KV data comes from the
+SPSKT4 portal through the snapshot `services/catalogue/src/seed/data/form4-kv.json`; the packages are in
+`services/catalogue/src/seed/form4/school-packages.ts` and are updated by hand when KPM issues a new circular.
+Everything is loaded as drafts; an admin reviews and publishes.
+
+Yearly refresh (about July, when applications open), each command run as `pnpm --filter @edulaunch/catalogue-service <command>`:
+
+1. `form4:collect` reads the portal, updates the snapshot file and prints what changed. It never touches the database.
+2. Review the file's changes in git, then run `build`.
+3. `form4:check` shows what would change in the database and saves nothing.
+4. `form4:load` saves it. Drafts edited by an admin are left alone, published records get a change to approve, and courses no
+   longer offered are only listed. If the entry conditions on the portal changed, KV requirements are not written until
+   `kv-rules.ts` is updated.
+
 **masco_release**: the edition loaded. `edition` (MASCO 2020); `source`; `url`; `retrieved_at`.
 
 **masco_unit_group**: a 4-digit unit group. `code`; `title`; `title_en`; `critical` (KESUMA's critical occupation

@@ -16,9 +16,13 @@ describe('Program', () => {
   it('checks the details', () => {
     expect(() => Program.create('p', { ...details, name: ' ab ' })).toThrow('3 to 160');
     expect(() => Program.create('p', { ...details, institutionId: null })).toThrow('institution');
-    expect(() => Program.create('p', { ...details, studyLevel: 'form4_stream' })).toThrow('Form 4');
     expect(() => Program.create('p', { ...details, durationSemesters: 0 })).toThrow('1 to 16');
     expect(Program.create('p', { ...details, name: '  Diploma Grafik  ' }).name).toBe('Diploma Grafik');
+  });
+
+  it('takes a choice after Form 3 with or without an institution (a Kolej Vokasional course, a school package)', () => {
+    expect(Program.create('p', { ...details, studyLevel: 'form4_stream' }).toSnapshot().institutionId).toBe(institutionId);
+    expect(Program.create('p', { ...details, studyLevel: 'form4_stream', institutionId: null }).toSnapshot().institutionId).toBeNull();
   });
 
   it('keeps the standard details in a clean form', () => {

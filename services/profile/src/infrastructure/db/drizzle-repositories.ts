@@ -150,7 +150,7 @@ export class DrizzleAcademicRecordRepository extends AcademicRecordRepository {
       await tx.delete(recordSubjects).where(eq(recordSubjects.recordId, s.id));
       if (s.subjects.length) {
         await tx.insert(recordSubjects).values(
-          s.subjects.map((x) => ({ recordId: s.id, subjectId: x.subjectId, grade: x.grade, customName: x.customName, ocrConfidence: x.ocrConfidence === null ? null : String(x.ocrConfidence) })),
+          s.subjects.map((x) => ({ recordId: s.id, subjectId: x.subjectId, grade: x.grade, customName: x.customName, ocrConfidence: x.ocrConfidence === null ? null : String(x.ocrConfidence), masteryLevel: x.masteryLevel })),
         );
       }
     });
@@ -173,7 +173,7 @@ export class DrizzleAcademicRecordRepository extends AcademicRecordRepository {
       qualificationLevel: row.qualificationLevel,
       stream: row.stream,
       semesterGpas: row.semesterGpas ?? null,
-      subjects: subjects.map((x) => ({ subjectId: x.subjectId, grade: x.grade, customName: x.customName, ocrConfidence: num(x.ocrConfidence) })),
+      subjects: subjects.map((x) => ({ subjectId: x.subjectId, grade: x.grade, customName: x.customName, ocrConfidence: num(x.ocrConfidence), masteryLevel: x.masteryLevel })),
       status: row.recordStatus,
       confirmedAt: row.confirmedAt,
     });

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState, useSyncExternalStore } from 'react';
-import { EpanduanInstitutions, MalaysianStates, SharedEpanduanCodes } from '@edulaunch/contracts';
+import { AfterForm3Institutions, EpanduanInstitutions, MalaysianStates, SharedEpanduanCodes } from '@edulaunch/contracts';
 import { saveInstitution, type AdminFormState } from '@/lib/admin/actions';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { FormAlert, TextField } from '@/components/auth/fields';
@@ -12,11 +12,11 @@ import { useFormAction } from '@/components/ui/use-form-action';
 import { AdminIcon, type AdminIconName } from './icons';
 import { IconText, buttonClass, focusRing } from './ui';
 
-type Step = 'ask' | 'epanduan' | 'other';
+type Step = 'ask' | 'epanduan' | 'form3' | 'other';
 const noSubscribe = () => () => {};
 type SharedCode = 'FB' | 'FC' | 'OP';
-/** Types an institution outside ePanduan usually is; polytechnics and community colleges are all in ePanduan. */
-const OTHER_TYPES = ['private_university', 'private_college', 'skills_institute', 'matriculation_college', 'vocational_college', 'public_university'] as const;
+/** Types an institution outside ePanduan usually is; polytechnics and community colleges are all in ePanduan, schools and Kolej Vokasional have a choice of their own. */
+const OTHER_TYPES = ['private_university', 'private_college', 'skills_institute', 'matriculation_college', 'public_university'] as const;
 /** ePanduan lists every MARA programme under one code, and MARA runs institutions of several kinds. */
 const MARA_TYPES = ['private_college', 'skills_institute', 'private_university'] as const;
 
@@ -24,9 +24,10 @@ const MARA_TYPES = ['private_college', 'skills_institute', 'private_university']
  * "Tambah institusi" as a short dialog in two steps. First one question: is it in ePanduan? If it is, the admin picks
  * it from the list (universities by name, then the three codes ePanduan shares between many colleges, each explained
  * in plain words); its name, code and type come with it, and its campuses (so its states) come with its programmes.
- * If it is not, a short form: name, type and the state of the main campus. The website is left for Tetapan.
+ * KPM's schools and Kolej Vokasional (after Form 3) are one tap each, so there is only ever one of either.
+ * Anything else is a short form: name, type and the state of the main campus. The website is left for Tetapan.
  */
-export function AddInstitution({ locale, t, noMatches, taken, startOpen = false }: { locale: Locale; t: Dictionary['admin']; noMatches: string; taken: string[]; startOpen?: boolean }) {
+export function AddInstitution({ locale, t, noMatches, taken, names, startOpen = false }: { locale: Locale; t: Dictionary['admin']; noMatches: string; taken: string[]; names: string[]; startOpen?: boolean }) {
   const i = t.institutions;
   const a = i.addPage;
   const router = useRouter();
@@ -52,6 +53,7 @@ export function AddInstitution({ locale, t, noMatches, taken, startOpen = false 
   const matches = (x: (typeof EpanduanInstitutions)[number], extra = '') => !needle || [x.code, x.name, x.shortName ?? '', extra].some((v) => v.toLocaleLowerCase(locale).includes(needle));
   const universities = EpanduanInstitutions.filter((x) => !SharedEpanduanCodes.includes(x.code) && matches(x));
   const sharedRows = EpanduanInstitutions.filter((x) => SharedEpanduanCodes.includes(x.code) && matches(x, a.shared[x.code as SharedCode].name));
+  const after3 = step === 'form3' ? AfterForm3Institutions.find((x) => x.shortName === code) : undefined;
   const allTaken = EpanduanInstitutions.every((x) => SharedEpanduanCodes.includes(x.code) || taken.includes(x.code));
 
   const go = (next: Step) => {
@@ -72,6 +74,7 @@ export function AddInstitution({ locale, t, noMatches, taken, startOpen = false 
   const titles: Record<Step, [string, string]> = {
     ask: [i.add, a.question],
     epanduan: [a.pickTitle, a.pickHint],
+    form3: [a.afterForm3Title, a.afterForm3Hint],
     other: [a.otherTitle, a.otherHint],
   };
 
@@ -135,7 +138,7 @@ export function AddInstitution({ locale, t, noMatches, taken, startOpen = false 
       <button type="button" onClick={close} disabled={pending} className={buttonClass('secondary')}>
         {i.cancel}
       </button>
-      {(step === 'other' || (step === 'epanduan' && picked)) && (
+      {(step === 'other' || after3 || (step === 'epanduan' && picked)) && (
         <button type="submit" form={formId} disabled={pending} className={buttonClass('primary')}>
           <IconText icon={step === 'epanduan' ? 'rotate' : 'save'} busy={pending}>
             {submitLabel}
@@ -154,14 +157,21 @@ export function AddInstitution({ locale, t, noMatches, taken, startOpen = false 
         <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="epanduanCode" value={step === 'epanduan' ? code : ''} />
-          <input type="hidden" name="type" value={step === 'other' || isMara ? type : ''} />
+          <input type="hidden" name="type" value={after3 ? after3.type : step === 'other' || isMara ? type : ''} />
           <input type="hidden" name="state" value={step === 'other' ? state : ''} />
           {step === 'epanduan' && picked && !shared && <input type="hidden" name="name" value={picked.name} />}
+          {after3 && (
+            <>
+              <input type="hidden" name="name" value={after3.name} />
+              <input type="hidden" name="shortName" value={after3.shortName} />
+            </>
+          )}
           <FormAlert>{!pending && result.error ? t.errors[result.error] : undefined}</FormAlert>
 
           {step === 'ask' && (
             <div className="flex flex-col gap-3">
               {askChoice('epanduan', 'building', a.inEpanduan, a.inEpanduanBody, true)}
+              {askChoice('form3', 'programme', a.afterForm3, a.afterForm3Body)}
               {askChoice('other', 'plus', a.notInEpanduan, a.notInEpanduanBody)}
             </div>
           )}
@@ -215,6 +225,29 @@ export function AddInstitution({ locale, t, noMatches, taken, startOpen = false 
                 <AdminIcon name="mapPin" size={15} className="mt-0.5 shrink-0" />
                 {a.campusFromEpanduan}
               </p>
+            </div>
+          )}
+
+          {step === 'form3' && (
+            <div className="flex flex-col gap-3">
+              {back}
+              <fieldset className="flex flex-col gap-2">
+                <legend className="sr-only">{a.afterForm3Title}</legend>
+                {AfterForm3Institutions.map((x) => {
+                  const done = names.some((n) => n.trim().toLowerCase() === x.name.toLowerCase());
+                  return (
+                    <label key={x.shortName} className={`flex items-center gap-3 rounded-[14px] border p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy ${done ? 'cursor-not-allowed border-line bg-bg' : code === x.shortName ? 'cursor-pointer border-navy bg-blue/40' : 'cursor-pointer border-line bg-white hover:border-navy/40'}`}>
+                      <input type="radio" name="after3Choice" value={x.shortName} checked={code === x.shortName} disabled={done} onChange={() => setCode(x.shortName)} className="sr-only" />
+                      <span className={`flex h-10 w-14 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-bold ${done ? 'bg-white text-muted' : 'bg-navy text-white'}`}>{x.shortName}</span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className={`text-sm font-semibold ${done ? 'text-muted' : ''}`}>{x.name}</span>
+                        <span className="text-[12.5px] text-muted">{a.afterForm3Rows[x.shortName]}</span>
+                      </span>
+                      {done && <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-muted">{a.alreadyAdded}</span>}
+                    </label>
+                  );
+                })}
+              </fieldset>
             </div>
           )}
 

@@ -135,6 +135,7 @@ export function SubjectTable({ locale, variant, t, subjects, grades, years, fixe
         <p className="text-[13px] text-muted">
           {t.subjectsHint} {format(t.scale, { scale: grades.join(', ') })}
         </p>
+        {variant === 'school' && <p className="text-[13px] text-muted">{t.mastery.hint}</p>}
       </div>
 
       <FormAlert>{error && t.errors[error]}</FormAlert>
@@ -191,6 +192,7 @@ export function SubjectTable({ locale, variant, t, subjects, grades, years, fixe
         rows={rows}
         onChange={setRows}
         gradeColumn={t.colGrade[variant]}
+        mastery={variant === 'school'}
         showMissing={showErrors}
         flagged={flagged}
       />

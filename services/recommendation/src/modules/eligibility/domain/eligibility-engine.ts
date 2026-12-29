@@ -29,12 +29,16 @@ class RuleGroup {
 
   evaluate(ctx: RuleContext): RuleOutcome & { details: RuleDetail[]; toConfirm: string[] } {
     const outcomes = this.rules.map((r) => r.evaluate(ctx));
-    const details = outcomes.map((o) => o.detail);
+    // A subject the student does not take (Asas Sains Komputer beside Reka Bentuk dan Teknologi) does not hold up a
+    // group in which the subject they do take falls short.
+    const decided = outcomes.some((o) => !o.passed && !o.unknown && o.detail.actual !== null);
+    const details = outcomes.map((o) => (o.absent && decided ? { ...o.detail, unknown: false } : o.detail));
     const pass = outcomes.find((o) => o.passed);
     if (pass) return { ...pass, details, toConfirm: [] };
     // Nothing passed, but a line could not be decided: the group is left to the student to confirm, not failed.
-    const unsure = outcomes.flatMap((o, i) => (o.unknown ? [this.texts[i] ?? o.reason] : []));
-    if (unsure.length) return { ...outcomes.find((o) => o.unknown)!, details, toConfirm: unsure };
+    const open = (o: RuleOutcome) => o.unknown && !(o.absent && decided);
+    const unsure = outcomes.flatMap((o, i) => (open(o) ? [this.texts[i] ?? o.reason] : []));
+    if (unsure.length) return { ...outcomes.find(open)!, details, toConfirm: unsure };
     const closest = outcomes.reduce((a, b) => (b.gap < a.gap ? b : a));
     const reason = outcomes.length > 1 ? `One of: ${outcomes.map((o) => o.reason).join(' / ')}` : closest.reason;
     return { passed: false, gap: closest.gap, reason, detail: closest.detail, details, toConfirm: [] };

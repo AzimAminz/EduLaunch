@@ -1,0 +1,860 @@
+{
+  "accessed_on": "2026-12-30",
+  "sources": [
+    {
+      "id": "S1",
+      "document": "Soalan-Soalan Lazim Pengambilan Murid Kolej Vokasional, Sesi Akademik 2027",
+      "url": "https://spskt4.moe.gov.my/spat4_mohon/LAMPIRAN/FAQ_KV.pdf",
+      "publisher": "BPLTV, KPM",
+      "publication_year": "2026",
+      "page_reference": "muka surat 2 hingga 4",
+      "reliability": "official"
+    },
+    {
+      "id": "S2",
+      "document": "Syarat Kemasukan Kolej Vokasional (SPSKT4)",
+      "url": "https://spskt4.moe.gov.my/spat4_mohon/syarat_kv.cfm",
+      "publisher": "KPM",
+      "publication_year": "2026",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S2b",
+      "document": "Pengenalan Kolej Vokasional (SPSKT4): 86 kolej, 35 program Sijil, tempoh dan pensijilan",
+      "url": "https://spskt4.moe.gov.my/spat4_mohon/info_kv.cfm",
+      "publisher": "KPM",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S3",
+      "document": "Carian kursus, negeri dan kolej (SPSKT4): 45 kursus, 286 gabungan kursus dan negeri",
+      "url": "https://spskt4.moe.gov.my/spat4_mohon/lokasi_kv.cfm",
+      "publisher": "KPM",
+      "publication_year": "2026",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S4",
+      "document": "Senarai institusi KPM, TVET MADANI (5 halaman)",
+      "url": "https://www.tvet.gov.my/awam-agensi/5/senarai-institusi",
+      "publisher": "TVET MADANI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S5",
+      "document": "Rekod kursus KPM, TVET MADANI (23 halaman senarai, 618 halaman butiran)",
+      "url": "https://www.tvet.gov.my/index.php/awam-agensi/index-kursus?id_agensi=5",
+      "publisher": "TVET MADANI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S6",
+      "document": "Portal UP_TVET dan Soalan Lazim",
+      "url": "https://mohon.tvet.gov.my/",
+      "publisher": "UP_TVET",
+      "publication_year": "2026",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "S7",
+      "document": "Senarai Kolej Vokasional/SM Teknik (tidak bertarikh)",
+      "url": "https://bpltv.moe.gov.my/kv-smt/",
+      "publisher": "BPLTV, KPM",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official, mungkin lapuk"
+    },
+    {
+      "id": "S8",
+      "document": "Hebahan KPM: Permohonan Diploma Kolej Vokasional Ambilan Mei 2026 untuk lepasan SPM 2024 dan 2025",
+      "url": "https://x.com/KemPendidikan/status/2033053015922586062",
+      "publisher": "KPM",
+      "publication_year": "2026",
+      "page_reference": "Not Found",
+      "reliability": "official; dibaca melalui hasil carian sahaja"
+    },
+    {
+      "id": "S9",
+      "document": "Permohonan Sekolah Khusus dan MRSM Sesi 2027 dibuka 10 Julai hingga 14 Ogos",
+      "url": "https://sinarbestari.sinarharian.com.my/article/649780/buletin/permohonan-kemasukan-ke-sekolah-khusus-dan-mrsm-sesi-2027-dibuka-10-julai-hingga-14-ogos-ingat-jangan-terlepas-tarikh-penting-ini",
+      "publisher": "Sinar Bestari",
+      "publication_year": "2026",
+      "page_reference": "Not Found",
+      "reliability": "media; dibaca melalui hasil carian sahaja"
+    },
+    {
+      "id": "W-kv-ert-azizah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvertazizah.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL (ERT) AZIZAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-batu-pahat",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbatupahat.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BATU PAHAT",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kluang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkluang.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KLUANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kota-tinggi",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkotatinggi.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KOTA TINGGI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-muar",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvmuar.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL MUAR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pagoh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvpagoh.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL PAGOH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-perdagangan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvdagang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PERDAGANGAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-segamat",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsegamat.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SEGAMAT",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-tanjung-piai",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtpiai.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL TANJUNG PIAI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-tanjung-puteri",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtp.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL TANJUNG PUTERI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-alor-setar",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvalorsetar.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL ALOR SETAR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kulim",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkulim.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KULIM",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pulau-langkawi",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvlangkawi.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL PULAU LANGKAWI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sungai-petani-1",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsp1.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SUNGAI PETANI 1",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sungai-petani-2",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https:/kvsp2.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SUNGAI PETANI 2",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-bachok",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbachok.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BACHOK",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuala-krai",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkualakrai.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KUALA KRAI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pasir-mas",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvpasirmas.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PASIR MAS",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pasir-puteh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvpp.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PASIR PUTEH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pengkalan-chepa",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvpc.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PENGKALAN CHEPA",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-tanah-merah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtanahmerah.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL TANAH MERAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-ert-setapak",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kverts.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL ERT SETAPAK",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-setapak",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsetapak.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SETAPAK",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-labuan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvlabuan.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL LABUAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-datuk-seri-abu-zahar-isnin",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvdsazi.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL DATUK SERI ABU ZAHAR ISNIN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-datuk-seri-mohd-zin",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvdsmz.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL DATUK SERI MOHD. ZIN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-melaka-tengah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvmelakatengah.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL MELAKA TENGAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-ampangan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvampangan.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL AMPANGAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-dato-lela-maharaja",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvdlm.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL DATO LELA MAHARAJA",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-dato-undang-hj-muhamad-sharip",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvduhms.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL DATO' UNDANG HJ. MUHAMAD SHARIP",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-juasseh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvjuasseh.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL JUASSEH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuala-klawang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkualaklawang.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KUALA KLAWANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-port-dickson",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvportdickson.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PORT DICKSON",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pertanian-chenor",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvchenor.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL (PERTANIAN) CHENOR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuantan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkuantan.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KUANTAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-muadzam-shah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvmuadzamshah.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL MUADZAM SHAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-puteri",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvputeritemerloh.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL PUTERI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sultan-ahmad-shah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsas.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SULTAN AHMAD SHAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sultan-haji-ahmad-shah-al-mustain-billah",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvshaslipis.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SULTAN HAJI AHMAD SHAH AL-MUSTAIN BILLAH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-temerloh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtemerloh.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL TEMERLOH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-tengku-ampuan-afzan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtaabentong.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL TENGKU AMPUAN AFZAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-pertanian-teluk-intan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtelukintan.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL (PERTANIAN) TELUK INTAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-gerik",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvgerik.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL GERIK",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-ipoh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvipoh.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL IPOH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kerian",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkerian.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KERIAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuala-kangsar",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkualakangsar.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KUALA KANGSAR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-lebuh-cator",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvlebuhcator.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL LEBUH CATOR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-seri-iskandar",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvseriiskandar.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SERI ISKANDAR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-seri-manjung",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvserimanjung.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SERI MANJUNG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-slim-river",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvslimriver.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SLIM RIVER",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-taiping",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtaiping.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL TAIPING",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-arau",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvarau.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL ARAU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kangar",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkangar.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KANGAR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-balik-pulau",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbp.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BALIK PULAU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-batu-lanchang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbatulanchang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BATU LANCHANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-butterworth",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbutterworth.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BUTTERWORTH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-nibong-tebal",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvnibongtebal.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL NIBONG TEBAL",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-seberang-perai",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvseberangperai.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SEBERANG PERAI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-beaufort",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbeaufort.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BEAUFORT",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-keningau",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkeningau.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KENINGAU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kudat",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkudat.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KUDAT",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-lahad-datu",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvld.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL LAHAD DATU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-likas",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvlikas.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL LIKAS",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sandakan",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsandakan.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SANDAKAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sandakan-2",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsandakan2.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SANDAKAN 2",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-tawau",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvtawau.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL TAWAU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-betong",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbetong.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BETONG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-bintulu",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbintulu.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BINTULU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuching",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkuching.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KUCHING",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-matang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvmatang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL MATANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-miri",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvmiri.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL MIRI",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sibu",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsibu.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SIBU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-gombak",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvgombak.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL GOMBAK",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kajang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkajang.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KAJANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-klang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvklang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KLANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuala-selangor",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkualaselangor.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KUALA SELANGOR",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sepang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsepang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SEPANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-shah-alam",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvshahalam.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SHAH ALAM",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sultan-abdul-samad",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsasamad.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL SULTAN ABDUL SAMAD",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-sungai-buloh",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvsb.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL SUNGAI BULOH",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-besut",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvbesut.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL BESUT",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-dungun",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvdungun.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL DUNGUN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kemaman",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkemaman.moe.edu.my",
+      "publisher": "KOLEJ VOKASIONAL KEMAMAN",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-kuala-berang",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvkualaberang.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL KUALA BERANG",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    },
+    {
+      "id": "W-kv-wakaf-tembesu",
+      "document": "Laman web kolej (pautan media sosial sahaja)",
+      "url": "https://kvwakaftembesu.moe.edu.my/",
+      "publisher": "KOLEJ VOKASIONAL WAKAF TEMBESU",
+      "publication_year": "Not Found",
+      "page_reference": "Not Found",
+      "reliability": "official"
+    }
+  ]
+}

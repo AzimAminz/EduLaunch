@@ -1,4 +1,5 @@
-import { GradeScales, RouteSubjectQualifications, hasSubjectGrades, type EntryRoute, type RecordQualification, type RequirementPart } from '@edulaunch/contracts';
+import { withoutGradeWord } from '@/lib/academic/mastery-text';
+import { GradeScales, RouteSubjectQualifications, hasSubjectGrades, minimumsFor, type EntryRoute, type RecordQualification, type RequirementPart } from '@edulaunch/contracts';
 import { z } from 'zod';
 import { format } from '../i18n/locale';
 
@@ -211,10 +212,10 @@ export function checkLines(lines: EditorLine[]): CheckedLines {
 /** Qualifications whose subjects a rule on this route may name (SPM, plus STPM after STPM…). */
 export const subjectQualificationsFor = (route: EntryRoute): readonly RecordQualification[] => RouteSubjectQualifications[route];
 
-/** Grades for a subject of this qualification, best first; SPM grades when unknown. */
+/** Minimums a line can set on a subject of this qualification, best first (a Form 1–3 subject also has TP6 to TP1); SPM grades when unknown. */
 export function gradesFor(qualification: string | undefined): readonly string[] {
   const q = (qualification ?? 'spm') as RecordQualification;
-  return hasSubjectGrades(q) ? GradeScales[q] : GradeScales.spm;
+  return hasSubjectGrades(q) ? minimumsFor(q) : GradeScales.spm;
 }
 
 /** Texts a line summary needs (dict.admin.requirement). */
@@ -228,9 +229,9 @@ export function lineSummary(line: EditorLine, name: (subjectId: string | null) =
   const s = t.summaryOf;
   switch (line.type) {
     case 'min_grade':
-      return format(s.grade, { subject: name(line.subjectId), grade: line.grade ?? '?' });
+      return withoutGradeWord(format(s.grade, { subject: name(line.subjectId), grade: line.grade ?? '?' }));
     case 'subjects_from_list':
-      return format(s.list, { count: line.count || '?', grade: line.grade ?? '?', subjects: line.subjectIds.map(name).join(', ') || '?' });
+      return withoutGradeWord(format(s.list, { count: line.count || '?', grade: line.grade ?? '?', subjects: line.subjectIds.map(name).join(', ') || '?' }));
     case 'min_credits':
       return format(s.credits, { n: line.value || '?', grade: line.grade ?? 'C' });
     case 'min_cgpa':

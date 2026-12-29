@@ -47,7 +47,7 @@ const SaveRecordBody = RecordKey.extend({
   examYear: z.number().int().min(2000).max(2100).nullable().default(null),
   formLevel: z.number().int().min(1).max(5).nullable().optional(),
   subjects: z
-    .array(z.object({ subjectId: z.uuid(), grade: z.string().min(1).max(3), customName: z.string().trim().min(1).max(80).nullable().default(null) }))
+    .array(z.object({ subjectId: z.uuid(), grade: z.string().min(1).max(3), customName: z.string().trim().min(1).max(80).nullable().default(null), masteryLevel: z.number().int().min(1).max(6).nullable().optional() }))
     .max(MAX_SUBJECTS_PER_RECORD),
   cgpa: z.number().min(0).max(4).nullable().default(null),
   muetBand: z.number().nullable().default(null),

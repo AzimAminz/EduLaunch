@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MAX_SUBJECTS_PER_RECORD } from "@edulaunch/contracts";
+import { MASTERY_MAX, MAX_SUBJECTS_PER_RECORD } from "@edulaunch/contracts";
 import {
   cleanSubjectName,
   matchOfficialSubject,
@@ -21,6 +21,8 @@ interface SubjectRowsEditorProps {
   rows: SubjectRow[];
   onChange: (update: (rows: SubjectRow[]) => SubjectRow[]) => void;
   gradeColumn: string;
+  /** Form 1–3: also ask for each subject's Tahap Penguasaan (optional). */
+  mastery?: boolean;
   /** Yellow grade fields, for SPM targets. */
   highlight?: boolean;
   /** Mark rows without a grade (after a failed save). */
@@ -41,6 +43,7 @@ export function SubjectRowsEditor({
   rows,
   onChange,
   gradeColumn,
+  mastery,
   highlight,
   showMissing,
   flagged,
@@ -70,6 +73,22 @@ export function SubjectRowsEditor({
     onChange((all) =>
       all.map((r) => (r.subjectId === subjectId ? { ...r, grade } : r)),
     );
+  const setMastery = (subjectId: string, level: string) =>
+    onChange((all) =>
+      all.map((r) =>
+        r.subjectId === subjectId
+          ? { ...r, masteryLevel: level ? Number(level) : null }
+          : r,
+      ),
+    );
+  // Highest first, and a way to leave it empty again.
+  const masteryOptions = [
+    ...Array.from({ length: MASTERY_MAX }, (_, i) => ({
+      value: String(MASTERY_MAX - i),
+      label: `TP${MASTERY_MAX - i}`,
+    })),
+    { value: "", label: "–" },
+  ];
   const remove = (subjectId: string) =>
     onChange((all) => all.filter((r) => r.subjectId !== subjectId));
   const add = (row: SubjectRow) =>
@@ -114,6 +133,11 @@ export function SubjectRowsEditor({
               <th scope="col" className="bg-bg px-3 py-2.5 font-medium">
                 {gradeColumn}
               </th>
+              {mastery && (
+                <th scope="col" className="bg-bg px-1 py-2.5 font-medium sm:px-3">
+                  {t.mastery.column}
+                </th>
+              )}
               <td className="w-10 rounded-tr-[12px] bg-bg" />
             </tr>
           </thead>
@@ -137,7 +161,7 @@ export function SubjectRowsEditor({
                   </td>
                   <td className="px-3 py-2">
                     <Dropdown
-                      className="w-[96px]"
+                      className={mastery ? "w-[76px] sm:w-[96px]" : "w-[96px]"}
                       size="sm"
                       label={format(t.gradeFor, { subject: name })}
                       hideLabel
@@ -151,6 +175,22 @@ export function SubjectRowsEditor({
                       invalid={showMissing && !row.grade}
                     />
                   </td>
+                  {mastery && (
+                    <td className="px-1 py-2 sm:px-3">
+                      <Dropdown
+                        className="w-[72px] sm:w-[96px]"
+                        size="sm"
+                        label={format(t.mastery.levelFor, { subject: name })}
+                        hideLabel
+                        value={row.masteryLevel ? String(row.masteryLevel) : ""}
+                        onChange={(level) => setMastery(row.subjectId, level)}
+                        options={masteryOptions}
+                        placeholder="TP"
+                        noMatchesLabel={t.noMatches}
+                        searchable={false}
+                      />
+                    </td>
+                  )}
                   <td className="pr-2 text-right">
                     <button
                       type="button"

@@ -1,0 +1,1882 @@
+{
+ "session": "2027",
+ "collectedAt": "2026-12-29T16:19:00.000Z",
+ "conditions": "SYARAT UMUM i. Pemohon adalah Warganegara Malaysia. ii. Tingkatan 3 pada tahun 2026. iii. Mendaftar dalam Modul Pengurusan Murid. iv. WAJIB menduduki Pentaksiran Kemasukan Sekolah Khusus (PKSK). v. Mempunyai pelaporan Pentaksiran Bilik Darjah (PBD), Pentaksiran Aktiviti Jasmani, Sukan dan Kokurikulum (PAJSK) dan Pentaksiran Psikometrik (PPsi). vi. Sihat tubuh badan dan kesihatan mental. vii. Tiada sebarang kecederaan/sejarah penyakit yang menghadkan, membataskan dan menyukarkan pelaksanaan kerja praktikal dan amali. viii. TIDAK rabun warna/buta warna. x. Berminat dengan program dipohon. SYARAT KHUSUS Murid memperoleh sekurang-kurangnya Tahap Penguasaan 3 Pentaksiran Bilik Darjah (PBD) bagi mata pelajaran berikut iaitu: i. Bahasa Melayu ii. Bahasa Inggeris iii. Matematik iv. Sains v. Reka Bentuk dan Teknologi/Asas Sains Komputer PROGRAM KEMAHIRAN / APPRENTICESHIP SYARAT UMUM i. Pemohon adalah Warganegara Malaysia. ii. Tingkatan 3 pada tahun 2026. iii. Mendaftar dalam Modul Pengurusan Murid. iv. WAJIB menduduki Pentaksiran Kemasukan Sekolah Khusus (PKSK). v. Mempunyai pelaporan Pentaksiran Bilik Darjah (PBD), Pentaksiran Aktiviti Jasmani, Sukan dan Kokurikulum (PAJSK) dan Pentaksiran Psikometrik (PPsi). vi. Sihat tubuh badan dan kesihatan mental. vii. Tiada sebarang kecederaan/sejarah penyakit yang menghadkan, membataskan dan menyukarkan pelaksanaan kerja praktikal dan amali. viii. TIDAK rabun warna/buta warna. x. Berminat dengan program dipohon. SYARAT KHUSUS Murid menguasai 3M (membaca, menulis dan mengira).",
+ "colleges": [
+  {
+   "key": "kv-alor-setar",
+   "name": "Kolej Vokasional Alor Setar",
+   "portalNames": [
+    "KOLEJ VOKASIONAL ALOR SETAR"
+   ],
+   "state": "Kedah",
+   "address": "KOMPLEKS PENDIDIKAN, JALAN STADIUM, 05100,ALOR SETAR, NO. TEL: 04-7333363",
+   "website": "https://kvalorsetar.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-ampangan",
+   "name": "Kolej Vokasional Ampangan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL AMPANGAN"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "AMPANGAN, 70400,SEREMBAN, NO. TEL: 06-7624981",
+   "website": "https://kvampangan.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-arau",
+   "name": "Kolej Vokasional Arau",
+   "portalNames": [
+    "KOLEJ VOKASIONAL ARAU"
+   ],
+   "state": "Perlis",
+   "address": "JALAN PADANG NYU, 02600,ARAU, NO. TEL: 04-9865211",
+   "website": "https://kvarau.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-bachok",
+   "name": "Kolej Vokasional Bachok",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BACHOK"
+   ],
+   "state": "Kelantan",
+   "address": "TANGOK, 16300,BACHOK, NO. TEL: 09-7859042",
+   "website": "https://kvbachok.moe.edu.my/",
+   "courses": [
+    "2009",
+    "2014",
+    "2060",
+    "2065",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-balik-pulau",
+   "name": "Kolej Vokasional Balik Pulau",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BALIK PULAU"
+   ],
+   "state": "Pulau Pinang",
+   "address": "GENTING, 11000,BALIK PULAU, NO. TEL: 04-8666229",
+   "website": "https://kvbp.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2028",
+    "2039"
+   ]
+  },
+  {
+   "key": "kv-batu-lanchang",
+   "name": "Kolej Vokasional Batu Lanchang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BATU LANCHANG"
+   ],
+   "state": "Pulau Pinang",
+   "address": "LORONG BATU LANCHANG, 11600,JELUTONG, NO. TEL: 04-8284389",
+   "website": "https://kvbatulanchang.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-batu-pahat",
+   "name": "Kolej Vokasional Batu Pahat",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BATU PAHAT"
+   ],
+   "state": "Johor",
+   "address": "KM 7, JALAN KLUANG, 83000,BATU PAHAT, NO. TEL: 07-4312051",
+   "website": "https://kvbatupahat.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2049",
+    "2062",
+    "2064",
+    "2070",
+    "7081"
+   ]
+  },
+  {
+   "key": "kv-beaufort",
+   "name": "Kolej Vokasional Beaufort",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BEAUFORT"
+   ],
+   "state": "Sabah",
+   "address": "KM3, JALAN BEAUFORT - SIPITANG,, 89808,BEAUFORT, NO. TEL: 087-217011",
+   "website": "https://kvbeaufort.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2062",
+    "2067"
+   ]
+  },
+  {
+   "key": "kv-besut",
+   "name": "Kolej Vokasional Besut",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BESUT"
+   ],
+   "state": "Terengganu",
+   "address": "KAMPUNG RAJA, 22200,BESUT, NO. TEL: 09-6956669",
+   "website": "https://kvbesut.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2018",
+    "2038",
+    "2045",
+    "2060",
+    "2062",
+    "2064",
+    "2067",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-betong",
+   "name": "Kolej Vokasional Betong",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BETONG"
+   ],
+   "state": "Sarawak",
+   "address": "BAHAGIAN SERI AMAN, 95700,BETONG, NO. TEL: 083-472160",
+   "website": "https://kvbetong.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2018",
+    "2038",
+    "2045",
+    "2060",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-bintulu",
+   "name": "Kolej Vokasional Bintulu",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BINTULU"
+   ],
+   "state": "Sarawak",
+   "address": "KM 12, JALAN TANJUNG KIDURONG, 97000,BINTULU, NO. TEL: 086-251436",
+   "website": "https://kvbintulu.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2060",
+    "2064",
+    "2065",
+    "2069",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-butterworth",
+   "name": "Kolej Vokasional Butterworth",
+   "portalNames": [
+    "KOLEJ VOKASIONAL BUTTERWORTH"
+   ],
+   "state": "Pulau Pinang",
+   "address": "TELUK AIR TAWAR, 13050,BUTTERWORTH, NO. TEL: 04-3514495",
+   "website": "https://kvbutterworth.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-dato-lela-maharaja",
+   "name": "Kolej Vokasional Dato Lela Maharaja",
+   "portalNames": [
+    "KOLEJ VOKASIONAL DATO' LELA MAHARAJA"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "KM 20, JALAN SEREMBAN TAMPIN, CHEMBONG, 71300,REMBAU, NO. TEL: 06-6851218",
+   "website": "https://kvdlm.moe.edu.my",
+   "courses": [
+    "2014",
+    "2058",
+    "2061",
+    "2073",
+    "2075",
+    "2076",
+    "2077",
+    "2078",
+    "2079"
+   ]
+  },
+  {
+   "key": "kv-dato-undang-hj-muhamad-sharip",
+   "name": "Kolej Vokasional Dato' Undang Hj. Muhamad Sharip",
+   "portalNames": [
+    "KOLEJ VOKASIONAL DATO' UNDANG HJ. MUHAMAD SHARIP"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "JALAN RAJA MOHD DOM, 71300,REMBAU, NO. TEL: 06-6851241",
+   "website": "https://kvduhms.moe.edu.my",
+   "courses": [
+    "2057",
+    "2060",
+    "2065",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-datuk-seri-abu-zahar-isnin",
+   "name": "Kolej Vokasional Datuk Seri Abu Zahar Isnin",
+   "portalNames": [
+    "KOLEJ VOKASIONAL DATUK SERI ABU ZAHAR ISNIN"
+   ],
+   "state": "Melaka",
+   "address": "TEMELONG, 77000,JASIN, NO. TEL: 06-5291010",
+   "website": "https://kvdsazi.moe.edu.my/",
+   "courses": [
+    "2014",
+    "2028",
+    "2038",
+    "2045",
+    "2057",
+    "2060",
+    "2081",
+    "2082"
+   ]
+  },
+  {
+   "key": "kv-datuk-seri-mohd-zin",
+   "name": "Kolej Vokasional Datuk Seri Mohd. Zin",
+   "portalNames": [
+    "KOLEJ VOKASIONAL DATUK SERI MOHD ZIN"
+   ],
+   "state": "Melaka",
+   "address": "JALAN PENGKALAN, 78000,ALOR GAJAH, NO. TEL: 06-5561200",
+   "website": "https://kvdsmz.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2045",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-dungun",
+   "name": "Kolej Vokasional Dungun",
+   "portalNames": [
+    "KOLEJ VOKASIONAL DUNGUN"
+   ],
+   "state": "Terengganu",
+   "address": "BATU 7, MUKIM SURA, 23000,DUNGUN, NO. TEL: 09-8452700",
+   "website": "https://kvdungun.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2014",
+    "2063",
+    "2065",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-ert-azizah",
+   "name": "Kolej Vokasional (ERT) Azizah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL (ERT) AZIZAH"
+   ],
+   "state": "Johor",
+   "address": "JALAN DATIN HALIMAH, 80350,JOHOR BAHRU, NO. TEL: 07-2361040",
+   "website": "https://kvertazizah.moe.edu.my/",
+   "courses": [
+    "2057",
+    "2060",
+    "2065",
+    "2066",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-ert-setapak",
+   "name": "Kolej Vokasional ERT Setapak",
+   "portalNames": [
+    "KOLEJ VOKASIONAL (ERT) SETAPAK"
+   ],
+   "state": "WP Kuala Lumpur",
+   "address": "JALAN GENTING KELANG, 53300,KUALA LUMPUR, NO. TEL: 03-41492099",
+   "website": "https://kverts.moe.edu.my/",
+   "courses": [
+    "2060",
+    "2065",
+    "2066",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-gerik",
+   "name": "Kolej Vokasional Gerik",
+   "portalNames": [
+    "KOLEJ VOKASIONAL GERIK"
+   ],
+   "state": "Perak",
+   "address": "KM 4, JALAN KUALA RUI, 33300,GERIK, NO. TEL: 05-7916288",
+   "website": "https://kvgerik.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2014",
+    "2028",
+    "2038",
+    "2045",
+    "2057",
+    "2060"
+   ]
+  },
+  {
+   "key": "kv-gombak",
+   "name": "Kolej Vokasional Gombak",
+   "portalNames": [
+    "KOLEJ VOKASIONAL GOMBAK"
+   ],
+   "state": "Selangor",
+   "address": "JALAN SUNGAI PUSU, 53100,GOMBAK, NO. TEL: 03-61860085",
+   "website": "https://kvgombak.moe.edu.my/",
+   "courses": [
+    "2005",
+    "2006",
+    "2040",
+    "2063",
+    "2081",
+    "2082"
+   ]
+  },
+  {
+   "key": "kv-ipoh",
+   "name": "Kolej Vokasional Ipoh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL IPOH"
+   ],
+   "state": "Perak",
+   "address": "PERSIARAN BRASH, 31400,IPOH, NO. TEL: 05-5477405",
+   "website": "https://kvipoh.moe.edu.my/",
+   "courses": [
+    "2038",
+    "2045",
+    "2062",
+    "2081"
+   ]
+  },
+  {
+   "key": "kv-juasseh",
+   "name": "Kolej Vokasional Juasseh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL JUASSEH"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "JALAN BATU KIKIR, 72500,KUALA PILAH, NO. TEL: 06-4981572",
+   "website": "https://kvjuasseh.moe.edu.my",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kajang",
+   "name": "Kolej Vokasional Kajang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KAJANG"
+   ],
+   "state": "Selangor",
+   "address": "JALAN SEMENYIH, 43000,KAJANG, NO. TEL: 03-87363955",
+   "website": "https://kvkajang.moe.edu.my",
+   "courses": [
+    "2006",
+    "2014",
+    "2018",
+    "2062",
+    "7086"
+   ]
+  },
+  {
+   "key": "kv-kangar",
+   "name": "Kolej Vokasional Kangar",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KANGAR"
+   ],
+   "state": "Perlis",
+   "address": "JALAN SEKOLAH DERMA, 01000,KANGAR, NO. TEL: 04-9760471",
+   "website": "https://kvkangar.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2014",
+    "2018",
+    "2038",
+    "2045",
+    "2060",
+    "2062",
+    "2064",
+    "2065",
+    "2069",
+    "2070",
+    "7028"
+   ]
+  },
+  {
+   "key": "kv-kemaman",
+   "name": "Kolej Vokasional Kemaman",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KEMAMAN"
+   ],
+   "state": "Terengganu",
+   "address": "KM 6, JALAN AIR PUTIH BINJAI, 24000,KEMAMAN, NO. TEL: 09-8593178",
+   "website": "https://kvkemaman.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2060",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-keningau",
+   "name": "Kolej Vokasional Keningau",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KENINGAU"
+   ],
+   "state": "Sabah",
+   "address": "BEG BERKUNCI NO 4, 89000,KENINGAU, NO. TEL: 087-331091",
+   "website": "https://kvkeningau.moe.edu.my",
+   "courses": [
+    "2008",
+    "2014",
+    "2018",
+    "2045",
+    "2057",
+    "2060",
+    "2066",
+    "2069",
+    "2070",
+    "7009",
+    "7081"
+   ]
+  },
+  {
+   "key": "kv-kerian",
+   "name": "Kolej Vokasional Kerian",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KERIAN"
+   ],
+   "state": "Perak",
+   "address": "JALAN SIAKAP, 34300,BAGAN SERAI, NO. TEL: 05-7217084",
+   "website": "https://kvkerian.moe.edu.my/",
+   "courses": [
+    "2014",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-klang",
+   "name": "Kolej Vokasional Klang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KLANG"
+   ],
+   "state": "Selangor",
+   "address": "KM 3, PERSIARAN TENGKU AMPUAN RAHIMAH, 41200,KLANG, NO. TEL: 03-33234507",
+   "website": "https://kvklang.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kluang",
+   "name": "Kolej Vokasional Kluang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KLUANG"
+   ],
+   "state": "Johor",
+   "address": "KM 3, JALAN MENGKIBOL, 86000,KLUANG, NO. TEL: 07-7721482",
+   "website": "https://kvkluang.moe.edu.my",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2040",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kota-tinggi",
+   "name": "Kolej Vokasional Kota Tinggi",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KOTA TINGGI"
+   ],
+   "state": "Johor",
+   "address": "PETI SURAT 65, 81907,KOTA TINGGI, NO. TEL: 07-8835367",
+   "website": "https://kvkotatinggi.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kuala-berang",
+   "name": "Kolej Vokasional Kuala Berang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUALA BERANG"
+   ],
+   "state": "Terengganu",
+   "address": "KM 7, JLN KUALA BERANG, 21700,HULU TERENGGANU, NO. TEL: 09-6814100",
+   "website": "https://kvkualaberang.moe.edu.my/",
+   "courses": [
+    "2057",
+    "2065",
+    "2069",
+    "7103"
+   ]
+  },
+  {
+   "key": "kv-kuala-kangsar",
+   "name": "Kolej Vokasional Kuala Kangsar",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUALA KANGSAR"
+   ],
+   "state": "Perak",
+   "address": "SIMPANG KE KG BUAIA,JALAN TAIPING - KUALA KANGSAR, 33700,PADANG RENGAS, NO. TEL: 05-7584099",
+   "website": "https://kvkualakangsar.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2014",
+    "2018",
+    "2057",
+    "2060",
+    "2062",
+    "2065",
+    "2066",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-kuala-klawang",
+   "name": "Kolej Vokasional Kuala Klawang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUALA KLAWANG"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "KM 3, JALAN TITI,, 71600,JELEBU, NO. TEL: 06-6137463",
+   "website": "https://kvkualaklawang.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2063"
+   ]
+  },
+  {
+   "key": "kv-kuala-krai",
+   "name": "Kolej Vokasional Kuala Krai",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUALA KRAI"
+   ],
+   "state": "Kelantan",
+   "address": "LEBUHRAYA KUALA KRAI - GUA MUSANG, 18000,KUALA KRAI, NO. TEL: 09-9653023",
+   "website": "https://kvkualakrai.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2038",
+    "2039",
+    "2040",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kuala-selangor",
+   "name": "Kolej Vokasional Kuala Selangor",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUALA SELANGOR"
+   ],
+   "state": "Selangor",
+   "address": "BESTARI JAYA, 45600,BATANG BERJUNTAI, NO. TEL: 03-32718370",
+   "website": "https://kvkualaselangor.moe.edu.my",
+   "courses": [
+    "2006",
+    "2028",
+    "2040",
+    "2057",
+    "2060",
+    "2081",
+    "7090"
+   ]
+  },
+  {
+   "key": "kv-kuantan",
+   "name": "Kolej Vokasional Kuantan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUANTAN"
+   ],
+   "state": "Pahang",
+   "address": "JALAN TENGKU MUHAMAD, 25050,KUANTAN, NO. TEL: 09-5661705",
+   "website": "https://kvkuantan.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kuching",
+   "name": "Kolej Vokasional Kuching",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUCHING"
+   ],
+   "state": "Sarawak",
+   "address": "JALAN KOLEJ, BATU LINTANG, 93200,KUCHING, NO. TEL: 082-251716",
+   "website": "https://kvkuching.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2060",
+    "2064",
+    "2065"
+   ]
+  },
+  {
+   "key": "kv-kudat",
+   "name": "Kolej Vokasional Kudat",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KUDAT"
+   ],
+   "state": "Sabah",
+   "address": "PETI SURAT 141, 89057,KUDAT, NO. TEL: 088-613246",
+   "website": "https://kvkudat.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2038",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-kulim",
+   "name": "Kolej Vokasional Kulim",
+   "portalNames": [
+    "KOLEJ VOKASIONAL KULIM"
+   ],
+   "state": "Kedah",
+   "address": "JALAN JUNJUNG, 09000,KULIM, NO. TEL: 04-4905432",
+   "website": "https://kvkulim.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2028",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-labuan",
+   "name": "Kolej Vokasional Labuan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL LABUAN"
+   ],
+   "state": "WP Labuan",
+   "address": "KM 7, JALAN TANJUNG KUBONG,, 87013,LABUAN, NO. TEL: 087-461970",
+   "website": "https://kvlabuan.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2060",
+    "2064",
+    "2070",
+    "7084"
+   ]
+  },
+  {
+   "key": "kv-lahad-datu",
+   "name": "Kolej Vokasional Lahad Datu",
+   "portalNames": [
+    "KOLEJ VOKASIONAL LAHAD DATU"
+   ],
+   "state": "Sabah",
+   "address": "PETI SURAT 60173, 91111,LAHAD DATU, NO. TEL: 089-884957",
+   "website": "https://kvld.moe.edu.my",
+   "courses": [
+    "2006",
+    "2038",
+    "2058",
+    "2059",
+    "2061",
+    "2073",
+    "2075",
+    "2076",
+    "2077",
+    "2079"
+   ]
+  },
+  {
+   "key": "kv-lebuh-cator",
+   "name": "Kolej Vokasional Lebuh Cator",
+   "portalNames": [
+    "KOLEJ VOKASIONAL LEBUH CATOR"
+   ],
+   "state": "Perak",
+   "address": "LEBUH CATOR, 30450,IPOH, NO. TEL: 05-2549151",
+   "website": "https://kvlebuhcator.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-likas",
+   "name": "Kolej Vokasional Likas",
+   "portalNames": [
+    "KOLEJ VOKASIONAL LIKAS"
+   ],
+   "state": "Sabah",
+   "address": "PETI SURAT 10821, JALAN VOKASIONAL, 88100,KOTA KINABALU, NO. TEL: 088-423742",
+   "website": "https://kvlikas.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-matang",
+   "name": "Kolej Vokasional Matang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL MATANG"
+   ],
+   "state": "Sarawak",
+   "address": "JALAN MATANG, 93050,KUCHING, NO. TEL: 082-641582",
+   "website": "https://kvmatang.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2060",
+    "2062",
+    "2064",
+    "2065",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-melaka-tengah",
+   "name": "Kolej Vokasional Melaka Tengah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL MELAKA TENGAH"
+   ],
+   "state": "Melaka",
+   "address": "BUKIT KATIL, 75450,MELAKA, NO. TEL: 06-2326190",
+   "website": "https://kvmelakatengah.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-miri",
+   "name": "Kolej Vokasional Miri",
+   "portalNames": [
+    "KOLEJ VOKASIONAL MIRI"
+   ],
+   "state": "Sarawak",
+   "address": "JALAN JEE FOH, LORONG 10 KROKOP, 98000,MIRI, NO. TEL: 085-431121",
+   "website": "https://kvmiri.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2038",
+    "2064",
+    "2067",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-muadzam-shah",
+   "name": "Kolej Vokasional Muadzam Shah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL MUADZAM SHAH"
+   ],
+   "state": "Pahang",
+   "address": "JALAN ISTANA, 26700,MUADZAM SHAH, NO. TEL: 09-4522788",
+   "website": "https://kvmuadzamshah.moe.edu.my",
+   "courses": [
+    "2014",
+    "2045",
+    "2049",
+    "7090"
+   ]
+  },
+  {
+   "key": "kv-muar",
+   "name": "Kolej Vokasional Muar",
+   "portalNames": [
+    "KOLEJ VOKASIONAL MUAR"
+   ],
+   "state": "Johor",
+   "address": "JALAN SUNGAI ABONG, 84000,MUAR, NO. TEL: 06-9512212",
+   "website": "https://kvmuar.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2060",
+    "2062",
+    "2064",
+    "2065",
+    "2069",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-nibong-tebal",
+   "name": "Kolej Vokasional Nibong Tebal",
+   "portalNames": [
+    "KOLEJ VOKASIONAL NIBONG TEBAL"
+   ],
+   "state": "Pulau Pinang",
+   "address": "JALAN BUKIT PANCHOR, 14300,NIBONG TEBAL, NO. TEL: 04-5932904",
+   "website": "https://kvnibongtebal.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-pagoh",
+   "name": "Kolej Vokasional Pagoh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PAGOH"
+   ],
+   "state": "Johor",
+   "address": "JALAN RENCHONG-GOMBANG, PAGOH, 84600,MUAR, NO. TEL: 06-9741069",
+   "website": "https://kvpagoh.moe.edu.my",
+   "courses": [
+    "2057",
+    "2060",
+    "2061",
+    "2069",
+    "2073"
+   ]
+  },
+  {
+   "key": "kv-pasir-gudang",
+   "name": "Kolej Vokasional Pasir Gudang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PASIR GUDANG"
+   ],
+   "state": "Johor",
+   "address": "JALAN LIMBUNGAN, 81700,PASIR GUDANG, NO. TEL: 07-2712066",
+   "website": null,
+   "courses": [
+    "2087",
+    "2088"
+   ]
+  },
+  {
+   "key": "kv-pasir-mas",
+   "name": "Kolej Vokasional Pasir Mas",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PASIR MAS"
+   ],
+   "state": "Kelantan",
+   "address": "JALAN TENDONG - BUNUT SUSU, 17020,PASIR MAS, NO. TEL: 09-7198622",
+   "website": "https://kvpasirmas.moe.edu.my/",
+   "courses": [
+    "2014",
+    "2038",
+    "2063"
+   ]
+  },
+  {
+   "key": "kv-pasir-puteh",
+   "name": "Kolej Vokasional Pasir Puteh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PASIR PUTEH"
+   ],
+   "state": "Kelantan",
+   "address": "JALAN PASIR PUTEH - SEMERAK, 16800,PASIR PUTEH, NO. TEL: 09-7860517",
+   "website": "https://kvpp.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2073",
+    "2075",
+    "2076"
+   ]
+  },
+  {
+   "key": "kv-pengkalan-chepa",
+   "name": "Kolej Vokasional Pengkalan Chepa",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PENGKALAN CHEPA"
+   ],
+   "state": "Kelantan",
+   "address": "PENGKALAN CHEPA, 16100,KOTA BHARU, NO. TEL: 09-7738382",
+   "website": "https://kvpc.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2063",
+    "2064",
+    "2070",
+    "7084"
+   ]
+  },
+  {
+   "key": "kv-perdagangan",
+   "name": "Kolej Vokasional Perdagangan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PERDAGANGAN JOHOR BAHRU"
+   ],
+   "state": "Johor",
+   "address": "JALAN TUN ABDUL RAZAK, 80350,JOHOR BAHRU, NO. TEL: 07-2374378",
+   "website": "https://kvdagang.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2014",
+    "2028",
+    "2063"
+   ]
+  },
+  {
+   "key": "kv-pertanian-chenor",
+   "name": "Kolej Vokasional (Pertanian) Chenor",
+   "portalNames": [
+    "KOLEJ VOKASIONAL (PERTANIAN) CHENOR"
+   ],
+   "state": "Pahang",
+   "address": "BANDAR BARU CHENOR, 28100,MARAN, NO. TEL: 09-2995330",
+   "website": "https://kvchenor.moe.edu.my/",
+   "courses": [
+    "2058",
+    "2059",
+    "2061",
+    "2073",
+    "2075",
+    "2076",
+    "2077",
+    "2078",
+    "2079"
+   ]
+  },
+  {
+   "key": "kv-pertanian-teluk-intan",
+   "name": "Kolej Vokasional (Pertanian) Teluk Intan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL (PERTANIAN) TELUK INTAN"
+   ],
+   "state": "Perak",
+   "address": "BATU 4, JALAN CHANGKAT JONG, 36000,TELUK INTAN, NO. TEL: 05-6227322",
+   "website": "https://kvtelukintan.moe.edu.my/",
+   "courses": [
+    "2058",
+    "2059",
+    "2061",
+    "2073",
+    "2075",
+    "2076",
+    "2077",
+    "2078",
+    "2079",
+    "7069"
+   ]
+  },
+  {
+   "key": "kv-port-dickson",
+   "name": "Kolej Vokasional Port Dickson",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PORT DICKSON"
+   ],
+   "state": "Negeri Sembilan",
+   "address": "KM 5, JALAN SEREMBAN, 71000,PORT DICKSON, NO. TEL: 06-6512266",
+   "website": "https://kvportdickson.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2045",
+    "2062",
+    "2064",
+    "2067",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-pulau-langkawi",
+   "name": "Kolej Vokasional Pulau Langkawi",
+   "portalNames": [
+    "KOLEJ VOKASIONAL LANGKAWI"
+   ],
+   "state": "Kedah",
+   "address": "JALAN PADANG GAUNG, 07000,LANGKAWI, NO. TEL: 04-9666454",
+   "website": "https://kvlangkawi.moe.edu.my",
+   "courses": [
+    "2008",
+    "2014",
+    "2018",
+    "2057",
+    "2060",
+    "2067",
+    "2070",
+    "7028",
+    "7080",
+    "7084"
+   ]
+  },
+  {
+   "key": "kv-puteri",
+   "name": "Kolej Vokasional Puteri",
+   "portalNames": [
+    "KOLEJ VOKASIONAL PUTERI"
+   ],
+   "state": "Pahang",
+   "address": "KM 5, JALAN MENTAKAB, 28000,TEMERLOH, NO. TEL: 09-2961246",
+   "website": "https://kvputeritemerloh.moe.edu.my/",
+   "courses": [
+    "2060",
+    "2065"
+   ]
+  },
+  {
+   "key": "kv-sandakan",
+   "name": "Kolej Vokasional Sandakan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SANDAKAN"
+   ],
+   "state": "Sabah",
+   "address": "PETI SURAT 1162, 90713,SANDAKAN, NO. TEL: 089-213350",
+   "website": "https://kvsandakan.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2018",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sandakan-2",
+   "name": "Kolej Vokasional Sandakan 2",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SANDAKAN 2"
+   ],
+   "state": "Sabah",
+   "address": "HUB PENDIDIKAN, BATU 10, JALAN SUNGAI BATANG, 9000,SANDAKAN,",
+   "website": "https://kvsandakan2.moe.edu.my",
+   "courses": [
+    "2057",
+    "2060",
+    "2067",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-seberang-perai",
+   "name": "Kolej Vokasional Seberang Perai",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SEBERANG PRAI"
+   ],
+   "state": "Pulau Pinang",
+   "address": "BUKIT MINYAK, 14000,BUKIT MERTAJAM, NO. TEL: 04-5021939",
+   "website": "https://kvseberangperai.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2038",
+    "2045"
+   ]
+  },
+  {
+   "key": "kv-segamat",
+   "name": "Kolej Vokasional Segamat",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SEGAMAT"
+   ],
+   "state": "Johor",
+   "address": "KM 5, JALAN GENUANG, 85000,SEGAMAT, NO. TEL: 07-9433103",
+   "website": "https://kvsegamat.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070",
+    "7081"
+   ]
+  },
+  {
+   "key": "kv-sepang",
+   "name": "Kolej Vokasional Sepang",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SEPANG"
+   ],
+   "state": "Selangor",
+   "address": "DENGKIL, 43800,SEPANG, NO. TEL: 03-89255255",
+   "website": "https://kvsepang.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2018",
+    "2028",
+    "2038",
+    "2060",
+    "2062",
+    "2065"
+   ]
+  },
+  {
+   "key": "kv-seri-iskandar",
+   "name": "Kolej Vokasional Seri Iskandar",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SERI ISKANDAR"
+   ],
+   "state": "Perak",
+   "address": "SERI ISKANDAR, 32600,BOTA, NO. TEL: 05-3711370",
+   "website": "https://kvseriiskandar.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-seri-manjung",
+   "name": "Kolej Vokasional Seri Manjung",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SERI MANJUNG"
+   ],
+   "state": "Perak",
+   "address": "BANDAR SERI MANJUNG, 32040,SERI MANJUNG, NO. TEL: 05-6881608",
+   "website": "https://kvserimanjung.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009"
+   ]
+  },
+  {
+   "key": "kv-setapak",
+   "name": "Kolej Vokasional Setapak",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SETAPAK"
+   ],
+   "state": "WP Kuala Lumpur",
+   "address": "JALAN GENTING KELANG, 53300,KUALA LUMPUR, NO. TEL: 03-41495578",
+   "website": "https://kvsetapak.moe.edu.my",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-shah-alam",
+   "name": "Kolej Vokasional Shah Alam",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SHAH ALAM"
+   ],
+   "state": "Selangor",
+   "address": "JALAN BATU 3, 40300,SHAH ALAM, NO. TEL: 03-51916326",
+   "website": "https://kvshahalam.moe.edu.my/",
+   "courses": [
+    "2028",
+    "2038",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sibu",
+   "name": "Kolej Vokasional Sibu",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SIBU"
+   ],
+   "state": "Sarawak",
+   "address": "JALAN DESHON, 96000,SIBU, NO. TEL: 084-322260",
+   "website": "https://kvsibu.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2014",
+    "2057",
+    "2065",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-slim-river",
+   "name": "Kolej Vokasional Slim River",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SLIM RIVER"
+   ],
+   "state": "Perak",
+   "address": "JALAN MELATI, 35800,SLIM RIVER, NO. TEL: 05-4528408",
+   "website": "https://kvslimriver.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sultan-abdul-samad",
+   "name": "Kolej Vokasional Sultan Abdul Samad",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SULTAN ABDUL SAMAD"
+   ],
+   "state": "Selangor",
+   "address": "TELOK DATOK, 42700,BANTING, NO. TEL: 03-31871246",
+   "website": "https://kvsasamad.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2014",
+    "2057",
+    "2060",
+    "2062",
+    "2065",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-sultan-ahmad-shah",
+   "name": "Kolej Vokasional Sultan Ahmad Shah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SULTAN AHMAD SHAH"
+   ],
+   "state": "Pahang",
+   "address": "JALAN ENDAU - ROMPIN, 26800,KUALA ROMPIN, NO. TEL: 09-4146622",
+   "website": "https://kvsas.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sultan-haji-ahmad-shah-al-mustain-billah",
+   "name": "Kolej Vokasional Sultan Haji Ahmad Shah Al-Mustain Billah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SULTAN HAJI AHMAD SHAH AL MUSTAIN BILLAH"
+   ],
+   "state": "Pahang",
+   "address": "KM 13, JALAN LIPIS - BENTA, 27200,KUALA LIPIS, NO. TEL: 09-3227955",
+   "website": "https://kvshaslipis.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sungai-buloh",
+   "name": "Kolej Vokasional Sungai Buloh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SUNGAI BULOH"
+   ],
+   "state": "Selangor",
+   "address": "KM 22 JALAN KUALA SELANGOR, 47000,SUNGAI BULOH, NO. TEL: 03-61565433",
+   "website": "https://kvsb.moe.edu.my",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2038",
+    "2045",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sungai-petani-1",
+   "name": "Kolej Vokasional Sungai Petani 1",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SUNGAI PETANI 1"
+   ],
+   "state": "Kedah",
+   "address": "LOT 82, KAMPUNG SUNGAI TUKANG, 08000,SUNGAI PETANI, NO. TEL: 04-4428972",
+   "website": "https://kvsp1.moe.edu.my",
+   "courses": [
+    "2028",
+    "2038",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-sungai-petani-2",
+   "name": "Kolej Vokasional Sungai Petani 2",
+   "portalNames": [
+    "KOLEJ VOKASIONAL SUNGAI PETANI 2"
+   ],
+   "state": "Kedah",
+   "address": "LOT 82, KAMPUNG SUNGAI TUKANG, 08000,SUNGAI PETANI, NO. TEL: 04-4429034",
+   "website": "https://kvsp2.moe.edu.my",
+   "courses": [
+    "2006",
+    "2014",
+    "2057",
+    "2060",
+    "2063",
+    "2065",
+    "2066",
+    "2069"
+   ]
+  },
+  {
+   "key": "kv-taiping",
+   "name": "Kolej Vokasional Taiping",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TAIPING"
+   ],
+   "state": "Perak",
+   "address": "BATU 4, KAMUNTING, 34600,TAIPING, NO. TEL: 05-8839371",
+   "website": "https://kvtaiping.moe.edu.my",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-tanah-merah",
+   "name": "Kolej Vokasional Tanah Merah",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TANAH MERAH"
+   ],
+   "state": "Kelantan",
+   "address": "KM 3, JALAN TANAH MERAH - MACHANG, 17500,TANAH MERAH, NO. TEL: 09-9556078",
+   "website": "https://kvtanahmerah.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2018",
+    "2045",
+    "2057",
+    "2060",
+    "2062",
+    "2065",
+    "2066",
+    "2069",
+    "2070",
+    "7028",
+    "7071"
+   ]
+  },
+  {
+   "key": "kv-tanjung-piai",
+   "name": "Kolej Vokasional Tanjung Piai",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TANJUNG PIAI"
+   ],
+   "state": "Johor",
+   "address": "KAMPUNG SUNGAI BUNTU, 82300,KUKUP PONTIAN, NO. TEL: 07-6960535",
+   "website": "https://kvtpiai.moe.edu.my",
+   "courses": [
+    "2018",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-tanjung-puteri",
+   "name": "Kolej Vokasional Tanjung Puteri",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TANJUNG PUTERI"
+   ],
+   "state": "Johor",
+   "address": "JALAN YAHYA AL-DATAR, 80300,JOHOR BAHRU, NO. TEL: 07-2220051",
+   "website": "https://kvtp.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-tawau",
+   "name": "Kolej Vokasional Tawau",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TAWAU"
+   ],
+   "state": "Sabah",
+   "address": "PETI SURAT 61156, 91021,TAWAU, NO. TEL: 089-713384",
+   "website": "https://kvtawau.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2038",
+    "2045",
+    "2057",
+    "2060",
+    "2064",
+    "2065",
+    "2066",
+    "2069",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-temerloh",
+   "name": "Kolej Vokasional Temerloh",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TEMERLOH"
+   ],
+   "state": "Pahang",
+   "address": "SIMPANG SANGGANG, 28000,TEMERLOH, NO. TEL: 09-2846344",
+   "website": "https://kvtemerloh.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-tengku-ampuan-afzan",
+   "name": "Kolej Vokasional Tengku Ampuan Afzan",
+   "portalNames": [
+    "KOLEJ VOKASIONAL TENGKU AMPUAN AFZAN"
+   ],
+   "state": "Pahang",
+   "address": "KM 6, JALAN KUALA LUMPUR, 28700,BENTONG, NO. TEL: 09-2225466",
+   "website": "https://kvtaabentong.moe.edu.my/",
+   "courses": [
+    "2008",
+    "2009",
+    "2014",
+    "2018",
+    "2038",
+    "2062",
+    "2064",
+    "2070"
+   ]
+  },
+  {
+   "key": "kv-wakaf-tembesu",
+   "name": "Kolej Vokasional Wakaf Tembesu",
+   "portalNames": [
+    "KOLEJ VOKASIONAL WAKAF TEMBESU"
+   ],
+   "state": "Terengganu",
+   "address": "JALAN TENGKU OMAR, 21300,KUALA TERENGGANU, NO. TEL: 09-6664220",
+   "website": "https://kvwakaftembesu.moe.edu.my/",
+   "courses": [
+    "2006",
+    "2008",
+    "2009",
+    "2018",
+    "2045",
+    "2062",
+    "2063",
+    "2064",
+    "2070"
+   ]
+  }
+ ],
+ "courses": [
+  {
+   "code": "2005",
+   "name": "INSURANS",
+   "description": "Program ini mengaplikasikan pengetahuan dan kemahiran dalam mengurus pengunderaitan insurans seperti insurans hayat, insurans perubatan dan kesihatan, insurans kemalangan diri, insurans motor, insurans kebakaran, insurans liabiliti, insurans kejuruteraan, insurans marin dan penerbangan, insurans kewangan, insurans bon dan pelbagai lagi jenis insurans yang berkaitan. Program ini turut menerangkan tentang risiko insurans, perkhidmatan polisi insurans, pengurusan selepas jualan, pemasaran produk insurans dan proses pengurusan tuntutan insurans."
+  },
+  {
+   "code": "2006",
+   "name": "PERAKAUNAN",
+   "description": "Program ini mengaplikasikan pengetahuan dan kemahiran dalam menyedia, mengemaskini dan mengumpul maklumat berkenaan dengan kitaran perakaunan dan proses berkaitan urus niaga yang melibatkan jualan, pembelian, merekod penerimaan dan pembayaran, buku tunai dan tunai kecil, gaji, penutupan akaun dan penyata kewangan. Program ini turut mengintegrasikan teknologi dalam menyediakan laporan kewangan serta mengaplikasikan sistem perakaunan berkomputer."
+  },
+  {
+   "code": "2008",
+   "name": "TEKNOLOGI ELEKTRIK",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam mereka bentuk dan membuat anggaran kos bagi kerja-kerja elektrik, menggunakan peralatan ujian dan perlindungan pemasangan, peralatan industri, kendalian mesin dan sistem agihan bekalan, membuat pemasangan dan pemeriksaan bekalan elektrik, menyelenggara system pneumatik, hidraulik dan automasi, bekalan kecemasan, pengulang-alik, kotak kawalan janakuasa dan kemahiran penyeliaan kerja-kerja berkaitan elektrik."
+  },
+  {
+   "code": "2009",
+   "name": "TEKNOLOGI ELEKTRONIK",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam bidang elektronik yang berfokus kepada sistem elektronik industri, automasi dan elektronik audio visual. Selain itu, peningkatan kemahiran dan pengetahuan dalam elektronik audio visual, elektronik industri, sistem kawalan, mekatronik dan mereka bentuk litar elektronik menggunakan perisian dan juga pembelajaran perkakasan dan perisian Programmable Logic Controller (PLC). Penerapan kemahiran untuk membuat penyelenggaraan dan baik pulih peralatan elektronik, menguji kefungsian pada produk elektronik dan berkebolehan menyelia di bahagian pengeluaran turut diutamakan."
+  },
+  {
+   "code": "2014",
+   "name": "PENGURUSAN PERNIAGAAN",
+   "description": "Program ini yang memberi tumpuan kepada pengurusan perniagaan dan penerapan IT di pejabat. Kompetensi teras termasuk komunikasi masuk dan keluar, pentadbiran pemfailan, penyediaan mesyuarat, pemasangan , aplikasi dan penyelenggaraan perisian. Dengan adanya kompetensi ini, pelatih dapat mengendalikan dan menganjurkan aktiviti pengurusan perniagaan."
+  },
+  {
+   "code": "2018",
+   "name": "TEKNOLOGI AUTOMOTIF",
+   "description": "Teknologi Automotif: Pelaksanaan program ini memberi keutamaan kepada pembelajaran berorientasikan praktikal dan penekanan yang mudah dari aspek pembelajaran teori. Program ini menekankan kemahiran dalam kerja-kerja servis kenderaan bermotor (automotif) termasuk sistem enjin, sistem casis, sistem transmisi dan lain-lain. Pelajar-pelajar juga akan dilengkapkan dengan kemahiran pengurusan, penyeliaan dan pedagogi dalam industri automotif serta akan didedahkan dengan teknologi-teknologi terkini yang terdapat pada kenderaan masa kini. Setelah menamatkan latihan dan terampil pelajar dapat mengdiagnos, menyelenggara, merumus masalah automotif dan boleh mengajar dalam bidang ini."
+  },
+  {
+   "code": "2028",
+   "name": "TEKNOLOGI SISTEM PENGURUSAN PANGKALAN DATA DAN APLIKASI WEB",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam aplikasi teknologi komputer dalam aplikasi web. Program ini turut memberikan tumpuan kepada pembangunan multimedia, pengurusan, e-dagang, pengaturcaraan dan pembangunan aplikasi web dan pemasangan serta konfigurasi sistem pengurusanpangkalan data. Selain itu, peningkatan kemahiran dan pengetahuan pembangunan aplikasi web mengikut keperluan pengguna turut diterapkan."
+  },
+  {
+   "code": "2038",
+   "name": "TEKNOLOGI RANGKAIAN KOMPUTER",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam konsep rangkaian dan pelayan, reka bentuk, implementasi dan penyelenggaraan rangkaian komputer dan pelayan. Program ini turut menerapkan kemahiran dalam asas perniagaan, penyelenggaraan, pengoperasian dan konfigurasi sistem komputer dan rangkaian serta pengurusan pentadbiran dan integrasi sistem maklumat. Selain itu, peningkatan pengetahuan pentadbiran penyelenggaraan pelayan dan pengurusan penyelenggaraan rangkaian komputer turut diutamakan."
+  },
+  {
+   "code": "2039",
+   "name": "TEKNOLOGI REKA BENTUK GRAFIK",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam seni lukis, reka bentuk grafik, desktop publishing, pengiklanan, penjenamaan, pembungkusan dan pelabelan bagi penghasilan karya grafik media cetak. Program ini turut memberikan tumpuan kepada pengetahuan dankemahiran dalam fotografi, penyuntingan dan aplikasi kesan khas bagi imej dalam menghasilkan karya grafik media cetak. Selain itu, kemahiran dalam proses percetakan karya grafik turut diutamakan."
+  },
+  {
+   "code": "2040",
+   "name": "MULTIMEDIA KREATIF ANIMASI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam pembangunan konsep reka bentuk, konsep seni, papan cerita menarik dan pengubahan animasi, penteksturan, pencahayaan dan shading grafik. Program ini turut memberikan tumpuan kepada aplikasi unsur media dan kesan khas yang pelbagai dalam penghasilan karya animasi. Selain itu, kepakaran dalam reka bentuk watakwatak, susun atur dan pemandangan karya animasi amat diutamakan."
+  },
+  {
+   "code": "2045",
+   "name": "TEKNOLOGI PEMBINAAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam pembangunan konsep pembinaan sesuatu struktur, konsep lukisan pelan dan asas kejuruteraan pembinaan. Program ini turut memberi tumpuan kepada lukisan berbantukan komputer (AutoCAD), Permodelan Maklumat Bangunan (BIM), bahan binaan, ukur kejuruteraan, mekanik tanah, sistem pembinaan industrial (IBS) dan konsepbangunan hijau bagi memenuhi keperluan industri pembinaan. Selain itu, kepakaran dalam penyelenggaraan bangunan, keselamatan industri amat diutamakan."
+  },
+  {
+   "code": "2049",
+   "name": "TEKNOLOGI REKA BENTUK PRODUK BERASASKAN KAYU",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran berkaitan teknologi kemasan dekoratif dalam kerja kayu serta asas penggredan, pengawetan dan pengecaman kayu. Program ini turut memberikan tumpuan kepada aplikasi teknologi kemasan, operasi mesin kerja kayu, koordinasi kemasan bahan, perancangan inventori bahan dan kawalan kos, jaminan kualiti serta pembungkusan produk bagi memenuhi keperluan industri. Selain itu, kepakaran dalam pembuatan perabot, pengeluaran kerja kayu, penyelenggaraan mesin kerja kayu serta operasi CAD dan CAM amat diutamakan."
+  },
+  {
+   "code": "2057",
+   "name": "BAKERI DAN PASTRI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam prinsip-prinsip asas industri hospitaliti dalam bidang pembuatan kek, roti dan pastri serta merangkumi keselamatan dan sanitasi makanan, asas jualan dan pemasaran, pembelian dan kawalan kos, penyeliaan dan pengurusan pengeluaran."
+  },
+  {
+   "code": "2058",
+   "name": "TEKNOLOGI MEKANISASI AGRO",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam penyelenggaraan jentera pertanian, infrastruktur perladangan dan teknologi agro. Program ini turut memberikan tumpuan kepada operasi dan penyelenggaraan tanaman, ternakan, pengurusan ladang, penyediaan kawasan penanaman, pengurusan operasi logistik, pembungkusan, pelabelan dan pemasaran hasil bagi memenuhi keperluan industri pertanian. Selain itu, kepakaran dalam sistem enjin traktor, lukisan berbantu komputer (AutoCAD), pengurusan bengkel jentera pertanian, pengurusan sumber dan kualiti pertanian amat diutamakan."
+  },
+  {
+   "code": "2059",
+   "name": "BIOTEKNOLOGI",
+   "description": "Program dibangunkan untuk membolehkan personel menyelia dan menjalankan pelbagai prosedur analisis dan ujian, operasi peralatan dan makmal. Personel akan bertanggungjawab kepada pihak atasannya dalam pelbagai tugas yang melibatkan penjanaan data. Personel juga melatih dan membimbing pembantu makmal am di bawah seliaannya dalam melaksanakan tugas mereka."
+  },
+  {
+   "code": "2060",
+   "name": "SENI KULINARI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam penyediaan makanan khususnya seni masakan dengan pembelajaran berkaitan sanitasi di dalam perkhidmatan, nutrisi makanan, asas masakan Malaysia dan antarabangsa. Program ini turut memberikan tumpuan kepada asas penyajian makanan dan minuman, perancangan menu, penyediaan roti dan pastri, operasi perkhidmatan makanan komersial dan kawalan kos makanan dan minuman."
+  },
+  {
+   "code": "2061",
+   "name": "PEMBINAAN LANDSKAP",
+   "description": "Program ini merupakan kursus untuk pelajar yang berminat menceburi bidang kemahiran berfokuskan kerja pelandskapan. Program ini merangkumi aspek teori dan amali berkaitan pengenalan kepada landskap, kaedah penanaman tumbuhan landskap, pembinaan elemen landskap kejur, pengurusan perosak dan penyakit, pengurusan bahan sisa landskap, pemantauan kerja dan penyeliaan kerja landskap. Latihan secara intensif dan komprehensif ini akan memberikan pelajar pengiktirafan Sijil Kemahiran Malaysia (SKM) tahap tiga oleh Jabatan Pembangunan Kemahiran Malaysia (JPK). Sebagai nilai tambah, pelajar akan dilengkapi dengan pengetahuan, kemahiran teknikal, teknik dan kemahiran komunikasi yang penting di dalam kerjaya sebagai seorang Usahawan, Atendan Landskap, Koordinator Landskap dan Penyelia Landskap di masa akan datang."
+  },
+  {
+   "code": "2062",
+   "name": "TEKNOLOGI PENYEJUKAN DAN PENYAMANAN UDARA",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam pemasangan, pengendalian, penyelenggaraan dan baik pulih bidang penyejukan dan penyamanan udara. Selain itu, kepakaran dalam pengendalian bahan pendingin, pemasangan kipas pengudaraan, pemasangan unit penyaman udara jenis tingkap dan jenis pisah supaya dapatmelakukan kerja memasang, menservis, mengesan dan membaik pulih kerosakan mengikut prosedur yang betul amat diutamakan."
+  },
+  {
+   "code": "2063",
+   "name": "KESETIAUSAHAAN PENTADBIRAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam pengurusan dan pentadbiran pejabat, keupayaan dalam menggunakan aplikasi perisian pejabat bagi menyediakan minit mesyuarat dan laporan. Program ini turut memberikan tumpuan kepada pengurusan dokumen pejabat dan teknologi maklumat, penganjuran dan pengurusan acara serta pembangunan personaliti yang sesuai dengan kerjaya."
+  },
+  {
+   "code": "2064",
+   "name": "TEKNOLOGI PEMESINAN INDUSTRI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran yang berkaitan industri pembuatan produk yang meliputi ilmu berkaitan reka bentuk produk, perisian, mesin, perancangan dan proses pemesinan. Program ini turut memberikan tumpuan kepada lukisan kejuruteraan, lukisan berbantukan komputer (CAD) dan pembuatan berbantukan komputer(CAM). Kemahiran pemesinan produk dengan mesin konvensional dan mesin kawalan berangka (CNC) juga akan diterapkan menggunakan mesin kisar, mesin larik, mesin canai, mesin EDM Die Sinking dan EDM Wire Cut."
+  },
+  {
+   "code": "2065",
+   "name": "SENI REKA FESYEN",
+   "description": "Program ini mengaplikasikan pengetahuan dan kemahiran dalam penghasilan pakaian-pakaian wanita seperti pakaian kasual, tradisional, pakaian tidur, pakaian hamil, pakaian kanak-kanak, pakaian bekerja, pakaian korporat, pakaian sukan, pakaian acara malam dan pakaian pengantin. Selain daripada itu pelajar juga diberikan pengetahuan dan kemahiran tentang penyelenggaraan mesin jahit dan mesin sulan serta penyeliaan penghasilan pembuatan pakaian."
+  },
+  {
+   "code": "2066",
+   "name": "PENDIDIKAN AWAL KANAK-KANAK",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran secara profesional dalam bidang pengasuhan dan pendidikan awal kanak-kanak di latar persekitaran pendidikan awal kanak-kanak sebenar. Selain itu, sejarah dan falsafah pendidikan awal kanak-kanak, keselamatan, kesihatan dan pemakanan untuk pendidikan awal kanakkanak secara holistik turut diutamakan."
+  },
+  {
+   "code": "2067",
+   "name": "PELANCONGAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam operasi dan penyeliaan dalam industri pelancongan. Kursus-kursus yang ditawarkan menekankan pengetahuan dan aplikasi praktikal untuk memastikan kesediaan dalam pengetahuan dan pengalaman langsung semasa menjalani amali."
+  },
+  {
+   "code": "2069",
+   "name": "KOSMETOLOGI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam asas rawatan perkhidmatan estetik. Program ini turut menerapkan kemahiran dalam bidang yang mencakupi aspek pengenalan kepada bidang estetik termasuk rawatan muka, solekan muka, manikur, pedikur, rawatan badan serta mementingkan tentang anatomi dan fisiologi manusia . Selain itu, penumpuan kepakaran dalam bidang yang relevan seperti pentadbiran perniagaan, jualan, pemasaran dan pentadbiran operasi estetik turut diterapkan agar mampu melaksanakan tugas dengan berkesan dalam industri."
+  },
+  {
+   "code": "2070",
+   "name": "TEKNOLOGI KIMPALAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam merancang, mereka bentuk, memeriksa dan menguji kimpalan arka dan kimpalan gas arka serta kaedah pemotongan bahan logam dengan menggunakan ositelin, plasma dan kaedah mekanikal yang melibatkan keluli karbon, keluli tahan karat, aluminium. Program turut memberikan penekanan kepada aplikasi perisian komputer, kawalan, pemeriksaan dan pengujian, penyeliaan serta latihan loji."
+  },
+  {
+   "code": "2073",
+   "name": "AGROINDUSTRI TANAMAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam bidang tanaman, di mana kursus-kursus disiplin bermula daripada aktiviti penyediaan kawasan tanaman, penyemaian anak benih, penanaman anak pokok, pengurusan tanaman, penuaian hasil sehingga kepada pemasaran hasil tanaman. Program ini turut memberikan tumpuan kepada peningkatan kemahiran yang dipraktikkan oleh pihak industri iaitu sains tanah, pengendalian jentera dua roda dan empat roda, penanaman secara kultur tanpa tanah dan kawalan perosak tanaman."
+  },
+  {
+   "code": "2075",
+   "name": "AGROINDUSTRI TERNAKAN RUMINAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam bidang ternakan ruminan seperti lembu dan kambing. Program ini memberikan tumpuan kepada penggunaan teknologi, keusahawanan, pengurusan dan pemasaran, pengurusan ternakan ruminan serta penghasilan produk berasaskan ruminan seperti daging, karkas, susu dan baka lembu. Selain itu, aktiviti penyediaan tempat ternakan, alat dan bahan ternakan, aktiviti pembiakan, mengurus ternakan, menuai hasil kepada pemasaran ternakan turut diutamakan."
+  },
+  {
+   "code": "2076",
+   "name": "AGROINDUSTRI TERNAKAN POULTRI",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam bidang ternakan poltri melalui penawaran kursus yang berkaitan disiplin bidang poltri, penggunaan teknologi, keusahawanan, pengurusan dan pemasaran. Program ini turut memberikan tumpuan kepada dua jenis penghasilan utama poltri iaitu penternakan ayam pedaging dan ayam penelur akan diterapkan. Program menawarkan kursus-kursus disiplin bermula daripada aktiviti penyediaan tempat ternakan, alat dan bahan ternakan, aktiviti penakaian, mengurus ternakan, menuai hasil dan memasarkan ternakan."
+  },
+  {
+   "code": "2077",
+   "name": "AKUAKULTUR",
+   "description": "Program Akuakultur merangkumi pembelajaran berkaitan pengurusan tempat ternakan, pengurusan ternakan, penyelarasan operasi dan penyeliaan operasi akuakultur. Kandungan kursus meliputi penyediaan tapak, pelepasan benih, kawalan kualiti air, pengurusan pemakanan dan kesihatan ternakan, penyelenggaraan ladang, penuaian hasil, penilaian tapak, penyelarasan operasi, rawatan ternakan serta pelaksanaan biosekuriti. Pembelajaran ini bertujuan membangunkan kompetensi murid dalam mengurus operasi akuakultur air tawar secara sistematik, cekap dan mengikut amalan industri."
+  },
+  {
+   "code": "2078",
+   "name": "AGROINDUSTRI TANAMAN (HORTIKULTUR)",
+   "description": "Program ini memberi penekanan kepada fahaman asas saintifik, teknikal, kemahiran, amalan dan pengurusan dalam bidang hortikultur iaitu sayur-sayuran, buah-buahan dan tanaman hiasan. Kursus dalam program ini merangkumi pembiakan dan penjagaan penanaman, pemprosesan baja organik, sains tanah, serangga perosak dan penyakit, pengurusan ladang, mekanisasi ladang dan penuaian serta pemasaran hasil. Ini akan membolehkan mereka menterjemah ilmu yang dipelajari kepada penggunaan teknologi moden dalam industri hortikultur. Aspek pengurusan sumber, perancangan dan penilaian perniagaan hortikultur merupakan komponen integral dalam program ini."
+  },
+  {
+   "code": "2079",
+   "name": "PEMPROSESAN MAKANAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam pemprosesan pelbagai hasil pertanian menjadi produk makanan seperti buah-buahan dan sayuran, bijirin, ikan, ayam, daging, tenusu dan telur. Pemprosesan makanan melibatkan pelbagai peringkat pemprosesan seperti pemilihan bahan mentah, pemprosesan, penyimpanan, pembungkusan, pelabelan dan pemasaran. Pendedahan kepada pengurusan dan Amalan Perkilangan Yang Baik (GMP) turut diutamakan."
+  },
+  {
+   "code": "2081",
+   "name": "PEMASARAN",
+   "description": "Program ini mengaplikasikan pengetahuan dan kemahiran dalam bidang pemasaran. Ia bertujuan untuk meningkatkan keupayaan pelajar dalam melaksanakan tugas pemasaran seperti pemasaran secara jualan langsung, jualan atas talian, jualan peruncitan, pembangunan produk baharu, pengiklanan, perkhidmatan selepas jualan dan membuat keputusan dalam pemasaran. Pelajar juga diberi pengetahuan asas dalam bidang perniagaan termasuk pengiklanan, perakaunan, statistik dalam perniagaan dan komunikasi."
+  },
+  {
+   "code": "2082",
+   "name": "PENGURUSAN PERUNCITAN",
+   "description": "Program ini mengaplikasi pengetahuan dan kemahiran dalam aspek pengurusan peruncitan, termasuk analisis pasaran, pembelian, penyimpanan, pengedaran, pemasaran dan jualan. Program ini turut mendedahkan mengenai cara meningkatkan pengalaman pelanggan, mengoptimalkan hasil penjualan, dan bagaimana mengelola stok barang secara efektif. Kemahiran kepimpinan, komunikasi, dan hubungan pelanggan juga akan diberikan penekanan dalam program ini."
+  },
+  {
+   "code": "2087",
+   "name": "TEKNOLOGI MARIN",
+   "description": "Program ini menawarkan latihan secara teori dan kemahiran berkaitan ilmu asas dalam bidang industri perkapalan yang merangkumi Teknologi Marin Asas, Sistem Enjin Marin, Sistem Sokongan Enjin dan Sistem Sokongan Kapal. Antara skop latihan yang akan didedahkan adalah keselamatan & perundangan marin, lukisan Teknik, kerja-kerja penyelenggaraan & baik pulih enjin marin diesel, mesin-mesin dek, syaf dan baling-baling, dandang marin, sistem pneumatik & hidraulik, sistem elektrik serta sistem penyejuk bekuan & penyaman udara marin. Disamping itu juga pelajar turut mempelajari mata pelajaran asas seperti Bahasa Melayu, Bahasa Inggeris, Pendidikan Islam, matematik, sains dan sejarah."
+  },
+  {
+   "code": "2088",
+   "name": "TEKNOLOGI PEMBUATAN BOT",
+   "description": "Program ini menawarkan latihan secara teori dan kemahiran berkaitan ilmu asas dalam bidang industri pembuatan bot yang merangkumi Pengenalan Kepada Pembuatan Bot, Proses Pembuatan Bot, Teknologi Bot Logam dan Teknologi Bot Komposit. Antara skop latihan yang akan didedahkan adalah keselamatan bengkel, Lukisan Teknik, terminologi bot, kerja pembuatan bot logam dan bot komposit. Disamping itu juga pelajar turut mempelajari mata pelajaran asas seperti Bahasa Melayu, Bahasa Inggeris, Pendidikan Islam, matematik, sains dan sejarah."
+  },
+  {
+   "code": "7009",
+   "name": "AUTOMOTIF & SERVIS SELEPAS JUALAN (TP-300-2:2013)",
+   "description": null
+  },
+  {
+   "code": "7028",
+   "name": "PEMASANGAN DAN TROUBLESHOOTING PERALATAN ELEKTRONIK (EE-021-2:2012)",
+   "description": null
+  },
+  {
+   "code": "7069",
+   "name": "REKA BENTUK FLORAL (HT-071-3:2014)",
+   "description": null
+  },
+  {
+   "code": "7071",
+   "name": "OPERASI PEMESINAN (MC-050-2:2012)",
+   "description": null
+  },
+  {
+   "code": "7080",
+   "name": "PENYEDIAAN DAN PEMBUATAN MAKANAN (HT-012-2:2012)",
+   "description": null
+  },
+  {
+   "code": "7081",
+   "name": "PEMASANGAN & PENYELENGGARAAN ELEKTRIK-SATU FASA (EE-320-2:2012)",
+   "description": null
+  },
+  {
+   "code": "7084",
+   "name": "PEMBINAAN BANGUNAN RESIDENSI (BC-030-3:2013)",
+   "description": null
+  },
+  {
+   "code": "7086",
+   "name": "PERKHIDMATAN PEMBAIKAN - KENDERAAN RINGAN (G452-002-2:2018)/ SERVIS DIAGNOSTIK KENDERAAN RINGAN (G452-002-3:2018) - SLDN",
+   "description": null
+  },
+  {
+   "code": "7090",
+   "name": "OPERASI PEMBUATAN PERABOT (RB-050-2:2012)",
+   "description": null
+  },
+  {
+   "code": "7103",
+   "name": "SENI REKA BATIK (OPERASI PENGELUARAN BATIK (SS-100-3:2013))",
+   "description": null
+  }
+ ]
+}

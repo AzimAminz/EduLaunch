@@ -1,3 +1,4 @@
+import { CampusList } from '@/components/catalogue/campus-list';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -312,7 +313,9 @@ function Card({
   const field = d.interest?.fieldId ? reference.fields.find((f) => f.id === d.interest!.fieldId) : undefined;
   const fieldLabel = field ? fieldName(field, lang) : null;
   const years = d.durationSemesters ? format(t.years, { n: d.durationSemesters / 2 }) : null;
-  const subtitle = [institution?.name ?? t.streamProvider, (dict.levels as Record<string, string>)[d.studyLevel] ?? d.studyLevel, years].filter(Boolean).join(' · ');
+  // A Kolej Vokasional course is taught at many colleges: which ones matters more than the shared institution name.
+  const colleges = institution?.type === 'vocational_college' ? d.campuses : [];
+  const subtitle = [colleges.length ? format(t.offeredAt, { n: colleges.length }) : (institution?.name ?? t.streamProvider), (dict.levels as Record<string, string>)[d.studyLevel] ?? d.studyLevel, years].filter(Boolean).join(' · ');
   type Rule = Recommendation['details']['met'][number];
   // Chips say it in a few words; the full sentence is the chip's tooltip and what screen readers hear.
   const say = (rule: Rule, texts: Parameters<typeof explainRule>[2]) => explainRule(rule, subjectNames, texts);
@@ -434,6 +437,8 @@ function Card({
           </ul>
         </section>
       )}
+
+      {colleges.length > 0 && <CampusList campuses={colleges} summary={format(t.collegeList, { n: colleges.length })} />}
 
       <footer className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-1.5 text-xs text-muted" title={t.source}>

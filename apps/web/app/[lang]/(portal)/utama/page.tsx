@@ -16,6 +16,7 @@ import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe, listRecords, listSavedProgrammes } from '@/lib/profile/api';
 import { getRecommendations, type Recommendation } from '@/lib/recommendation/api';
 import { CHANCE_LEVEL, MATCH_STYLE, matchOf } from '@/lib/recommendation/present';
+import { isCollegeCourse } from '@/lib/roadmap/tree';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
 
 type Reference = Awaited<ReturnType<typeof getReferenceData>>;
@@ -98,7 +99,7 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </header>
 
       {school ? (
-        <SchoolHome lang={lang} dict={dict} items={items} interestDone={Boolean(interest?.result)} code={code} hasResults={hasResults} step={step} />
+        <SchoolHome lang={lang} dict={dict} items={items} institutions={reference?.institutions ?? []} interestDone={Boolean(interest?.result)} code={code} hasResults={hasResults} step={step} />
       ) : (
         <>
           <TopMatches lang={lang} dict={dict} items={items} reference={reference} merit={merit && myMerit !== null ? { mode: merit.mode, merit: myMerit } : null} generatedAt={recs?.generatedAt ?? null} basis={basis} hasResults={hasResults} spmMissing={spmMissing} savedIds={new Set(saved.map((x) => x.programId))} />
@@ -280,11 +281,18 @@ function TopMatches(props: {
 }
 
 /** Form 1–3: the Form 4 streams that suit the student's interests, and their progress so far. */
-function SchoolHome({ lang, dict, items, interestDone, code, hasResults, step }: { lang: Locale; dict: Dictionary; items: Recommendation[]; interestDone: boolean; code: RiasecType[]; hasResults: boolean; step: NextStep }) {
+function SchoolHome({ lang, dict, items, institutions, interestDone, code, hasResults, step }: { lang: Locale; dict: Dictionary; items: Recommendation[]; institutions: ReadonlyArray<{ id: string; name: string; type: string }>; interestDone: boolean; code: RiasecType[]; hasResults: boolean; step: NextStep }) {
   const t = dict.home;
   // Choosing a Form 4 stream rests on interests: the streams by how well they fit them, labelled by that fit (the
   // overall score also counts school results, which a Form 3 student may not have entered yet).
-  const streams = [...items].sort((a, b) => (b.details.interest?.fit ?? -1) - (a.details.interest?.fit ?? -1)).slice(0, 4);
+  const institutionOf = (id: string | null) => institutions.find((i) => i.id === id);
+  const isCollege = (id: string | null) => institutionOf(id)?.type === 'vocational_college';
+    const byFit = [...items].sort((a, b) => (b.details.interest?.fit ?? -1) - (a.details.interest?.fit ?? -1));
+  const atCollege = (x: Recommendation) => isCollegeCourse(x, isCollege);
+  const where = (x: Recommendation) => (!atCollege(x) ? t.school.atSchool : x.details.campuses.length > 1 ? format(t.school.atCollege, { n: x.details.campuses.length }) : (x.details.campuses[0] ?? null));
+  const [courses, packages] = [byFit.filter(atCollege), byFit.filter((x) => !atCollege(x))];
+  // Two of each way when there are both (a school package, a Kolej Vokasional course), so neither hides the other.
+  const streams = [...packages.slice(0, courses.length ? 2 : 4), ...courses.slice(0, packages.length ? 2 : 4)];
   const FIT_STYLE = { high: MATCH_STYLE.strong.badge, medium: MATCH_STYLE.fair.badge, low: MATCH_STYLE.weak.badge } as const;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
@@ -297,16 +305,17 @@ function SchoolHome({ lang, dict, items, interestDone, code, hasResults, step }:
         </div>
         {interestDone && streams.length > 0 ? (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {streams.map((s, i) => {
+            {streams.map((s) => {
               const fit = s.details.interest?.level;
               return (
                 <li key={s.programId}>
                   <Link href={`/${lang}/teroka/${s.programId}`} className="flex h-full flex-col gap-2 rounded-[16px] bg-bg p-4 transition-colors hover:bg-blue">
                     <span className="flex flex-wrap gap-1.5">
-                      {i === 0 && <span className="rounded-full bg-yellow px-2.5 py-1 text-[12px] font-semibold">★ {t.school.best}</span>}
+                      {s === byFit[0] && <span className="rounded-full bg-yellow px-2.5 py-1 text-[12px] font-semibold">★ {t.school.best}</span>}
                       {fit && <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${FIT_STYLE[fit]}`}>{format(t.school.fit, { level: dict.recommendations.levels[fit] })}</span>}
                     </span>
                     <span className="font-semibold leading-snug">{s.programName}</span>
+                    {where(s) && <span className="text-[13px] text-muted">{where(s)}</span>}
                   </Link>
                 </li>
               );

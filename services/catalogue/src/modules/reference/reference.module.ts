@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
 import { DRIZZLE, Public, type Database } from '@edulaunch/nest-kit';
-import { eq, isNotNull } from 'drizzle-orm';
+import { eq, isNotNull, sql } from 'drizzle-orm';
 import * as schema from '../../infrastructure/db/schema.js';
 
 const activityCols = {
@@ -76,6 +76,8 @@ export class ReferenceQueries {
         shortName: schema.institutions.shortName,
         type: schema.institutions.type,
         websiteUrl: schema.institutions.websiteUrl,
+        /** Whether students can see any of its programmes; the public pages list only those that have some. */
+        hasPublished: sql<boolean>`exists (select 1 from ${schema.programs} p where p.institution_id = ${schema.institutions.id} and p.publish_status = 'published')`,
       })
       .from(schema.institutions)
       .orderBy(schema.institutions.name);

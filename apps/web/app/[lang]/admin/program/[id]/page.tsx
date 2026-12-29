@@ -14,6 +14,7 @@ import { AdminApiError, getProgrammeDetail, getProgrammeTexts, getRequirementDet
 import { differencesFromEpanduan, draftFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
 import { wordingIn } from '@/lib/admin/wording';
 import { requirementSlots } from '@/lib/admin/requirement-slots';
+import { routesForLevel } from '@/lib/admin/routes-for-level';
 import { programmeWorkflow } from '@/lib/admin/programme-workflow';
 import { readiness } from '@/lib/admin/readiness';
 import { fieldName, getReferenceData, localName, localNec } from '@/lib/catalogue/api';
@@ -192,7 +193,7 @@ async function Programme({ locale, dict, params, searchParams }: { locale: Local
             icon="info"
             action={workflow.actions.includes('edit') && <ButtonLink href={editHref} icon="pencil" size="sm">{t.programme.act.edit}</ButtonLink>}
           >
-            <ProgrammeDetails details={live} dict={shownDict} names={names} word={word} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
+            <ProgrammeDetails programmeId={programme.id} editHref={workflow.canEdit ? editHref : null} details={live} dict={shownDict} names={names} word={word} admission={{ entryRoutes: programme.entryRoutes, averageMerit: programme.averageMerit }} />
           </Card>
         </>
       ) : (
@@ -271,7 +272,7 @@ async function Requirements({ locale, dict, programme, me, from, ...view }: { lo
   const usual = (EntryRoutesByLevel[programme.studyLevel] ?? []) as readonly string[];
   const copyTargets: CopyTarget[] = [
     ...slots.flatMap((slot, i) => (slot.versions.length ? [] : [{ value: `${slot.route}|${slot.category ?? ''}`, label: tabs[i]!.detail ? `${tabs[i]!.name} (${tabs[i]!.detail})` : tabs[i]!.name }])),
-    ...[...usual, ...EntryRoutes.filter((x) => !usual.includes(x))].filter((x) => !covered.has(x)).map((x) => ({ value: `${x}|`, label: routes[x] ?? x })),
+    ...[...usual, ...routesForLevel(programme.studyLevel).filter((x) => !usual.includes(x))].filter((x) => !covered.has(x)).map((x) => ({ value: `${x}|`, label: routes[x] ?? x })),
   ];
   return (
     <RouteTabs

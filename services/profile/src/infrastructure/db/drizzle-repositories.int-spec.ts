@@ -75,8 +75,8 @@ describe('DrizzleAcademicRecordRepository (integration)', () => {
     const found = (await records.findById(r.id))!.toSnapshot();
     const bySubject = [...found.subjects].sort((a, b) => a.subjectId.localeCompare(b.subjectId));
     const expected = [
-      { subjectId: subject.math, grade: 'A', customName: null, ocrConfidence: null },
-      { subjectId: subject.bm, grade: 'A+', customName: null, ocrConfidence: 0.92 },
+      { subjectId: subject.math, grade: 'A', customName: null, masteryLevel: null, ocrConfidence: null },
+      { subjectId: subject.bm, grade: 'A+', customName: null, masteryLevel: null, ocrConfidence: 0.92 },
     ].sort((a, b) => a.subjectId.localeCompare(b.subjectId));
     expect(bySubject).toEqual(expected);
   });
@@ -113,7 +113,7 @@ describe('DrizzleAcademicRecordRepository (integration)', () => {
     await records.save(school);
 
     expect((await records.findCurrent(s.id, 'spm', 'target', 2026))?.id).toBe(target.id);
-    expect((await records.findCurrent(s.id, 'school', 'school', 2025))?.subjects).toEqual([{ subjectId: subject.math, grade: 'B', customName: null, ocrConfidence: null }]);
+    expect((await records.findCurrent(s.id, 'school', 'school', 2025))?.subjects).toEqual([{ subjectId: subject.math, grade: 'B', customName: null, masteryLevel: null, ocrConfidence: null }]);
     expect(await records.findCurrent(s.id, 'spm', 'actual')).toBeNull();
   });
 
@@ -163,6 +163,6 @@ describe('DrizzleAcademicRecordRepository (integration)', () => {
     const r = AcademicRecord.start(randomUUID(), { studentId: s.id, qualification: 'spm', kind: 'actual', examYear: 2026 });
     r.replaceSubjects([{ subjectId: custom, grade: 'A', customName: 'Tasawwuf' }]);
     await records.save(r);
-    expect((await records.findById(r.id))?.subjects).toEqual([{ subjectId: custom, grade: 'A', customName: 'Tasawwuf', ocrConfidence: null }]);
+    expect((await records.findById(r.id))?.subjects).toEqual([{ subjectId: custom, grade: 'A', customName: 'Tasawwuf', masteryLevel: null, ocrConfidence: null }]);
   });
 });

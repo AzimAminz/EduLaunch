@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError } from '@edulaunch/ddd';
-import { StudyModes, type StudyLevel, type StudyMode, tidyCareer, tidyNote, tidyOfficialText } from '@edulaunch/contracts';
+import { MAX_CAMPUSES, StudyModes, type StudyLevel, type StudyMode, tidyCareer, tidyNote, tidyOfficialText } from '@edulaunch/contracts';
 
 export type PublishStatus = 'draft' | 'in_review' | 'returned' | 'published' | 'archived';
 
@@ -215,9 +215,7 @@ export class Program extends AggregateRoot<string, ProgramProps> {
   }
 
   private static validated(d: ProgramCore & ProgramFacts): ProgramCore & ProgramFacts {
-    if (d.studyLevel === 'form4_stream' && d.institutionId !== null) {
-      throw new DomainError('invalid_program', 'A Form 4 stream does not belong to an institution');
-    }
+    // After Form 3: a package at any school has no institution of its own; a Kolej Vokasional course has one.
     if (d.studyLevel !== 'form4_stream' && d.institutionId === null) {
       throw new DomainError('invalid_program', 'A programme must belong to an institution');
     }
@@ -252,7 +250,7 @@ export class Program extends AggregateRoot<string, ProgramProps> {
       programCode,
       internalCode: text(d.internalCode, 20, 'University code'),
       faculty: text(d.faculty, 160, 'Faculty'),
-      campuses: list(d.campuses, 20, 120, 'Campus'),
+      campuses: list(d.campuses, MAX_CAMPUSES, 120, 'Campus'),
       // ePanduan lists up to a few dozen careers (one programme has over forty); the official list is kept whole.
       careers: list(d.careers?.map(tidyCareer), 100, 120, 'Career'),
       fees: text(d.fees && tidyOfficialText(d.fees), 1000, 'Fees'),

@@ -228,6 +228,7 @@ export function Dropdown({
       )}
       <div
         ref={boxRef}
+        data-box
         className={`flex cursor-pointer items-center rounded-xl border-[1.5px] ${border} ${highlight ? 'bg-yellow' : 'bg-white'} focus-within:ring-2 focus-within:ring-yellow ${
           small ? 'gap-1.5 rounded-[9px] px-3 py-2' : 'gap-2.5 px-4 py-[15px]'
         }`}

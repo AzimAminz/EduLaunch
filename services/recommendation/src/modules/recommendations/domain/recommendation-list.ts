@@ -31,6 +31,8 @@ export interface RecommendationDetails {
     /** The earlier programme (or field) as the student named it, for "continues your Diploma Sains Komputer". */
     name: string | null;
   } | null;
+  /** Where it is offered; a Kolej Vokasional course lists every college that teaches it. */
+  campuses?: string[];
   /** Requirements met: the rule that met each group. */
   met: RuleDetail[];
   /** Requirements not met yet: per group, its rules (more than one when any of them would do). */
@@ -57,11 +59,18 @@ export interface RecommendationItem {
 /**
  * Raised whenever the scoring changes (weights, new signals), so lists kept from before are worked out again on the
  * student's next visit instead of showing stale ranks. 2: earlier study (field continuity, programme-name similarity). 3: interest profiles per specialisation. 4: related fields by NEC code.
+ * 5: Tahap Penguasaan conditions; the campuses of each programme.
  */
-export const SCORING_VERSION = 4;
+export const SCORING_VERSION = 5;
+/** Kept in place of the version when the catalogue changed since: the list is worked out again on the next visit. */
+export const STALE_VERSION = 0;
 
 /** At most this many programmes are kept for each eligibility status. */
 export const PER_STATUS_LIMIT = 30;
+/** Form 1–3 choose between a handful of school packages and some 45 vocational courses; all are kept, so neither side is cut off. */
+export const SCHOOL_LIMIT = 80;
+
+type Candidate = Omit<RecommendationItem, 'isTopMatch'>;
 
 /**
  * The ranked list for one student: eligible first, then almost eligible, then not yet eligible (so a student can see

@@ -75,7 +75,10 @@ export const necFields = catalogue.table('nec_field', {
   fieldId: uuid('field_id').references(() => fields.id),
 });
 
-/** Every study option, including Form 4 streams (`study_level = form4_stream`, no institution). */
+/**
+ * Every study option. `study_level = form4_stream` is what follows Form 3: a subject package at a school (its
+ * institution is optional) or a Kolej Vokasional course (its institution is the college).
+ */
 export const programs = catalogue.table('program', {
   id: id(),
   institutionId: uuid('institution_id').references(() => institutions.id, { onDelete: 'cascade' }),

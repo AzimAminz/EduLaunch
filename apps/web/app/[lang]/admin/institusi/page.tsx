@@ -91,7 +91,7 @@ async function Institutions({ locale, dict, searchParams }: { locale: Locale; di
         intro={format(i.intro, { count: found.length })}
         actions={
           // Institutions already added from ePanduan are marked in the list; ?tambah=1 opens it straight away.
-          <AddInstitution locale={locale} t={t} noMatches={dict.directory.noMatches} taken={rows.flatMap((x) => (x.epanduanCode ? [x.epanduanCode] : []))} startOpen={first(sp.tambah) === '1'} />
+          <AddInstitution locale={locale} t={t} noMatches={dict.directory.noMatches} taken={rows.flatMap((x) => (x.epanduanCode ? [x.epanduanCode] : []))} names={rows.map((x) => x.name)} startOpen={first(sp.tambah) === '1'} />
         }
       />
 

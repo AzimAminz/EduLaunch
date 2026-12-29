@@ -87,6 +87,8 @@ export const recordSubjects = profile.table(
     /** How sure the slip reader was of this grade (0 to 1); low values are flagged for the student to check. */
     ocrConfidence: numeric('ocr_confidence', { precision: 3, scale: 2 }),
     reviewNote: text('review_note'),
+    /** Form 1–3: Tahap Penguasaan in classroom assessment (PBD), 1 to 6; null when not entered. */
+    masteryLevel: smallint('mastery_level'),
   },
   (t) => [primaryKey({ columns: [t.recordId, t.subjectId] })],
 );

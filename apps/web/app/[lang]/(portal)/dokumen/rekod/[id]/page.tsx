@@ -76,6 +76,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
     ...(record.programmeName ? [[h.programme, record.programmeName] as [string, string]] : []),
     ...(record.semesterGpas ?? []).map((g, i) => [format(h.semesters.label, { n: i + 1 }), g === null ? '–' : g.toFixed(2)] as [string, string]),
   ];
+  const hasMastery = record.subjects.some((s) => s.masteryLevel);
   const title = recordLabel(record, t.history);
   const here = `/${lang}/dokumen/rekod/${record.id}`;
 
@@ -182,6 +183,11 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
                 <th scope="col" className="px-4 py-2.5 font-medium">
                   {kind in t.colGrade ? t.colGrade[kind as keyof typeof t.colGrade] : t.colGrade.actual}
                 </th>
+                {hasMastery && (
+                  <th scope="col" className="px-4 py-2.5 font-medium">
+                    {t.mastery.column}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -192,6 +198,7 @@ async function SavedRecord({ lang, dict, params, searchParams }: { lang: Locale;
                     {s.customName && <span className="ml-2 rounded-full bg-cream px-2 py-0.5 text-xs font-normal">{t.categories.custom}</span>}
                   </th>
                   <td className="px-4 py-2.5 font-semibold">{s.grade}</td>
+                  {hasMastery && <td className="px-4 py-2.5 font-semibold">{s.masteryLevel ? `TP${s.masteryLevel}` : '—'}</td>}
                 </tr>
               ))}
             </tbody>

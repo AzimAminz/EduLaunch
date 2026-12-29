@@ -19,7 +19,8 @@ export const EntryRoutesByLevel: Record<StudyLevel, readonly EntryRoute[]> = {
   foundation: ['spm'],
   matriculation: ['spm'],
   stpm: ['spm'],
-  diploma: ['spm', 'sijil', 'svm', 'skm', 'stpm'],
+  // STPM, matriculation and foundation are at the diploma's own level: those students go on to a degree.
+  diploma: ['spm', 'sijil', 'svm', 'skm'],
   degree: ['stpm', 'a_level', 'matrikulasi', 'diploma', 'dvm', 'dkm'],
 };
 
@@ -46,10 +47,24 @@ export const InstitutionTypes = [
   'community_college',
   'matriculation_college',
   'vocational_college',
+  'secondary_school',
   'skills_institute',
   'private_college',
 ] as const;
 export type InstitutionType = (typeof InstitutionTypes)[number];
+
+/**
+ * The two institutions behind the choices after Form 3, outside ePanduan: KPM's schools (subject packages for Form 4
+ * and 5) and Kolej Vokasional, one institution whose campuses are the colleges. "Tambah institusi" and the Form 4 data
+ * use the same names, so neither adds a second one.
+ */
+export const AfterForm3Institutions = [
+  { shortName: 'KPM', name: 'Sekolah Menengah KPM (Tingkatan 4 dan 5)', type: 'secondary_school' },
+  { shortName: 'KV', name: 'Kolej Vokasional', type: 'vocational_college' },
+] as const satisfies ReadonlyArray<{ shortName: string; name: string; type: InstitutionType }>;
+
+/** Campuses one programme may list: a Kolej Vokasional course is taught at dozens of colleges. */
+export const MAX_CAMPUSES = 100;
 
 /** How a programme is studied: on campus, work-based (2U2I / 3U1I) or by distance learning. */
 export const StudyModes = ['conventional', 'work_based', 'distance'] as const;

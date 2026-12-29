@@ -110,7 +110,9 @@ export function IconTile({ icon, tone = 'idle', size = 'md' }: { icon: AdminIcon
 
 /** An institution's short name on a navy tile. Letters only: official logos are not ours to show. */
 export function Monogram({ shortName, name, size = 'md' }: { shortName: string | null; name: string; size?: 'md' | 'lg' }) {
-  const letters = shortName ?? name.split(/\s+/).map((w) => w[0]).join('').slice(0, 4).toUpperCase();
+  const words = (shortName ?? name).split(/\s+/);
+  // A short name of several words ("KV Pagoh") would be cut on the tile: its abbreviation stands for it, or the initials.
+  const letters = words.length === 1 && shortName ? shortName : (words.find((w) => /^[A-Z]{2,}$/.test(w)) ?? words.map((w) => w[0]).join('').slice(0, 4).toUpperCase());
   const text = letters.length > 5 ? 'text-[10px]' : letters.length > 3 ? 'text-[12px]' : 'text-[14px]';
   return (
     <span aria-hidden className={`flex shrink-0 items-center justify-center overflow-hidden bg-navy font-bold tracking-tight text-yellow ${size === 'lg' ? 'size-14 rounded-[16px]' : 'size-11 rounded-[12px]'} ${text}`}>
@@ -214,17 +216,17 @@ export interface TabItem {
   alert?: boolean;
 }
 
-/** Tabs as links (each tab has its own address), with an icon and an optional count. Scrolls sideways on a phone. */
+/** Tabs as links (each tab has its own address), with an icon and an optional count. Never scrolls up or down; sideways only when the tabs are wider than the screen. */
 export function AdminTabs({ items, label }: { items: TabItem[]; label: string }) {
   return (
-    <nav aria-label={label} className="-mx-4 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <ul className="flex gap-1">
+    <nav aria-label={label} className="-mx-4 overflow-x-auto overflow-y-hidden px-4 shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex sm:gap-1">
         {items.map((tab) => (
           <li key={tab.href} className="flex-none">
             <Link
               href={tab.href}
               aria-current={tab.current ? 'page' : undefined}
-              className={`-mb-px inline-flex h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors duration-150 ${focusRing} ${
+              className={`flex h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors duration-150 ${focusRing} ${
                 tab.current ? 'border-navy text-navy' : 'border-transparent text-muted hover:text-navy'
               }`}
             >

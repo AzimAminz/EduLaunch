@@ -124,6 +124,8 @@ export const Recommendation = z.object({
       .object({ score: z.number(), level: z.enum(['high', 'medium', 'low']), fieldMatch: z.enum(['same', 'related', 'none']).nullable(), textSimilarity: z.number().nullable(), qualification: z.string(), name: z.string().nullable() })
       .nullable()
       .default(null),
+    /** Where it is offered (for a Kolej Vokasional course, every college that teaches it). */
+    campuses: z.array(z.string()).default([]),
     met: z.array(RuleDetail),
     unmet: z.array(z.array(RuleDetail)),
     toConfirm: z.array(z.string()),

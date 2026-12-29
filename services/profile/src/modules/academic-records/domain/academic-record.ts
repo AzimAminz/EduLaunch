@@ -1,5 +1,5 @@
 import { AggregateRoot, DomainError, createEvent } from '@edulaunch/ddd';
-import { Events, MAX_SEMESTERS, MatriculationStreams, MuetBands, hasCgpa, hasSemesters, hasProgramme, hasSubjectGrades, isValidGrade, qualificationLevelsFor, requiresSubjects, type RecordQualification, NEC_CODE } from '@edulaunch/contracts';
+import { Events, MASTERY_MAX, MASTERY_MIN, MAX_SEMESTERS, MatriculationStreams, MuetBands, hasCgpa, hasSemesters, hasProgramme, hasSubjectGrades, isValidGrade, qualificationLevelsFor, requiresSubjects, type RecordQualification, NEC_CODE } from '@edulaunch/contracts';
 
 export type RecordKind = 'actual' | 'target' | 'school';
 
@@ -9,6 +9,8 @@ export interface SubjectGrade {
   /** Name typed by the student for a subject that is not in the catalogue; null for catalogue subjects. */
   customName: string | null;
   ocrConfidence: number | null;
+  /** Form 1–3: the subject's Tahap Penguasaan (PBD, 1 to 6); null when not entered, and for every other result. */
+  masteryLevel: number | null;
 }
 
 export const MAX_CUSTOM_NAME = 80;
@@ -84,17 +86,21 @@ export class AcademicRecord extends AggregateRoot<string, AcademicRecordProps> {
       existing.grade = normalised;
       existing.ocrConfidence = ocrConfidence;
     } else {
-      this.props.subjects.push({ subjectId, grade: normalised, customName: null, ocrConfidence });
+      this.props.subjects.push({ subjectId, grade: normalised, customName: null, ocrConfidence, masteryLevel: null });
     }
     this.reopen();
   }
 
-  /** Replaces the whole subject list at once (the results form saves every row together). */
-  replaceSubjects(subjects: ReadonlyArray<{ subjectId: string; grade: string; customName?: string | null }>): void {
+  /**
+   * Replaces the whole subject list at once (the results form saves every row together). A row sent without
+   * `masteryLevel` keeps the one the record has, so an app that does not know the field never erases it; null clears it.
+   */
+  replaceSubjects(subjects: ReadonlyArray<{ subjectId: string; grade: string; customName?: string | null; masteryLevel?: number | null }>): void {
     const seen = new Set<string>();
     const names = new Set<string>();
     const next: SubjectGrade[] = [];
-    for (const { subjectId, grade, customName } of subjects) {
+    const held = new Map(this.props.subjects.map((s) => [s.subjectId, s.masteryLevel]));
+    for (const { subjectId, grade, customName, masteryLevel } of subjects) {
       if (seen.has(subjectId)) throw new DomainError('duplicate_subject', 'Each subject can only be listed once');
       seen.add(subjectId);
       const name = customName?.trim().replace(/\s+/g, ' ') || null;
@@ -103,7 +109,7 @@ export class AcademicRecord extends AggregateRoot<string, AcademicRecordProps> {
         if (names.has(name.toLocaleLowerCase())) throw new DomainError('duplicate_subject', 'Each subject can only be listed once');
         names.add(name.toLocaleLowerCase());
       }
-      next.push({ subjectId, grade: this.validGrade(grade), customName: name, ocrConfidence: null });
+      next.push({ subjectId, grade: this.validGrade(grade), customName: name, ocrConfidence: null, masteryLevel: this.validMastery(masteryLevel === undefined ? (held.get(subjectId) ?? null) : masteryLevel) });
     }
     this.props.subjects = next;
     this.reopen();
@@ -198,6 +204,13 @@ export class AcademicRecord extends AggregateRoot<string, AcademicRecordProps> {
       throw new DomainError('invalid_grade', `"${grade}" is not a ${this.props.qualification.toUpperCase()} grade`);
     }
     return normalised;
+  }
+
+  private validMastery(level: number | null): number | null {
+    if (level === null) return null;
+    if (this.props.qualification !== 'school') throw new DomainError('invalid_record', 'Only Form 1 to 3 results have a Tahap Penguasaan');
+    if (!Number.isInteger(level) || level < MASTERY_MIN || level > MASTERY_MAX) throw new DomainError('invalid_record', `Tahap Penguasaan is a whole number from ${MASTERY_MIN} to ${MASTERY_MAX}`);
+    return level;
   }
 
   /** Any change after confirming needs the student to confirm again. */

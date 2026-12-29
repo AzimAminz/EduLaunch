@@ -82,7 +82,7 @@ const AcademicRecord = z.object({
   programmeName: z.string().nullable(),
   qualificationLevel: z.number().nullable().default(null),
   stream: z.string().nullable().default(null),
-  subjects: z.array(z.object({ subjectId: z.uuid(), grade: z.string(), customName: z.string().nullable() })),
+  subjects: z.array(z.object({ subjectId: z.uuid(), grade: z.string(), customName: z.string().nullable(), masteryLevel: z.number().int().nullable().default(null) })),
   status: z.enum(['draft', 'confirmed']),
 });
 export type AcademicRecord = z.infer<typeof AcademicRecord>;
@@ -99,7 +99,7 @@ export interface SaveRecordBody {
   kind: RecordKind;
   examYear: number | null;
   formLevel?: number | null;
-  subjects: Array<{ subjectId: string; grade: string; customName: string | null }>;
+  subjects: Array<{ subjectId: string; grade: string; customName: string | null; masteryLevel?: number | null }>;
   cgpa?: number | null;
   muetBand?: number | null;
   fieldId?: string | null;

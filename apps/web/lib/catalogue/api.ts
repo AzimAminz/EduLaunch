@@ -26,7 +26,7 @@ const Subject = z.object({
   category: z.string().nullable(),
   isMandatory: z.boolean(),
 });
-const Institution = z.object({ id: z.uuid(), name: z.string(), shortName: z.string().nullable(), type: z.string() });
+const Institution = z.object({ id: z.uuid(), name: z.string(), shortName: z.string().nullable(), type: z.string(), /** Students can see at least one of its programmes. */ hasPublished: z.boolean().default(true) });
 
 export type Field = z.infer<typeof Field>;
 

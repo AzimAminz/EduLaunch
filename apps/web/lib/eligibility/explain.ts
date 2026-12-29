@@ -1,7 +1,7 @@
 import { format, type Dictionary } from '../i18n/locale';
 
 /** The sentences a rule is told with: the eligibility check's short ones, or the recommendation cards' fuller ones. */
-type Texts = Pick<Dictionary['eligibility'], 'grade' | 'gradeMissing' | 'credits' | 'cgpa' | 'cgpaMissing' | 'muet' | 'muetMissing' | 'fromList' | 'otherSubject' | 'field'>;
+type Texts = Pick<Dictionary['eligibility'], 'grade' | 'gradeMissing' | 'masteryUnknown' | 'credits' | 'cgpa' | 'cgpaMissing' | 'muet' | 'muetMissing' | 'fromList' | 'otherSubject' | 'field'>;
 
 export interface CheckedRule {
   type: 'min_grade' | 'key_subject' | 'min_credits' | 'min_cgpa' | 'min_muet' | 'subjects_from_list' | 'related_field';
@@ -11,7 +11,7 @@ export interface CheckedRule {
   passed: boolean;
   minGrade?: string | null;
   subjectIds?: string[];
-  /** related_field: not decided from the student's results; they confirm it. */
+  /** Not decided from the student's results; they confirm it. */
   unknown?: boolean;
 }
 
@@ -36,7 +36,8 @@ export function explainRule(rule: CheckedRule, subjectNames: ReadonlyMap<string,
       return rule.unknown ? t.field.unknown : missing ? t.field.other : format(rule.passed ? t.field.met : t.field.notMet, { code: rule.actual ?? '' });
     default: {
       const subject = (rule.subjectId && subjectNames.get(rule.subjectId)) || t.otherSubject;
-      return format(missing ? t.gradeMissing : t.grade, { subject, required: rule.required ?? '', actual: rule.actual ?? '' });
+      // A Tahap Penguasaan the student has not entered is theirs to confirm, not a subject they lack.
+      return format(rule.unknown ? t.masteryUnknown : missing ? t.gradeMissing : t.grade, { subject, required: rule.required ?? '', actual: rule.actual ?? '' });
     }
   }
 }

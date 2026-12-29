@@ -94,7 +94,7 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
     { label: dict.detail.facts.level, values: chosen.map((p) => (dict.levels as Record<string, string>)[p.studyLevel] ?? p.studyLevel) },
     { label: dict.detail.facts.duration, values: chosen.map((p) => (p.durationSemesters ? format(t.semesters, { n: p.durationSemesters, years: p.durationSemesters / 2 }) : null)) },
     { label: dict.detail.facts.mode, values: chosen.map((p) => (p.details.studyMode ? ((dict.detail.modes as Record<string, string>)[p.details.studyMode] ?? p.details.studyMode) : null)) },
-    { label: dict.detail.info.campuses, values: chosen.map((p) => (p.details.campuses.length ? p.details.campuses.join(', ') : null)) },
+    { label: dict.detail.info.campuses, values: chosen.map((p) => (p.details.campuses.length ? p.details.campuses.length > 6 ? format(t.campusCount, { n: p.details.campuses.length }) : p.details.campuses.join(', ') : null)) },
     { label: t.averageMerit, values: chosen.map((p) => (p.averageMerit ? `${p.averageMerit.value.toFixed(2)} (${p.averageMerit.intakeYear})` : null)) },
     { label: t.yourStatus, values: statuses.map((s) => (s ? dict.recommendations.status[s] : null)) },
     {

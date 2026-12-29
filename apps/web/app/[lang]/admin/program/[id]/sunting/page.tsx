@@ -106,6 +106,8 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
                 routeNames={dict.requirements.routes}
                 inOther={await formWords(locale === 'ms' ? 'en' : 'ms', nec, reference)}
                 admission={{ entryRouteRows: programme.entryRouteRows, averageMerit: programme.averageMerit }}
+                // Opened from an empty field's "Fill in": the form starts at that field.
+                openAt={typeof sp.medan === 'string' ? sp.medan : undefined}
                 cancelHref={back}
                 texts={texts.filter((x) => own.has(x.source))}
               />

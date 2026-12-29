@@ -348,10 +348,40 @@ function Detail({ node, lang, t, routes, links, pending, onSave, onClose }: {
     case 'stream':
       return (
         <>
-          {info.fit && <Facts rows={[[t.stream.fit, t.stream.levels[info.fit]]]} />}
+          <Facts
+            rows={[
+              info.fit !== null && [t.stream.fit, t.stream.levels[info.fit]],
+              info.colleges > 0 && [t.stream.offeredAt, info.colleges > 1 ? fill(t.nodes.colleges, { count: info.colleges }) : info.campus],
+            ]}
+          />
           <Actions>
             <Link href={`/${lang}/teroka/${info.programId}`} className={primary}>
-              {t.stream.open}
+              {t.stream.open[info.branch]}
+            </Link>
+          </Actions>
+        </>
+      );
+    case 'branch':
+      return (
+        <>
+          <p className="text-[15px]">{t.branch[info.branch].body}</p>
+          <Facts
+            rows={[
+              [t.branch.duration, t.branch[info.branch].duration],
+              [t.branch.award, t.branch[info.branch].award],
+              [t.branch.next, t.branch[info.branch].next],
+              [t.branch.apply, t.branch[info.branch].apply],
+            ]}
+          />
+          {info.count === 0 && <p className="text-[13px] text-muted">{t.branch.empty}</p>}
+          <Actions>
+            {info.count > 0 && (
+              <button type="button" onClick={onClose} className={primary}>
+                {t.branch[info.branch].pick}
+              </button>
+            )}
+            <Link href={links.recommendations} className={secondary}>
+              {t.route.all}
             </Link>
           </Actions>
         </>

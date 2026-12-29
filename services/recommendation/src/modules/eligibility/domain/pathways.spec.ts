@@ -17,6 +17,7 @@ const programme = (n: number, over: Partial<ProgramSummary>): ProgramSummary => 
   fieldIds: [ICT],
   necCode: '0613',
   entryRoutes: ['spm'],
+  campuses: [],
   averageMerit: null,
   ...over,
 });

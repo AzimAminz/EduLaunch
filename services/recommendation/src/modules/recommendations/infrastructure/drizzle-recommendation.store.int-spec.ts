@@ -3,7 +3,7 @@ import { connectTestDatabase } from '@edulaunch/nest-kit/testing';
 import { inArray } from 'drizzle-orm';
 import * as schema from '../../../infrastructure/db/schema.js';
 import type { RecommendationItem } from '../domain/recommendation-list.js';
-import { SCORING_VERSION } from '../domain/recommendation-list.js';
+import { SCORING_VERSION, STALE_VERSION } from '../domain/recommendation-list.js';
 import { DrizzleRecommendationStore } from './drizzle-recommendation.store.js';
 
 const { db, close } = connectTestDatabase(schema);
@@ -95,14 +95,31 @@ describe('DrizzleRecommendationStore (integration)', () => {
     expect(await store.listFor(s)).toEqual([]);
   });
 
-  it('finds every student who has a programme in their list', async () => {
-    const programId = randomUUID();
-    const x = newStudent();
-    const y = newStudent();
-    await store.replaceFor(x, [item({ programId })]);
-    await store.replaceFor(y, [item({ programId }), item()]);
-    await store.replaceFor(newStudent(), [item()]);
+  it('marks every list out of date, until it is worked out again', async () => {
+    // Rolled back at the end: this touches every student's list in the database.
+    const undo = new Error('undo');
+    await db
+      .transaction(async (tx) => {
+        const inside = new DrizzleRecommendationStore(tx as unknown as typeof db);
+        const [a, b] = [newStudent(), newStudent()];
+        await inside.replaceFor(a, [item()]);
+        await inside.replaceFor(b, [item()]);
+        await inside.markAllStale();
+        expect((await inside.status(a))?.scoringVersion).toBe(STALE_VERSION);
+        expect((await inside.status(b))?.scoringVersion).toBe(STALE_VERSION);
+        await inside.replaceFor(a, [item()]);
+        expect((await inside.status(a))?.scoringVersion).toBe(SCORING_VERSION);
+        throw undo;
+      })
+      .catch((err: unknown) => {
+        if (err !== undo) throw err;
+      });
+  });
 
-    expect((await store.studentsWithProgramme(programId)).sort()).toEqual([x, y].sort());
+  it('takes two replacements of the same list at once', async () => {
+    const s = newStudent();
+    const same = item();
+    await Promise.all([store.replaceFor(s, [same]), store.replaceFor(s, [same]), store.replaceFor(s, [same])]);
+    expect(await store.listFor(s)).toHaveLength(1);
   });
 });

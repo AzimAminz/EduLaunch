@@ -24,7 +24,7 @@ export async function saveAcademicRecord(_prev: RecordFormState, form: FormData)
   const record = recordFormFor(LEVEL_OF_VARIANT[variant]);
 
   // School results are kept per year, so they need one.
-  const parsed = parseRecordSubmission(form, gradesFor(record.qualification), { yearRequired: record.kind === 'school' });
+  const parsed = parseRecordSubmission(form, gradesFor(record.qualification), { yearRequired: record.kind === 'school', mastery: record.kind === 'school' });
   if ('error' in parsed) return { error: parsed.error };
   // School grades and SPM targets say which form they are for (from the form tabs, or chosen when editing).
   const perForm = record.kind === 'school' || record.kind === 'target';

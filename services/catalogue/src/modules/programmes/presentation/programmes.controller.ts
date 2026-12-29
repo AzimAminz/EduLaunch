@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { CurrentCaller, Public, Roles, ZodPipe, type Caller } from '@edulaunch/nest-kit';
-import { EntryRoutes, StudyLevel, StudyModes } from '@edulaunch/contracts';
+import { EntryRoutes, MAX_CAMPUSES, StudyLevel, StudyModes } from '@edulaunch/contracts';
 import { z } from 'zod';
 import { SearchProgrammes } from '../application/search-programmes.use-case.js';
 import { GetProgramme } from '../application/get-programme.use-case.js';
@@ -24,7 +24,7 @@ const DetailsBody = z.object({
   faculty: z.string().max(200).nullable().optional(),
   necCode: z.string().max(4).nullable().optional(),
   studyMode: z.enum(StudyModes).nullable().optional(),
-  campuses: z.array(z.string().max(200)).max(20).optional(),
+  campuses: z.array(z.string().max(200)).max(MAX_CAMPUSES).optional(),
   hasInterview: z.boolean().optional(),
   isStem: z.boolean().optional(),
   isTvet: z.boolean().optional(),

@@ -36,7 +36,7 @@
     "crumbRecordDetail": "Rekod tersimpan"
   },
   "levels": {
-    "form4_stream": "Aliran Tingkatan 4",
+    "form4_stream": "Selepas Tingkatan 3",
     "certificate": "Sijil",
     "skills": "Sijil kemahiran (SKM)",
     "foundation": "Asasi",
@@ -115,7 +115,8 @@
       "nec": "Bidang NEC",
       "fields": "Bidang",
       "campuses": "Kampus",
-      "routes": "Laluan masuk"
+      "routes": "Laluan masuk",
+      "campusList": "Lihat {n} kampus"
     },
     "careers": "Kerjaya",
     "fees": "Yuran",
@@ -451,7 +452,8 @@
       "unit": "program",
       "searchAll": "Cari nama, kod program, kod NEC atau institusi",
       "state": "Negeri",
-      "allStates": "Semua negeri"
+      "allStates": "Semua negeri",
+      "campusCount": "{n} kampus"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -598,7 +600,9 @@
         "from": "Terjemah dari {lang}",
         "backHint": "Tekan \"Terjemah dari\" di bahagian {lang} untuk isi medan {lang}.",
         "allFrom": "Terjemah semua dari {lang} ({n})"
-      }
+      },
+      "noInstitutionOption": "Tiada institusi (pakej di mana-mana sekolah)",
+      "institutionAfterForm3": "Isi hanya untuk kursus Kolej Vokasional atau pakej di bawah institusi khas. Biarkan kosong untuk pakej umum sekolah."
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",
@@ -726,7 +730,19 @@
         "none": "Belum dipaparkan ePanduan",
         "noneForRoutes": "Tiada untuk laluan ini"
       },
-      "notFilled": "Belum diisi:",
+      "blank": {
+        "label": "Belum diisi",
+        "ignore": "Abaikan",
+        "ignoreField": "Abaikan {field}",
+        "ignored": "{n} medan kosong diabaikan.",
+        "restore": "Tunjuk semula",
+        "about": "Tunjuk penerangan: {field} belum diisi",
+        "title": "{field} belum diisi",
+        "body": "Program masih boleh diterbitkan tanpa maklumat ini. Isi jika ada, atau abaikan jika memang tiada.",
+        "bodyRequired": "Maklumat ini wajib. Isi sebelum menyimpan borang.",
+        "fill": "Isi",
+        "cancel": "Batal"
+      },
       "moreItems": "{n} lagi",
       "ready": {
         "nec": "Bidang NEC",
@@ -809,6 +825,7 @@
         "community_college": "Kolej komuniti",
         "matriculation_college": "Kolej matrikulasi",
         "vocational_college": "Kolej vokasional",
+        "secondary_school": "Sekolah menengah",
         "skills_institute": "Institut kemahiran (ILKA, IKBN, ADTEC)",
         "private_college": "Kolej swasta"
       },
@@ -1193,6 +1210,14 @@
           "FB": "cth. Politeknik Ungku Omar",
           "FC": "cth. Kolej Komuniti Selayang",
           "OP": "cth. Kolej Profesional MARA Beranang"
+        },
+        "afterForm3": "Selepas Tingkatan 3 (KPM)",
+        "afterForm3Body": "Sekolah menengah KPM dan Kolej Vokasional. Pilih satu untuk ditambah.",
+        "afterForm3Title": "Institusi selepas Tingkatan 3",
+        "afterForm3Hint": "Kedua-duanya di bawah Kementerian Pendidikan Malaysia dan tiada dalam ePanduan.",
+        "afterForm3Rows": {
+          "KPM": "Satu institusi untuk semua sekolah menengah. Programnya ialah pakej mata pelajaran Tingkatan 4 dan 5.",
+          "KV": "Satu institusi untuk semua Kolej Vokasional. Setiap kolej ialah kampus pada programnya, cth. KV Kluang, Johor."
         }
       },
       "campusCount": "{campuses} kampus · {states} negeri"
@@ -1375,22 +1400,29 @@
       },
       "chooser": {
         "title": "Tambah laluan",
-        "intro": "Pilih laluan yang syaratnya hendak ditulis.",
-        "hasDraft": "Sambung draf",
-        "hasPublished": "Versi baharu",
+        "intro": "Pelajar lepasan apa yang boleh memohon program ini? Pilih satu, kemudian tulis syaratnya.",
+        "hasDraft": "Ada draf",
+        "hasPublished": "Sudah terbit",
         "next": "Seterusnya",
         "required": "Pilih satu laluan dahulu.",
-        "groupEpanduan": "Ada dalam ePanduan",
-        "groupUsual": "Biasa untuk peringkat ini",
-        "groupOther": "Laluan lain",
-        "startTitle": "Mula dengan",
-        "startEpanduan": "Teks ePanduan",
-        "startCopy": "Salin syarat yang sudah diterbitkan",
-        "startCopyDetail": "Daripada program lain di institusi ini.",
-        "startEmpty": "Kosong, tulis sendiri",
-        "copyLabel": "Salin daripada",
+        "groupEpanduan": "Laluan yang ada dalam ePanduan",
+        "groupUsual": "Cadangan untuk program {level}",
+        "otherNote": "Pelajar laluan ini biasanya ke program {level}. Pilih hanya jika program ini juga menerima mereka.",
+        "startTitle": "Cara isi syarat",
+        "startEpanduan": "Isi dari teks ePanduan",
+        "startCopy": "Salin dari program lain",
+        "startCopyDetail": "Guna syarat yang sudah terbit di institusi ini.",
+        "startEmpty": "Tulis sendiri",
+        "copyLabel": "Program yang hendak disalin",
         "copyPlaceholder": "Pilih program",
-        "copyRequired": "Pilih program yang syaratnya hendak disalin."
+        "copyRequired": "Pilih program yang hendak disalin.",
+        "emptyDetail": "Keterangan laluan akan ditunjuk di sini.",
+        "isNew": "Belum ada syarat untuk laluan ini.",
+        "isDraft": "Draf untuk laluan ini sudah ada. Anda akan sambung draf itu.",
+        "isPublished": "Syarat laluan ini sudah terbit (versi {n}). Anda akan ubah salinannya. Pelajar masih nampak versi {n} sehingga anda terbitkan yang baharu.",
+        "chosen": "Laluan dipilih",
+        "startEmptyDetail": "Mula dengan borang kosong.",
+        "cancel": "Batal"
       },
       "sections": {
         "label": "Bahagian",
@@ -1875,6 +1907,11 @@
         "none": "Tiada subjek dapat dibaca. Cuba PDF dari portal keputusan jika ada, atau ambil gambar dekat dengan cahaya terang supaya jadual subjek memenuhi skrin. Anda juga boleh isi jadual secara manual.",
         "generic": "Slip tidak dapat dibaca sekarang. Cuba lagi sebentar lagi atau isi secara manual."
       }
+    },
+    "mastery": {
+      "column": "TP",
+      "levelFor": "Tahap Penguasaan {subject}",
+      "hint": "TP ialah Tahap Penguasaan (1 hingga 6) dalam laporan PBD anda. Pilihan sahaja, tetapi Kolej Vokasional dan pakej STEM menggunakannya sebagai syarat."
     }
   },
   "profile": {
@@ -2124,7 +2161,8 @@
       "reset": "Set semula",
       "result": "Dengan gred ini: {status}",
       "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
-    }
+    },
+    "masteryUnknown": "{subject}: perlu {required}, TP anda belum diisi"
   },
   "meritLab": {
     "eyebrow": "KALKULATOR MERIT",
@@ -2701,7 +2739,8 @@
           "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
           "other": "Bidang diploma anda bukan dalam bidang yang diterima",
           "unknown": "Bidang diploma anda perlu disahkan sendiri"
-        }
+        },
+        "masteryUnknown": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}. TP anda belum diisi"
       },
       "unmet": {
         "grade": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}, tetapi anda mendapat {actual}",
@@ -2718,7 +2757,8 @@
           "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
           "other": "Bidang diploma anda bukan dalam bidang yang diterima",
           "unknown": "Bidang diploma anda perlu disahkan sendiri"
-        }
+        },
+        "masteryUnknown": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}. Isi TP anda supaya kami dapat menyemaknya"
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2735,7 +2775,8 @@
           "notMet": "Bidang diploma lain",
           "other": "Bidang diploma lain",
           "unknown": "Bidang diploma perlu disahkan"
-        }
+        },
+        "masteryUnknown": "{subject}: TP belum diisi"
       },
       "chipUnmet": {
         "grade": "{subject}: perlu {required}, anda {actual}",
@@ -2752,7 +2793,8 @@
           "notMet": "Bidang diploma lain",
           "other": "Bidang diploma lain",
           "unknown": "Bidang diploma perlu disahkan"
-        }
+        },
+        "masteryUnknown": "{subject}: perlu {required}"
       }
     },
     "tiles": {
@@ -2796,7 +2838,9 @@
         "almost": "Lihat hampir layak",
         "not_yet": "Lihat belum layak"
       }
-    }
+    },
+    "offeredAt": "{n} Kolej Vokasional",
+    "collegeList": "Lihat {n} kolej yang menawarkan kursus ini"
   },
   "home": {
     "loading": "Memuatkan halaman utama…",
@@ -2903,10 +2947,10 @@
       "aProgramme": "program yang anda simpan"
     },
     "school": {
-      "title": "Langkah seterusnya: pilih aliran Tingkatan 4",
-      "lead": "Padanan berdasarkan ujian minat anda. Keputusan akhir mengikut tawaran sekolah.",
-      "leadNoInterest": "Ambil Quest Minat dahulu supaya kami dapat memadankan aliran dengan minat anda.",
-      "all": "Lihat semua aliran",
+      "title": "Langkah seterusnya: selepas Tingkatan 3",
+      "lead": "Pilih pakej di sekolah menengah atau kursus di Kolej Vokasional. Padanan ini berdasarkan ujian minat anda.",
+      "leadNoInterest": "Ambil Quest Minat dahulu supaya kami dapat memadankan pakej dan kursus dengan minat anda.",
+      "all": "Lihat semua pilihan",
       "interest": "Minat anda: {code}",
       "note": "Pemilihan aliran lazimnya dibuat pada hujung Tingkatan 3. Semak tarikh dan syarat dengan sekolah anda.",
       "progress": "Kemajuan anda",
@@ -2916,7 +2960,9 @@
       "resultsTodo": "Prestasi sekolah belum diisi",
       "fillResults": "Isi prestasi sekolah",
       "best": "Paling sepadan",
-      "fit": "Minat: {level}"
+      "fit": "Minat: {level}",
+      "atSchool": "Sekolah menengah, kemudian SPM",
+      "atCollege": "{n} Kolej Vokasional, untuk SVM"
     },
     "after": "Lepasan {name}"
   },
@@ -3009,7 +3055,8 @@
     "differs": "berbeza",
     "legend": "Kuning menandakan perbezaan antara program.",
     "pick": "Pilih program untuk dibandingkan (maksimum {max})",
-    "update": "Bandingkan"
+    "update": "Bandingkan",
+    "campusCount": "{n} kampus"
   },
   "roadmap": {
     "eyebrow": "PETA MASA DEPAN",
@@ -3020,7 +3067,7 @@
     "chooseLevel": "Pilih peringkat",
     "routes": {
       "form4_stream": {
-        "name": "Aliran Tingkatan 4",
+        "name": "Selepas Tingkatan 3",
         "detail": "Lazimnya dipilih pada hujung Tingkatan 3"
       },
       "spm": {
@@ -3071,7 +3118,7 @@
         "programme": "Program",
         "career": "Kerjaya",
         "path": "Pilihan",
-        "stream": "Aliran",
+        "stream": "Pakej atau kursus",
         "next": "Kerjaya atau program"
       },
       "legendPlan": "Rancangan anda",
@@ -3087,9 +3134,10 @@
         "route": "Laluan",
         "programme": "Program",
         "career": "Kerjaya",
-        "stream": "Aliran Tingkatan 4",
+        "stream": "Pilihan selepas Tingkatan 3",
         "path": "Selepas Diploma",
-        "more": "Lagi program"
+        "more": "Lagi program",
+        "branch": "Laluan selepas Tingkatan 3"
       },
       "nodes": {
         "reachable": "{count} padanan",
@@ -3114,7 +3162,14 @@
         "addResult": "Masukkan keputusan dahulu",
         "chooseField": "Pilih bidang Diploma",
         "preparing": "Sedang disediakan",
-        "bothSub": "Bandingkan gaji"
+        "bothSub": "Bandingkan gaji",
+        "branches": {
+          "school": "Sekolah menengah",
+          "college": "Kolej Vokasional"
+        },
+        "packages": "{count} pakej",
+        "courses": "{count} kursus",
+        "colleges": "{count} kolej"
       },
       "now": {
         "body": "Ini tempat anda sekarang. Tekan satu laluan di sebelah untuk melihat program yang anda boleh capai.",
@@ -3165,9 +3220,13 @@
           "medium": "Sederhana",
           "low": "Rendah"
         },
-        "open": "Lihat aliran ini",
+        "open": {
+          "school": "Lihat pakej ini",
+          "college": "Lihat kursus ini"
+        },
         "interest": "Ambil Quest Minat",
-        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan aliran Tingkatan 4 yang sepadan dengan anda."
+        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan pakej sekolah dan kursus Kolej Vokasional yang sepadan dengan anda.",
+        "offeredAt": "Ditawarkan di"
       },
       "work": {
         "body": "Mula bekerja dengan Diploma anda. Kerjaya ini dalam bidang pengajian anda menurut eMASCO.",
@@ -3204,6 +3263,29 @@
         "title": "Langkah seterusnya",
         "all": "Semua langkah ({count})",
         "done": "Semua langkah selesai."
+      },
+      "branch": {
+        "duration": "Tempoh",
+        "award": "Sijil",
+        "next": "Selepas itu",
+        "apply": "Cara masuk",
+        "empty": "Pilihan bagi laluan ini sedang disediakan.",
+        "school": {
+          "body": "Belajar satu pakej mata pelajaran di Tingkatan 4 dan 5, kemudian menduduki SPM.",
+          "duration": "2 tahun",
+          "award": "Sijil Pelajaran Malaysia (SPM)",
+          "next": "Asasi, Matrikulasi, Tingkatan 6, Diploma atau TVET",
+          "apply": "Pakej ditawarkan oleh sekolah anda",
+          "pick": "Pilih pakej"
+        },
+        "college": {
+          "body": "Belajar satu bidang kemahiran secara amali di Kolej Vokasional.",
+          "duration": "2 tahun (4 semester)",
+          "award": "Sijil Vokasional Malaysia (SVM) dan SKM",
+          "next": "Diploma di Kolej Vokasional atau bekerja",
+          "apply": "Mohon di portal SPSKT4 KPM semasa Tingkatan 3",
+          "pick": "Pilih kursus"
+        }
       }
     }
   },

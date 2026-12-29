@@ -18,6 +18,10 @@ const texts: TreeInput['t'] = {
   chooseField: 'Pilih bidang',
   preparing: 'Sedang disediakan',
   bothSub: 'Bandingkan gaji',
+  branches: { school: 'Sekolah menengah', college: 'Kolej Vokasional' },
+  packages: '{count} pakej',
+  courses: '{count} kursus',
+  colleges: '{count} kolej',
 };
 
 const rec = (id: string, studyLevel: string, eligibility: 'eligible' | 'almost' | 'not_yet', score = 0) => ({
@@ -38,6 +42,7 @@ const input = (over: Partial<TreeInput>): TreeInput => ({
   planProgramme: null,
   institution: () => 'Universiti Teknikal Malaysia Melaka',
   institutionShort: () => 'UTeM',
+  isCollege: (id) => id === 'kv',
   levelName: (l) => l,
   diploma: null,
   recommendationsHref: '/ms/cadangan',
@@ -65,6 +70,18 @@ describe('buildTree', () => {
     expect(diploma.tone).toBe('plan');
     expect(diploma.children[0]).toMatchObject({ id: 'p:z', tone: 'plan', sub: 'UTeM · Hampir layak' });
     expect(planPath(root)).toEqual(['r:diploma', 'p:z']);
+  });
+
+  it('gives Form 1–3 two ways: a school package, and a Kolej Vokasional course taught at several colleges', () => {
+    const at = (id: string, institutionId: string | null, colleges = 1) => ({ ...rec(id, 'form4_stream', 'eligible'), details: { ...rec(id, 'form4_stream', 'eligible').details, institutionId, campuses: Array.from({ length: colleges }, (_, i) => `KV Ujian ${i}, Johor`) } });
+    const root = buildTree(input({ level: 'form1_3', items: [at('stem', 'kpm'), at('elektrik', 'kv', 56), at('marin', 'kv')] }));
+    expect(root.children.map((c) => [c.id, c.sub])).toEqual([['b:school', '1 pakej'], ['b:college', '2 kursus']]);
+    expect(root.children[1]!.children.map((c) => c.sub)).toEqual(['56 kolej', 'KV Ujian 0, Johor']);
+  });
+
+  it('keeps the vocational way in view while it has no courses yet', () => {
+    const root = buildTree(input({ level: 'form1_3', items: [rec('stem', 'form4_stream', 'eligible')] }));
+    expect(root.children[1]).toMatchObject({ id: 'b:college', tone: 'muted', sub: 'Sedang disediakan', children: [] });
   });
 
   it('gives a diploma holder three paths, built from the diploma field', () => {

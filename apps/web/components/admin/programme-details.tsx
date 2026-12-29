@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import type { PendingDetails } from '@/lib/admin/api';
 import { changedFields } from '@/lib/admin/programme-workflow';
+import { CampusList } from '@/components/catalogue/campus-list';
 import { averageGroup } from '@/lib/merit/compare';
 import { format, type Dictionary } from '@/lib/i18n/locale';
+import { BlankMark, IgnoredBlanks } from './blank-fields';
 import { AdminIcon, type AdminIconName } from './icons';
 import { Card, Chip } from './ui';
 
@@ -73,6 +75,9 @@ function labels(dict: Dictionary): Record<keyof PendingDetails, string> {
   };
 }
 
+/** A field that is marked while it is empty. */
+type BlankKey = keyof PendingDetails | 'merit';
+
 /** The programme's admission facts from ePanduan: its entry routes and its newest average merit. */
 export interface AdmissionFacts {
   entryRoutes: string[];
@@ -80,12 +85,19 @@ export interface AdmissionFacts {
 }
 
 const CAREERS_SHOWN = 8;
+/** More campuses than this are a closed list by state, not one long line. */
+const CAMPUSES_SHOWN = 6;
+/** What a course after Form 3 does not have, so it is shown only when something was filled in. */
+const NOT_AFTER_FORM3: ReadonlySet<string> = new Set(['necCode', 'faculty', 'programCode', 'studyMode', 'merit']);
 
 /**
  * The programme's details, read only: the figures an admin checks first as tiles, its features as chips, then the
- * rest as a short list. What is not filled in is named once at the end instead of filling the page with dashes.
+ * rest as a short list. What is not filled in keeps its place with a small warning, until it is filled or ignored.
  */
-export function ProgrammeDetails({ details, dict, names, admission, word = (text) => text }: {
+export function ProgrammeDetails({ programmeId, editHref, details, dict, names, admission, word = (text) => text }: {
+  programmeId: string;
+  /** The edit form, opened at an empty field; null when the programme cannot be edited now. */
+  editHref: string | null;
   details: PendingDetails;
   dict: Dictionary;
   names: DetailNames;
@@ -97,17 +109,23 @@ export function ProgrammeDetails({ details, dict, names, admission, word = (text
   const m = p.merit;
   const show = shows(dict, names);
   const label = labels(dict);
-  const stream = details.studyLevel === 'form4_stream';
+  // A school package has no institution, so only its name, duration and fields; a Kolej Vokasional course has the rest.
+  const afterForm3 = details.studyLevel === 'form4_stream';
+  const stream = afterForm3 && !details.institutionId;
   const flags = (['hasInterview', 'bumiputeraOnly', 'isStem', 'isTvet', 'jointDegree', 'feeder'] as const).filter((k) => details[k]);
   const routes: Record<string, string> = dict.requirements.routes;
   const group = averageGroup(admission?.entryRoutes ?? []);
   const years = details.durationSemesters ? details.durationSemesters / 2 : null;
-  const tiles: Array<{ icon: AdminIconName; label: string; value: string | null; note?: string }> = stream
-    ? [{ icon: 'calendar', label: label.durationSemesters, value: details.durationSemesters ? String(details.durationSemesters) : null }]
+  const applies = (key: string, filled: boolean) => !afterForm3 || filled || !NOT_AFTER_FORM3.has(key);
+  const allTiles: Array<{ key?: string; field?: BlankKey; icon: AdminIconName; label: string; value: string | null; note?: string }> = stream
+    ? [{ field: 'durationSemesters', icon: 'calendar', label: label.durationSemesters, value: details.durationSemesters ? String(details.durationSemesters) : null }]
     : [
-        { icon: 'calendar', label: label.durationSemesters, value: details.durationSemesters ? String(details.durationSemesters) : null, note: years ? format(dict.admin.programmeForm.yearsHint, { years }) : undefined },
-        { icon: 'briefcase', label: label.studyMode, value: details.studyMode ? show.studyMode!(details.studyMode) : null },
+        { field: 'durationSemesters', icon: 'calendar', label: label.durationSemesters, value: details.durationSemesters ? String(details.durationSemesters) : null, note: years ? format(dict.admin.programmeForm.yearsHint, { years }) : undefined },
+        { field: 'studyMode', icon: 'briefcase', label: label.studyMode, value: details.studyMode ? show.studyMode!(details.studyMode) : null },
         {
+          // A programme whose routes have no average merit is not missing one.
+          key: 'merit',
+          field: group ? 'merit' : undefined,
           icon: 'gauge',
           label: m.label,
           value: admission?.averageMerit ? `${admission.averageMerit.value.toFixed(2)}%` : null,
@@ -117,22 +135,42 @@ export function ProgrammeDetails({ details, dict, names, admission, word = (text
               ? m.none
               : m.noneForRoutes,
         },
-        { icon: 'mapPin', label: label.campuses, value: details.campuses?.length ? String(details.campuses.length) : null },
+        { field: 'campuses', icon: 'mapPin', label: label.campuses, value: details.campuses?.length ? String(details.campuses.length) : null },
       ];
-  const rows = (stream ? (['name', 'fieldIds'] as const) : (['name', 'necCode', 'fieldIds', 'faculty', 'campuses', 'programCode', 'internalCode', 'fees', 'note'] as const)).map((key) => ({ key, text: show[key]!(details[key]) }));
+  const tiles = allTiles.filter((x) => applies(x.key ?? x.field ?? '', !!x.value));
   const empty = p.values.none;
-  const missing = [...rows.filter((r) => r.text === empty).map((r) => label[r.key]), ...(stream || details.careers?.length ? [] : [label.careers]), ...(stream || details.sourceUrl ? [] : [label.sourceUrl])];
+  const rows = (stream ? (['name', 'fieldIds'] as const) : (['name', 'necCode', 'fieldIds', 'faculty', 'campuses', 'programCode', 'internalCode', 'fees', 'note'] as const)).map((key) => ({ key, text: show[key]!(details[key]) }))
+    .filter((r) => applies(r.key, r.text !== empty));
   const careers = details.careers ?? [];
+  // Every empty field that can be ignored (the programme code is required, so it always stays marked).
+  const blanks = [...new Set<string>([
+    ...tiles.flatMap((x) => (x.field && !x.value ? [x.field] : [])),
+    ...rows.filter((r) => r.text === empty && r.key !== 'programCode' && r.key !== 'name').map((r) => r.key),
+    ...(stream || careers.length ? [] : ['careers']),
+    ...(stream || details.sourceUrl ? [] : ['sourceUrl']),
+  ])];
+  const mark = (field: BlankKey) => (
+    <BlankMark
+      programmeId={programmeId}
+      field={field}
+      label={field === 'merit' ? m.label : label[field]}
+      required={field === 'programCode' || field === 'name'}
+      fillHref={editHref && `${editHref}${editHref.includes('?') ? '&' : '?'}medan=${field}`}
+      t={p.blank}
+    />
+  );
+  const DT = 'flex items-center gap-1 text-[12px] font-medium text-muted';
   const chip = (text: string) => <li key={text}>{word(text, true)}</li>;
 
   return (
     <div className="flex flex-col gap-5">
-      <dl className={`grid grid-cols-2 gap-2 ${stream ? '' : 'lg:grid-cols-4'}`}>
+      <dl className={`grid grid-cols-2 gap-2 ${tiles.length > 2 ? 'lg:grid-cols-4' : ''}`}>
         {tiles.map((x) => (
           <div key={x.label} className="flex min-w-0 flex-col gap-1 rounded-[12px] bg-bg px-3.5 py-3">
             <dt className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
               <AdminIcon name={x.icon} size={14} />
               <span className="truncate">{x.label}</span>
+              {x.field && !x.value && mark(x.field)}
             </dt>
             <dd className={`text-[17px] font-bold leading-tight tabular-nums ${x.value ? '' : 'text-muted'}`}>{x.value ?? empty}</dd>
             {x.note && <dd className="text-[12px] leading-snug text-muted">{x.note}</dd>}
@@ -160,14 +198,33 @@ export function ProgrammeDetails({ details, dict, names, admission, word = (text
       )}
 
       <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-        {rows
-          .filter((r) => r.text !== empty)
-          .map((r) => (
-            <div key={r.key} className={`flex min-w-0 flex-col gap-0.5 ${r.text.length > 120 ? 'md:col-span-2' : ''}`}>
-              <dt className="text-[12px] font-medium text-muted">{label[r.key]}</dt>
-              <dd className="break-words text-sm font-medium leading-relaxed">{r.key === 'name' || r.key === 'fees' || r.key === 'note' ? word(r.text) : r.text}</dd>
-            </div>
-          ))}
+        {rows.map((r) => (
+          <div key={r.key} className={`flex min-w-0 flex-col gap-0.5 ${r.text.length > 120 ? 'md:col-span-2' : ''}`}>
+            <dt className={DT}>
+              {label[r.key]}
+              {r.text === empty && mark(r.key)}
+            </dt>
+            {r.key === 'campuses' && (details.campuses?.length ?? 0) > CAMPUSES_SHOWN ? (
+              <dd className="mt-1">
+                <CampusList campuses={details.campuses!} summary={format(dict.admin.programmes.campusCount, { n: details.campuses!.length })} />
+              </dd>
+            ) : (
+              <dd className={`break-words text-sm font-medium leading-relaxed ${r.text === empty ? 'text-muted' : ''}`}>{r.text !== empty && (r.key === 'name' || r.key === 'fees' || r.key === 'note') ? word(r.text) : r.text}</dd>
+            )}
+          </div>
+        ))}
+        {!stream &&
+          (['careers', 'sourceUrl'] as const)
+            .filter((k) => !details[k]?.length)
+            .map((k) => (
+              <div key={k} className="flex min-w-0 flex-col gap-0.5">
+                <dt className={DT}>
+                  {label[k]}
+                  {mark(k)}
+                </dt>
+                <dd className="text-sm font-medium leading-relaxed text-muted">{empty}</dd>
+              </div>
+            ))}
         {!stream && careers.length > 0 && (
           <div className="flex min-w-0 flex-col gap-1.5 md:col-span-2">
             <dt className="text-[12px] font-medium text-muted">{label.careers}</dt>
@@ -194,11 +251,7 @@ export function ProgrammeDetails({ details, dict, names, admission, word = (text
           </div>
         )}
       </dl>
-      {missing.length > 0 && (
-        <p className="text-[13px] text-muted">
-          {p.notFilled} <span className="font-medium text-navy">{missing.join(', ')}</span>
-        </p>
-      )}
+      <IgnoredBlanks programmeId={programmeId} blanks={blanks} t={p.blank} />
     </div>
   );
 }

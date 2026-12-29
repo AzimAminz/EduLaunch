@@ -1,6 +1,6 @@
 'use server';
 
-import { EntryRoutes, EpanduanInstitutions, InstitutionSourceKinds, InstitutionTypes, MalaysianStates, StudyLevel, StudyModes, isEntryRoute } from '@edulaunch/contracts';
+import { EntryRoutes, EpanduanInstitutions, InstitutionSourceKinds, InstitutionTypes, MAX_CAMPUSES, MalaysianStates, StudyLevel, StudyModes, isEntryRoute } from '@edulaunch/contracts';
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -215,7 +215,7 @@ function programmeDetails(form: FormData, isStream: boolean) {
       faculty: text(form, 'faculty') || null,
       necCode: /^\d{4}$/.test(text(form, 'necCode')) ? text(form, 'necCode') : null,
       studyMode: StudyModes.find((m) => m === text(form, 'studyMode')) ?? null,
-      campuses: list('campuses').slice(0, 20),
+      campuses: list('campuses').slice(0, MAX_CAMPUSES),
       hasInterview: flag('hasInterview'),
       isStem: flag('isStem'),
       isTvet: flag('isTvet'),
@@ -235,7 +235,7 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
   const locale = localeOf(form);
   const institutionId = text(form, 'institutionId');
   const level = StudyLevel.safeParse(text(form, 'studyLevel'));
-  // Form 4 streams belong to no institution; every other programme needs one.
+  // A choice after Form 3 has no programme code, and only a Kolej Vokasional course has an institution.
   const isStream = level.success && level.data === 'form4_stream';
   const { details, fieldErrors } = programmeDetails(form, isStream);
   if (!level.success) fieldErrors.studyLevel = 'levelRequired';
@@ -245,7 +245,7 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
   const token = await adminToken(locale);
   let id: string;
   try {
-    ({ id } = await api.createProgramme(token, { ...details, institutionId: isStream ? null : institutionId, studyLevel: level.data }));
+    ({ id } = await api.createProgramme(token, { ...details, institutionId: institutionId || null, studyLevel: level.data }));
   } catch (err) {
     return { error: errorKey(err) };
   }
@@ -330,7 +330,7 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   // A draft that was never published may still move to another institution or level.
   const level = StudyLevel.safeParse(text(form, 'studyLevel'));
   const institutionId = text(form, 'institutionId');
-  const placement = form.has('studyLevel') && level.success ? { studyLevel: level.data, institutionId: level.data === 'form4_stream' ? null : institutionId || null } : {};
+  const placement = form.has('studyLevel') && level.success ? { studyLevel: level.data, institutionId: institutionId || null } : {};
   if (form.has('studyLevel') && level.success && level.data !== 'form4_stream' && !institutionId) fieldErrors.institutionId = 'institutionRequired';
   if (Object.keys(fieldErrors).length) return { fieldErrors };
   const token = await adminToken(locale);

@@ -38,7 +38,8 @@ export abstract class RecommendationStore {
   abstract listFor(studentId: string): Promise<RecommendationItem[]>;
   /** When the student's list was last worked out and with which scoring; null when there is none. */
   abstract status(studentId: string): Promise<{ generatedAt: Date; scoringVersion: number } | null>;
-  abstract studentsWithProgramme(programId: string): Promise<string[]>;
+  /** Every kept list is out of date: each is worked out again on that student's next visit. */
+  abstract markAllStale(): Promise<void>;
   /** Removes everything kept for a student (they deleted their account). */
   abstract forget(studentId: string): Promise<void>;
 }
