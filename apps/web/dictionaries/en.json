@@ -829,6 +829,7 @@
         "private_university": "Private university",
         "polytechnic": "Polytechnic",
         "community_college": "Community college",
+        "mara_college": "MARA college",
         "matriculation_college": "Matriculation college",
         "vocational_college": "Vocational college",
         "secondary_school": "Secondary school",
@@ -946,7 +947,6 @@
         "intro": "The system reads this institution's programme list from the public ePanduan site for 13 candidate categories, then prepares the programme and requirement drafts by itself. Syarat Khas read in the last 30 days is not read again. You only check and publish them in the Programmes tab.",
         "noCode": "Set the ePanduan code first to find this institution's programmes.",
         "setCode": "Set the code",
-        "shared": "Code {code} is shared by several colleges. Choose only this institution's programmes.",
         "start": "Find programmes",
         "again": "Check again",
         "running": "Reading ePanduan… {pages} pages",
@@ -1074,7 +1074,6 @@
           "read": "Read ePanduan",
           "review": "Check what changed",
           "reviewLater": "Once the reading is done.",
-          "reviewShared": "Several colleges share this code: tick this college's programmes in the table, then press Accept.",
           "reviewNone": "Nothing changed. All {n} programmes match ePanduan.",
           "reviewSome": "{new} new · {changed} changed · {missing} no longer in ePanduan",
           "drafts": "Drafts on the Programmes tab",
@@ -1178,12 +1177,11 @@
       "addPage": {
         "question": "Is this institution in ePanduan?",
         "inEpanduan": "In ePanduan",
-        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA institutions. Pick it from the list; its programmes and campuses are imported next.",
+        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA colleges. Pick it from the list; its programmes and campuses are imported next.",
         "notInEpanduan": "Not in ePanduan",
         "notInEpanduanBody": "Private universities and colleges, skills institutes and others. Fill in a short form.",
         "pickPlaceholder": "Type a name or abbreviation, e.g. UiTM",
-        "allAdded": "Every university in ePanduan has been added.",
-        "collegeName": "College name",
+        "allAdded": "Every institution in ePanduan has been added.",
         "campusFromEpanduan": "No need to fill in the state or campus. They come from ePanduan for each programme, so a university with many campuses (such as UiTM) shows correctly.",
         "mainCampus": "State of the main campus",
         "mainCampusHint": "Optional. If there are other campuses, write the campus on each programme.",
@@ -1196,27 +1194,14 @@
         "back": "Back",
         "search": "Search institutions",
         "alreadyAdded": "Already added",
-        "sharedTitle": "One code for many colleges",
+        "manyCollegesTitle": "One institution, many campuses",
         "epanduanCode": "ePanduan code",
-        "shared": {
-          "FB": {
-            "name": "Polytechnic",
-            "body": "All polytechnics share one ePanduan code (FB). Write the name of the polytechnic."
-          },
-          "FC": {
-            "name": "Community college",
-            "body": "All community colleges share one ePanduan code (FC). Write the name of the college."
-          },
-          "OP": {
-            "name": "MARA college or institute",
-            "body": "MARA programmes in ePanduan share one code (OP). Write the name of the MARA college or institute."
-          }
+        "manyColleges": {
+          "FB": "One institution for every polytechnic. Each polytechnic is a campus of its programmes, e.g. Politeknik Ungku Omar.",
+          "FC": "One institution for every community college. Each college is a campus of its programmes, e.g. Kolej Komuniti Selayang.",
+          "OP": "One institution for every MARA college. Each college is a campus of its programmes, e.g. Kolej Profesional MARA Beranang."
         },
-        "collegeNamePlaceholders": {
-          "FB": "e.g. Politeknik Ungku Omar",
-          "FC": "e.g. Kolej Komuniti Selayang",
-          "OP": "e.g. Kolej Profesional MARA Beranang"
-        },
+        "manyCollegesCampus": "No need to add each branch. The campuses come from ePanduan for each programme.",
         "afterForm3": "After Form 3 (KPM)",
         "afterForm3Body": "KPM secondary schools and Kolej Vokasional. Pick one to add.",
         "afterForm3Title": "Institutions after Form 3",

@@ -394,7 +394,7 @@ Tested by: AzimAminz Date: 27 Oct 2026
 
 ### D. Politeknik and language
 
-- [ ] An institution with code **FB · Politeknik (semua)**: the tab explains that the code is shared and nothing is ticked at first.
+- [ ] **Politeknik** (FB) is one institution: its programmes become drafts by themselves like a university's, and each polytechnic is a campus of the programmes it offers.
 - [ ] Switch to **EN**: the tab is in English.
 
 **Result:** ☐ All passed ☐ Problems found (describe below)

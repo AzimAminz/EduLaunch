@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState, useSyncExternalStore } from 'react';
-import { AfterForm3Institutions, EpanduanInstitutions, MalaysianStates, SharedEpanduanCodes } from '@edulaunch/contracts';
+import { AfterForm3Institutions, EpanduanInstitutions, MalaysianStates, isManyCollegeCode } from '@edulaunch/contracts';
 import { saveInstitution, type AdminFormState } from '@/lib/admin/actions';
 import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { FormAlert, TextField } from '@/components/auth/fields';
@@ -14,16 +14,13 @@ import { IconText, buttonClass, focusRing } from './ui';
 
 type Step = 'ask' | 'epanduan' | 'form3' | 'other';
 const noSubscribe = () => () => {};
-type SharedCode = 'FB' | 'FC' | 'OP';
 /** Types an institution outside ePanduan usually is; polytechnics and community colleges are all in ePanduan, schools and Kolej Vokasional have a choice of their own. */
 const OTHER_TYPES = ['private_university', 'private_college', 'skills_institute', 'matriculation_college', 'public_university'] as const;
-/** ePanduan lists every MARA programme under one code, and MARA runs institutions of several kinds. */
-const MARA_TYPES = ['private_college', 'skills_institute', 'private_university'] as const;
 
 /**
  * "Tambah institusi" as a short dialog in two steps. First one question: is it in ePanduan? If it is, the admin picks
- * it from the list (universities by name, then the three codes ePanduan shares between many colleges, each explained
- * in plain words); its name, code and type come with it, and its campuses (so its states) come with its programmes.
+ * it from the list (universities, then Politeknik, Kolej Komuniti and MARA, one institution each whose colleges are
+ * campuses); its name, code and type come with it, and its campuses (so its states) come with its programmes.
  * KPM's schools and Kolej Vokasional (after Form 3) are one tap each, so there is only ever one of either.
  * Anything else is a short form: name, type and the state of the main campus. The website is left for Tetapan.
  */
@@ -47,14 +44,12 @@ export function AddInstitution({ locale, t, noMatches, taken, names, startOpen =
   };
 
   const picked = EpanduanInstitutions.find((x) => x.code === code);
-  const shared = !!picked && SharedEpanduanCodes.includes(picked.code);
-  const isMara = picked?.code === 'OP';
   const needle = query.trim().toLocaleLowerCase(locale);
-  const matches = (x: (typeof EpanduanInstitutions)[number], extra = '') => !needle || [x.code, x.name, x.shortName ?? '', extra].some((v) => v.toLocaleLowerCase(locale).includes(needle));
-  const universities = EpanduanInstitutions.filter((x) => !SharedEpanduanCodes.includes(x.code) && matches(x));
-  const sharedRows = EpanduanInstitutions.filter((x) => SharedEpanduanCodes.includes(x.code) && matches(x, a.shared[x.code as SharedCode].name));
+  const matches = (x: (typeof EpanduanInstitutions)[number]) => !needle || [x.code, x.name, x.shortName].some((v) => v.toLocaleLowerCase(locale).includes(needle));
+  const universities = EpanduanInstitutions.filter((x) => !isManyCollegeCode(x.code) && matches(x));
+  const manyRows = EpanduanInstitutions.filter((x) => isManyCollegeCode(x.code) && matches(x));
   const after3 = step === 'form3' ? AfterForm3Institutions.find((x) => x.shortName === code) : undefined;
-  const allTaken = EpanduanInstitutions.every((x) => SharedEpanduanCodes.includes(x.code) || taken.includes(x.code));
+  const allTaken = EpanduanInstitutions.every((x) => taken.includes(x.code));
 
   const go = (next: Step) => {
     setStep(next);
@@ -104,27 +99,21 @@ export function AddInstitution({ locale, t, noMatches, taken, names, startOpen =
   );
 
   const pickRow = (x: (typeof EpanduanInstitutions)[number]) => {
-    const isShared = SharedEpanduanCodes.includes(x.code);
-    const done = !isShared && taken.includes(x.code);
-    const label = isShared ? a.shared[x.code as SharedCode].name : x.name;
-    const sub = isShared ? a.shared[x.code as SharedCode].body : x.shortName;
+    const done = taken.includes(x.code);
     return (
       <li key={x.code}>
         <button
           type="button"
           disabled={done}
-          onClick={() => {
-            setCode(x.code);
-            setType('');
-          }}
+          onClick={() => setCode(x.code)}
           className={`flex w-full items-center gap-3 rounded-[12px] px-2.5 py-2 text-left transition-colors duration-150 enabled:hover:bg-bg disabled:cursor-not-allowed ${focusRing}`}
         >
           <span className={`flex h-9 w-14 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-bold ${done ? 'bg-bg text-muted' : 'bg-navy text-white'}`}>
-            {isShared ? <AdminIcon name="building" size={16} /> : x.shortName}
+            {x.shortName}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={`truncate text-sm font-semibold ${done ? 'text-muted' : ''}`}>{label}</span>
-            {sub && isShared && <span className="text-[12.5px] text-muted">{sub}</span>}
+            <span className={`truncate text-sm font-semibold ${done ? 'text-muted' : ''}`}>{x.name}</span>
+            {isManyCollegeCode(x.code) && <span className="text-[12.5px] text-muted">{a.manyColleges[x.code]}</span>}
           </span>
           {done ? <span className="shrink-0 rounded-full bg-bg px-2 py-0.5 text-[12px] font-semibold text-muted">{a.alreadyAdded}</span> : <AdminIcon name="chevronRight" size={16} className="shrink-0 text-muted" />}
         </button>
@@ -157,9 +146,9 @@ export function AddInstitution({ locale, t, noMatches, taken, names, startOpen =
         <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="epanduanCode" value={step === 'epanduan' ? code : ''} />
-          <input type="hidden" name="type" value={after3 ? after3.type : step === 'other' || isMara ? type : ''} />
+          <input type="hidden" name="type" value={after3 ? after3.type : step === 'other' ? type : ''} />
           <input type="hidden" name="state" value={step === 'other' ? state : ''} />
-          {step === 'epanduan' && picked && !shared && <input type="hidden" name="name" value={picked.name} />}
+          {step === 'epanduan' && picked && <input type="hidden" name="name" value={picked.name} />}
           {after3 && (
             <>
               <input type="hidden" name="name" value={after3.name} />
@@ -194,13 +183,13 @@ export function AddInstitution({ locale, t, noMatches, taken, names, startOpen =
               <div className="max-h-[300px] overflow-y-auto overscroll-contain rounded-[14px] border border-line p-1.5" data-lenis-prevent>
                 {allTaken && !needle && <p className="px-2.5 py-2 text-[13px] text-muted">{a.allAdded}</p>}
                 {universities.length > 0 && <ul className="flex flex-col">{universities.map(pickRow)}</ul>}
-                {sharedRows.length > 0 && (
+                {manyRows.length > 0 && (
                   <>
-                    <p className="px-2.5 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-wide text-muted">{a.sharedTitle}</p>
-                    <ul className="flex flex-col">{sharedRows.map(pickRow)}</ul>
+                    <p className="px-2.5 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-wide text-muted">{a.manyCollegesTitle}</p>
+                    <ul className="flex flex-col">{manyRows.map(pickRow)}</ul>
                   </>
                 )}
-                {universities.length === 0 && sharedRows.length === 0 && <p className="px-2.5 py-3 text-sm text-muted">{noMatches}</p>}
+                {universities.length === 0 && manyRows.length === 0 && <p className="px-2.5 py-3 text-sm text-muted">{noMatches}</p>}
               </div>
             </div>
           )}
@@ -210,20 +199,18 @@ export function AddInstitution({ locale, t, noMatches, taken, names, startOpen =
               {back}
               <div className="flex items-center gap-3 rounded-[14px] border border-navy/20 bg-blue/40 p-3">
                 <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-[10px] bg-navy text-[12px] font-bold text-white">
-                  {shared ? <AdminIcon name="building" size={16} /> : picked.shortName}
+                  {picked.shortName}
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-semibold">{shared ? a.shared[picked.code as SharedCode].name : picked.name}</span>
-                  <span className="text-[12.5px] text-muted">{shared ? a.shared[picked.code as SharedCode].body : `${a.epanduanCode} ${picked.code}`}</span>
+                  <span className="text-sm font-semibold">{picked.name}</span>
+                  <span className="text-[12.5px] text-muted">{`${a.epanduanCode} ${picked.code}`}</span>
                 </span>
               </div>
-              {shared && <TextField name="name" label={a.collegeName} placeholder={a.collegeNamePlaceholders[picked.code as SharedCode]} maxLength={160} error={fieldError('name')} />}
-              {/* The university's own abbreviation is filled in; it can still be changed. */}
-              <TextField key={picked.code} name="shortName" label={i.shortName} placeholder={i.shortNamePlaceholder} defaultValue={picked.shortName ?? ''} maxLength={20} />
-              {isMara && <TypePicker t={t} value={type} onChange={setType} error={fieldError('type')} types={MARA_TYPES} />}
+              {/* The usual abbreviation is filled in; it can still be changed. */}
+              <TextField key={picked.code} name="shortName" label={i.shortName} placeholder={i.shortNamePlaceholder} defaultValue={picked.shortName} maxLength={20} />
               <p className="flex items-start gap-2 rounded-[12px] bg-info-soft px-3 py-2.5 text-[13px] text-info-ink">
                 <AdminIcon name="mapPin" size={15} className="mt-0.5 shrink-0" />
-                {a.campusFromEpanduan}
+                {isManyCollegeCode(picked.code) ? a.manyCollegesCampus : a.campusFromEpanduan}
               </p>
             </div>
           )}

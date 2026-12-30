@@ -151,7 +151,7 @@ def _programme(block_html: str, jenprog: str | None, category: str | None, sourc
         is_new=any(m.lower() == "baru" for m in marks),
         name_marks=marks,
         note=details.get("catatan") or None,
-        campuses=_campuses(panels.get("kampus")),
+        campuses=_campuses(panels.get("kampus")) or _college_campuses(tree),
         careers=_careers(panels.get("laluan kerjaya")),
         fees=clean_text(panels.get("yuran pengajian")) or None,
         categories=[FoundCategory(jenprog, category, requirement_text(general.html if general else None))]
@@ -225,3 +225,43 @@ def _campuses(text: str | None) -> list[str]:
         return []
     parts = [clean_text(p) for p in re.split(r"(?:^|\s)-\s", " " + text)]
     return [spell_names(p) for p in parts if p]
+
+
+# The state of a college whose campus line names none (or, for the first, has no commas to find it by).
+_COLLEGE_PLACES = {
+    "Politeknik Ungku Omar Ipoh Perak": "Politeknik Ungku Omar, Ipoh, Perak",
+    "Politeknik Metro Kuala Lumpur": "Politeknik Metro Kuala Lumpur, WP Kuala Lumpur",
+    "Kolej Komuniti Papar": "Kolej Komuniti Papar, Sabah",
+    "Langkawi Tourism Academy@Kolej Komuniti Langkawi": "Langkawi Tourism Academy @ Kolej Komuniti Langkawi, Kedah",
+    "Kolej Profesional MARA Ayer Molek": "Kolej Profesional MARA Ayer Molek, Melaka",
+    "Kolej Profesional MARA Bandar Melaka": "Kolej Profesional MARA Bandar Melaka, Melaka",
+    "Kolej Profesional MARA Bandar Penawar": "Kolej Profesional MARA Bandar Penawar, Johor",
+    "Kolej Profesional MARA Beranang": "Kolej Profesional MARA Beranang, Selangor",
+    "Kolej Profesional MARA Indera Mahkota": "Kolej Profesional MARA Indera Mahkota, Pahang",
+    "Kolej Profesional MARA Seri Iskandar": "Kolej Profesional MARA Seri Iskandar, Perak",
+}
+
+
+def _college_campuses(tree: Node) -> list[str]:
+    """Campuses of Politeknik, Kolej Komuniti and MARA programmes: a panel of its own, one bold line per college, with
+    icons and a legend for hostels in between."""
+    found = [college_campus(_text(line)) for line in tree.css('[id^="kampus__"] b.text-muted')]
+    return list(dict.fromkeys(c for c in found if c))
+
+
+def college_campus(text: str | None) -> str | None:
+    """'- Kolej Komuniti Kepala Batas, P.pinang.' -> 'Kolej Komuniti Kepala Batas, Pulau Pinang': the name, then the
+    place, the state last, as the universities' campuses are written."""
+    name = clean_text(re.sub(r"^\s*-(\s|$)", "", text or ""))
+    if not name:
+        return None
+    # "(Politeknik Premier)" is a rank, not a place; a remark after it belongs to the name.
+    name, _, remark = (part.strip() for part in name.partition("(Politeknik Premier)"))
+    name = re.sub(r"\bP\.\s*pinang\b", "Pulau Pinang", name, flags=re.IGNORECASE)
+    name = re.sub(r"^Kpm\b", "Kolej Profesional MARA", name, flags=re.IGNORECASE)
+    name = re.sub(r"\s*,\s*", ", ", name).rstrip(". ")
+    name = _COLLEGE_PLACES.get(name, name)
+    if remark:
+        college, comma, place = name.partition(", ")
+        name = f"{college} ({remark}){comma}{place}"
+    return name

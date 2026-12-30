@@ -1,5 +1,4 @@
 import 'server-only';
-import { SharedEpanduanCodes } from '@edulaunch/contracts';
 import { getInstitutionDetail, getSeenUpdates, latestEpanduanRun, listAdminInstitutions, listInstitutionProgrammes, listNecFields, markUpdatesSeen } from './api';
 import { compareFound, updateKeys } from './epanduan-import';
 
@@ -21,15 +20,12 @@ async function compare(token: string, institution: { id: string; code: string },
 
 const necCodes = async (token: string) => new Set((await listNecFields(token)).map((n) => n.code));
 
-/**
- * What ePanduan's latest readings hold that the catalogue does not, and the admin has not dismissed. Codes shared by
- * many colleges are left out: which programmes are this college's is for the admin to say.
- */
+/** What ePanduan's latest readings hold that the catalogue does not, and the admin has not dismissed. */
 export async function loadEpanduanUpdates(token: string): Promise<{ institutions: InstitutionUpdates[]; checkedAt: Date | null }> {
   const [all, seen, nec] = await Promise.all([listAdminInstitutions(token), getSeenUpdates(token), necCodes(token)]);
   const results = await Promise.all(
     all
-      .filter((i) => i.epanduanCode && !SharedEpanduanCodes.includes(i.epanduanCode))
+      .filter((i) => i.epanduanCode)
       .map(async (i) => {
         const { run, comparison } = await compare(token, { id: i.id, code: i.epanduanCode! }, nec);
         const known = new Set(seen[i.epanduanCode!] ?? []);

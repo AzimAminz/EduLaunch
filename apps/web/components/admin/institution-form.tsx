@@ -54,7 +54,7 @@ export function InstitutionForm({ locale, t, noMatches, values, onCancel, cancel
         <TextField name="shortName" label={i.shortName} placeholder={i.shortNamePlaceholder} defaultValue={values?.shortName ?? ''} maxLength={20} />
       </div>
       {/* An institution from ePanduan takes its type from its code and its states from its programmes' campuses. */}
-      {epanduanCode && epanduanCode !== 'OP' ? (
+      {epanduanCode ? (
         <p className="rounded-[12px] bg-info-soft px-3 py-2.5 text-[13px] text-info-ink">{i.addPage.campusFromEpanduan}</p>
       ) : (
       <div className="grid gap-4 sm:grid-cols-2">

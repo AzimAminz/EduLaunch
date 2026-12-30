@@ -829,6 +829,7 @@
         "private_university": "Universiti swasta",
         "polytechnic": "Politeknik",
         "community_college": "Kolej komuniti",
+        "mara_college": "Kolej MARA",
         "matriculation_college": "Kolej matrikulasi",
         "vocational_college": "Kolej vokasional",
         "secondary_school": "Sekolah menengah",
@@ -946,7 +947,6 @@
         "intro": "Sistem membaca senarai program institusi ini dari laman awam ePanduan untuk 13 kategori calon, kemudian terus menyediakan draf program dan syaratnya. Teks Syarat Khas yang sudah dibaca dalam 30 hari lepas tidak dibaca semula. Anda hanya perlu semak dan terbitkan di tab Program.",
         "noCode": "Tetapkan kod ePanduan dahulu untuk mencari program institusi ini.",
         "setCode": "Tetapkan kod",
-        "shared": "Kod {code} dikongsi beberapa kolej. Pilih program institusi ini sahaja.",
         "start": "Cari program",
         "again": "Semak semula",
         "running": "Membaca ePanduan… {pages} halaman",
@@ -1074,7 +1074,6 @@
           "read": "Baca ePanduan",
           "review": "Semak perubahan",
           "reviewLater": "Selepas bacaan siap.",
-          "reviewShared": "Kod ini dikongsi beberapa kolej: tanda program kolej ini dalam jadual, kemudian tekan Terima.",
           "reviewNone": "Tiada perubahan. Semua {n} program sama dengan ePanduan.",
           "reviewSome": "{new} baharu · {changed} berubah · {missing} tiada lagi di ePanduan",
           "drafts": "Draf di tab Program",
@@ -1178,12 +1177,11 @@
       "addPage": {
         "question": "Institusi ini ada dalam ePanduan?",
         "inEpanduan": "Ada dalam ePanduan",
-        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan institusi MARA. Pilih dari senarai; program dan kampusnya diimport kemudian.",
+        "inEpanduanBody": "Universiti awam, politeknik, kolej komuniti dan kolej MARA. Pilih dari senarai; program dan kampusnya diimport kemudian.",
         "notInEpanduan": "Tiada dalam ePanduan",
         "notInEpanduanBody": "Universiti dan kolej swasta, institut kemahiran, dan lain-lain. Isi borang ringkas.",
         "pickPlaceholder": "Taip nama atau singkatan, cth. UiTM",
-        "allAdded": "Semua universiti dalam ePanduan sudah ditambah.",
-        "collegeName": "Nama kolej",
+        "allAdded": "Semua institusi dalam ePanduan sudah ditambah.",
         "campusFromEpanduan": "Negeri dan kampus tidak perlu diisi. Ia diambil daripada ePanduan untuk setiap program, jadi universiti yang banyak kampus (contohnya UiTM) dipaparkan dengan betul.",
         "mainCampus": "Negeri kampus utama",
         "mainCampusHint": "Pilihan. Jika ada kampus lain, tulis kampusnya pada setiap program.",
@@ -1196,27 +1194,14 @@
         "back": "Kembali",
         "search": "Cari institusi",
         "alreadyAdded": "Sudah ada",
-        "sharedTitle": "Satu kod untuk banyak kolej",
+        "manyCollegesTitle": "Satu institusi, banyak kampus",
         "epanduanCode": "Kod ePanduan",
-        "shared": {
-          "FB": {
-            "name": "Politeknik",
-            "body": "Semua politeknik berkongsi satu kod ePanduan (FB). Tulis nama politeknik itu."
-          },
-          "FC": {
-            "name": "Kolej komuniti",
-            "body": "Semua kolej komuniti berkongsi satu kod ePanduan (FC). Tulis nama kolej itu."
-          },
-          "OP": {
-            "name": "Kolej dan institut MARA",
-            "body": "Program MARA dalam ePanduan berkongsi satu kod (OP). Tulis nama kolej atau institut MARA itu."
-          }
+        "manyColleges": {
+          "FB": "Satu institusi untuk semua politeknik. Setiap politeknik ialah kampus pada programnya, cth. Politeknik Ungku Omar.",
+          "FC": "Satu institusi untuk semua kolej komuniti. Setiap kolej ialah kampus pada programnya, cth. Kolej Komuniti Selayang.",
+          "OP": "Satu institusi untuk semua kolej MARA. Setiap kolej ialah kampus pada programnya, cth. Kolej Profesional MARA Beranang."
         },
-        "collegeNamePlaceholders": {
-          "FB": "cth. Politeknik Ungku Omar",
-          "FC": "cth. Kolej Komuniti Selayang",
-          "OP": "cth. Kolej Profesional MARA Beranang"
-        },
+        "manyCollegesCampus": "Tidak perlu tambah setiap cawangan. Senarai kampus diambil daripada ePanduan untuk setiap program.",
         "afterForm3": "Selepas Tingkatan 3 (KPM)",
         "afterForm3Body": "Sekolah menengah KPM dan Kolej Vokasional. Pilih satu untuk ditambah.",
         "afterForm3Title": "Institusi selepas Tingkatan 3",

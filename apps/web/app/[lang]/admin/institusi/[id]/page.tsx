@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { z } from 'zod';
-import { EpanduanCategories, SharedEpanduanCodes, StudyLevel } from '@edulaunch/contracts';
+import { EpanduanCategories, StudyLevel } from '@edulaunch/contracts';
 import { KpmImport, KvImport } from '@/components/admin/after-form3-import';
 import { EpanduanImport } from '@/components/admin/epanduan-import';
 import { RereadRequirements } from '@/components/admin/reread-requirements';
@@ -608,7 +608,6 @@ async function ImportTab({ locale, dict, institution }: { locale: Locale; dict: 
       locale={locale}
       institutionId={institution.id}
       code={code}
-      shared={SharedEpanduanCodes.includes(code)}
       run={
         run
           ? {
