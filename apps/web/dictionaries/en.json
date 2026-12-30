@@ -3297,7 +3297,7 @@
     "needTwoTitle": "Save at least two programmes",
     "needTwoBody": "You have {count} saved programmes. Save one more from Suggestions or Explore to compare them.",
     "tooMany": "Only {max} programmes can be compared at once. The others are not shown.",
-    "pickTwo": "Choose at least two programmes below to compare.",
+    "pickTwo": "Choose at least two programmes above to compare.",
     "item": "Item",
     "remove": "Remove from comparison",
     "semesters": "{n} semesters (~{years} years)",

@@ -66,8 +66,8 @@ export function CompareSection({ action, options, selectedIds, maxCompared, defa
         <form id={panelId} action={action} className="flex flex-col gap-4 rounded-[18px] border border-line bg-white p-4 sm:p-5">
           <fieldset className="flex min-w-0 flex-col gap-3">
             <legend className="text-[16px] font-bold text-navy">{t.pick}</legend>
-            <p className="-mt-2 text-[13px] text-muted">{format(t.pickHint, { max: maxCompared })}</p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <p className="text-[13px] text-muted">{format(t.pickHint, { max: maxCompared })}</p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {options.map((item) => {
                 const checked = draft.includes(item.id);
                 const disabled = !checked && atLimit;
