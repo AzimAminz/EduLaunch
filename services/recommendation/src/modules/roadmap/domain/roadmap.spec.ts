@@ -321,19 +321,25 @@ describe('every level in every field', () => {
 });
 
 describe('kinds of foundation and diploma to choose from', () => {
-  it('lists each once, those that lead to the field first, and names no institution', () => {
+  it('lists each once, only those that lead to the field, and names no institution', () => {
     const { foundations, diplomas } = build({ grades: science('A') }, 'computer_science').selected!;
-    expect(foundations.some((k) => k.fits)).toBe(true);
-    expect(foundations.map((k) => k.fits)).toEqual([...foundations].sort((a, b) => Number(b.fits) - Number(a.fits)).map((k) => k.fits));
+    expect(foundations.length).toBeGreaterThan(0);
+    expect(foundations.filter((k) => /TESL|Undang|Perakaunan|Agrisains|Pengurusan/.test(k.name))).toEqual([]);
     for (const list of [foundations, diplomas]) {
       expect(new Set(list.map((k) => k.name)).size).toBe(list.length);
       expect(list.filter((k) => /UiTM|UKM|KPM|Kampus/.test(k.name))).toEqual([]);
     }
-    expect(diplomas.every((k) => k.fits)).toBe(true);
+  });
+
+  it('puts the ones made for the field before those for a whole stream, as long as the student can (almost) enter', () => {
+    const within = build({ grades: science('A') }, 'computer_science').selected!.foundations.filter((k) => k.standing === 'eligible' || k.standing === 'almost').map((k) => k.name);
+    const general = within.findIndex((n) => /^Asasi (Sains|STEM)$/.test(n));
+    expect(general).toBeGreaterThan(0);
+    expect(within.slice(general).filter((n) => /Komputer|Pengkomputeran|Teknologi Maklumat/.test(n))).toEqual([]);
   });
 
   it('follows the student\'s results, and judges nobody without SPM results', () => {
-    const fitting = (r: Roadmap) => r.selected!.foundations.filter((k) => k.fits);
+    const fitting = (r: Roadmap) => r.selected!.foundations;
     expect(fitting(build({ grades: science('A') }, 'computer_science')).some((k) => k.standing === 'eligible')).toBe(true);
     expect(fitting(build({ grades: science('G') }, 'computer_science')).some((k) => k.standing === 'eligible')).toBe(false);
     for (const r of [build({}, 'computer_science'), build({ educationLevel: 'form1_3', grades: lower({}) }, 'computer_science'), build({ grades: science('A') }, 'computer_science', 'igcse')])
@@ -369,14 +375,53 @@ describe('programmes, skills and vocational courses of a field', () => {
         readAt: '2026-12-31T00:00:00Z',
         courses: [course('Pelarikan', 3, 2), course('Pelarikan', 2, 5), course('Kimpalan', 2, 9), course('Kimpalan', 4, 1), course('Kimpalan', 5, 1), course('Dandanan', 2, 90, null), course('Pastri', 2, 50, 'hospitality_culinary')],
         colleges: [{ name: college.name, field }],
+        related: [],
       },
     });
     const { skills, colleges } = new RoadmapBuilder(withSkills, student({ grades: science('A') })).build(field).selected!;
     expect(skills).toEqual([
-      { qualification: 'skm', name: 'Kimpalan', levels: [2], centres: 9 },
-      { qualification: 'skm', name: 'Pelarikan', levels: [2, 3], centres: 5 },
-      { qualification: 'dkm', name: 'Kimpalan', levels: [4], centres: 1 },
+      { qualification: 'skm', name: 'Kimpalan', levels: [2], centres: 9, from: null },
+      { qualification: 'skm', name: 'Pelarikan', levels: [2, 3], centres: 5, from: null },
+      { qualification: 'dkm', name: 'Kimpalan', levels: [4], centres: 1, from: null },
     ]);
     expect(colleges.map((c) => c.name)).toEqual([college.name]);
+  });
+
+  it('lists what also prepares for the field after its own, and says which field it belongs to', () => {
+    const own = index.fieldsOfStudy.get(field)!.diplomas;
+    const [diploma] = index.data.programmes.filter((p) => p.studyLevel === 'diploma' && p.name === 'Diploma Sains Komputer');
+    const to = (key: string, related: Array<{ kind: 'programme' | 'course'; name: string; fields: string[] }>) => {
+      const courses = [{ name: 'Pembangunan Aplikasi', level: 3, centres: 9, field: 'software_engineering' }, { name: 'Kimpalan', level: 3, centres: 4, field }];
+      return new RoadmapBuilder(new CatalogueIndex({ ...index.data, skills: { readAt: null, colleges: [], courses, related } }), student({ grades: science('A') })).build(key).selected!;
+    };
+    const with_ = to(field, [{ kind: 'programme', name: diploma!.name, fields: [field] }, { kind: 'course', name: 'Pembangunan Aplikasi', fields: [field] }]);
+    expect(with_.diplomas.filter((k) => k.from)).toEqual([expect.objectContaining({ name: 'Diploma Sains Komputer', from: 'computer_science' })]);
+    expect(with_.diplomas).toHaveLength(new Set(own.map((p) => p.name)).size + 1);
+    expect(with_.skills.map((s) => [s.name, s.from])).toEqual([['Kimpalan', null], ['Pembangunan Aplikasi', 'software_engineering']]);
+    // A course, not a programme, of that name; and nothing said: neither is listed.
+    const without = to(field, [{ kind: 'course', name: diploma!.name, fields: [field] }]);
+    expect(without.diplomas.every((k) => k.from === null)).toBe(true);
+    expect(without.skills.map((s) => s.name)).toEqual(['Kimpalan']);
+  });
+
+  it('opens the diploma route to a field whose own list has none', () => {
+    const programmes = index.data.programmes.filter((p) => !(p.studyLevel === 'diploma' && index.fieldsOfStudy.get(field)!.diplomas.includes(p)));
+    const keys = (fields: string[]) => new RoadmapBuilder(new CatalogueIndex({ ...index.data, programmes, skills: { readAt: null, colleges: [], courses: [], related: [{ kind: 'programme', name: 'Diploma Sains Komputer', fields }] } }), student({ grades: science('A') })).build(field).selected!.routes.map((r) => r.key);
+    expect(keys([])).not.toContain('diploma');
+    expect(keys([field])).toContain('diploma');
+  });
+
+  it('offers no way in through SKM or a certificate where there is nothing to choose', () => {
+    const keys = (courses: Array<{ name: string; level: number; centres: number; field: string }>, certificates: boolean) => {
+      const own = index.fieldsOfStudy.get(field)!.diplomas[0]!;
+      const programmes = [...index.data.programmes.filter((p) => p.studyLevel !== 'certificate'), ...(certificates ? [{ ...own, id: '00000000-0000-4000-8000-00000000c001', name: 'Sijil Kejuruteraan Mekanikal', studyLevel: 'certificate' as const }] : [])];
+      const data = new CatalogueIndex({ ...index.data, programmes, skills: { readAt: null, colleges: [], related: [], courses } });
+      return new RoadmapBuilder(data, student({ grades: science('A') })).build(field).selected!.routes.map((r) => r.key);
+    };
+    const [mine, other] = [field, 'nursing'].map((f) => ({ name: 'Kimpalan', level: 2, centres: 1, field: f }));
+    expect(keys([mine!], true)).toEqual(expect.arrayContaining(['skm', 'certificate']));
+    const none = keys([other!], false);
+    expect(none).not.toContain('skm');
+    expect(none).not.toContain('certificate');
   });
 });

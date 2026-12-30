@@ -137,6 +137,7 @@ class Store:
         self.error = None
         self.industries = {}
         self.fields = {}
+        self.near = {}
 
     def start(self, requested_by):
         return "run"
@@ -170,6 +171,18 @@ class Store:
     def place(self, name, field, method):
         self.fields[name] = field
 
+    def main_fields(self):
+        return {n: {"field": f} for n, f in self.fields.items()}
+
+    def industries_of(self):
+        return {}
+
+    def related(self):
+        return [{"kind": k, "name": n} for k, n in self.near]
+
+    def relate(self, kind, name, fields, method):
+        self.near[kind, name] = fields
+
 
 class Source:
     def __init__(self, pages):
@@ -191,6 +204,9 @@ class Catalogue:
     def college_courses(self):
         return [{"name": "Teknologi Kimpalan", "note": "Kerja kimpalan."}]
 
+    def programme_fields(self):
+        return [{"name": "Diploma Kejururawatan", "field": "nursing"}]
+
 
 class Sorter:
     together = 2
@@ -204,6 +220,12 @@ class Sorter:
             raise ModelUnavailable("off")
         self.given |= {c.name: list(c.allowed) for c in courses}
         return [next(iter(c.allowed), None) for c in courses]
+
+    def related_to(self, courses, work):
+        if self.down:
+            raise ModelUnavailable("off")
+        self.asked = [*getattr(self, "asked", []), *(c.name for c in courses)]
+        return [None if c.name == "Pendawaian" else [k for k in work if k != c.allowed[0]][:1] for c in courses]
 
 
 def rows(*items):
@@ -219,6 +241,22 @@ def test_reads_the_list_and_places_each_course_within_its_industry():
     assert sorter.given["Kimpalan"] == ["manufacturing_materials"] and sorter.given["Pendawaian"] == ["electrical_electronic"]
     assert sorter.given["Dandanan"] == [] and store.fields["Dandanan"] is None
     assert len(sorter.given["Tidak Diketahui"]) == 3 and len(sorter.given["Teknologi Kimpalan"]) == 3
+
+
+def test_asks_once_which_other_fields_each_course_and_diploma_prepares_for():
+    items = rows(("Kimpalan", "MC-1"), ("Pendawaian", "F432-005-2:2019"), ("Dandanan", "S960-001-2:2019"))
+    store, sorter = Store(), Sorter()
+    use = ReadSkills(store, Source([Page(3, ["1", "2", "3"], items)]), Catalogue(), sorter)
+    asyncio.run(use.run("run"))
+    # A course no field fits prepares for none of the others; one the answer left out stays to be asked again.
+    assert store.near == {
+        ("programme", "Diploma Kejururawatan"): ["manufacturing_materials"],
+        ("course", "Kimpalan"): ["nursing"],
+        ("course", "Teknologi Kimpalan"): ["manufacturing_materials"],
+    }
+    sorter.asked = []
+    asyncio.run(use.sort())
+    assert sorter.asked == ["Pendawaian"]
 
 
 @pytest.mark.parametrize(
@@ -290,6 +328,12 @@ def test_many_courses_go_in_one_request_and_a_doubtful_answer_is_asked_again(mon
     assert (CourseSorter("x", "k").together, CourseSorter("x").together) == (40, 1)
 
 
+def test_related_fields_leave_out_the_main_one_and_what_is_not_a_field(monkeypatch):
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: answer('{"courses": [{"id": 0, "related": ["law", "nursing", "law", "x"]}, {"id": 2, "related": []}]}'))
+    courses = [Course(n, "", ("nursing",)) for n in "ABC"]
+    assert CourseSorter("https://ai.test/v1", "k", busy_waits=()).related_to(courses, WORK) == [["law"], None, []]
+
+
 @pytest.mark.integration
 def test_the_database_keeps_the_last_list_and_an_admins_choice():
     """On temporary tables of this connection only, so the real list is never touched."""
@@ -300,7 +344,7 @@ def test_the_database_keeps_the_last_list_and_an_admins_choice():
     from content_service.config import get_settings
     from content_service.infrastructure.skills_repository import PostgresSkills
 
-    sql = (Path(__file__).parents[1] / "migrations" / "0008_skill_programmes.sql").read_text()
+    sql = "".join((Path(__file__).parents[1] / "migrations" / f).read_text() for f in ("0008_skill_programmes.sql", "0009_related_fields.sql"))
     pool = ConnectionPool(get_settings().database_url, min_size=1, max_size=1, open=True)
     with pool.connection() as conn:
         conn.execute(re.sub(r"create table if not exists", "create temp table", sql).replace("index if not exists", "index"))
@@ -316,6 +360,11 @@ def test_the_database_keeps_the_last_list_and_an_admins_choice():
     skills.place("Kimpalan", "mechanical_engineering", "admin")
     skills.place("Kimpalan", "nursing", "ai")
     assert skills.unsorted() == [] and skills.courses()[0]["field"] == "mechanical_engineering"
+    assert skills.industries_of() == {"Kimpalan": ["259-Metal"]}
+    skills.relate("course", "Kimpalan", ["nursing"], "ai")
+    skills.relate("course", "Kimpalan", ["civil_engineering"], "admin")
+    skills.relate("course", "Kimpalan", ["nursing"], "ai")
+    assert skills.related() == [{"kind": "course", "name": "Kimpalan", "fields": ["civil_engineering"], "method": "admin"}]
     second = skills.start(None)
     skills.finish(second, [SkillProgramme("Kimpalan", 2, ("MC-1",), 3)])
     assert (skills.latest()["added"], skills.latest()["removed"]) == (0, 1)

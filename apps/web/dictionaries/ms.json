@@ -354,7 +354,7 @@
       "account": "Akaun",
       "close": "Tutup",
       "insights": "Statistik pelajar",
-      "skills": "Kursus kemahiran"
+      "skills": "Bidang kursus"
     },
     "status": {
       "draft": "Draf",
@@ -1936,17 +1936,18 @@
       "changed": "Bacaan terakhir: {added} kursus baharu, {removed} dibuang.",
       "empty": "Senarai belum dibaca. Tekan Baca sekarang.",
       "how": "Dari mana senarai ini datang?",
-      "intro": "Kursus SKM dan DKM datang daripada senarai program bertauliah JPK. AI memilih bidang bagi setiap kursus, termasuk kursus Kolej Vokasional. Jika bidangnya salah, tukar di sini. AI tidak akan mengubah pilihan anda.",
+      "intro": "Kursus SKM dan DKM datang daripada senarai program bertauliah JPK; diploma dan sijil daripada katalog kita. AI memilih bidang setiap kursus, dan bidang lain yang berkaitan dengannya. Jika ada yang salah, tukar di sini. AI tidak akan mengubah pilihan anda.",
       "source": "Lihat senarai JPK (MySPIKE)",
-      "search": "Cari kursus atau bidang",
-      "filter": "Tapis kursus",
+      "search": "Cari program, kursus atau bidang",
+      "filter": "Tapis senarai",
       "filters": {
         "all": "Semua",
         "none": "Tiada bidang",
-        "admin": "Dibetulkan"
+        "admin": "Dibetulkan",
+        "programme": "Diploma & sijil"
       },
-      "noMatch": "Tiada kursus yang sepadan.",
-      "unit": "kursus",
+      "noMatch": "Tiada yang sepadan.",
+      "unit": "program dan kursus",
       "facts": "Tahap {levels} · {n} pusat",
       "notListed": "Kolej Vokasional, atau tiada lagi dalam senarai JPK",
       "byAdmin": "Dibetulkan",
@@ -1954,7 +1955,12 @@
       "fieldOf": "Bidang untuk {name}",
       "noField": "Tiada bidang yang sesuai",
       "saved": "{name}: bidang disimpan.",
-      "saveError": "Tidak dapat disimpan. Cuba lagi."
+      "saveError": "Tidak dapat disimpan. Cuba lagi.",
+      "related": "Juga untuk",
+      "addRelated": "Tambah bidang berkaitan untuk {name}",
+      "add": "+ Tambah",
+      "removeRelated": "Buang {field} daripada {name}",
+      "programme": "Diploma atau sijil"
     }
   },
   "footer": {
@@ -3408,11 +3414,12 @@
       "noRoute": "Belum ada laluan yang disahkan ke bidang ini untuk kelayakan anda. Cuba bidang lain.",
       "saveError": "Tidak dapat disimpan. Cuba lagi.",
       "open": "Lihat butiran {name}",
-      "hint": "Tekan mana-mana kotak untuk lihat pilihan anda.",
+      "hint": "Tekan mana-mana kotak untuk lihat atau tukar pilihan anda.",
       "keep": "Pilih bidang ini",
       "change": "Tukar bidang",
       "reset": "Mula semula",
-      "changeRoute": "Tukar laluan"
+      "changeRoute": "Tukar laluan",
+      "pick": "Belum dipilih"
     },
     "detail": {
       "what": "Apa itu?",
@@ -3618,7 +3625,6 @@
     },
     "choices": {
       "career": "Pilih satu kerjaya dalam bidang {field} sebagai sasaran.",
-      "streams": "Aliran yang diterima oleh ijazah {field}.",
       "of": {
         "foundation": "Asasi yang boleh ke ijazah {field}.",
         "diploma": "Diploma dalam bidang {field}.",
@@ -3629,10 +3635,11 @@
         "skm": "Kursus kemahiran dalam bidang {field}.",
         "dkm": "Kursus diploma kemahiran dalam bidang {field}.",
         "svm": "Kursus Kolej Vokasional dalam bidang {field}.",
-        "dvm": "Kursus Kolej Vokasional dalam bidang {field}."
+        "dvm": "Kursus Kolej Vokasional dalam bidang {field}.",
+        "stpm": "Aliran yang diterima oleh ijazah {field}.",
+        "matriculation": "Aliran yang diterima oleh ijazah {field}."
       },
       "more": "Syarat dan maklumat lanjut",
-      "others": "Asasi untuk bidang lain ({n})",
       "spm": {
         "eligible": "Syarat SPM dipenuhi",
         "almost": "Hampir cukup syarat SPM",
@@ -3641,7 +3648,13 @@
       "all": "Lihat {n} lagi",
       "none": "Belum ada program bidang ini dalam senarai kami.",
       "skillsNote": "Tahap {levels} · {n} pusat bertauliah",
-      "skillsSource": "Sumber: senarai program bertauliah JPK (MySPIKE)."
+      "skillsSource": "Sumber: senarai program bertauliah JPK (MySPIKE).",
+      "see": "Lihat {name} di Teroka",
+      "suggested": "Dicadangkan untuk anda",
+      "browse": "Semua pilihan",
+      "search": "Cari nama program atau kursus",
+      "empty": "Tiada yang sepadan. Cuba perkataan lain.",
+      "related": "Bidang berkaitan: {field}"
     },
     "ask": {
       "afterSpm": "Selepas SPM, anda nak ambil apa?",
@@ -3651,7 +3664,19 @@
       "study": "Sambung belajar",
       "career": "Anda nak kerja apa?",
       "unsure": "Belum pasti",
-      "back": "Kembali"
+      "back": "Kembali",
+      "programme": "Anda nak ambil {name} apa?",
+      "stream": "Aliran {name} mana yang anda nak?",
+      "course": "Kursus {name} mana yang anda nak?",
+      "package": "Pakej mana yang anda nak?",
+      "noList": "Belum ada {name} untuk bidang ini dalam senarai kami."
+    },
+    "next": {
+      "close": "Paling hampir dengan {name}",
+      "rest": "Pilihan lain",
+      "finding": "Mencari yang sesuai…",
+      "refused": "{n} lagi tidak menerima lepasan {name} atau aliran ini.",
+      "check": "Universiti yang menentukan sama ada kelulusan anda diterima."
     }
   },
   "site": {

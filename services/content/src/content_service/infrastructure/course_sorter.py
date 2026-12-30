@@ -1,4 +1,4 @@
-"""Asks an AI which field of study a course belongs to: a hosted model an administrator set up, or the local one. Both
+"""Asks an AI which field of study a course belongs to, and which others it also prepares for: a hosted model an administrator set up, or the local one. Both
 speak the same (OpenAI-compatible) language. Only the public name of a course, its industry and, for a Kolej
 Vokasional course, its public description are sent; nothing about a student ever is.
 
@@ -26,6 +26,20 @@ _MANY = (
     "You match Malaysian skills and vocational courses to the field of study whose work is closest. Course names are in "
     "Malay. Judge by the work a trained person does, not by a word the names share. For each course answer one of its "
     f"own allowed keys, or {NONE} when {_FIT}."
+)
+# The other fields a course prepares for: only the closest few mean something to a student.
+RELATED_MOST = 4
+_RELATED = (
+    "You advise Malaysian students who finish a diploma, certificate, skills or vocational course and want to go on to a "
+    "bachelor's degree. Names are in Malay. Each course already belongs to a main field. List the OTHER fields whose "
+    "bachelor's degree this course is a direct preparation for: most of what the student learnt is the base of that "
+    "degree, so a lecturer there would call it a related course. Example: a computer science diploma also prepares for "
+    "software engineering, information systems, data science and cyber security; it does not prepare for electrical "
+    "engineering or business. In the same way a mechanical engineering diploma also prepares for automotive and "
+    "manufacturing engineering, and a finance diploma for accounting and economics. Sharing a word, a workplace or a "
+    "general skill is not enough. Never list medicine, dentistry, pharmacy or law for a course that trains assistants or "
+    "belongs to another profession. Answer the closest first, at most "
+    f"{RELATED_MOST}, and an empty list when there is none."
 )
 _BUSY_WAITS = (20.0, 60.0)
 
@@ -65,6 +79,26 @@ class CourseSorter:
                 # Left out, or a field its industry does not have: asked again by itself, from its own list only.
                 out[i] = None if answer == NONE else answer if answer in courses[i].allowed else self._one(courses[i], work)
         return out
+
+    def related_to(self, courses: list[Course], work: dict[str, str]) -> list[list[str] | None]:
+        """For each course the other fields it prepares for, the closest first; `allowed` holds its main field. None
+        for a course the answer left out: it is asked about again another time."""
+        listed = "\n".join(f"- {key}: {text}" for key, text in work.items())
+        items = [{"id": n, "course": c.name, "about": c.about, "main": c.allowed[0]} for n, c in enumerate(courses)]
+        item = {
+            "type": "object",
+            "properties": {"id": {"type": "integer"}, "related": {"type": "array", "items": {"type": "string", "enum": list(work)}}},
+            "required": ["id", "related"],
+        }
+        found = self._ask(f"{_RELATED}\n\nFields:\n{listed}", json.dumps(items, ensure_ascii=False), {"courses": {"type": "array", "items": item}})
+        try:
+            answers = {int(c["id"]): [str(k) for k in c["related"]] for c in found["courses"]}
+        except (KeyError, TypeError, ValueError) as err:
+            raise ModelUnavailable("the answer is not a list of courses") from err
+        return [
+            list(dict.fromkeys(k for k in answers[n] if k in work and k != c.allowed[0]))[:RELATED_MOST] if n in answers else None
+            for n, c in enumerate(courses)
+        ]
 
     def _one(self, course: Course, work: dict[str, str]) -> str | None:
         listed = "\n".join(f"- {key}: {work[key]}" for key in course.allowed)

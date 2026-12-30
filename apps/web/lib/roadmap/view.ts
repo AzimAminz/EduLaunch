@@ -70,7 +70,7 @@ export interface StepView {
   next: string;
   tier: CareerTier | null;
   /** For matriculation and STPM: the streams the field's degrees accept, and how many of them do. */
-  streams: Array<{ name: string; count: string }>;
+  streams: Array<{ id: string; name: string; count: string }>;
 }
 export interface RouteView {
   key: Qualification;
@@ -120,7 +120,7 @@ function stepView(route: Route, step: Step, w: Words, school: boolean): StepView
   if (!passing && !school && step.standing === 'verify' && !step.conditions?.generalOnly) notes.push(t.position.verify);
   if (step.standing === 'no_results') notes.push(t.position.noResults);
   const after = q === 'matriculation' || q === 'stpm' ? route.steps[route.steps.indexOf(step) + 1]?.conditions : null;
-  const streams = (after?.streams ?? []).flatMap((s) => (s.stream in t.streams.names ? [{ name: t.streams.names[s.stream as keyof typeof t.streams.names], count: s.count }] : []));
+  const streams = (after?.streams ?? []).flatMap((s) => (s.stream in t.streams.names ? [{ id: s.stream, name: t.streams.names[s.stream as keyof typeof t.streams.names], count: s.count }] : []));
   const c = step.conditions;
   if (c) {
     if (!step.reach) position.push(format(t.position.accepts, { count: c.programmes }));
@@ -134,7 +134,7 @@ function stepView(route: Route, step: Step, w: Words, school: boolean): StepView
   const status = passing || school || standing === 'later' ? null : t.standing[standing];
   return {
     qualification: q, name: words.name, tone: passing || school ? 'idle' : TONES[standing], status, work: step.work,
-    what: words.what, duration: 'duration' in words ? words.duration : null, position, requirements, notes, next: words.next, tier: tierOf(q), streams: streams.map((s) => ({ name: s.name, count: format(t.streams.degrees, { count: s.count }) })),
+    what: words.what, duration: 'duration' in words ? words.duration : null, position, requirements, notes, next: words.next, tier: tierOf(q), streams: streams.map((s) => ({ id: s.id, name: s.name, count: format(t.streams.degrees, { count: s.count }) })),
   };
 }
 

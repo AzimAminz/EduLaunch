@@ -106,6 +106,7 @@ const Skills = z.object({
   readAt: z.string().nullable(),
   courses: z.array(z.object({ name: z.string(), level: z.number().int(), centres: z.number().int(), field: z.string().nullable() })),
   colleges: z.array(z.object({ name: z.string(), field: z.string().nullable() })),
+  related: z.array(z.object({ kind: z.enum(['programme', 'course']), name: z.string(), fields: z.array(z.string()) })).default([]),
 });
 
 @Injectable()

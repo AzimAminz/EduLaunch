@@ -54,6 +54,7 @@ async def lifespan(app: FastAPI):
     app.state.ask = AskQuestion(models, knowledge)
     app.state.prospectus_runs = PostgresProspectusRuns(pool)
     app.state.read_prospectus = ReadProspectus(app.state.prospectus_runs, models)
+    app.state.catalogue = catalogue
     app.state.skills = PostgresSkills(pool)
     app.state.skills.clear_stopped()
     sorter = CourseSorter(settings.sorting_url or f"{settings.llm_url.rstrip('/')}/v1", settings.sorting_key, settings.sorting_model)

@@ -354,7 +354,7 @@
       "account": "Account",
       "close": "Close",
       "insights": "Student insights",
-      "skills": "Skills courses"
+      "skills": "Course fields"
     },
     "status": {
       "draft": "Draft",
@@ -1936,17 +1936,18 @@
       "changed": "Last reading: {added} new courses, {removed} removed.",
       "empty": "The list has not been read yet. Press Read now.",
       "how": "Where does this list come from?",
-      "intro": "SKM and DKM courses come from JPK's list of accredited programmes. The AI picks a field for each course, Kolej Vokasional courses included. If a field is wrong, change it here. The AI will not change your choice.",
+      "intro": "SKM and DKM courses come from JPK's list of accredited programmes; diplomas and certificates from our catalogue. The AI picks a field for each course, and the other fields it is related to. If something is wrong, change it here. The AI will not change your choice.",
       "source": "See JPK's list (MySPIKE)",
-      "search": "Search a course or field",
-      "filter": "Filter courses",
+      "search": "Search a programme, course or field",
+      "filter": "Filter the list",
       "filters": {
         "all": "All",
         "none": "No field",
-        "admin": "Corrected"
+        "admin": "Corrected",
+        "programme": "Diplomas & certificates"
       },
-      "noMatch": "No matching course.",
-      "unit": "courses",
+      "noMatch": "Nothing matches.",
+      "unit": "programmes and courses",
       "facts": "Level {levels} · Centres: {n}",
       "notListed": "Kolej Vokasional, or no longer on JPK's list",
       "byAdmin": "Corrected",
@@ -1954,7 +1955,12 @@
       "fieldOf": "Field for {name}",
       "noField": "No field fits",
       "saved": "{name}: field saved.",
-      "saveError": "Could not be saved. Try again."
+      "saveError": "Could not be saved. Try again.",
+      "related": "Also for",
+      "addRelated": "Add a related field for {name}",
+      "add": "+ Add",
+      "removeRelated": "Remove {field} from {name}",
+      "programme": "Diploma or certificate"
     }
   },
   "footer": {
@@ -3408,11 +3414,12 @@
       "noRoute": "There is no verified path to this field from your qualification yet. Try another field.",
       "saveError": "Could not be saved. Try again.",
       "open": "See details of {name}",
-      "hint": "Tap any box to see your choices.",
+      "hint": "Tap any box to see or change your choice.",
       "keep": "Choose this field",
       "change": "Change field",
       "reset": "Start over",
-      "changeRoute": "Change route"
+      "changeRoute": "Change route",
+      "pick": "Not chosen yet"
     },
     "detail": {
       "what": "What is it?",
@@ -3618,7 +3625,6 @@
     },
     "choices": {
       "career": "Pick one career in {field} as your target.",
-      "streams": "Streams that {field} degrees accept.",
       "of": {
         "foundation": "Foundations that lead to a {field} degree.",
         "diploma": "Diplomas in {field}.",
@@ -3629,10 +3635,11 @@
         "skm": "Skills courses in {field}.",
         "dkm": "Skills diploma courses in {field}.",
         "svm": "Vocational college courses in {field}.",
-        "dvm": "Vocational college courses in {field}."
+        "dvm": "Vocational college courses in {field}.",
+        "stpm": "Streams that {field} degrees accept.",
+        "matriculation": "Streams that {field} degrees accept."
       },
       "more": "Requirements and more details",
-      "others": "Foundations for other fields ({n})",
       "spm": {
         "eligible": "SPM requirements met",
         "almost": "Close to the SPM requirements",
@@ -3641,7 +3648,13 @@
       "all": "See {n} more",
       "none": "We have no programmes in this field on our list yet.",
       "skillsNote": "Level {levels} · Accredited centres: {n}",
-      "skillsSource": "Source: JPK's list of accredited programmes (MySPIKE)."
+      "skillsSource": "Source: JPK's list of accredited programmes (MySPIKE).",
+      "see": "See {name} in Explore",
+      "suggested": "Suggested for you",
+      "browse": "All choices",
+      "search": "Search by programme or course name",
+      "empty": "Nothing matches. Try another word.",
+      "related": "Related field: {field}"
     },
     "ask": {
       "afterSpm": "What do you want to take after SPM?",
@@ -3651,7 +3664,19 @@
       "study": "Keep studying",
       "career": "What job do you want?",
       "unsure": "Not sure yet",
-      "back": "Back"
+      "back": "Back",
+      "programme": "Which {name} do you want to take?",
+      "stream": "Which {name} stream do you want?",
+      "course": "Which {name} course do you want?",
+      "package": "Which package do you want?",
+      "noList": "We have no {name} in this field on our list yet."
+    },
+    "next": {
+      "close": "Closest to {name}",
+      "rest": "Other choices",
+      "finding": "Finding what fits…",
+      "refused": "{n} more do not take {name} holders or this stream.",
+      "check": "The university decides whether your qualification is accepted."
     }
   },
   "site": {

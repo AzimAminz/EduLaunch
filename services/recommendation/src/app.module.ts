@@ -13,6 +13,7 @@ import { GenerateRecommendations } from './modules/recommendations/application/g
 import { RecomputeOnChange } from './modules/recommendations/application/recompute-on-change.listener.js';
 import { RecommendationsController } from './modules/recommendations/presentation/recommendations.controller.js';
 import { GetRoadmap, RoadmapCatalogue } from './modules/roadmap/application/get-roadmap.use-case.js';
+import { GetNextProgrammes } from './modules/roadmap/application/get-next-programmes.use-case.js';
 import { RoadmapController } from './modules/roadmap/presentation/roadmap.controller.js';
 import { InsightSources, InsightStore } from './modules/insights/application/ports.js';
 import { InsightsService } from './modules/insights/application/insights.service.js';
@@ -37,6 +38,7 @@ import { InsightsController } from './modules/insights/presentation/insights.con
     { provide: TextEmbedder, useFactory: () => new TransformersEmbedder({ enabled: env.EMBEDDINGS === 'on', modelsDir: env.MODELS_DIR, model: env.EMBEDDING_MODEL }) },
     RoadmapCatalogue,
     GetRoadmap,
+    GetNextProgrammes,
     GenerateRecommendations,
     RecomputeOnChange,
     {

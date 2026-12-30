@@ -129,7 +129,7 @@ ATAU); `condition_type` (`min_grade`, `subjects_from_list`, `min_credits`, `min_
 **career**: `field_id`; `career_title`; `description`; `min_study_level`; `outlook_note`.
 
 **roadmap_step**: one step of a student's plan. `student_id`; `step_order`; `step_type` (route, field, programme, career or
-note); `program_id`; `career_id`; `step_label`.
+note); `program_id` (empty when the plan names a programme many institutions teach); `career_id`; `step_label`.
 
 ### Careers from MASCO 2020 (`catalogue`)
 
@@ -206,6 +206,10 @@ Read once a week from JPK's public lists on MySPIKE; nothing is typed in by hand
 
 **course_field**: the field of study of a skills or Kolej Vokasional course. `name`; `field_key` (null when none fits);
 `method` (ai, or admin when corrected; the AI never replaces an admin's choice); `decided_at`.
+
+**related_field**: the other fields a diploma, certificate, skills or Kolej Vokasional course also prepares for (a computer
+science diploma: software engineering, cyber security). `kind` (programme, course); `name`; `field_keys` (empty: none);
+`method`; `decided_at`. Asked of the AI once for each name, never while a student waits.
 
 ### Weekly jobs (`catalogue`)
 

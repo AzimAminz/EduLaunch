@@ -85,12 +85,15 @@ export function supports(index: CatalogueIndex, field: FieldProgrammes, start: Q
         // Skills and vocational certificates continue to DKM and DVM; the diploma is drawn for those who hold one.
         return field.diplomas.length > 0 && (!['skm', 'svm'].includes(from) || start === from);
       case 'certificate':
-        // Certificates are held by nobody in the catalogue: offered where the field is a practical one.
-        return field.diplomas.length > 0 && (fairly('dkm') || fairly('dvm'));
+        // Offered where the field is a practical one and there is a certificate to choose.
+        return field.certificates.length > 0 && field.diplomas.length > 0 && (fairly('dkm') || fairly('dvm'));
       case 'skm':
+        // A way in without one course to choose is no way in.
+        return fairly('dkm') && (!index.skillsRead || field.skills.some((c) => c.level < 4));
       case 'dkm':
         return fairly('dkm');
       case 'vocational_college':
+        return fairly('dvm') && (!index.collegesPlaced || field.colleges.length > 0);
       case 'svm':
       case 'dvm':
         return fairly('dvm');

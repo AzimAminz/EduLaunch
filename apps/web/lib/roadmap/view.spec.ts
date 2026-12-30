@@ -52,7 +52,7 @@ describe('routeViews', () => {
   it('names the streams the degrees accept, on matriculation and STPM only', () => {
     const accepts = { ...route.steps[1]!, conditions: { ...route.steps[1]!.conditions!, streams: [{ stream: 'science', count: 8 }, { stream: 'unknown', count: 1 }] } };
     const through = (key: 'matriculation' | 'foundation') => routeViews([{ ...route, key, steps: [{ ...route.steps[0]!, qualification: key }, accepts] }], words, 'spm')[0]!.steps[0]!.streams;
-    expect(through('matriculation')).toEqual([{ name: 'Sains', count: '8 ijazah' }]);
+    expect(through('matriculation')).toEqual([{ id: 'science', name: 'Sains', count: '8 ijazah' }]);
     expect(through('foundation')).toEqual([]);
   });
 

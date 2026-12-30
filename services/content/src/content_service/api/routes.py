@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import hmac
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
@@ -258,7 +258,8 @@ def skills_courses(request: Request) -> dict:
     return {
         "readAt": skills.read_at(),
         "courses": [{k: c[k] for k in ("name", "level", "centres", "field")} for c in courses],
-        "colleges": [{"name": n, "field": f["field"]} for n, f in skills.fields().items() if n not in offered],
+        "colleges": [{"name": n, "field": f["field"]} for n, f in skills.main_fields().items() if n not in offered],
+        "related": [{k: r[k] for k in ("kind", "name", "fields")} for r in skills.related() if r["fields"]],
     }
 
 
@@ -270,10 +271,20 @@ def skills_for_admin(request: Request) -> dict:
         row = by_name.setdefault(c["name"], {"name": c["name"], "levels": [], "centres": 0, "field": c["field"], "method": c["method"]})
         row["levels"].append(c["level"])
         row["centres"] = max(row["centres"], c["centres"])
-    for name, f in skills.fields().items():
+    for name, f in skills.main_fields().items():
         # Kept for a course JPK no longer lists, or a Kolej Vokasional course: the page tells them apart.
         by_name.setdefault(name, {"name": name, "levels": [], "centres": 0, "field": f["field"], "method": f["method"]})
-    return {"run": skills.latest(), "readAt": skills.read_at(), "courses": list(by_name.values())}
+    rows = [{"kind": "course", **c} for c in by_name.values()]
+    # A diploma or certificate takes its field from its NEC code; only its related fields are kept here.
+    rows += [
+        {"kind": "programme", "name": p["name"], "levels": [], "centres": 0, "field": p["field"], "method": None}
+        for p in request.app.state.catalogue.programme_fields()
+    ]
+    related = {(r["kind"], r["name"]): r for r in skills.related()}
+    for row in rows:
+        r = related.get((row["kind"], row["name"]))
+        row["related"], row["relatedMethod"] = (r["fields"], r["method"]) if r else ([], None)
+    return {"run": skills.latest(), "readAt": skills.read_at(), "courses": rows}
 
 
 @router.post("/skills/runs", status_code=202, dependencies=[Depends(require_admin)])
@@ -298,3 +309,15 @@ class CourseFieldRequest(BaseModel):
 def place_course(body: CourseFieldRequest, request: Request) -> None:
     """An admin says which field a course belongs to (null: none of them); the AI does not change it again."""
     request.app.state.skills.place(body.name, body.field, "admin")
+
+
+class RelatedFieldsRequest(BaseModel):
+    kind: Literal["programme", "course"]
+    name: str = Field(min_length=1, max_length=300)
+    fields: list[Annotated[str, Field(max_length=60, pattern="^[a-z_]+$")]] = Field(max_length=8)
+
+
+@router.put("/skills/related", status_code=204, dependencies=[Depends(require_admin)])
+def relate_course(body: RelatedFieldsRequest, request: Request) -> None:
+    """An admin says which other fields it prepares for; the AI does not change it again."""
+    request.app.state.skills.relate(body.kind, body.name, list(dict.fromkeys(body.fields)), "admin")

@@ -117,6 +117,31 @@ class PostgresSkills:
                 (name, field_key, method),
             )
 
+    # --- the other fields a programme or course prepares for ---
+
+    def industries_of(self) -> dict[str, list[str]]:
+        """The industries each course now offered is registered under."""
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                """select p.name, array_agg(distinct i.industry) from skill_programme p cross join unnest(p.codes) as c(code)
+                   join noss_industry i on i.code = c.code group by p.name"""
+            ).fetchall()
+        return dict(rows)
+
+    def related(self) -> list[dict]:
+        with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            return cur.execute("select kind, name, field_keys as fields, method from related_field order by kind, name").fetchall()
+
+    def relate(self, kind: str, name: str, fields: list[str], method: str) -> None:
+        """An admin's choice is never replaced by the AI's."""
+        with self._pool.connection() as conn:
+            conn.execute(
+                """insert into related_field (kind, name, field_keys, method) values (%s, %s, %s, %s)
+                   on conflict (kind, name) do update set field_keys = excluded.field_keys, method = excluded.method, decided_at = now()
+                   where excluded.method = 'admin' or related_field.method = 'ai'""",
+                (kind, name, fields, method),
+            )
+
     # --- what the pages show ---
 
     def courses(self) -> list[dict]:
@@ -127,7 +152,7 @@ class PostgresSkills:
                    from skill_programme p left join course_field f on f.name = p.name order by p.name, p.level"""
             ).fetchall()
 
-    def fields(self) -> dict[str, dict]:
+    def main_fields(self) -> dict[str, dict]:
         with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
             return {r["name"]: r for r in cur.execute("select name, field_key as field, method from course_field").fetchall()}
 

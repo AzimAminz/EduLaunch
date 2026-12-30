@@ -1,6 +1,7 @@
 """Keeps the list of skills courses (SKM, DKM) current from JPK's own public list, and places each course in a field of
 study with an AI. Nothing here is typed in by hand: a course JPK adds appears after the next reading, one it takes off
-disappears, and an admin can correct a field the AI got wrong."""
+disappears, and an admin can correct a field the AI got wrong. The AI also says, once for each course and each
+published diploma and certificate, which other fields it prepares for, so no student waits for it."""
 
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from ..infrastructure.course_sorter import Course, CourseSorter
 from ..infrastructure.local_models import ModelUnavailable
 from ..infrastructure.myspike_client import PAGE_SIZE, MySpikeClient
 from ..infrastructure.skills_repository import PostgresSkills
-from .weekly_recheck import CHECK_EVERY_SECONDS, FIRST_CHECK_SECONDS, due
+from .weekly_recheck import FIRST_CHECK_SECONDS, due
 
 log = logging.getLogger(__name__)
 
@@ -26,6 +27,8 @@ SHRUNK = 0.7
 # Rows can move between pages while the list is read; more missing than this and it is not the whole list.
 WHOLE = 0.98
 ABOUT_LENGTH = 400
+# JPK's list is read once a week; a programme published meanwhile is looked at within the hour.
+CHECK_EVERY_SECONDS = 3600
 
 
 class ReadSkills:
@@ -101,7 +104,34 @@ class ReadSkills:
                 log.info("courses wait for the AI: %s", err)
             except Exception:
                 log.exception("courses could not be placed in fields")
+            await self._relate()
             return placed
+
+    async def _relate(self) -> None:
+        """Asks which other fields each course, diploma and certificate prepares for, once for each name."""
+        try:
+            known = await asyncio.to_thread(self._catalogue.course_fields)
+            work = {f["key"]: f"{f['name']}: {f['work']}" for f in known["fields"]}
+            done = {(r["kind"], r["name"]) for r in await asyncio.to_thread(self._skills.related)}
+            about = await asyncio.to_thread(self._skills.industries_of)
+            main = {n: f["field"] for n, f in (await asyncio.to_thread(self._skills.main_fields)).items()}
+            programmes = {p["name"]: p["field"] for p in await asyncio.to_thread(self._catalogue.programme_fields)}
+            waiting = [
+                (kind, Course(name, "; ".join(about.get(name, [])) if kind == "course" else "", (field,)))
+                for kind, names in (("programme", programmes), ("course", main))
+                for name, field in names.items()
+                if field in work and (kind, name) not in done
+            ]
+            for i in range(0, len(waiting), self._sorter.together):
+                part = waiting[i : i + self._sorter.together]
+                found = await asyncio.to_thread(self._sorter.related_to, [c for _, c in part], work)
+                for (kind, course), fields in zip(part, found, strict=True):
+                    if fields is not None:
+                        await asyncio.to_thread(self._skills.relate, kind, course.name, fields, "ai")
+        except ModelUnavailable as err:
+            log.info("related fields wait for the AI: %s", err)
+        except Exception:
+            log.exception("related fields could not be worked out")
 
     async def _read_industries(self) -> None:
         """Older standards do not carry their industry in the code; JPK's list of standards says it."""

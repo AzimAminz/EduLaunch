@@ -79,8 +79,8 @@ const Stream = z.object({
 });
 export type Stream = z.infer<typeof Stream>;
 
-const Kind = z.object({ name: z.string(), source: z.string(), standing: z.enum(['eligible', 'almost', 'not_yet']).nullable(), fits: z.boolean() });
-const Skills = z.object({ qualification: z.enum(['skm', 'dkm']), name: z.string(), levels: z.array(z.number()).min(1), centres: z.number() });
+const Kind = z.object({ name: z.string(), source: z.string(), standing: z.enum(['eligible', 'almost', 'not_yet']).nullable(), from: z.string().nullable() });
+const Skills = z.object({ qualification: z.enum(['skm', 'dkm']), name: z.string(), levels: z.array(z.number()).min(1), centres: z.number(), from: z.string().nullable() });
 
 export const Roadmap = z.object({
   stage: z.enum(Qualifications),
@@ -89,6 +89,6 @@ export const Roadmap = z.object({
   missing: z.array(z.enum(['results', 'spm', 'interest', 'cgpa', 'muet', 'study'])),
   picks: z.array(z.object({ kind: z.enum(['best', 'alternative', 'aspirational']), field: z.string(), reasons: z.array(Reason) })),
   fields: z.array(z.object({ key: z.string(), group: z.string(), interest: Level.nullable(), standing: Standing, route: z.enum(Qualifications).nullable() })),
-  selected: z.object({ key: z.string(), routes: z.array(Route), targets: Targets.nullable(), streams: z.array(Stream), foundations: z.array(Kind), diplomas: z.array(Kind), certificates: z.array(Kind), degrees: z.array(Kind), skills: z.array(Skills), colleges: z.array(z.object({ programId: z.string(), name: z.string() })), necCodes: z.array(z.string()) }).nullable(),
+  selected: z.object({ key: z.string(), routes: z.array(Route), targets: Targets.nullable(), streams: z.array(Stream), foundations: z.array(Kind), diplomas: z.array(Kind), certificates: z.array(Kind), degrees: z.array(Kind), skills: z.array(Skills), colleges: z.array(z.object({ programId: z.string(), name: z.string(), from: z.string().nullable() })), necCodes: z.array(z.string()) }).nullable(),
 });
 export type Roadmap = z.infer<typeof Roadmap>;

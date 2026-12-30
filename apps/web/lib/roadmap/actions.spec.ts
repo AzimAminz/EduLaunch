@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const { saveRoadmap } = vi.hoisted(() => ({ saveRoadmap: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('../profile/api', () => ({ saveRoadmap }));
+vi.mock('./api', () => ({ getNextProgrammes: vi.fn() }));
 vi.mock('../supabase/server', () => ({ getAccessToken: async () => 'token' }));
 import { chooseField, chooseGoal } from './actions';
 
@@ -24,4 +25,11 @@ it('saves a field alone, dropping the route and career of the one before', async
   expect(await chooseField('nursing')).toEqual({ ok: true });
   expect(saveRoadmap).toHaveBeenLastCalledWith('token', [{ type: 'field', label: 'nursing' }]);
   expect(await chooseField('nope')).toEqual({ ok: false });
+});
+
+it('saves the programme chosen at each step, right after its step', async () => {
+  await chooseGoal({ field: 'chemistry', route: 'certificate', end: 'degree', picks: [{ step: 'diploma', name: 'Diploma Kimia' }, { step: 'degree', name: 'Sarjana Muda Kimia' }] });
+  expect(saveRoadmap).toHaveBeenLastCalledWith('token', [
+    { type: 'route', label: 'certificate' }, { type: 'route', label: 'diploma' }, { type: 'programme', label: 'Diploma Kimia' }, { type: 'route', label: 'degree' }, { type: 'programme', label: 'Sarjana Muda Kimia' }, { type: 'field', label: 'chemistry' },
+  ]);
 });

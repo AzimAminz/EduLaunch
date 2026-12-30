@@ -8,6 +8,7 @@ import type { SkillsCourse } from '../../recommendations/application/ports.js';
 import type { CatalogueIndex, FieldProgrammes, KeySubject } from './catalogue-index.js';
 import { Checker } from './checker.js';
 import { GraphBuilder, type RoadmapGraph } from './graph.js';
+import { shortName, words } from './names.js';
 import { planTargets, type TargetPlan } from './planner.js';
 import { ENTRY_ROUTE, UnverifiedQualifications, leadsToWork, type Qualification, type UnverifiedQualification } from './progression.js';
 import { RouteFinder, type FieldRoute, type Standing } from './routes.js';
@@ -54,8 +55,8 @@ export interface ProgrammeKind {
   source: string;
   /** The best the student stands among the programmes of this name; null when no SPM results decide it. */
   standing: 'eligible' | 'almost' | 'not_yet' | null;
-  /** It leads to the field; the others are listed so a student sees everything there is. */
-  fits: boolean;
+  /** The field it belongs to, when that is another one: it also prepares for the chosen field. */
+  from: string | null;
 }
 
 /** A skills course at the levels it is taught, SKM (1 to 3) or DKM (4). */
@@ -65,6 +66,8 @@ export interface SkillsKind {
   levels: number[];
   /** JPK-accredited centres that teach it now, at its most taught level. */
   centres: number;
+  /** The field it belongs to, when that is another one: it also prepares for the chosen field. */
+  from: string | null;
 }
 
 export interface FieldRoadmap {
@@ -80,7 +83,7 @@ export interface FieldRoadmap {
   /** Skills courses of the field, SKM (levels 1 to 3) and DKM (4), one per name. */
   skills: SkillsKind[];
   /** Kolej Vokasional courses of the field. */
-  colleges: Array<{ programId: string; name: string }>;
+  colleges: Array<{ programId: string; name: string; from: string | null }>;
   keySubjects: KeySubject[];
   necCodes: string[];
 }
@@ -149,8 +152,7 @@ const PACKAGES: ReadonlyArray<{ name: RegExp; combinations: string[][] }> = [
 
 /** Institution and campus marks at the end of a published name: "(UiTM)", "(Kampus Bintulu, Sarawak)", " UKM", " / Foundation in…". */
 /** The same for degrees, and the "with Honours" nearly every one of them carries. What is left still begins the published name, so it can be searched for. */
-const DEGREE_MARK = / \((?:Kampus|Universiti|MJIIT|Mod|[23]u[12]i)[^)]*\)$|,? \(?(?:dengan )?Kepujian ?\)?$/i;
-const INSTITUTION_MARK = / \((?:KPM|UiTM|Kampus [^)]*)\)$| UKM$| \/ .*$/;
+const ownFirst = (a: { from: string | null }, b: { from: string | null }) => Number(a.from !== null) - Number(b.from !== null);
 const KIND_RANK = { eligible: 0, almost: 1, not_yet: 2 } as const;
 
 const MAX_COURSES = 3;
@@ -386,35 +388,48 @@ export class RoadmapBuilder {
       graph: this.graph(f, streams),
       targets: this.targets(f, streams),
       streams,
-      foundations: this.kinds(this.index.foundations, new Set(f.data.foundations)),
-      diplomas: this.kinds(f.data.diplomas),
-      certificates: this.kinds(f.data.certificates),
-      degrees: this.degreeKinds(f.data.degrees),
-      skills: this.skillsKinds(f.data.skills),
-      colleges: f.data.colleges.map((p) => ({ programId: p.id, name: p.name })).sort((a, b) => a.name.localeCompare(b.name)),
+      foundations: this.kinds(f.key, f.data.foundations),
+      diplomas: this.kinds(f.key, f.data.diplomas),
+      certificates: this.kinds(f.key, f.data.certificates),
+      degrees: this.degreeKinds(f.key, f.data.degrees),
+      skills: this.skillsKinds(f.key, f.data.skills),
+      colleges: f.data.colleges.map((p) => ({ programId: p.id, name: p.name, from: this.collegeFrom(f.key, p.name) })).sort((a, b) => ownFirst(a, b) || a.name.localeCompare(b.name)),
       keySubjects: f.data.keySubjects.filter((k) => k.share >= 0.3).slice(0, 8),
       necCodes: f.data.necCodes.slice(0, 3),
     };
   }
 
-  /** Programmes as kinds, one per name: those that lead to the field first, then the ones within the student's reach. */
+  /**
+   * Programmes as kinds, one per name, the best to suggest first: within the student's reach (met or almost), then the
+   * field's own before the related ones, then named after the field, then made for fields like it and not for a whole stream, then by standing, then the most taught.
+   */
   private kinds(
+    field: string,
     programmes: ProgramSummary[],
-    fitting: ReadonlySet<ProgramSummary> = new Set(programmes),
-    { nameOf = (p) => p.name.replace(INSTITUTION_MARK, ''), rulesOf = (p) => requirementsFor(this.index.requirements(p.id), this.snapshot) }: { nameOf?: (p: ProgramSummary) => string; rulesOf?: ((p: ProgramSummary) => PublishedRequirement[]) | null } = {},
+    rulesOf: ((p: ProgramSummary) => PublishedRequirement[]) | null = (p) => requirementsFor(this.index.requirements(p.id), this.snapshot),
   ): ProgrammeKind[] {
     const { snapshot } = this;
     const judged = rulesOf !== null && !this.unverified && !this.school && snapshot.grades.some((g) => (g.scale ?? snapshot.gradeScale) === 'spm');
     const kinds = new Map<string, ProgrammeKind>();
+    const places = new Map<string, number>();
+    const specific = new Set<string>();
     for (const p of programmes) {
-      const name = nameOf(p);
+      const name = shortName(p);
       const standing = judged ? (this.checker.best(rulesOf(p))?.status ?? null) : null;
-      const known = kinds.get(name) ?? { name, source: p.name, standing: null, fits: false };
+      const main = studyFieldOf(p);
+      const from = p.studyLevel === 'foundation' || main === field ? null : main;
+      const known = kinds.get(name) ?? { name, source: p.name, standing: null, from };
       const better = standing !== null && (known.standing === null || KIND_RANK[standing] < KIND_RANK[known.standing]);
-      kinds.set(name, { ...known, standing: better ? standing : known.standing, fits: known.fits || fitting.has(p) });
+      kinds.set(name, { ...known, standing: better ? standing : known.standing, from: from && known.from });
+      places.set(name, (places.get(name) ?? 0) + 1);
+      if (!this.index.isGeneral(p)) specific.add(name);
     }
     const rank = (k: ProgrammeKind) => (k.standing ? KIND_RANK[k.standing] : 3);
-    return [...kinds.values()].sort((a, b) => Number(b.fits) - Number(a.fits) || rank(a) - rank(b) || a.name.localeCompare(b.name));
+    const reach = (k: ProgrammeKind) => Math.max(rank(k), KIND_RANK.almost);
+    const asked = words(studyField(field)!.ms);
+    const named = (k: ProgrammeKind) => words(k.name).filter((w) => asked.includes(w)).length;
+    return [...kinds.values()].sort((a, b) =>
+      reach(a) - reach(b) || ownFirst(a, b) || named(b) - named(a) || Number(specific.has(b.name)) - Number(specific.has(a.name)) || rank(a) - rank(b) || places.get(b.name)! - places.get(a.name)! || a.name.localeCompare(b.name));
   }
 
   /**
@@ -422,31 +437,31 @@ export class RoadmapBuilder {
    * and on everything for one who holds such a qualification. Nothing is said to the others: only general conditions
    * are published for diploma, DVM and DKM holders.
    */
-  private degreeKinds(degrees: ProgramSummary[]): ProgrammeKind[] {
-    const nameOf = (p: ProgramSummary) => {
-      let name = p.name;
-      for (let before = ''; before !== name; ) [before, name] = [name, name.replace(DEGREE_MARK, '')];
-      return name;
-    };
+  private degreeKinds(field: string, degrees: ProgramSummary[]): ProgrammeKind[] {
     const { snapshot } = this;
     const route = ENTRY_ROUTE[this.stage];
     let rulesOf: ((p: ProgramSummary) => PublishedRequirement[]) | null = null;
     if (this.stage === 'spm' || this.stage === 'upper_secondary') rulesOf = (p) => [...this.index.spmDoor(p.id, 'matrikulasi'), ...this.index.spmDoor(p.id, 'stpm')];
     else if (['foundation', 'matriculation', 'stpm'].includes(this.stage) && snapshot.cgpa !== null && snapshot.muetBand !== null) rulesOf = (p) => this.index.requirements(p.id).filter((r) => r.entryRoute === route);
-    return this.kinds(degrees, undefined, { nameOf, rulesOf });
+    return this.kinds(field, degrees, rulesOf);
   }
 
-  /** The most taught first: a course at many centres is one the student can find near home. */
-  private skillsKinds(courses: SkillsCourse[]): SkillsKind[] {
+  private collegeFrom(field: string, name: string): string | null {
+    const main = this.index.collegeField.get(name) ?? null;
+    return main === field ? null : main;
+  }
+
+  /** The field's own first, then the most taught: a course at many centres is one the student can find near home. */
+  private skillsKinds(field: string, courses: SkillsCourse[]): SkillsKind[] {
     const kinds = new Map<string, SkillsKind>();
     for (const c of courses) {
       if (c.level > 4) continue; // DLKM comes after a DKM and is not a stop on the map
       const qualification = c.level === 4 ? 'dkm' : 'skm';
       const id = `${qualification}|${c.name}`;
-      const known = kinds.get(id) ?? { qualification, name: c.name, levels: [], centres: 0 };
+      const known = kinds.get(id) ?? { qualification, name: c.name, levels: [], centres: 0, from: c.field === field ? null : c.field };
       kinds.set(id, { ...known, levels: [...known.levels, c.level].sort(), centres: Math.max(known.centres, c.centres) });
     }
-    return [...kinds.values()].sort((a, b) => b.centres - a.centres || a.name.localeCompare(b.name));
+    return [...kinds.values()].sort((a, b) => ownFirst(a, b) || b.centres - a.centres || a.name.localeCompare(b.name));
   }
 
   private targets(f: Assessed, streams: StreamOption[]): TargetPlan | null {

@@ -35,9 +35,10 @@ export interface KeySubject {
 export interface FieldProgrammes {
   key: string;
   degrees: ProgramSummary[];
+  /** Its own first, then those of other fields that also prepare for it. */
   diplomas: ProgramSummary[];
   certificates: ProgramSummary[];
-  /** Skills courses (SKM, DKM) and Kolej Vokasional courses that belong to it. */
+  /** Skills courses (SKM, DKM) and Kolej Vokasional courses that belong to it or also prepare for it. */
   skills: SkillsCourse[];
   colleges: ProgramSummary[];
   /** Foundations that prepare for it: its own, and the general ones whose stream its degrees accept. */
@@ -76,6 +77,7 @@ const FOUNDATIONS: ReadonlyArray<{ name: RegExp; nec?: RegExp; keys?: string[]; 
   { name: /Sains Sosial|Kemanusiaan/i, stream: 'M' },
   { name: /Asasi Sains$|STEM|pintar/i, stream: 'N' },
 ];
+const foundationRule = (p: ProgramSummary) => FOUNDATIONS.find((f) => f.name.test(p.name) && (!f.nec || f.nec.test(p.necCode ?? '')));
 
 /** The SPM subject a later one continues, where the names differ. */
 const CONTINUES: Record<string, string> = { 'Matematik (T)': 'Matematik', 'Matematik (M)': 'Matematik', Mathematics: 'Matematik', 'Sejarah': 'Sejarah' };
@@ -91,13 +93,16 @@ export class CatalogueIndex {
   readonly subjects: ReadonlyMap<string, SubjectInfo>;
   readonly subjectNames: ReadonlyMap<string, string>;
   readonly fieldsOfStudy: ReadonlyMap<string, FieldProgrammes>;
-  /** Every published foundation, whatever it prepares for. */
-  readonly foundations: ProgramSummary[];
+  private readonly foundations: ProgramSummary[];
   /** Choices after Form 3: school subject packages, and Kolej Vokasional courses (taught at campuses). */
   readonly packages: ProgramSummary[];
   readonly collegeCourses: ProgramSummary[];
   /** Whether the Kolej Vokasional courses have been placed in fields. */
   readonly collegesPlaced: boolean;
+  /** The field each Kolej Vokasional course belongs to, by name. */
+  readonly collegeField: ReadonlyMap<string, string | null>;
+  /** Whether JPK's skills courses could be read: without them an empty list says nothing about a field. */
+  readonly skillsRead: boolean;
   private readonly byProgramme = new Map<string, PublishedRequirement[]>();
   private readonly doors = new Map<string, PublishedRequirement[]>();
   private readonly spmByName = new Map<string, string>();
@@ -116,7 +121,9 @@ export class CatalogueIndex {
     this.packages = afterForm3.filter((p) => p.campuses.length === 0);
 
     const skills = data.skills ?? NO_SKILLS;
+    this.skillsRead = skills.courses.length > 0;
     const collegeField = new Map(skills.colleges.map((c) => [c.name, c.field]));
+    this.collegeField = collegeField;
     this.collegesPlaced = this.collegeCourses.some((p) => collegeField.get(p.name));
 
     const lists = { degree: 'degrees', diploma: 'diplomas', certificate: 'certificates' } as const;
@@ -129,6 +136,10 @@ export class CatalogueIndex {
       entry[lists[p.studyLevel]].push(p);
       placed.set(key, entry);
     }
+    // What also prepares for a field without belonging to it ("Diploma Sains Komputer" for software engineering).
+    const related = new Map(skills.related.map((x) => [`${x.kind}|${x.name}`, new Set(x.fields)]));
+    const leadsTo = (kind: 'programme' | 'course', name: string, key: string) => related.get(`${kind}|${name}`)?.has(key) ?? false;
+    const also = (level: 'diploma' | 'certificate', key: string) => data.programmes.filter((p) => p.studyLevel === level && leadsTo('programme', p.name, key) && studyFieldOf(p) !== key);
     this.foundations = data.programmes.filter((p) => p.studyLevel === 'foundation');
     this.fieldsOfStudy = new Map(
       StudyFields.flatMap(({ key }) => {
@@ -140,8 +151,10 @@ export class CatalogueIndex {
         return [[key, {
           key,
           ...own,
-          skills: skills.courses.filter((c) => c.field === key),
-          colleges: this.collegeCourses.filter((p) => collegeField.get(p.name) === key),
+          diplomas: [...own.diplomas, ...also('diploma', key)],
+          certificates: [...own.certificates, ...also('certificate', key)],
+          skills: skills.courses.filter((c) => c.field === key || leadsTo('course', c.name, key)),
+          colleges: this.collegeCourses.filter((p) => collegeField.get(p.name) === key || leadsTo('course', p.name, key)),
           foundations: this.foundations.filter((f) => this.prepares(f, key, own.degrees)),
           necCodes: [...codes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([code]) => code),
           keySubjects: this.subjectsAsked([...own.degrees, ...own.diplomas]),
@@ -252,8 +265,13 @@ export class CatalogueIndex {
     return this.spmByName.get(CONTINUES[name] ?? name) ?? null;
   }
 
+  /** A foundation for a whole stream ("Asasi Sains"), not for one kind of field. */
+  isGeneral(foundation: ProgramSummary): boolean {
+    return Boolean(foundationRule(foundation)?.stream);
+  }
+
   private prepares(foundation: ProgramSummary, key: string, degrees: ProgramSummary[]): boolean {
-    const rule = FOUNDATIONS.find((f) => f.name.test(foundation.name) && (!f.nec || f.nec.test(foundation.necCode ?? '')));
+    const rule = foundationRule(foundation);
     if (!rule) return studyFieldOf(foundation) === key;
     if (rule.keys?.includes(key) || rule.groups?.includes(studyField(key)!.group)) return true;
     if (!rule.stream) return false;

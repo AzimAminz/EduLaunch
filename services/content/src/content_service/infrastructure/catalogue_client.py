@@ -60,6 +60,10 @@ class CatalogueClient:
         """The fields of study with the work each covers, and the fields each industry's courses can belong to."""
         return self._get("/internal/course-fields")  # type: ignore[return-value]
 
+    def programme_fields(self) -> list[dict]:
+        """Published diplomas and certificates by name, each with the field of study it belongs to."""
+        return self._get("/internal/programme-fields")  # type: ignore[return-value]
+
     def college_courses(self) -> list[dict]:
         """Kolej Vokasional courses: the choices after Form 3 that are taught at campuses."""
         out: list[dict] = []

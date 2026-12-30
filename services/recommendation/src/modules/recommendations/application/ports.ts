@@ -46,8 +46,10 @@ export interface SkillsList {
   courses: SkillsCourse[];
   /** The field of study of Kolej Vokasional courses, by name. */
   colleges: Array<{ name: string; field: string | null }>;
+  /** The other fields a published diploma or certificate (programme), or a skills or vocational course, prepares for. */
+  related: Array<{ kind: 'programme' | 'course'; name: string; fields: string[] }>;
 }
-export const NO_SKILLS: SkillsList = { readAt: null, courses: [], colleges: [] };
+export const NO_SKILLS: SkillsList = { readAt: null, courses: [], colleges: [], related: [] };
 
 /** What this service needs from the content service, which reads JPK's list. */
 export abstract class SkillsGateway {

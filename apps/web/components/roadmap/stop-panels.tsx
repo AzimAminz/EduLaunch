@@ -1,49 +1,33 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { format, type Dictionary } from '@/lib/i18n/locale';
-import type { Qualification, Standing } from '@/lib/roadmap/types';
+import type { Before } from '@/lib/roadmap/questions';
+import type { Qualification } from '@/lib/roadmap/types';
 import { TONES, type Career, type CareerTier, type StepView } from '@/lib/roadmap/view';
-import { Chevron, DOT, Status } from './status';
+import { ORDER, Part, ProgrammeList, fold, type Choice } from './programme-list';
+import { Status } from './status';
 
-export type PanelWords = Pick<Dictionary['roadmap'], 'map' | 'choices' | 'detail' | 'careers' | 'streams' | 'standing'>;
+export type PanelWords = Pick<Dictionary['roadmap'], 'map' | 'choices' | 'detail' | 'careers' | 'streams' | 'standing' | 'next'>;
 
-/** A programme or course by name, whichever institutions teach it; a skills course has no page to open. */
-export interface Choice {
-  name: string;
-  href?: string;
-  standing: Extract<Standing, 'eligible' | 'almost' | 'not_yet'> | null;
-  /** A short fact beside the name ("20 daripada 22 ijazah"). */
-  note?: string;
-  /** It does not lead to the chosen field: kept apart, under a tap. */
-  other?: boolean;
-}
-export type Choices = Partial<Record<Qualification, Choice[]>>;
-
-const ORDER = ['eligible', 'almost', 'not_yet', null] as const;
 const CAREERS_SHOWN = 6;
-/** Programmes under one heading before the rest are folded away. */
-const CHOICES_SHOWN = 8;
 /** Stops whose whole point is a list of programmes: an empty one is said, not left out. */
-const LISTED: readonly Qualification[] = ['foundation', 'certificate', 'skm', 'dkm', 'svm', 'dvm', 'diploma', 'degree', 'vocational_college'];
+export const LISTED: readonly Qualification[] = ['foundation', 'certificate', 'skm', 'dkm', 'svm', 'dvm', 'diploma', 'degree', 'vocational_college'];
 const FURTHER_STUDY: readonly Qualification[] = ['foundation', 'matriculation', 'stpm', 'a_level', 'ib', 'stam'];
 
-const fold = 'flex min-h-11 w-fit cursor-pointer items-center text-sm font-semibold underline underline-offset-4';
-
-function Part({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
 /** What a stop offers first, and its requirements and notes under a tap; a stop with nothing to choose shows those. */
-export function StepPanel({ t, step, why, choices, spmOnly, careers, explore }: {
+export function StepPanel({ t, step, why, field, before, beforeName, choices, spmOnly, selected, busy, failed, onPick, careers, explore }: {
   t: PanelWords;
   step: StepView;
   why: string[];
+  field: string;
+  /** The programme chosen at the step before. */
+  before: Before | null;
+  beforeName: string | null;
   choices: Choice[];
+  selected: string | null;
+  busy: boolean;
+  failed: string | null;
+  /** Undefined while looking at a path that is not the student's own. */
+  onPick: ((id: string | null) => void) | undefined;
   /** The list is judged on the SPM results alone, and its headings say so. */
   spmOnly: boolean;
   careers: Record<CareerTier, Career[]>;
@@ -51,14 +35,13 @@ export function StepPanel({ t, step, why, choices, spmOnly, careers, explore }: 
 }) {
   const detail = <StepDetail t={t} step={step} why={why} careers={careers} href={explore} />;
   const list =
-    choices.length ? <ChoiceList t={t} choices={choices} names={spmOnly ? t.choices.spm : t.standing} />
-    : step.streams.length ? <StreamList streams={step.streams} />
+    choices.length ? <ProgrammeList t={t} field={field} to={step.qualification} before={before} beforeName={beforeName} choices={choices} spmOnly={spmOnly} selected={selected} busy={busy} onPick={onPick} />
     : LISTED.includes(step.qualification) ? <p className="text-sm">{t.choices.none}</p>
     : null;
   const work = step.work && step.qualification !== 'degree';
   // The list is already headed by where the student stands; the stop's own standing is said only when it differs: a
   // foundation they can enter, to degrees their SPM does not meet yet. Then the reason goes with it.
-  const best = ORDER.find((o) => choices.some((c) => !c.other && c.standing === o)) ?? null;
+  const best = ORDER.find((o) => choices.some((c) => c.standing === o)) ?? null;
   const differs = !spmOnly && best !== null && TONES[best] !== step.tone;
   const status = best === null || differs ? step.status : null;
   const standing = (status || work) && (
@@ -72,6 +55,7 @@ export function StepPanel({ t, step, why, choices, spmOnly, careers, explore }: 
   return (
     <>
       {standing}
+      {failed && <p role="alert" className="text-sm text-bad-ink">{failed}</p>}
       {/* Takes the focus instead of the search box, which would open the keyboard over the list on a phone. */}
       <div data-autofocus tabIndex={-1} className="flex flex-col gap-4 outline-none">{list}</div>
       {choices.length > 0 && (step.qualification === 'skm' || step.qualification === 'dkm') && <p className="text-xs text-muted">{t.choices.skillsSource}</p>}
@@ -82,70 +66,6 @@ export function StepPanel({ t, step, why, choices, spmOnly, careers, explore }: 
     </>
   );
 }
-
-function ChoiceList({ t, choices, names }: { t: PanelWords; choices: Choice[]; names: Record<'eligible' | 'almost' | 'not_yet', string> }) {
-  const main = choices.filter((c) => !c.other);
-  const others = choices.filter((c) => c.other);
-  return (
-    <>
-      {ORDER.map((standing) => {
-        const list = main.filter((c) => c.standing === standing);
-        if (!list.length) return null;
-        return standing ? <Part key={standing} title={<><span aria-hidden className={`size-2 rounded-full ${DOT[TONES[standing]]}`} />{names[standing]}</>}><Rows t={t} list={list} /></Part> : <Rows key="open" t={t} list={list} />;
-      })}
-      {others.length > 0 && (
-        <details>
-          <summary className={fold}>{format(t.choices.others, { n: others.length })}</summary>
-          <Rows t={t} list={others} all />
-        </details>
-      )}
-    </>
-  );
-}
-
-function Rows({ t, list, all = false }: { t: PanelWords; list: Choice[]; all?: boolean }) {
-  const rest = all ? [] : list.slice(CHOICES_SHOWN);
-  const rows = (part: Choice[]) => <ul className="flex flex-col divide-y divide-line">{part.map((c) => <li key={`${c.name}|${c.href ?? c.note}`}><Row choice={c} /></li>)}</ul>;
-  return (
-    <>
-      {rows(rest.length ? list.slice(0, CHOICES_SHOWN) : list)}
-      {rest.length > 0 && (
-        <details>
-          <summary className={fold}>{format(t.choices.all, { n: rest.length })}</summary>
-          {rows(rest)}
-        </details>
-      )}
-    </>
-  );
-}
-
-function Row({ choice: c }: { choice: Choice }) {
-  const row = 'flex min-h-12 items-center justify-between gap-3 rounded-[10px] px-2 py-2';
-  const text = (
-    <span className="flex min-w-0 flex-col">
-      <span className="text-[15px] font-medium">{c.name}</span>
-      {c.note && <span className="text-xs text-muted">{c.note}</span>}
-    </span>
-  );
-  if (!c.href) return <div className={row}>{text}</div>;
-  return (
-    <Link href={c.href} className={`${row} hover:bg-navy/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/60`}>
-      {text}
-      <Chevron />
-    </Link>
-  );
-}
-
-const StreamList = ({ streams }: { streams: StepView['streams'] }) => (
-  <ul className="flex flex-col divide-y divide-line">
-    {streams.map((s) => (
-      <li key={s.name} className="flex min-h-12 items-center justify-between gap-3 px-2 py-2">
-        <span className="text-[15px] font-medium">{s.name}</span>
-        <span className="text-sm text-muted">{s.count}</span>
-      </li>
-    ))}
-  </ul>
-);
 
 function StepDetail({ t, step, why, careers, href }: { t: PanelWords; step: StepView; why: string[]; careers: Record<CareerTier, Career[]>; href: string | undefined }) {
   const d = t.detail;

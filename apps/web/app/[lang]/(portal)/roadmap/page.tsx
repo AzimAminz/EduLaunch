@@ -4,7 +4,7 @@ import { lang as rootLang } from 'next/root-params';
 import { StudyFieldGroups, StudyFields, studyField } from '@edulaunch/contracts';
 import { AskField, type FieldOption } from '@/components/roadmap/field-picker';
 import { RoadMap, type SavedPath } from '@/components/roadmap/road-map';
-import type { Choice, Choices } from '@/components/roadmap/stop-panels';
+import type { Choice, Choices } from '@/components/roadmap/programme-list';
 import { TargetPlanner, type OtherWay } from '@/components/roadmap/targets';
 import { Pending } from '@/components/ui/pending';
 import { getCareers, getReferenceData, getTranslator, localName } from '@/lib/catalogue/api';
@@ -12,7 +12,8 @@ import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getMe, getRoadmap } from '@/lib/profile/api';
 import { getPersonalRoadmap } from '@/lib/roadmap/api';
-import { OtherQualifications, Qualifications, type Roadmap } from '@/lib/roadmap/types';
+import type { Picks } from '@/lib/roadmap/questions';
+import { OtherQualifications, Qualifications, type Qualification, type Roadmap } from '@/lib/roadmap/types';
 import { TONES, careerTiers, reasonTexts, requirementsOf, routeViews } from '@/lib/roadmap/view';
 import { getAccessToken } from '@/lib/supabase/server';
 
@@ -39,6 +40,8 @@ export default async function RoadmapPage({ searchParams }: PageProps<'/[lang]/r
   );
 }
 
+/** Stages with a programme of their own behind them. */
+const HOLDS: readonly Qualification[] = ['certificate', 'skm', 'svm', 'foundation', 'matriculation', 'stpm', 'a_level', 'diploma', 'dvm', 'dkm'];
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? null;
 const MISSING: Record<Roadmap['missing'][number], string> = { results: 'dokumen', spm: 'dokumen', interest: 'penilaian-minat', cgpa: 'dokumen', muet: 'dokumen', study: 'dokumen' };
 
@@ -58,9 +61,15 @@ async function Journey({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
     );
 
   const goal = plan?.steps.find((s) => s.type === 'field')?.label ?? null;
-  // The first qualification of the path and, when it goes further, the last.
-  const path = (plan?.steps ?? []).filter((s) => s.type === 'route').flatMap((s) => Qualifications.find((q) => q === s.label) ?? []);
-  const goalPath: SavedPath | null = path[0] ? { route: path[0], end: path[1] ?? path[0] } : null;
+  // Each qualification of the path, followed by the programme chosen there.
+  const path: Qualification[] = [];
+  const picks: Picks = {};
+  for (const s of plan?.steps ?? []) {
+    const q = s.type === 'route' ? Qualifications.find((x) => x === s.label) : undefined;
+    if (q) path.push(q);
+    else if (s.type === 'programme' && path.length) picks[path[path.length - 1]!] = s.label;
+  }
+  const goalPath: SavedPath | null = path[0] ? { route: path[0], end: path[path.length - 1]!, picks } : null;
   const goalCareer = plan?.steps.find((s) => s.type === 'career')?.label ?? null;
   const wanted = one(query.bidang) ?? goal;
   const roadmap = await getPersonalRoadmap(token, { field: wanted, as }).catch(() => null);
@@ -148,17 +157,19 @@ async function Selected({ lang, dict, roadmap, selected, subjects, fieldName, no
   const search = encodeURIComponent((studyField(selected.key)?.ms ?? '').split(/[,&]/)[0]!.trim());
   const explore = { foundation: `/${lang}/teroka?studyLevel=foundation`, diploma: `/${lang}/teroka?studyLevel=diploma&q=${search}`, degree: `/${lang}/teroka?studyLevel=degree&q=${search}` };
 
+  // It belongs to another field and also prepares for this one.
+  const related = (from: string | null) => (from ? format(t.choices.related, { field: studyField(from)?.[lang] ?? '' }) : undefined);
   // An English name is held for the whole published name, which may carry more than the short one.
   const list = (level: 'foundation' | 'certificate' | 'diploma' | 'degree', kinds: typeof selected.foundations): Choice[] =>
-    kinds.map((k) => ({ name: lang === 'ms' ? k.name : tr(k.source), standing: k.standing, other: !k.fits, href: `/${lang}/teroka?${new URLSearchParams({ studyLevel: level, q: k.name })}` }));
+    kinds.map((k) => ({ id: k.name, name: lang === 'ms' ? k.name : tr(k.source), standing: k.standing, note: related(k.from), href: `/${lang}/teroka?${new URLSearchParams({ studyLevel: level, q: k.name })}` }));
   // JPK's own list; these courses have no page in Teroka.
   const skills = (qualification: 'skm' | 'dkm'): Choice[] =>
     selected.skills
       .filter((s) => s.qualification === qualification)
-      .map((s) => ({ name: s.name, standing: null, note: format(t.choices.skillsNote, { levels: s.levels.length > 1 ? `${s.levels[0]}–${s.levels[s.levels.length - 1]}` : `${s.levels[0]}`, n: s.centres }) }));
+      .map((s) => ({ id: s.name, name: s.name, standing: null, note: [format(t.choices.skillsNote, { levels: s.levels.length > 1 ? `${s.levels[0]}–${s.levels[s.levels.length - 1]}` : `${s.levels[0]}`, n: s.centres }), related(s.from)].filter(Boolean).join(' · ') }));
   const after3 = (kind: 'school' | 'college'): Choice[] =>
-    selected.streams.filter((s) => s.kind === kind).map((s) => ({ name: tr(s.name), standing: s.standing, href: `/${lang}/teroka/${s.programId}`, note: s.opens ? format(t.streams.opens, { open: s.opens.open, total: s.opens.total }) : undefined }));
-  const colleges: Choice[] = selected.colleges.map((c) => ({ name: tr(c.name), standing: null, href: `/${lang}/teroka/${c.programId}` }));
+    selected.streams.filter((s) => s.kind === kind).map((s) => ({ id: s.name, name: tr(s.name), standing: s.standing, href: `/${lang}/teroka/${s.programId}`, note: s.opens ? format(t.streams.opens, { open: s.opens.open, total: s.opens.total }) : undefined }));
+  const colleges: Choice[] = selected.colleges.map((c) => ({ id: c.name, name: tr(c.name), standing: null, note: related(c.from), href: `/${lang}/teroka/${c.programId}` }));
   const judgedCourses = after3('college');
   const choices: Choices = {
     foundation: list('foundation', selected.foundations),
@@ -172,6 +183,8 @@ async function Selected({ lang, dict, roadmap, selected, subjects, fieldName, no
     svm: colleges,
     dvm: colleges,
   };
+  // STPM and matriculation are chosen by stream.
+  for (const s of routes.flatMap((r) => r.steps)) if (s.streams.length) choices[s.qualification] = s.streams.map((x) => ({ id: x.id, name: x.name, standing: null, note: x.count }));
 
   const otherWays: OtherWay[] = [];
   const finished = roadmap.stage === 'spm';
@@ -197,7 +210,7 @@ async function Selected({ lang, dict, roadmap, selected, subjects, fieldName, no
   return (
     <RoadMap
       key={selected.key}
-      t={{ map: t.map, ask: t.ask, detail: t.detail, careers: t.careers, close: t.close, choices: t.choices, streams: t.streams, standing: t.standing, picks: t.picks }}
+      t={{ map: t.map, ask: t.ask, detail: t.detail, careers: t.careers, close: t.close, choices: t.choices, streams: t.streams, standing: t.standing, next: t.next, picks: t.picks }}
       field={selected.key}
       fieldName={fieldName}
       now={nowName}
@@ -208,6 +221,7 @@ async function Selected({ lang, dict, roadmap, selected, subjects, fieldName, no
       routes={routes}
       careers={careers}
       saved={saved}
+      holds={canSave && HOLDS.includes(roadmap.stage) ? { qualification: roadmap.stage, name: t.qualifications[roadmap.stage].name, pick: null } : null}
       target={target}
       explore={explore}
       canSave={canSave}
