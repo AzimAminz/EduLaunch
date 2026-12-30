@@ -3309,8 +3309,14 @@
     "no": "No",
     "differs": "differs",
     "legend": "Yellow marks where the programmes differ.",
-    "pick": "Choose programmes to compare (up to {max})",
-    "update": "Compare",
+    "comparing": "Comparing {count} of {total} saved programmes.",
+    "change": "Change programmes",
+    "hide": "Hide selection",
+    "pick": "Change comparison selection",
+    "pickHint": "Select up to {max} programmes from your saved list.",
+    "selectedCount": "{count} of {max} selected",
+    "cancel": "Cancel",
+    "update": "Update",
     "campusCount": "{n} campuses"
   },
   "roadmap": {

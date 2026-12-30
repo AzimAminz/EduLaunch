@@ -3309,8 +3309,14 @@
     "no": "Tidak",
     "differs": "berbeza",
     "legend": "Kuning menandakan perbezaan antara program.",
-    "pick": "Pilih program untuk dibandingkan (maksimum {max})",
-    "update": "Bandingkan",
+    "comparing": "Membandingkan {count} daripada {total} program yang disimpan.",
+    "change": "Tukar program",
+    "hide": "Sembunyikan pilihan",
+    "pick": "Tukar pilihan perbandingan",
+    "pickHint": "Pilih maksimum {max} program daripada senarai simpanan anda.",
+    "selectedCount": "{count} daripada {max} dipilih",
+    "cancel": "Batal",
+    "update": "Kemas kini",
     "campusCount": "{n} kampus"
   },
   "roadmap": {
