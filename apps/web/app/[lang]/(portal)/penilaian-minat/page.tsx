@@ -11,7 +11,7 @@ import { getInterestTest, RIASEC, type InterestTest as Test, type RiasecType } f
 import { getAccessToken } from '@/lib/supabase/server';
 
 /**
- * "Penilaian minat" as a small pixel quest: the O*NET Mini Interest Profiler (30 activities, answered 0–4). The result
+ * "Ujian minat" as a small pixel quest: the O*NET Mini Interest Profiler (30 activities, answered 0–4). The result
  * (the three highest of the six Holland types) is shown here and feeds recommendations. ?ulang=1 opens the test again.
  */
 export default async function InterestPage({ searchParams }: PageProps<'/[lang]/penilaian-minat'>) {

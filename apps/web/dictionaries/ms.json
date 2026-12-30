@@ -13,21 +13,20 @@
   "nav": {
     "quickSearch": "Cari apa sahaja",
     "home": "Utama",
-    "groupExplore": "Teroka",
+    "groupExplore": "Program",
     "recommendations": "Cadangan saya",
-    "newBadge": "Baru",
-    "explore": "Teroka program",
-    "compare": "Banding",
-    "saved": "Pilihan disimpan",
+    "explore": "Cari program",
+    "compare": "Banding program",
+    "saved": "Program disimpan",
     "groupPlan": "Rancang",
     "meritLab": "Kalkulator Merit",
     "roadmap": "Roadmap saya",
     "groupSelf": "Kenali diri",
-    "interest": "Penilaian minat",
-    "groupHelp": "Dokumen & bantuan",
-    "documents": "Dokumen akademik",
-    "askAi": "Tanya AI bersumber",
-    "toggleSidebar": "Togol sidebar",
+    "interest": "Ujian minat",
+    "groupHelp": "Keputusan & bantuan",
+    "documents": "Keputusan peperiksaan",
+    "askAi": "Tanya AI",
+    "toggleSidebar": "Buka atau tutup menu",
     "skipToContent": "Langkau ke kandungan utama",
     "settings": "Tetapan",
     "crumbProfile": "Profil",
@@ -330,7 +329,7 @@
     "dialog": {
       "title": "Sahkan perubahan tahap",
       "qualificationQuestion": "Kelayakan apa yang anda ada sekarang?",
-      "qualificationHint": "Dokumen akademik akan memaparkan borang untuk kelayakan ini sahaja.",
+      "qualificationHint": "Halaman Keputusan peperiksaan akan memaparkan borang untuk kelayakan ini sahaja.",
       "removeTitle": "Rekod ini akan dipadam",
       "removeBody": "Rekod ini tidak sesuai dengan tahap baharu anda. Ia dipadam supaya padanan program tidak menggunakan data yang salah.",
       "noRemove": "Tiada rekod akan dipadam. Rekod lama kekal sebagai sejarah.",
@@ -2087,7 +2086,7 @@
       "details": "PNGK {cgpa} · MUET {muet}"
     },
     "view": {
-      "back": "Kembali ke dokumen akademik",
+      "back": "Kembali ke keputusan peperiksaan",
       "backToProfile": "Kembali ke profil",
       "readOnly": "Rekod yang anda simpan sebelum ini. Jika ada yang salah, tekan Sunting untuk membetulkannya.",
       "edit": "Sunting",
@@ -2184,11 +2183,11 @@
       "resultsBody": "Keputusan diperlukan untuk semakan kelayakan, merit dan cadangan program.",
       "resultsAction": "Isi keputusan",
       "interest": "Kenali minat anda",
-      "interestBody": "Penilaian minat membantu anda memilih aliran di Tingkatan 4.",
+      "interestBody": "Ujian minat membantu anda memilih aliran di Tingkatan 4.",
       "interestAction": "Mula penilaian",
       "explore": "Cari program yang sesuai",
       "exploreBody": "Profil anda sudah sedia. Lihat program yang boleh anda masuki dan bandingkan merit anda.",
-      "exploreAction": "Teroka program"
+      "exploreAction": "Cari program"
     },
     "accountHint": "Nama dan e-mel yang anda gunakan untuk log masuk.",
     "levelHint": "Menentukan borang keputusan, merit dan cadangan yang anda lihat.",
@@ -2448,7 +2447,7 @@
     "addResultsLink": "Isi keputusan dalam profil",
     "nextTitle": "Dari merit kepada pilihan program",
     "nextBody": "Bandingkan merit anda dengan purata merit program yang anda minati.",
-    "nextAction": "Teroka program",
+    "nextAction": "Cari program",
     "titleTarget": "Merit sasaran anda.",
     "introTarget": "Merit dikira daripada gred sasaran SPM dalam profil anda dengan formula rasmi. Cuba naikkan satu gred dan lihat kesannya; profil anda tidak berubah.",
     "resultTitleTarget": "Merit sasaran anda",
@@ -2461,7 +2460,7 @@
         "Teroka program universiti dan lihat subjek SPM yang biasanya diperlukan.",
         "Bila anda masuk Tingkatan 4, isi gred sasaran SPM dalam profil; Kalkulator Merit akan muncul di menu."
       ],
-      "interest": "Mula penilaian minat"
+      "interest": "Mula ujian minat"
     }
   },
   "meritStanding": {
@@ -2636,19 +2635,19 @@
     }
   },
   "interest": {
-    "title": "Penilaian minat",
-    "unavailable": "Penilaian minat belum tersedia. Cuba lagi kemudian.",
+    "title": "Ujian minat",
+    "unavailable": "Ujian minat belum tersedia. Cuba lagi kemudian.",
     "result": {
       "codeLabel": "Kod minat anda",
       "completedOn": "Diambil pada {date}",
       "allTitle": "Keenam-enam jenis minat",
       "note": "Minat menunjukkan apa yang anda suka, bukan apa yang anda mampu. Gunakannya untuk meneroka pilihan, bukan sebagai keputusan muktamad.",
-      "explore": "Teroka program",
+      "explore": "Cari program",
       "retake": "Jawab semula",
       "freshLabel": "Keputusan anda sudah siap",
       "headline": "Minat anda lebih ke arah {a}, {b} dan {c}.",
       "chartLabel": "Skor minat bagi enam jenis",
-      "retakeTitle": "Jawab semula penilaian minat?",
+      "retakeTitle": "Jawab semula ujian minat?",
       "retakeBody": "Anda sudah menjawab pada {date}. Jawapan lama akan dikosongkan, tetapi keputusan anda sekarang kekal sehingga anda selesai menjawab semula.",
       "retakeBodyNoDate": "Jawapan lama akan dikosongkan, tetapi keputusan anda sekarang kekal sehingga anda selesai menjawab semula.",
       "retakeCancel": "Batal",
@@ -2871,9 +2870,9 @@
       }
     },
     "noInterest": {
-      "title": "Ambil penilaian minat untuk cadangan yang lebih tepat",
+      "title": "Ambil ujian minat untuk cadangan yang lebih tepat",
       "body": "Tanpa minat anda, cadangan hanya disusun ikut kelayakan dan kekuatan subjek.",
-      "action": "Mula penilaian minat"
+      "action": "Mula ujian minat"
     },
     "noResults": {
       "title": "Isi keputusan anda dahulu",
@@ -2889,7 +2888,7 @@
       "body": "Sumber rasmi kami tidak menyenaraikan syarat untuk lepasan A-Level, jadi kami tidak dapat menyemak kelayakan anda. Pilih program yang anda minati, kemudian semak syaratnya dengan universiti."
     },
     "emptyTab": "Tiada program dalam kumpulan ini.",
-    "explore": "Teroka program",
+    "explore": "Cari program",
     "unavailable": "Cadangan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
     "pagination": {
       "label": "Halaman senarai",
@@ -3088,7 +3087,7 @@
       "reasonContinuity": "Sambungan daripada {name}",
       "empty": "Belum ada program yang sepadan dengan profil anda. Teroka direktori program untuk melihat pilihan lain.",
       "noResults": "Isi keputusan anda dahulu supaya kami dapat menyemak kelayakan dan mencadangkan program.",
-      "explore": "Teroka program",
+      "explore": "Cari program",
       "fillResults": "Isi keputusan saya",
       "titleNotYet": "Anda belum layak untuk program dalam senarai",
       "notYetSpm": "Kebanyakan program turut menyemak gred SPM asas, dan keputusan SPM anda belum diisi. Isi keputusan SPM supaya kelayakan anda dapat disemak dengan betul.",
@@ -3152,9 +3151,9 @@
       "spmMissing": "Keputusan SPM belum diisi"
     },
     "saved": {
-      "title": "Pilihan disimpan · {count}",
+      "title": "Program disimpan · {count}",
       "all": "Semua",
-      "empty": "Belum ada program disimpan. Simpan program dari Cadangan atau Teroka untuk mengikutinya di sini."
+      "empty": "Belum ada program disimpan. Simpan program dari Cadangan saya atau Cari program untuk mengikutinya di sini."
     },
     "school": {
       "title": "Langkah seterusnya: selepas Tingkatan 3",
@@ -3184,18 +3183,18 @@
       "limit": "Anda sudah menyimpan 100 program. Buang yang tidak diperlukan dahulu.",
       "confirmRemove": {
         "title": "Buang program disimpan?",
-        "body": "{name} akan dibuang daripada Pilihan disimpan.",
-        "bodyGeneric": "Program ini akan dibuang daripada Pilihan disimpan.",
+        "body": "{name} akan dibuang daripada Program disimpan.",
+        "bodyGeneric": "Program ini akan dibuang daripada Program disimpan.",
         "cancel": "Kekalkan",
         "confirm": "Buang"
       }
     },
-    "title": "Pilihan disimpan",
+    "title": "Program disimpan",
     "intro": "Program yang anda simpan.",
     "loading": "Memuatkan pilihan disimpan…",
-    "unavailable": "Pilihan disimpan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
+    "unavailable": "Program disimpan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
     "emptyTitle": "Belum ada program disimpan",
-    "emptyBody": "Tekan Simpan pada mana-mana program di Cadangan saya atau Teroka program untuk mengikutinya di sini.",
+    "emptyBody": "Tekan Simpan pada mana-mana program di Cadangan saya atau Cari program untuk mengikutinya di sini.",
     "count": "{count} program disimpan",
     "savedOn": "Disimpan {date}",
     "gone": "Program ini tiada lagi dalam katalog",
@@ -3222,7 +3221,7 @@
     "loading": "Memuatkan perbandingan…",
     "unavailable": "Perbandingan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
     "needTwoTitle": "Simpan sekurang-kurangnya dua program",
-    "needTwoBody": "Anda ada {count} program disimpan. Simpan satu lagi dari Cadangan atau Teroka untuk membandingkannya.",
+    "needTwoBody": "Anda ada {count} program disimpan. Simpan satu lagi dari Cadangan saya atau Cari program untuk membandingkannya.",
     "tooMany": "Hanya {max} program boleh dibandingkan sekali gus. Yang lain tidak dipaparkan.",
     "pickTwo": "Pilih sekurang-kurangnya dua program di atas untuk dibandingkan.",
     "item": "Perkara",
@@ -3336,7 +3335,7 @@
       "next": "Langkah seterusnya",
       "work": "Kerjaya selepas kelayakan ini",
       "noWork": "Kelayakan ini untuk sambung belajar. Kerjaya datang selepas ijazah.",
-      "programmes": "Lihat program dalam Teroka",
+      "programmes": "Lihat program ini",
       "why": "Kenapa bidang ini?"
     },
     "position": {
@@ -3552,7 +3551,7 @@
       "none": "Belum ada program bidang ini dalam senarai kami.",
       "skillsNote": "Tahap {levels} · {n} pusat bertauliah",
       "skillsSource": "Sumber: senarai program bertauliah JPK (MySPIKE).",
-      "see": "Lihat {name} di Teroka",
+      "see": "Lihat program {name}",
       "suggested": "Dicadangkan untuk anda",
       "browse": "Semua pilihan",
       "search": "Cari nama program atau kursus",
@@ -3634,7 +3633,7 @@
         "points": [
           "Sasaran gred untuk setiap subjek",
           "Simulasi merit di Kalkulator Merit (bukan markah rasmi)",
-          "Penilaian minat untuk kenali bidang"
+          "Ujian minat untuk kenali bidang"
         ],
         "cardLabel": "Merit simulasi",
         "cardValue": "86.40",
@@ -3677,7 +3676,7 @@
       "items": [
         {
           "title": "Kenali minat",
-          "body": "Jawab penilaian minat dan lihat bidang yang sesuai dengan anda."
+          "body": "Jawab ujian minat dan lihat bidang yang sesuai dengan anda."
         },
         {
           "title": "Teroka & banding",
@@ -3701,7 +3700,7 @@
           "kicker": "Sebelum SPM",
           "title": "Tingkatan 4 – 5",
           "points": [
-            "Kenali minat melalui penilaian minat",
+            "Kenali minat melalui ujian minat",
             "Tetapkan sasaran gred setiap subjek",
             "Cuba Kalkulator Merit dengan sasaran anda"
           ]
@@ -3816,7 +3815,7 @@
       "points": [
         {
           "title": "Navigasi yang jelas",
-          "body": "Utama · Teroka · Roadmap · Kalkulator Merit · Profil"
+          "body": "Utama · Cari program · Roadmap · Kalkulator Merit · Profil"
         },
         {
           "title": "Hasil tidak dijana semula",
@@ -3877,7 +3876,7 @@
         },
         {
           "q": "Bolehkah saya guna sebelum keputusan SPM?",
-          "a": "Boleh. Pelajar Tingkatan 1 hingga 5 boleh mengambil penilaian minat, menetapkan sasaran gred dan mencuba Kalkulator Merit. Semua angka berlabel anggaran."
+          "a": "Boleh. Pelajar Tingkatan 1 hingga 5 boleh mengambil ujian minat, menetapkan sasaran gred dan mencuba Kalkulator Merit. Semua angka berlabel anggaran."
         },
         {
           "q": "Adakah slip keputusan saya disimpan?",
@@ -3920,7 +3919,7 @@
           },
           {
             "title": "Kaedah kami",
-            "body": "Penilaian minat, semakan syarat program, Kalkulator Merit dan roadmap — dalam satu akaun."
+            "body": "Ujian minat, semakan syarat program, Kalkulator Merit dan roadmap — dalam satu akaun."
           },
           {
             "title": "Prinsip data",
@@ -3952,11 +3951,11 @@
         "items": [
           {
             "q": "Belum mengambil SPM?",
-            "a": "Pilih tahap anda semasa mendaftar. Ambil penilaian minat, tetapkan sasaran gred dan cuba Kalkulator Merit; roadmap anda bermula dari aliran Tingkatan 4 atau peperiksaan SPM."
+            "a": "Pilih tahap anda semasa mendaftar. Ambil ujian minat, tetapkan sasaran gred dan cuba Kalkulator Merit; roadmap anda bermula dari aliran Tingkatan 4 atau peperiksaan SPM."
           },
           {
             "q": "Bagaimana mengisi keputusan daripada slip?",
-            "a": "Di Dokumen akademik, pilih “Isi daripada slip keputusan” dan muat naik PDF dari portal keputusan atau gambar slip. Semak setiap baris, terutama yang ditanda kuning, kemudian simpan."
+            "a": "Di Keputusan peperiksaan, pilih “Isi daripada slip keputusan” dan muat naik PDF dari portal keputusan atau gambar slip. Semak setiap baris, terutama yang ditanda kuning, kemudian simpan."
           },
           {
             "q": "Apakah maksud layak, hampir layak dan belum layak?",
@@ -3982,7 +3981,7 @@
           },
           {
             "title": "Belum tahu minat?",
-            "body": "Mulakan dengan penilaian minat"
+            "body": "Mulakan dengan ujian minat"
           },
           {
             "title": "Mahu rancang laluan?",
@@ -4000,7 +3999,7 @@
             "body": [
               "Akaun: nama dan alamat e-mel.",
               "Profil pendidikan: tahap, keputusan peperiksaan, PNGK, MUET dan maklumat lain yang anda masukkan.",
-              "Penggunaan portal: jawapan penilaian minat, program yang disimpan dan roadmap."
+              "Penggunaan portal: jawapan ujian minat, program yang disimpan dan roadmap."
             ]
           },
           {
@@ -4033,7 +4032,7 @@
           {
             "title": "Hak anda",
             "body": [
-              "Lihat dan betulkan maklumat anda di Profil dan Dokumen akademik.",
+              "Lihat dan betulkan maklumat anda di Profil dan Keputusan peperiksaan.",
               "Muat turun semua data anda atau padam akaun anda di Tetapan."
             ]
           },
@@ -4106,7 +4105,7 @@
     }
   },
   "askAi": {
-    "title": "Tanya dengan sumber",
+    "title": "Tanya AI",
     "label": "Soalan anda",
     "placeholder": "Tulis soalan…",
     "ask": "Tanya",
@@ -4131,7 +4130,7 @@
       "busy": "Banyak soalan dalam masa singkat. Cuba lagi dalam beberapa minit.",
       "error": "Soalan tak dapat dihantar. Cuba lagi.",
       "eligibility": "Kelayakan anda tidak dinilai oleh AI. Guna semakan \"Boleh ke saya masuk?\" di halaman program:",
-      "recommend": "Pilihan yang sesuai bergantung pada keputusan dan minat anda, dan itu dikira oleh EduLaunch sendiri, bukan diteka oleh AI. Lihat cadangan program anda, atau buat penilaian minat dulu."
+      "recommend": "Pilihan yang sesuai bergantung pada keputusan dan minat anda, dan itu dikira oleh EduLaunch sendiri, bukan diteka oleh AI. Lihat cadangan program anda, atau buat ujian minat dulu."
     },
     "name": "Pembantu EduLaunch",
     "status": "Jawapan bersumber",
@@ -4139,7 +4138,7 @@
     "sources": "Sumber",
     "links": {
       "recommendations": "Cadangan saya",
-      "interest": "Penilaian minat"
+      "interest": "Ujian minat"
     },
     "beta": "Beta",
     "betaNotice": "AI ini masih dalam fasa beta. Jawapan mungkin belum tepat atau tidak lengkap, jadi sentiasa semak sumber yang diberi sebelum membuat keputusan."

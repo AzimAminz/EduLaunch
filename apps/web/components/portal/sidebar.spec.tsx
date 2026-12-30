@@ -31,7 +31,7 @@ describe('Sidebar', () => {
 
   it('marks the current page', () => {
     render(<Sidebar {...props} account={null} />);
-    expect(screen.getByRole('link', { name: 'Teroka program' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Cari program' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('combines Settings and profile into one account card, with a separate log out button', () => {

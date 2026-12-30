@@ -26,7 +26,7 @@ const STATUS_STYLE: Record<Status, string> = {
 };
 
 /**
- * "Pilihan disimpan": the programmes the student is following, newest first, each with where they stand (from their
+ * "Program disimpan": the programmes the student is following, newest first, each with where they stand (from their
  * recommendations, or checked on the spot for a programme outside that list). Saved programmes are the ones whose
  * requirement changes the student is told about.
  */

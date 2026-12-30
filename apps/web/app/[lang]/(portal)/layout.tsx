@@ -19,7 +19,7 @@ export default async function PortalLayout({ children, params }: LayoutProps<'/[
         {dict.nav.skipToContent}
       </a>
       {/* The account (cookies) and the language switch (query string) are request-time data. */}
-      <Suspense fallback={<div className="hidden w-[272px] shrink-0 border-r border-line bg-white lg:block" />}>
+      <Suspense fallback={<div className="hidden w-[272px] shrink-0 bg-navy lg:block" />}>
         <PortalSidebar locale={lang} dict={dict} />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6 lg:px-10 lg:pt-9">

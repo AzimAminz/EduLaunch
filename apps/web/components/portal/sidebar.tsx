@@ -8,12 +8,10 @@ import type { Dictionary, Locale } from '@/lib/i18n/locale';
 import { LanguageSwitch } from './language-switch';
 import { Icon } from '@/components/ui/icon';
 
-/** One sidebar link; `badge` is a short label or count shown on the right. */
 export interface NavLink {
   href: string;
   label: string;
   icon: string;
-  badge?: string;
 }
 
 export interface NavGroup {
@@ -70,7 +68,16 @@ function subscribeCollapsed(onChange: () => void) {
   };
 }
 
+const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow';
+
+/** An icon from /public/icons in the text colour around it: the files are drawn in navy, which cannot be seen on navy. */
+function NavIcon({ name, size = 20, className = '' }: { name: string; size?: number; className?: string }) {
+  const mask = `url(/icons/${name}.svg) center / contain no-repeat`;
+  return <span aria-hidden className={`shrink-0 bg-current ${className}`} style={{ width: size, height: size, mask, WebkitMask: mask }} />;
+}
+
 /**
+ * Navy like the admin console's sidebar, so both sides of EduLaunch look the same.
  * Desktop (1024px and wider): a fixed column that can be narrowed to icons only; the choice is remembered.
  * Phones and tablets: a top bar with a menu button that slides the same sidebar in over the page.
  */
@@ -104,11 +111,10 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
         href={href}
         aria-current={active ? 'page' : undefined}
         title={narrow ? item.label : undefined}
-        className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] text-[15px] font-medium leading-[1.4] text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:px-0' : ''} pl-3 pr-2.5 ${active ? 'bg-blue' : 'hover:bg-bg'}`}
+        className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] text-[15px] font-medium leading-[1.4] transition-colors duration-150 ${RING} ${narrow ? 'lg:justify-center lg:px-0' : ''} pl-3 pr-2.5 ${active ? 'bg-white/[0.12] text-white' : 'text-white/70 hover:bg-white/[0.06] hover:text-white'}`}
       >
-        <Icon src={`/icons/${item.icon}.svg`} size={20} className="shrink-0" />
+        <NavIcon name={item.icon} className={active ? 'text-yellow' : ''} />
         <span className={`min-w-0 flex-1 ${narrow ? 'lg:sr-only' : ''}`}>{item.label}</span>
-        {item.badge && <span className={`rounded-full bg-yellow px-2 py-px text-xs font-semibold ${narrow ? 'lg:hidden' : ''}`}>{item.badge}</span>}
       </Link>
     );
   };
@@ -116,12 +122,12 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
   return (
     <>
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="portal-sidebar" aria-label={labels.toggleSidebar} className="rounded-[10px] p-2 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40">
-          <Icon src="/icons/panel.svg" size={20} />
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-navy px-4 py-3 text-white lg:hidden">
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="portal-sidebar" aria-label={labels.toggleSidebar} className={`rounded-[10px] p-2 text-white/70 hover:bg-white/10 hover:text-white ${RING}`}>
+          <NavIcon name="panel" className="block" />
         </button>
-        <Link href={homeHref} className="flex items-center gap-2">
-          <Icon src="/brand/logo.svg" size={28} />
+        <Link href={homeHref} className={`flex items-center gap-2 rounded-[10px] ${RING}`}>
+          <Icon src="/brand/logo.svg" size={28} className="rounded-[8px] ring-1 ring-white/20" />
           <span className="text-lg font-bold">EduLaunch</span>
         </Link>
       </header>
@@ -131,12 +137,12 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
       <nav
         id="portal-sidebar"
         aria-label="EduLaunch"
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[272px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-line bg-white px-4 py-5 transition-transform lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:transition-[width] ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-[76px] lg:px-3' : ''}`}
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[272px] shrink-0 flex-col gap-1 overflow-y-auto bg-navy px-4 py-5 transition-transform lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:transition-[width] ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-[76px] lg:px-3' : ''}`}
       >
         <div className={`flex items-center gap-2 pb-3 ${narrow ? 'lg:flex-col' : ''}`}>
-          <Link href={homeHref} className="flex min-w-0 flex-1 items-center gap-2.5">
-            <Icon src="/brand/logo.svg" size={36} className="shrink-0" />
-            <span className={`text-xl font-bold leading-[1.4] ${narrow ? 'lg:sr-only' : ''}`}>EduLaunch</span>
+          <Link href={homeHref} className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] ${RING}`}>
+            <Icon src="/brand/logo.svg" size={36} className="shrink-0 rounded-[10px] ring-1 ring-white/20" />
+            <span className={`text-xl font-bold leading-[1.4] text-white ${narrow ? 'lg:sr-only' : ''}`}>EduLaunch</span>
           </Link>
           <button
             type="button"
@@ -144,25 +150,25 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
             aria-label={labels.toggleSidebar}
             aria-expanded={open || !collapsed}
             title={labels.toggleSidebar}
-            className="rounded-[10px] p-2 hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40"
+            className={`rounded-[10px] p-2 text-white/70 hover:bg-white/10 hover:text-white ${RING}`}
           >
-            <Icon src="/icons/panel.svg" size={18} />
+            <NavIcon name="panel" size={18} className="block" />
           </button>
         </div>
         {groups.map((group, i) => (
           <div key={group.title ?? i} className="flex flex-col gap-1">
-            {group.title && <p className={`pl-3 pb-0.5 pt-2.5 text-xs font-medium leading-[1.4] text-muted ${narrow ? 'lg:sr-only' : ''}`}>{group.title}</p>}
+            {group.title && <p className={`pl-3 pb-0.5 pt-2.5 text-xs font-medium leading-[1.4] text-white/60 ${narrow ? 'lg:sr-only' : ''}`}>{group.title}</p>}
             {group.items.map(link)}
           </div>
         ))}
         <div className="min-h-4 flex-1" />
         {account && (
-          <div className={`mt-2 flex flex-col gap-2 border-t border-line pt-3 ${narrow ? 'lg:items-center' : ''}`}>
+          <div className={`mt-2 flex flex-col gap-2 border-t border-white/10 pt-3 ${narrow ? 'lg:items-center' : ''}`}>
             <Link
               href={account.href}
               title={narrow ? `${account.name ?? account.email} · ${labels.viewProfile}` : account.email}
               aria-current={pathname === account.href || pathname.startsWith(`${account.href}/`) ? 'page' : undefined}
-              className={`group flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-2 transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:p-1.5' : ''} ${pathname === account.href || pathname.startsWith(`${account.href}/`) ? 'bg-blue' : ''}`}
+              className={`group flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-2 transition-colors hover:bg-white/[0.06] ${RING} ${narrow ? 'lg:justify-center lg:p-1.5' : ''} ${pathname === account.href || pathname.startsWith(`${account.href}/`) ? 'bg-white/[0.12]' : ''}`}
             >
               {account.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -173,9 +179,9 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
                 </span>
               )}
               <span className={`min-w-0 flex-1 ${narrow ? 'lg:sr-only' : ''}`}>
-                <span className="block truncate text-sm font-semibold leading-tight text-navy">{account.name ?? account.email}</span>
-                <span className="block truncate text-xs text-muted">{labels.viewProfile}</span>
-                {account.tag && <span className="mt-1 inline-flex rounded-full bg-yellow px-2 py-0.5 text-[11px] font-semibold">{account.tag}</span>}
+                <span className="block truncate text-sm font-semibold leading-tight text-white">{account.name ?? account.email}</span>
+                <span className="block truncate text-xs text-white/60">{labels.viewProfile}</span>
+                {account.tag && <span className="mt-1 inline-flex rounded-full bg-yellow px-2 py-0.5 text-[11px] font-semibold text-navy">{account.tag}</span>}
               </span>
               <svg
                 aria-hidden
@@ -187,7 +193,7 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className={`shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy ${narrow ? 'lg:hidden' : ''}`}
+                className={`shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5 group-hover:text-white ${narrow ? 'lg:hidden' : ''}`}
               >
                 <path d="M9 18l6-6-6-6" />
               </svg>
@@ -197,15 +203,15 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
               label={labels.signOut}
               copy={logoutConfirm}
               title={narrow ? labels.signOut : undefined}
-              className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] pl-3 pr-2.5 text-[15px] font-medium hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${narrow ? 'lg:justify-center lg:px-0' : ''}`}
+              className={`flex w-full items-center gap-3 rounded-[10px] py-[7px] pl-3 pr-2.5 text-[15px] font-medium text-white/70 hover:bg-white/[0.06] hover:text-white ${RING} ${narrow ? 'lg:justify-center lg:px-0' : ''}`}
             >
-              <Icon src="/icons/log-out.svg" size={20} className="shrink-0" />
+              <NavIcon name="log-out" />
               <span className={narrow ? 'lg:sr-only' : ''}>{labels.signOut}</span>
             </LogoutButton>
           </div>
         )}
         <div className={narrow ? 'lg:hidden' : ''}>
-          <LanguageSwitch locale={locale} labels={language} />
+          <LanguageSwitch locale={locale} labels={language} className="mt-2 bg-white/10 [&>a:not([aria-current])]:text-white/70 [&>a:not([aria-current])]:hover:text-white" />
         </div>
       </nav>
     </>

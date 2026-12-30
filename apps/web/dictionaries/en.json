@@ -13,21 +13,20 @@
   "nav": {
     "quickSearch": "Search anything",
     "home": "Home",
-    "groupExplore": "Explore",
+    "groupExplore": "Programmes",
     "recommendations": "Recommendations",
-    "newBadge": "New",
-    "explore": "Explore programmes",
-    "compare": "Compare",
-    "saved": "Saved choices",
+    "explore": "Find programmes",
+    "compare": "Compare programmes",
+    "saved": "Saved programmes",
     "groupPlan": "Plan",
     "meritLab": "Merit Calculator",
     "roadmap": "My roadmap",
     "groupSelf": "Know yourself",
-    "interest": "Interest quiz",
-    "groupHelp": "Documents & help",
-    "documents": "Academic documents",
-    "askAi": "Ask AI with sources",
-    "toggleSidebar": "Toggle sidebar",
+    "interest": "Interest test",
+    "groupHelp": "Results & help",
+    "documents": "Exam results",
+    "askAi": "Ask AI",
+    "toggleSidebar": "Open or close menu",
     "skipToContent": "Skip to main content",
     "settings": "Settings",
     "crumbProfile": "Profile",
@@ -330,7 +329,7 @@
     "dialog": {
       "title": "Confirm level change",
       "qualificationQuestion": "Which qualification do you have now?",
-      "qualificationHint": "Your academic documents will show the form for this qualification only.",
+      "qualificationHint": "The Exam results page will show the form for this qualification only.",
       "removeTitle": "These records will be deleted",
       "removeBody": "They do not fit your new level. They are deleted so programme matching does not use the wrong data.",
       "noRemove": "No records will be deleted. Older records stay as history.",
@@ -2040,7 +2039,7 @@
       "basic": "Why SPM still matters"
     },
     "sideBody": {
-      "school": "The interest quiz, field exploration and the Form 4 stream picker use your subject strengths.",
+      "school": "The interest test, field exploration and the Form 4 stream picker use your subject strengths.",
       "target": "We will ask for your actual results. Targets are kept as history so you can compare them, not deleted.",
       "actual": "Eligibility checks and programme suggestions will use these confirmed results.",
       "basic": "Besides Malay Language and History, some degree programmes check particular SPM subjects, such as Mathematics or Science, even after a diploma or pre-university qualification."
@@ -2087,7 +2086,7 @@
       "details": "CGPA {cgpa} · MUET {muet}"
     },
     "view": {
-      "back": "Back to academic documents",
+      "back": "Back to exam results",
       "backToProfile": "Back to profile",
       "readOnly": "A record you saved earlier. If something is wrong, choose Edit to correct it.",
       "edit": "Edit",
@@ -2188,7 +2187,7 @@
       "interestAction": "Start the test",
       "explore": "Find programmes that fit",
       "exploreBody": "Your profile is ready. See the programmes you can enter and compare your merit.",
-      "exploreAction": "Explore programmes"
+      "exploreAction": "Find programmes"
     },
     "accountHint": "The name and e-mail you sign in with.",
     "levelHint": "Decides the results form, merit and suggestions you see.",
@@ -2448,7 +2447,7 @@
     "addResultsLink": "Add your results to your profile",
     "nextTitle": "From merit to programme choices",
     "nextBody": "Compare your merit with the average merit of the programmes you like.",
-    "nextAction": "Explore programmes",
+    "nextAction": "Find programmes",
     "titleTarget": "Your target merit.",
     "introTarget": "Worked out from the SPM target grades in your profile with the official formula. Try raising one grade to see what it does; your profile stays as it is.",
     "resultTitleTarget": "Your target merit",
@@ -2643,7 +2642,7 @@
       "completedOn": "Taken on {date}",
       "allTitle": "All six interest types",
       "note": "Interests show what you like, not what you can do. Use them to explore options, not as a final decision.",
-      "explore": "Explore programmes",
+      "explore": "Find programmes",
       "retake": "Retake",
       "freshLabel": "Your result is ready",
       "headline": "Your interests lean towards {a}, {b} and {c}.",
@@ -2889,7 +2888,7 @@
       "body": "Our official sources list no requirements for A-Level students, so we cannot check whether you qualify. Pick a programme you like, then check its requirements with the university."
     },
     "emptyTab": "No programmes in this group.",
-    "explore": "Explore programmes",
+    "explore": "Find programmes",
     "unavailable": "Recommendations cannot be loaded right now. Try again shortly.",
     "pagination": {
       "label": "List pages",
@@ -3088,11 +3087,11 @@
       "reasonContinuity": "Follows on from {name}",
       "empty": "No programmes match your profile yet. Explore the programme directory to see other options.",
       "noResults": "Enter your results first so we can check eligibility and suggest programmes.",
-      "explore": "Explore programmes",
+      "explore": "Find programmes",
       "fillResults": "Enter my results",
       "titleNotYet": "You are not eligible for the programmes in your list yet",
       "notYetSpm": "Most programmes also check basic SPM grades, and your SPM results are not entered yet. Enter them so your eligibility can be checked properly.",
-      "notYetBody": "See which requirements are not met yet for each programme in Suggestions.",
+      "notYetBody": "See which requirements are not met yet for each programme in Recommendations.",
       "fillSpm": "Enter SPM results",
       "seeWhy": "See why",
       "closest": "Closest to your interests",
@@ -3154,7 +3153,7 @@
     "saved": {
       "title": "Saved · {count}",
       "all": "All",
-      "empty": "No saved programmes yet. Save programmes from Suggestions or Explore to follow them here."
+      "empty": "No saved programmes yet. Save programmes from Recommendations or Find programmes to follow them here."
     },
     "school": {
       "title": "Next step: after Form 3",
@@ -3184,8 +3183,8 @@
       "limit": "You have saved 100 programmes. Remove some you no longer need first.",
       "confirmRemove": {
         "title": "Remove saved programme?",
-        "body": "{name} will be removed from Saved choices.",
-        "bodyGeneric": "This programme will be removed from Saved choices.",
+        "body": "{name} will be removed from Saved programmes.",
+        "bodyGeneric": "This programme will be removed from Saved programmes.",
         "cancel": "Keep saved",
         "confirm": "Remove"
       }
@@ -3195,7 +3194,7 @@
     "loading": "Loading saved programmes…",
     "unavailable": "Saved programmes could not be loaded right now. Please try again shortly.",
     "emptyTitle": "No saved programmes yet",
-    "emptyBody": "Press Save on any programme in Suggestions or Explore to follow it here.",
+    "emptyBody": "Press Save on any programme in Recommendations or Find programmes to follow it here.",
     "count": "{count} saved programmes",
     "savedOn": "Saved {date}",
     "gone": "This programme is no longer in the catalogue",
@@ -3222,7 +3221,7 @@
     "loading": "Loading the comparison…",
     "unavailable": "The comparison could not be loaded right now. Please try again shortly.",
     "needTwoTitle": "Save at least two programmes",
-    "needTwoBody": "You have {count} saved programmes. Save one more from Suggestions or Explore to compare them.",
+    "needTwoBody": "You have {count} saved programmes. Save one more from Recommendations or Find programmes to compare them.",
     "tooMany": "Only {max} programmes can be compared at once. The others are not shown.",
     "pickTwo": "Choose at least two programmes above to compare.",
     "item": "Item",
@@ -3336,7 +3335,7 @@
       "next": "Next step",
       "work": "Careers after this qualification",
       "noWork": "This qualification is for further study. Careers come after the degree.",
-      "programmes": "See programmes in Explore",
+      "programmes": "See these programmes",
       "why": "Why this field?"
     },
     "position": {
@@ -3552,7 +3551,7 @@
       "none": "We have no programmes in this field on our list yet.",
       "skillsNote": "Level {levels} · Accredited centres: {n}",
       "skillsSource": "Source: JPK's list of accredited programmes (MySPIKE).",
-      "see": "See {name} in Explore",
+      "see": "See the {name} programme",
       "suggested": "Suggested for you",
       "browse": "All choices",
       "search": "Search by programme or course name",
@@ -3816,7 +3815,7 @@
       "points": [
         {
           "title": "Clear navigation",
-          "body": "Home · Explore · Roadmap · Merit Calculator · Profile"
+          "body": "Home · Find programmes · Roadmap · Merit Calculator · Profile"
         },
         {
           "title": "Results aren't regenerated",
@@ -3956,7 +3955,7 @@
           },
           {
             "q": "How do I fill in results from my slip?",
-            "a": "In Academic documents, choose “Fill from the result slip” and upload the PDF from the results portal or a photo of the slip. Check every row, especially those marked in yellow, then save."
+            "a": "In Exam results, choose “Fill from the result slip” and upload the PDF from the results portal or a photo of the slip. Check every row, especially those marked in yellow, then save."
           },
           {
             "q": "What do eligible, almost eligible and not yet eligible mean?",
@@ -4033,7 +4032,7 @@
           {
             "title": "Your rights",
             "body": [
-              "View and correct your details in Profile and Academic documents.",
+              "View and correct your details in Profile and Exam results.",
               "Download all your data or delete your account in Settings."
             ]
           },
@@ -4106,7 +4105,7 @@
     }
   },
   "askAi": {
-    "title": "Ask with sources",
+    "title": "Ask AI",
     "label": "Your question",
     "placeholder": "Type a question…",
     "ask": "Ask",
