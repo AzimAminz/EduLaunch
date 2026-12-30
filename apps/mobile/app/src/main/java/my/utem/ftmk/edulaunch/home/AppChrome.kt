@@ -44,13 +44,11 @@ enum class Tab(@IdRes val id: Int) {
 fun AppCompatActivity.setUpChrome(active: Tab?) {
     keepTabBarAboveNavigation()
 
-    refreshNoticeBadge()
     findViewById<TextView>(R.id.button_profile).apply {
         text = initials(AccountService.signedInName, AccountService.signedInEmail)
         setOnClickListener { openOnce(ProfileActivity::class.java) }
     }
     onClick(R.id.button_search) { openOnce(ProgramSearchActivity::class.java) }
-    onClick(R.id.button_notifications) { openOnce(UpdatesActivity::class.java) }
 
     onClick(R.id.tab_home) { if (this !is HomeActivity) openOnce(HomeActivity::class.java) }
     onClick(R.id.tab_explore) { if (this !is ExploreActivity) openOnce(ExploreActivity::class.java) }

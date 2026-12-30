@@ -125,8 +125,7 @@ class PlanTest {
     }
 
     @Test
-    fun `reads settings details and notice choices`() {
+    fun `reads settings details`() {
         assertEquals(Details("SMK Bukit", "2009-05-01", null), parseDetails("""{"schoolName":"SMK Bukit","dateOfBirth":"2009-05-01","parentConsentAt":null}"""))
-        assertEquals(NoticePrefs(requirementChanges = false, resultReleases = true), parseNoticePrefs("""{"requirementChanges":false}"""))
     }
 }

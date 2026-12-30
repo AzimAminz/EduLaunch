@@ -40,7 +40,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan, reminders } = data;
+  const { unpublished, gaps, institutions, recent, statuses, careerFields, epanduan, reminders } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? toFixCount(gaps.items) : 0;
@@ -79,9 +79,6 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   const published = statuses?.published ?? 0;
   const healthy = Math.max(0, published - toFix);
   const health = percent(healthy, published);
-
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
-  const next = (releases ?? []).filter((r) => !r.sentAt && r.releaseDate >= today).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
 
   return (
     <>
@@ -255,18 +252,6 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
                 </div>
               )}
             </Card>
-          )}
-          {next && (
-            <Link href={`${base}/pengumuman-keputusan`} className={`flex items-center gap-4 rounded-[14px] border border-line bg-white p-4 hover:border-navy/30 ${focusRing}`}>
-              <IconTile icon="calendar" tone="info" />
-              <span className="min-w-0">
-                <span className="block text-[13px] text-muted">{h.nextNotice}</span>
-                <span className="block text-sm font-semibold">
-                  {t.resultReleases.exams[next.exam]} {next.examYear} ·{' '}
-                  {new Date(`${next.releaseDate}T00:00:00+08:00`).toLocaleDateString(locale === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })}
-                </span>
-              </span>
-            </Link>
           )}
         </div>
       </div>

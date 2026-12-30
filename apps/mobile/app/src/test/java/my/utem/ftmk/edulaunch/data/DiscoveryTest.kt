@@ -79,11 +79,7 @@ class DiscoveryTest {
     }
 
     @Test
-    fun `reads notices and the assistant's answers`() {
-        val notices = parseNotices("""[{"id":"n","programId":null,"type":"results_released","message":"SPM out","data":{"exam":"spm","year":2026},"readAt":null,"createdAt":"2026-12-01T00:00:00Z"}]""")
-        assertTrue(notices.single().unread)
-        assertEquals("spm" to "2026", notices.single().exam to notices.single().year)
-
+    fun `reads the assistant's answers`() {
         val answered = parseAsk("""{"status":"answered","answer":"Dua tahun [2].","sources":[{"n":2,"kind":"programme","title":"Diploma","url":"/teroka/x","officialUrl":null}]}""")
         assertEquals("Dua tahun [2].", answered.answer)
         assertEquals(2, answered.sources.single().n)

@@ -347,7 +347,6 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "resultReleases": "Result notices",
       "careerDrafts": "Careers",
       "more": "More",
       "account": "Account",
@@ -1614,41 +1613,6 @@
       },
       "notFetched": "{gap} (not in ePanduan)"
     },
-    "resultReleases": {
-      "title": "Result notices",
-      "intro": "Students are told in the Android app on the day official results come out.",
-      "newTitle": "New notice",
-      "exam": "Exam",
-      "exams": {
-        "spm": "SPM",
-        "stpm": "STPM",
-        "matriculation": "Matriculation"
-      },
-      "examYear": "Exam year",
-      "releaseDate": "Results release date",
-      "releaseDateHint": "If today or past, the notice goes out at once.",
-      "sourceUrl": "Official announcement link",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Notice saved.",
-      "remove": "Remove",
-      "removing": "Removing…",
-      "empty": "No result notices yet.",
-      "itemTitle": "{exam} {year} results",
-      "sent": "Sent to {count} students",
-      "waiting": "Waiting for the date",
-      "errors": {
-        "invalid": "Check the details you entered.",
-        "source_url": "The source link must be a valid https address.",
-        "exam_year": "The exam year must be within the last two years or next year.",
-        "release_date": "The release date must be in the exam year or up to two years after.",
-        "duplicate": "This exam and year already have an announcement.",
-        "already_sent": "This announcement has been sent to students and cannot be removed.",
-        "generic": "Could not save. Try again."
-      },
-      "removed": "Notice removed.",
-      "removeHint": "Students will not get this notice."
-    },
     "careerDrafts": {
       "checkNow": "Check now",
       "checking": "Checking…",
@@ -1716,8 +1680,7 @@
       "searching": "Searching…",
       "all": "All results for \"{query}\"",
       "keys": "↑↓ choose · Enter open · Esc close",
-      "addInstitution": "Add institution",
-      "addNotice": "Add result notice"
+      "addInstitution": "Add institution"
     },
     "home": {
       "hello": "Hi, {name}",
@@ -1745,7 +1708,6 @@
       "complete": "complete",
       "healthEmpty": "No programmes published yet.",
       "recent": "Continue",
-      "nextNotice": "Next result notice",
       "viewAll": "View all",
       "importAction": "Import from ePanduan",
       "epanduan": {
@@ -2639,7 +2601,7 @@
     },
     "privacy": {
       "dataTitle": "Download your data",
-      "dataHint": "One file (JSON) with everything we keep about you: account, profile, results, saved programmes and notification choices.",
+      "dataHint": "One file (JSON) with everything we keep about you: account, profile, results and saved programmes.",
       "download": "Download data",
       "consentTitle": "Parental consent",
       "consentHint": "Students under 18 need a parent's or guardian's consent to use EduLaunch.",
@@ -2658,7 +2620,7 @@
       "deleteCancel": "Cancel",
       "deleteWhat": [
         "Your sign-in account, profile and picture are deleted.",
-        "Your academic results, saved programmes, notifications and recommendations are deleted.",
+        "Your academic results, saved programmes and recommendations are deleted.",
         "You can sign up again with the same e-mail, but the old data does not come back."
       ],
       "confirmWordLabel": "Type DELETE to confirm",
@@ -4051,7 +4013,7 @@
           {
             "title": "Why we use it",
             "body": [
-              "To check eligibility, recommend programmes, estimate merit, keep your roadmap and tell you when a saved programme's requirements change.",
+              "To check eligibility, recommend programmes, estimate merit and keep your roadmap.",
               "To answer the questions and messages you send."
             ]
           },

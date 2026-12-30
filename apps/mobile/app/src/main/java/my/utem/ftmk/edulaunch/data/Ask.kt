@@ -10,45 +10,11 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-// Ask AI and the student's notices, as the website does them (apps/web/lib/ask, apps/web/lib/engagement).
-
-/** A notice for the student; [type] decides the wording, [message] is the stored English text (a fallback). */
-data class Notice(
-    val id: String,
-    val programmeId: String?,
-    val type: String,
-    val message: String,
-    /** results_released: the exam ("spm", "stpm", "matriculation") and its year. */
-    val exam: String?,
-    val year: String?,
-    val readAt: String?,
-    val createdAt: String?,
-) {
-    val unread: Boolean get() = readAt == null
-}
-
-/** The student's notices (engagement service): newest first, up to 50. */
-object EngagementApi {
-    suspend fun notices(): List<Notice> = parseNotices(call(HttpMethod.Get, "/me/notifications"))
-
-    suspend fun unreadCount(): Int =
-        (Json.parseToJsonElement(call(HttpMethod.Get, "/me/notifications/unread-count")).jsonObject["count"] as? JsonPrimitive)?.intOrNull ?: 0
-
-    suspend fun markRead(id: String) {
-        call(HttpMethod.Post, "/me/notifications/$id/read", JsonObject(emptyMap()))
-    }
-
-    suspend fun markAllRead() {
-        call(HttpMethod.Post, "/me/notifications/read-all", JsonObject(emptyMap()))
-    }
-
-    private suspend fun call(method: HttpMethod, path: String, body: JsonObject? = null) = studentCall(method, "/engagement$path", body)
-}
+// Ask AI, as the website does it (apps/web/lib/ask).
 
 /** A page or programme an answer was written from. [url] starting with "/" is a page of the website. */
 data class AskSource(val n: Int, val kind: String, val title: String, val url: String, val officialUrl: String?)
@@ -86,20 +52,6 @@ object AskApi {
 // ---- JSON ----
 
 private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
-
-fun parseNotices(body: String): List<Notice> = Json.parseToJsonElement(body).jsonArray.mapNotNull { it as? JsonObject }.map { n ->
-    val data = n["data"] as? JsonObject
-    Notice(
-        id = n.text("id").orEmpty(),
-        programmeId = n.text("programId"),
-        type = n.text("type").orEmpty(),
-        message = n.text("message").orEmpty(),
-        exam = data?.text("exam"),
-        year = data?.text("year"),
-        readAt = n.text("readAt"),
-        createdAt = n.text("createdAt"),
-    )
-}
 
 private val ASK_STATUSES = setOf(
     "answered", "ungrounded", "no_sources", "unavailable", "busy", "eligibility", "off_topic", "blocked",

@@ -136,11 +136,6 @@ export const getDetails = (token: string) => call(token, '/me/details', Details)
 export const updateDetails = (token: string, body: { schoolName?: string | null; state?: string | null; dateOfBirth?: string | null }) =>
   call(token, '/me/details', Details, { method: 'PATCH', body: JSON.stringify(body) });
 
-/** Which notices the student chose in the mobile app; here only for "download my data". */
-const NotificationPrefs = z.object({ requirementChanges: z.boolean(), resultReleases: z.boolean().default(true) });
-
-export const getNotificationPrefs = (token: string) => call(token, '/me/notifications', NotificationPrefs);
-
 /** Records that a parent or guardian agreed (students under 18). */
 export const giveParentConsent = (token: string) => call(token, '/me/parent-consent', Details, { method: 'POST' });
 

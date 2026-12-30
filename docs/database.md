@@ -215,7 +215,9 @@ science diploma: software engineering, cyber security). `kind` (programme, cours
 
 **job_run**: when a weekly job last finished. `name`; `finished_at`.
 
-### Notifications (`engagement`)
+### Notifications (`engagement`, not used)
+
+Student notices were removed on 31 Dec 2026. The tables `notification` and `result_release`, and `student.notification_prefs`, are kept but nothing reads or writes them.
 
 **notification**: `account_id`; `program_id`; `notification_type`; `message`; `read_at`.
 

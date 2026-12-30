@@ -110,7 +110,6 @@
     <!-- Home (temporary, until the bottom tabs are built) -->
     <string name="home_sign_out">Log out</string>
     <string name="home_search">Search</string>
-    <string name="home_notifications">Notifications</string>
     <string name="home_profile">Profile</string>
     <string name="home_title">Your space to find your direction.</string>
     <string name="home_body">Pick up your journey on any device.</string>
@@ -144,7 +143,6 @@
 
     <string name="profile_saved">Saved programmes</string>
 
-    <string name="updates_eyebrow">NOTIFICATIONS</string>
 
     <string name="privacy_manage_documents">Manage academic documents</string>
 
@@ -858,7 +856,7 @@
     <string name="saved_button_error">Could not save. Please try again.</string>
     <string name="saved_button_limit">You have saved 100 programmes. Remove some you no longer need first.</string>
     <string name="saved_title">Saved programmes</string>
-    <string name="saved_intro">The programmes you follow. We will tell you when their entry requirements change.</string>
+    <string name="saved_intro">The programmes you saved.</string>
     <string name="saved_loading">Loading saved programmes…</string>
     <string name="saved_unavailable">Saved programmes could not be loaded right now. Please try again shortly.</string>
     <string name="saved_empty_title">No saved programmes yet</string>
@@ -1088,7 +1086,7 @@
     <string name="roadmap_actions_results">Complete your academic results</string>
     <string name="roadmap_actions_interest">Take the Interest Quest</string>
     <string name="roadmap_actions_check">Check the requirements of {programme}</string>
-    <string name="roadmap_actions_save">Save {programme} to be told when its requirements change</string>
+    <string name="roadmap_actions_save">Save {programme} so it is easy to find later</string>
     <string name="roadmap_actions_targets">Set your SPM target grades</string>
     <string name="roadmap_actions_done_label">Done:</string>
     <string name="roadmap_tree_label">Your path chart</string>
@@ -1205,35 +1203,11 @@
     <string name="ask_ai_links_interest">Interest test</string>
     <string name="ask_ai_beta">Beta</string>
     <string name="ask_ai_beta_notice">This AI is still in beta. Answers may be inaccurate or incomplete, so always check the sources given before you decide.</string>
-    <string name="updates_title">Updates</string>
-    <string name="updates_intro">Notices about the programmes you saved.</string>
-    <string name="updates_loading">Loading updates…</string>
-    <string name="updates_unavailable">Updates could not be loaded right now. Please try again shortly.</string>
-    <string name="updates_unread_count">{count} unread</string>
-    <string name="updates_all_read">All read.</string>
-    <string name="updates_mark_all">Mark all as read</string>
-    <string name="updates_mark_failed">Could not update. Please try again.</string>
-    <string name="updates_mark_read">Mark as read</string>
-    <string name="updates_unread">Unread:</string>
-    <string name="updates_view">View programme</string>
-    <string name="updates_a_programme">a programme you saved</string>
-    <string name="updates_empty_title">No updates</string>
-    <string name="updates_empty_body">Save programmes you like. We will tell you here when their entry requirements change.</string>
-    <string name="updates_note">Requirement change and results notices can be turned off in Settings › Notifications.</string>
-    <string name="updates_types_requirement_changed_title">Entry requirements for {programme} have been updated</string>
-    <string name="updates_types_requirement_changed_body">Check the latest requirements and where you stand on the programme page.</string>
-    <string name="updates_types_results_released_title">{exam} {year} results are out</string>
-    <string name="updates_types_results_released_body">Enter your actual results to check your eligibility and latest recommendations.</string>
-    <string name="updates_open_results">Enter results</string>
-    <string name="updates_exams_spm">SPM</string>
-    <string name="updates_exams_stpm">STPM</string>
-    <string name="updates_exams_matriculation">Matriculation</string>
     <string name="settings_title">Settings</string>
     <string name="settings_intro">Manage your account, security and preferences.</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved</string>
     <string name="settings_sections_profil_title">Personal profile</string>
-    <string name="settings_sections_notifikasi_title">Notifications</string>
     <string name="settings_sections_privasi_title">Privacy &amp; data</string>
     <string name="settings_profile_title">Personal details</string>
     <string name="settings_profile_hint">This name shows in the portal and in our e-mails to you.</string>
@@ -1262,14 +1236,8 @@
     <string name="settings_security_devices_hint">Forgot to sign out on a school or library computer? Sign out of every other device; this one stays signed in.</string>
     <string name="settings_security_sign_out_others">Sign out of other devices</string>
     <string name="settings_security_signed_out_others">Other devices are signed out.</string>
-    <string name="settings_notifications_title">Notices in the portal</string>
-    <string name="settings_notifications_hint">They appear under Updates. We never send marketing e-mail.</string>
-    <string name="settings_notifications_requirement_changes">Changes to saved programmes\' requirements</string>
-    <string name="settings_notifications_requirement_changes_hint">Tell me when the entry requirements of a programme in Saved choices change.</string>
-    <string name="settings_notifications_result_releases">Exam results released</string>
-    <string name="settings_notifications_result_releases_hint">Tell me when SPM, STPM or matriculation results come out, if I have not entered them yet.</string>
     <string name="settings_privacy_data_title">Download your data</string>
-    <string name="settings_privacy_data_hint">One file (JSON) with everything we keep about you: account, profile, results, saved programmes and notification choices.</string>
+    <string name="settings_privacy_data_hint">One file (JSON) with everything we keep about you: account, profile, results and saved programmes.</string>
     <string name="settings_privacy_download">Download data</string>
     <string name="settings_privacy_consent_title">Parental consent</string>
     <string name="settings_privacy_consent_hint">Students under 18 need a parent\'s or guardian\'s consent to use EduLaunch.</string>
@@ -1282,7 +1250,7 @@
     <string name="settings_privacy_delete_title">Delete account</string>
     <string name="settings_privacy_delete_hint">This is permanent and cannot be undone.</string>
     <string name="settings_privacy_delete_what_1">Your sign-in account, profile and picture are deleted.</string>
-    <string name="settings_privacy_delete_what_2">Your academic results, saved programmes, notifications and recommendations are deleted.</string>
+    <string name="settings_privacy_delete_what_2">Your academic results, saved programmes and recommendations are deleted.</string>
     <string name="settings_privacy_delete_what_3">You can sign up again with the same e-mail, but the old data does not come back.</string>
     <string name="settings_privacy_confirm_word_label">Type DELETE to confirm</string>
     <string name="settings_privacy_delete_button">Delete my account</string>

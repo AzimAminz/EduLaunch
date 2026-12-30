@@ -26,7 +26,6 @@ const DetailsBody = z.object({
     .optional(),
 });
 
-const NotificationsBody = z.object({ requirementChanges: z.boolean(), resultReleases: z.boolean().default(true) });
 
 const LevelBody = z.object({
   level: StudentSnapshot.shape.educationLevel,
@@ -198,23 +197,6 @@ export class ProfileController {
     return this.details(caller);
   }
 
-  /** What the student wants to be told about. */
-  @Roles('student')
-  @Get('me/notifications')
-  async notifications(@CurrentCaller() caller: Caller) {
-    const { studentId } = await this.me.execute(caller);
-    const [row] = await this.db.select({ prefs: schema.students.notificationPrefs }).from(schema.students).where(eq(schema.students.id, studentId));
-    return { requirementChanges: true, resultReleases: true, ...row?.prefs };
-  }
-
-  @Roles('student')
-  @Patch('me/notifications')
-  async setNotifications(@CurrentCaller() caller: Caller, @Body(new ZodPipe(NotificationsBody)) body: z.infer<typeof NotificationsBody>) {
-    const { studentId } = await this.me.execute(caller);
-    await this.db.update(schema.students).set({ notificationPrefs: body }).where(eq(schema.students.id, studentId));
-    return body;
-  }
-
   /** A student under 18 records that a parent or guardian agreed to their using EduLaunch. */
   @Roles('student')
   @Post('me/parent-consent')
@@ -303,46 +285,5 @@ export class ProfileController {
     const { studentId } = await this.me.execute(caller);
     await this.db.delete(schema.savedPrograms).where(and(eq(schema.savedPrograms.studentId, studentId), eq(schema.savedPrograms.programId, programId)));
     return { saved: false };
-  }
-
-  /** Account IDs of students who saved a programme (used by the engagement service for notifications). */
-  @Public()
-  @Get('internal/programmes/:programId/savers')
-  async savers(@Param('programId', ParseUUIDPipe) programId: string) {
-    const rows = await this.db
-      .select({ accountId: schema.students.accountId })
-      .from(schema.savedPrograms)
-      .innerJoin(schema.students, eq(schema.students.id, schema.savedPrograms.studentId))
-      // Only students who still want to hear when a saved programme's requirements change.
-      .where(and(eq(schema.savedPrograms.programId, programId), sql`coalesce((${schema.students.notificationPrefs} ->> 'requirementChanges')::boolean, true)`));
-    return rows.map((r) => r.accountId);
-  }
-
-  /**
-   * Account IDs of students who still have to enter an exam's results, for the results-out notice (engagement
-   * service): SPM for Form 5 students and SPM leavers, STPM and matriculation for pre-university leavers of that
-   * qualification; never one who already has confirmed actual results for it, or who turned the notice off.
-   */
-  @Public()
-  @Get('internal/students/awaiting-results/:exam')
-  async awaitingResults(@Param('exam', new ZodPipe(z.enum(['spm', 'stpm', 'matriculation']))) exam: 'spm' | 'stpm' | 'matriculation') {
-    const s = schema.students;
-    const who =
-      exam === 'spm'
-        ? sql`((${s.educationLevel} = 'form4_5' and ${s.formYear} = 5) or ${s.educationLevel} = 'after_spm')`
-        : sql`(${s.educationLevel} = 'after_preu' and ${s.higherQualification} = ${exam})`;
-    const rows = await this.db
-      .select({ accountId: s.accountId })
-      .from(s)
-      .innerJoin(schema.accounts, eq(schema.accounts.id, s.accountId))
-      .where(
-        and(
-          who,
-          eq(schema.accounts.status, 'active'),
-          sql`coalesce((${s.notificationPrefs} ->> 'resultReleases')::boolean, true)`,
-          sql`not exists (select 1 from ${schema.academicRecords} r where r.student_id = ${s.id} and r.qualification = ${exam} and r.record_kind = 'actual' and r.record_status = 'confirmed')`,
-        ),
-      );
-    return rows.map((r) => r.accountId);
   }
 }

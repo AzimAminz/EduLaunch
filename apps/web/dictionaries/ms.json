@@ -347,7 +347,6 @@
       "groupProgramme": "Katalog",
       "programmes": "Program",
       "institutions": "Institusi",
-      "resultReleases": "Notis keputusan",
       "careerDrafts": "Kerjaya",
       "more": "Lagi",
       "account": "Akaun",
@@ -1614,41 +1613,6 @@
       },
       "notFetched": "{gap} (tiada dalam ePanduan)"
     },
-    "resultReleases": {
-      "title": "Notis keputusan",
-      "intro": "Pelajar dimaklumkan dalam aplikasi Android pada hari keputusan rasmi diumumkan.",
-      "newTitle": "Notis baharu",
-      "exam": "Peperiksaan",
-      "exams": {
-        "spm": "SPM",
-        "stpm": "STPM",
-        "matriculation": "Matrikulasi"
-      },
-      "examYear": "Tahun peperiksaan",
-      "releaseDate": "Tarikh keputusan diumumkan",
-      "releaseDateHint": "Jika hari ini atau sudah lepas, notis dihantar serta-merta.",
-      "sourceUrl": "Pautan pengumuman rasmi",
-      "save": "Simpan",
-      "saving": "Menyimpan…",
-      "saved": "Notis disimpan.",
-      "remove": "Buang",
-      "removing": "Membuang…",
-      "empty": "Belum ada notis keputusan.",
-      "itemTitle": "Keputusan {exam} {year}",
-      "sent": "Dihantar kepada {count} pelajar",
-      "waiting": "Menunggu tarikh",
-      "errors": {
-        "invalid": "Semak semula maklumat yang diisi.",
-        "source_url": "Pautan sumber mesti alamat https yang sah.",
-        "exam_year": "Tahun peperiksaan mesti dalam dua tahun lepas atau tahun depan.",
-        "release_date": "Tarikh pengumuman mesti dalam tahun peperiksaan atau dua tahun selepasnya.",
-        "duplicate": "Peperiksaan dan tahun ini sudah ada pengumuman.",
-        "already_sent": "Pengumuman ini sudah dihantar kepada pelajar dan tidak boleh dibuang.",
-        "generic": "Tidak dapat disimpan. Cuba lagi."
-      },
-      "removed": "Notis dibuang.",
-      "removeHint": "Pelajar tidak akan menerima notis ini."
-    },
     "careerDrafts": {
       "checkNow": "Semak sekarang",
       "checking": "Menyemak…",
@@ -1716,8 +1680,7 @@
       "searching": "Mencari…",
       "all": "Semua hasil untuk \"{query}\"",
       "keys": "↑↓ pilih · Enter buka · Esc tutup",
-      "addInstitution": "Tambah institusi",
-      "addNotice": "Tambah notis keputusan"
+      "addInstitution": "Tambah institusi"
     },
     "home": {
       "hello": "Hai, {name}",
@@ -1745,7 +1708,6 @@
       "complete": "lengkap",
       "healthEmpty": "Belum ada program diterbitkan.",
       "recent": "Sambung kerja",
-      "nextNotice": "Notis keputusan seterusnya",
       "viewAll": "Lihat semua",
       "importAction": "Import ePanduan",
       "epanduan": {
@@ -2639,7 +2601,7 @@
     },
     "privacy": {
       "dataTitle": "Muat turun data anda",
-      "dataHint": "Satu fail (JSON) dengan semua yang kami simpan tentang anda: akaun, profil, keputusan, program disimpan dan pilihan notifikasi.",
+      "dataHint": "Satu fail (JSON) dengan semua yang kami simpan tentang anda: akaun, profil, keputusan dan program disimpan.",
       "download": "Muat turun data",
       "consentTitle": "Persetujuan ibu bapa",
       "consentHint": "Pelajar bawah 18 tahun perlu persetujuan ibu bapa atau penjaga untuk menggunakan EduLaunch.",
@@ -2658,7 +2620,7 @@
       "deleteCancel": "Batal",
       "deleteWhat": [
         "Akaun log masuk, profil dan gambar anda dipadam.",
-        "Keputusan akademik, program disimpan, notifikasi dan cadangan anda dipadam.",
+        "Keputusan akademik, program disimpan dan cadangan anda dipadam.",
         "Anda boleh mendaftar semula dengan e-mel yang sama, tetapi data lama tidak kembali."
       ],
       "confirmWordLabel": "Taip PADAM untuk mengesahkan",
@@ -4051,7 +4013,7 @@
           {
             "title": "Mengapa kami menggunakannya",
             "body": [
-              "Untuk menyemak kelayakan, mencadangkan program, mengira anggaran merit, menyimpan roadmap anda dan memaklumkan perubahan syarat program yang anda simpan.",
+              "Untuk menyemak kelayakan, mencadangkan program, mengira anggaran merit dan menyimpan roadmap anda.",
               "Untuk menjawab soalan dan mesej yang anda hantar."
             ]
           },

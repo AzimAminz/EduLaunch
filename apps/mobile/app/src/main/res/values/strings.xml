@@ -112,7 +112,6 @@
     <!-- Utama (Figma M03 / Student home) -->
     <string name="home_sign_out">Log keluar</string>
     <string name="home_search">Cari</string>
-    <string name="home_notifications">Notifikasi</string>
     <string name="home_profile">Profil</string>
     <string name="home_title">Ruang anda untuk mencari arah.</string>
     <string name="home_body">Sambung perjalanan anda pada mana-mana peranti.</string>
@@ -147,7 +146,6 @@
 
     <string name="profile_saved">Program disimpan</string>
 
-    <string name="updates_eyebrow">NOTIFIKASI</string>
 
     <string name="privacy_manage_documents">Urus dokumen akademik</string>
 
@@ -860,7 +858,7 @@
     <string name="saved_button_error">Tidak dapat disimpan. Cuba lagi.</string>
     <string name="saved_button_limit">Anda sudah menyimpan 100 program. Buang yang tidak diperlukan dahulu.</string>
     <string name="saved_title">Pilihan disimpan</string>
-    <string name="saved_intro">Program yang anda ikuti. Kami akan memberitahu anda apabila syarat kemasukannya berubah.</string>
+    <string name="saved_intro">Program yang anda simpan.</string>
     <string name="saved_loading">Memuatkan pilihan disimpan…</string>
     <string name="saved_unavailable">Pilihan disimpan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.</string>
     <string name="saved_empty_title">Belum ada program disimpan</string>
@@ -1090,7 +1088,7 @@
     <string name="roadmap_actions_results">Lengkapkan keputusan akademik anda</string>
     <string name="roadmap_actions_interest">Ambil Quest Minat</string>
     <string name="roadmap_actions_check">Semak syarat {programme}</string>
-    <string name="roadmap_actions_save">Simpan {programme} untuk menerima notis perubahan syarat</string>
+    <string name="roadmap_actions_save">Simpan {programme} supaya mudah dicari semula</string>
     <string name="roadmap_actions_targets">Tetapkan sasaran gred SPM anda</string>
     <string name="roadmap_actions_done_label">Selesai:</string>
     <string name="roadmap_tree_label">Carta laluan anda</string>
@@ -1207,35 +1205,11 @@
     <string name="ask_ai_links_interest">Penilaian minat</string>
     <string name="ask_ai_beta">Beta</string>
     <string name="ask_ai_beta_notice">AI ini masih dalam fasa beta. Jawapan mungkin belum tepat atau tidak lengkap, jadi sentiasa semak sumber yang diberi sebelum membuat keputusan.</string>
-    <string name="updates_title">Kemas kini</string>
-    <string name="updates_intro">Notis tentang program yang anda simpan.</string>
-    <string name="updates_loading">Memuatkan kemas kini…</string>
-    <string name="updates_unavailable">Kemas kini tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.</string>
-    <string name="updates_unread_count">{count} belum dibaca</string>
-    <string name="updates_all_read">Semua sudah dibaca.</string>
-    <string name="updates_mark_all">Tanda semua sudah dibaca</string>
-    <string name="updates_mark_failed">Tidak dapat dikemas kini. Cuba lagi.</string>
-    <string name="updates_mark_read">Tanda dibaca</string>
-    <string name="updates_unread">Belum dibaca:</string>
-    <string name="updates_view">Lihat program</string>
-    <string name="updates_a_programme">program yang anda simpan</string>
-    <string name="updates_empty_title">Tiada kemas kini</string>
-    <string name="updates_empty_body">Simpan program yang anda minati. Kami akan memberitahu anda di sini apabila syarat kemasukannya berubah.</string>
-    <string name="updates_note">Notis perubahan syarat dan pengumuman keputusan boleh dimatikan di Tetapan › Notifikasi.</string>
-    <string name="updates_types_requirement_changed_title">Syarat kemasukan {programme} telah dikemas kini</string>
-    <string name="updates_types_requirement_changed_body">Semak syarat terkini dan status kelayakan anda di halaman program.</string>
-    <string name="updates_types_results_released_title">Keputusan {exam} {year} sudah diumumkan</string>
-    <string name="updates_types_results_released_body">Masukkan keputusan sebenar anda untuk menyemak kelayakan dan cadangan terkini.</string>
-    <string name="updates_open_results">Masukkan keputusan</string>
-    <string name="updates_exams_spm">SPM</string>
-    <string name="updates_exams_stpm">STPM</string>
-    <string name="updates_exams_matriculation">Matrikulasi</string>
     <string name="settings_title">Tetapan</string>
     <string name="settings_intro">Urus akaun, keselamatan dan pilihan anda.</string>
     <string name="settings_save">Simpan</string>
     <string name="settings_saved">Disimpan</string>
     <string name="settings_sections_profil_title">Profil peribadi</string>
-    <string name="settings_sections_notifikasi_title">Notifikasi</string>
     <string name="settings_sections_privasi_title">Privasi &amp; data</string>
     <string name="settings_profile_title">Butiran peribadi</string>
     <string name="settings_profile_hint">Nama ini dipaparkan dalam portal dan e-mel kami kepada anda.</string>
@@ -1264,14 +1238,8 @@
     <string name="settings_security_devices_hint">Terlupa log keluar di komputer sekolah atau perpustakaan? Log keluar dari semua peranti lain; peranti ini kekal log masuk.</string>
     <string name="settings_security_sign_out_others">Log keluar dari peranti lain</string>
     <string name="settings_security_signed_out_others">Peranti lain sudah dilog keluar.</string>
-    <string name="settings_notifications_title">Makluman dalam portal</string>
-    <string name="settings_notifications_hint">Muncul di Kemas kini. Kami tidak menghantar e-mel pemasaran.</string>
-    <string name="settings_notifications_requirement_changes">Perubahan syarat program yang disimpan</string>
-    <string name="settings_notifications_requirement_changes_hint">Beritahu saya bila syarat kemasukan program dalam Pilihan disimpan berubah.</string>
-    <string name="settings_notifications_result_releases">Keputusan peperiksaan diumumkan</string>
-    <string name="settings_notifications_result_releases_hint">Beritahu saya apabila keputusan SPM, STPM atau Matrikulasi diumumkan, jika saya belum memasukkannya.</string>
     <string name="settings_privacy_data_title">Muat turun data anda</string>
-    <string name="settings_privacy_data_hint">Satu fail (JSON) dengan semua yang kami simpan tentang anda: akaun, profil, keputusan, program disimpan dan pilihan notifikasi.</string>
+    <string name="settings_privacy_data_hint">Satu fail (JSON) dengan semua yang kami simpan tentang anda: akaun, profil, keputusan dan program disimpan.</string>
     <string name="settings_privacy_download">Muat turun data</string>
     <string name="settings_privacy_consent_title">Persetujuan ibu bapa</string>
     <string name="settings_privacy_consent_hint">Pelajar bawah 18 tahun perlu persetujuan ibu bapa atau penjaga untuk menggunakan EduLaunch.</string>
@@ -1284,7 +1252,7 @@
     <string name="settings_privacy_delete_title">Padam akaun</string>
     <string name="settings_privacy_delete_hint">Tindakan ini kekal dan tidak boleh dibuat asal.</string>
     <string name="settings_privacy_delete_what_1">Akaun log masuk, profil dan gambar anda dipadam.</string>
-    <string name="settings_privacy_delete_what_2">Keputusan akademik, program disimpan, notifikasi dan cadangan anda dipadam.</string>
+    <string name="settings_privacy_delete_what_2">Keputusan akademik, program disimpan dan cadangan anda dipadam.</string>
     <string name="settings_privacy_delete_what_3">Anda boleh mendaftar semula dengan e-mel yang sama, tetapi data lama tidak kembali.</string>
     <string name="settings_privacy_confirm_word_label">Taip PADAM untuk mengesahkan</string>
     <string name="settings_privacy_delete_button">Padam akaun saya</string>

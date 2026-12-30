@@ -196,7 +196,7 @@ services/
   catalogue/        Programmes, streams, entry requirements, careers
   profile/          Student results, interests, saved programmes, plans
   recommendation/   Eligibility checks, ranking and offer chances
-  engagement/       Support requests and notifications
+  engagement/       Empty for now (support and notifications were removed)
   content/          Watches official websites (Python)
 packages/           Code shared by several parts
 supabase/           Database settings

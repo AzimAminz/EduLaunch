@@ -97,7 +97,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Statistik pelajar) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -176,14 +176,12 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ke
 | 7.19c | Halaman satu program, tab Maklumat | Lihat panel status di atas, kemudian kad Maklumat program | Panel status hanya ada Terbitkan dan menu ⋯; butang **Sunting** ada di kanan tajuk kad Maklumat program dan membuka borang sunting; tab Syarat kemasukan tiada butang Sunting | [ ] |
 | 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tunggu sebentar, buka tab Terjemahan | Nama English dibuat sendiri (label AI); boleh diubah atau ditukar kepada teks asal. Padam draf itu selepas ujian | [ ] |
 
-## 8. Admin: pelajar dan notis
+## 8. Admin: ciri yang dibuang
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
-| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis dalam aplikasi Android (Kemas kini) dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
 | 8.3 | `/ms/admin/sokongan`, `/ms/bantuan`, `/ms/hubungi` | Buka setiap satu | Halaman tidak dijumpai (ciri Sokongan dibuang); tiada pautan Sokongan, Bantuan atau Hubungi di menu dan footer | [ ] |
-| 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat dalam aplikasi Android | [ ] |
+| 8.4 | `/ms/kemas-kini`, `/ms/admin/pengumuman-keputusan`, aplikasi Android | Buka setiap satu | Pelajar nampak "Halaman tidak dijumpai", admin dibawa ke Utama admin (notis dibuang); tiada loceng, Kemas kini atau tetapan Notifikasi dalam web dan aplikasi | [ ] |
 
 ## 9. Keselamatan dan ralat
 
