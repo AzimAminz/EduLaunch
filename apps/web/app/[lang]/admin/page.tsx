@@ -3,10 +3,12 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { DismissUpdates } from '@/components/admin/dismiss-updates';
 import { PartsLegend, Ring, StackBar, percent } from '@/components/admin/charts';
+import { answers } from '@/components/admin/insights/questions';
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram, MoreLink, STATUS_TONE, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { DataGaps, INFO_ONLY_GAPS, type ReviewStatus } from '@/lib/admin/api';
 import { toFixCount } from '@/lib/admin/data-gaps';
+import { getInsights } from '@/lib/admin/insights';
 import { loadOverview } from '@/lib/admin/overview';
 import { withFrom } from '@/lib/admin/trail';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -38,7 +40,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
   } catch {
     return <LoadError text={t.errors.generic} />;
   }
-  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan } = data;
+  const { unpublished, gaps, releases, institutions, recent, statuses, careerFields, epanduan, reminders } = data;
   const now = new Date().getTime();
   const base = `/${locale}/admin`;
   const toFix = gaps ? toFixCount(gaps.items) : 0;
@@ -62,7 +64,9 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           ? format(h.finding.careers, { count: careerFields })
           : updates.length
             ? h.epanduan.title
-            : h.finding.clear;
+            : reminders.length
+              ? h.reminders.title
+              : h.finding.clear;
 
   const updateText = (u: (typeof updates)[number]) =>
     [u.fresh && format(h.epanduan.fresh, { n: u.fresh }), u.changed && format(h.epanduan.changed, { n: u.changed }), u.missing && format(h.epanduan.missing, { n: u.missing })].filter(Boolean).join(' · ');
@@ -97,7 +101,7 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
       />
 
       {actions.length === 0 ? (
-        updates.length === 0 && <Callout tone="ok">{h.clear}</Callout>
+        updates.length === 0 && reminders.length === 0 && <Callout tone="ok">{h.clear}</Callout>
       ) : (
         <nav aria-label={h.todo}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -118,8 +122,30 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           </ul>
         </nav>
       )}
+      {/* Its own load: the statistics never hold up, or hide, the day's work. */}
+      <Suspense fallback={<div aria-hidden className="h-[120px] animate-pulse rounded-[14px] bg-white motion-reduce:animate-none" />}>
+        <StudentsAtAGlance locale={locale} dict={dict} />
+      </Suspense>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
+          {reminders.length > 0 && (
+            <Card flush title={h.reminders.title} icon="calendar">
+              <ul className="pb-2">
+                {reminders.map((r) => (
+                  <li key={r.source}>
+                    <Link href={`${base}/institusi/${r.institutionId}?tab=import`} className={`flex items-center gap-3 px-4 py-2.5 hover:bg-[#f7f9fd] sm:px-5 ${focusRing} focus-visible:ring-inset`}>
+                      <Monogram shortName={r.source.toUpperCase()} name={r.source.toUpperCase()} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{h.reminders[r.kind].title}</span>
+                        <span className="block text-[13px] text-muted">{h.reminders[r.kind].body}</span>
+                      </span>
+                      <AdminIcon name="chevronRight" size={16} className="shrink-0 text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {updates.length > 0 && (
             <Card flush title={h.epanduan.title} icon="rotate" action={<span className="text-[13px] text-muted">{epanduan?.checkedAt ? format(h.epanduan.checked, { when: timeAgo(epanduan.checkedAt, now, t) }) : null}</span>}>
               <ul className="pb-2">
@@ -245,5 +271,36 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
         </div>
       </div>
     </>
+  );
+}
+
+/** The key figures of the statistics page; left out when they cannot be read. */
+async function StudentsAtAGlance({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const data = await getInsights((await getAccessToken())!, '').catch(() => null);
+  if (!data) return null;
+  const t = dict.admin.insights;
+  const { interest, match, blockers } = answers({ data, locale, dict });
+  const found = [
+    { title: t.interest.title, answer: interest },
+    { title: t.match.title, answer: match },
+    { title: t.blockers.title, answer: blockers },
+  ].filter((x) => x.answer);
+  return (
+    <Card title={t.title} icon="users" action={<MoreLink href={`/${locale}/admin/statistik`}>{t.open}</MoreLink>}>
+      {found.length ? (
+        <dl className="grid gap-4 md:grid-cols-3">
+          {found.map((x) => (
+            <div key={x.title} className="flex flex-col gap-1">
+              <dt className="text-[13px] text-muted">{x.title}</dt>
+              <dd className="text-[15px] font-semibold leading-snug">{x.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-navy">{t.notEnough.title}.</span> {t.notEnough.interest}
+        </p>
+      )}
+    </Card>
   );
 }

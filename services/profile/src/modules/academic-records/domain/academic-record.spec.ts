@@ -8,7 +8,7 @@ describe('AcademicRecord', () => {
   it('accepts SPM grades and normalises case', () => {
     const r = spm();
     r.setGrade('math', 'a+');
-    expect(r.subjects).toEqual([{ subjectId: 'math', grade: 'A+', customName: null, ocrConfidence: null }]);
+    expect(r.subjects).toEqual([{ subjectId: 'math', grade: 'A+', customName: null, ocrConfidence: null, masteryLevel: null }]);
   });
 
   it('rejects grades that are not on the scale', () => {
@@ -49,7 +49,7 @@ describe('AcademicRecord', () => {
       { subjectId: 'math', grade: 'A' },
       { subjectId: 'x1', grade: 'B', customName: '  Tasawwur   Islam ' },
     ]);
-    expect(r.subjects[1]).toEqual({ subjectId: 'x1', grade: 'B', customName: 'Tasawwur Islam', ocrConfidence: null });
+    expect(r.subjects[1]).toEqual({ subjectId: 'x1', grade: 'B', customName: 'Tasawwur Islam', ocrConfidence: null, masteryLevel: null });
     expect(() =>
       spm().replaceSubjects([
         { subjectId: 'x1', grade: 'B', customName: 'Tasawwuf' },
@@ -218,5 +218,31 @@ describe('AcademicRecord: field of study by NEC code', () => {
   it('refuses a code that is not four digits, and an NEC field on SPM results', () => {
     expect(() => diploma().setResultDetails({ cgpa: 3.1, muetBand: null, fieldId: null, necCode: '613', programmeName: null })).toThrow(/four digits/);
     expect(() => spm().setResultDetails({ cgpa: null, muetBand: null, fieldId: null, necCode: '0613', programmeName: null })).toThrow(/diploma or certificate/);
+  });
+});
+
+describe('AcademicRecord: Tahap Penguasaan (Form 1 to 3)', () => {
+  const bm = (r: AcademicRecord) => r.toSnapshot().subjects[0]!.masteryLevel;
+
+  it('keeps the TP beside the grade, and never needs one', () => {
+    const r = AcademicRecord.start('tp1', { studentId: 's1', qualification: 'school', kind: 'school', examYear: 2026 });
+    r.replaceSubjects([{ subjectId: 'bm', grade: 'B', masteryLevel: 4 }, { subjectId: 'bi', grade: 'C' }]);
+    expect(r.toSnapshot().subjects.map((s) => [s.grade, s.masteryLevel])).toEqual([['B', 4], ['C', null]]);
+  });
+
+  it('keeps the TP when an app that does not send it saves the record, and clears it when told to', () => {
+    const r = AcademicRecord.start('tp2', { studentId: 's1', qualification: 'school', kind: 'school', examYear: 2026 });
+    r.replaceSubjects([{ subjectId: 'bm', grade: 'B', masteryLevel: 4 }]);
+    r.replaceSubjects([{ subjectId: 'bm', grade: 'A' }]);
+    expect(bm(r)).toBe(4);
+    r.replaceSubjects([{ subjectId: 'bm', grade: 'A', masteryLevel: null }]);
+    expect(bm(r)).toBeNull();
+  });
+
+  it('refuses a TP outside 1 to 6, and any TP on SPM results', () => {
+    const r = AcademicRecord.start('tp3', { studentId: 's1', qualification: 'school', kind: 'school', examYear: 2026 });
+    expect(() => r.replaceSubjects([{ subjectId: 'bm', grade: 'B', masteryLevel: 7 }])).toThrow(/1 to 6/);
+    const spm = AcademicRecord.start('tp4', { studentId: 's1', qualification: 'spm', kind: 'actual', examYear: 2026 });
+    expect(() => spm.replaceSubjects([{ subjectId: 'bm', grade: 'B', masteryLevel: 4 }])).toThrow(/Form 1 to 3/);
   });
 });

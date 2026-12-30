@@ -36,7 +36,7 @@
     "crumbRecordDetail": "Rekod tersimpan"
   },
   "levels": {
-    "form4_stream": "Aliran Tingkatan 4",
+    "form4_stream": "Selepas Tingkatan 3",
     "certificate": "Sijil",
     "skills": "Sijil kemahiran (SKM)",
     "foundation": "Asasi",
@@ -115,7 +115,8 @@
       "nec": "Bidang NEC",
       "fields": "Bidang",
       "campuses": "Kampus",
-      "routes": "Laluan masuk"
+      "routes": "Laluan masuk",
+      "campusList": "Lihat {n} kampus"
     },
     "careers": "Kerjaya",
     "fees": "Yuran",
@@ -351,7 +352,8 @@
       "careerDrafts": "Kerjaya",
       "more": "Lagi",
       "account": "Akaun",
-      "close": "Tutup"
+      "close": "Tutup",
+      "insights": "Statistik pelajar"
     },
     "status": {
       "draft": "Draf",
@@ -451,7 +453,8 @@
       "unit": "program",
       "searchAll": "Cari nama, kod program, kod NEC atau institusi",
       "state": "Negeri",
-      "allStates": "Semua negeri"
+      "allStates": "Semua negeri",
+      "campusCount": "{n} kampus"
     },
     "programmeForm": {
       "newTitle": "Tambah program baharu",
@@ -478,7 +481,9 @@
         "durationInvalid": "Tempoh ialah nombor bulat 1 hingga 16.",
         "sourceInvalid": "Pautan mesti bermula dengan https://",
         "upuRequired": "Isi kod program seperti yang tertulis dalam ePanduan atau prospektus.",
-        "upuTooLong": "Kod program terlalu panjang (paling banyak 30 aksara)."
+        "upuTooLong": "Kod program terlalu panjang (paling banyak 30 aksara).",
+        "meritInvalid": "Purata merit ialah nombor 0 hingga 100, contohnya 83.29.",
+        "meritYearRequired": "Isi tahun data merit ini (2000 hingga tahun depan). Tanpa tahun, merit tidak dapat disimpan."
       },
       "sections": {
         "identity": "Program",
@@ -598,7 +603,12 @@
         "from": "Terjemah dari {lang}",
         "backHint": "Tekan \"Terjemah dari\" di bahagian {lang} untuk isi medan {lang}.",
         "allFrom": "Terjemah semua dari {lang} ({n})"
-      }
+      },
+      "noInstitutionOption": "Tiada institusi (pakej di mana-mana sekolah)",
+      "institutionAfterForm3": "Isi hanya untuk kursus Kolej Vokasional atau pakej di bawah institusi khas. Biarkan kosong untuk pakej umum sekolah.",
+      "partlySaved": "Program sudah disimpan, tetapi laluan masuk dan purata merit belum. Isi semula di sini dan simpan.",
+      "meritPlaceholder": "cth. 83.29",
+      "meritYearPlaceholder": "cth. 2026"
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",
@@ -726,7 +736,19 @@
         "none": "Belum dipaparkan ePanduan",
         "noneForRoutes": "Tiada untuk laluan ini"
       },
-      "notFilled": "Belum diisi:",
+      "blank": {
+        "label": "Belum diisi",
+        "ignore": "Abaikan",
+        "ignoreField": "Abaikan {field}",
+        "ignored": "{n} medan kosong diabaikan.",
+        "restore": "Tunjuk semula",
+        "about": "Tunjuk penerangan: {field} belum diisi",
+        "title": "{field} belum diisi",
+        "body": "Program masih boleh diterbitkan tanpa maklumat ini. Isi jika ada, atau abaikan jika memang tiada.",
+        "bodyRequired": "Maklumat ini wajib. Isi sebelum menyimpan borang.",
+        "fill": "Isi",
+        "cancel": "Batal"
+      },
       "moreItems": "{n} lagi",
       "ready": {
         "nec": "Bidang NEC",
@@ -809,6 +831,7 @@
         "community_college": "Kolej komuniti",
         "matriculation_college": "Kolej matrikulasi",
         "vocational_college": "Kolej vokasional",
+        "secondary_school": "Sekolah menengah",
         "skills_institute": "Institut kemahiran (ILKA, IKBN, ADTEC)",
         "private_college": "Kolej swasta"
       },
@@ -1193,9 +1216,76 @@
           "FB": "cth. Politeknik Ungku Omar",
           "FC": "cth. Kolej Komuniti Selayang",
           "OP": "cth. Kolej Profesional MARA Beranang"
+        },
+        "afterForm3": "Selepas Tingkatan 3 (KPM)",
+        "afterForm3Body": "Sekolah menengah KPM dan Kolej Vokasional. Pilih satu untuk ditambah.",
+        "afterForm3Title": "Institusi selepas Tingkatan 3",
+        "afterForm3Hint": "Kedua-duanya di bawah Kementerian Pendidikan Malaysia dan tiada dalam ePanduan.",
+        "afterForm3Rows": {
+          "KPM": "Satu institusi untuk semua sekolah menengah. Programnya ialah pakej mata pelajaran Tingkatan 4 dan 5.",
+          "KV": "Satu institusi untuk semua Kolej Vokasional. Setiap kolej ialah kampus pada programnya, cth. KV Kluang, Johor."
         }
       },
-      "campusCount": "{campuses} kampus · {states} negeri"
+      "campusCount": "{campuses} kampus · {states} negeri",
+      "afterForm3": {
+        "how": "Bagaimana ini berfungsi?",
+        "sources": "Sumber rasmi",
+        "drafts": "Jadikan draf",
+        "draftsNow": "Program dan syarat disimpan sebagai draf untuk disemak dan diterbitkan.",
+        "draftsDone": "Data ini sudah ada di tab Program.",
+        "load": "Jadikan draf",
+        "toProgrammes": "Buka tab Program",
+        "more": "{n} lagi",
+        "result": "{created} program baharu, {updated} draf dikemas kini, {proposed} perubahan pada program yang sudah terbit.",
+        "left": "Tidak diubah kerana anda sedang menyuntingnya: {names}",
+        "gone": "Tiada lagi dalam portal, semak dan arkibkan sendiri: {names}",
+        "withoutRequirement": "{n} program tidak diberi syarat kerana ayat syarat di portal sudah berubah.",
+        "nothingYet": "Belum ada program. Buka Import untuk memasukkan data rasmi KPM.",
+        "sourceShort": {
+          "kv": "Portal Kolej Vokasional KPM",
+          "kpm": "Pekeliling KPM"
+        },
+        "kv": {
+          "title": "Kursus dari portal Kolej Vokasional KPM",
+          "intro": "Kursus KV tiada dalam ePanduan. Sistem membacanya dari SPSKT4, portal permohonan rasmi KPM. Mulai 1 Julai setiap tahun, sistem membaca portal itu sendiri dan mencuba lagi setiap minggu sehingga sesi baharu dibuka. Anda semak perubahan dan jadikan draf. Tiada apa diterbitkan sendiri, dan draf yang anda sunting tidak diubah.",
+          "read": "Baca portal KPM",
+          "facts": "Sesi {session}: {courses} kursus di {colleges} kolej",
+          "reading": "Membaca portal… {pages} halaman",
+          "readWhen": "Dibaca {when}",
+          "notOpen": "Disemak {when}. Sesi {session} belum dibuka; akan disemak lagi minggu depan.",
+          "failed": "Bacaan gagal {when}. Data sedia ada tidak diubah.",
+          "readNow": "Baca sekarang",
+          "review": "Semak perubahan",
+          "nothingNew": "Tiada perubahan menunggu.",
+          "reviewBelow": "Lihat senarai di bawah.",
+          "yearOnly": "Kolej dan kursus sama. Hanya tahun atau butiran kecil berubah.",
+          "changesTitle": "Perubahan sesi {session}",
+          "newColleges": "Kolej baharu",
+          "goneColleges": "Kolej tiada lagi",
+          "newOffers": "Kursus baharu di kolej",
+          "goneOffers": "Kursus tidak lagi ditawarkan",
+          "renamedCourses": "Nama kursus berubah",
+          "changedDescriptions": "Penerangan kursus berubah",
+          "conditionsChanged": "Ayat syarat kemasukan di portal sudah berubah. Program masih boleh dijadikan draf, tetapi syaratnya perlu ditulis sendiri atau dikemas kini oleh pembangun dahulu.",
+          "sourceNames": [
+            "Senarai kursus dan kolej",
+            "Syarat kemasukan"
+          ]
+        },
+        "kpm": {
+          "title": "Pakej Tingkatan 4 dari pekeliling KPM",
+          "intro": "Pakej mata pelajaran tiada dalam ePanduan. Ia mengikut pekeliling KPM, iaitu dokumen PDF yang tiada alamat tetap, jadi sistem tidak membacanya sendiri. Setiap Julai anda diingatkan untuk menyemak sama ada ada pekeliling baharu.",
+          "checked": "Disemak pada {date}",
+          "dueBody": "Semak sama ada KPM mengeluarkan pekeliling baharu. Jika ada perubahan, sunting pakej di tab Program dahulu, kemudian tekan butang ini.",
+          "okBody": "Peringatan seterusnya pada bulan Julai.",
+          "confirm": "Sudah semak",
+          "packages": "{n} pakej",
+          "sourceNames": [
+            "Pekeliling pakej mata pelajaran (SPI 6/2019)",
+            "Kriteria pakej STEM (2021)"
+          ]
+        }
+      }
     },
     "requirement": {
       "meta": "{institution} · {route} · versi {version}",
@@ -1375,22 +1465,29 @@
       },
       "chooser": {
         "title": "Tambah laluan",
-        "intro": "Pilih laluan yang syaratnya hendak ditulis.",
-        "hasDraft": "Sambung draf",
-        "hasPublished": "Versi baharu",
+        "intro": "Pelajar lepasan apa yang boleh memohon program ini? Pilih satu, kemudian tulis syaratnya.",
+        "hasDraft": "Ada draf",
+        "hasPublished": "Sudah terbit",
         "next": "Seterusnya",
         "required": "Pilih satu laluan dahulu.",
-        "groupEpanduan": "Ada dalam ePanduan",
-        "groupUsual": "Biasa untuk peringkat ini",
-        "groupOther": "Laluan lain",
-        "startTitle": "Mula dengan",
-        "startEpanduan": "Teks ePanduan",
-        "startCopy": "Salin syarat yang sudah diterbitkan",
-        "startCopyDetail": "Daripada program lain di institusi ini.",
-        "startEmpty": "Kosong, tulis sendiri",
-        "copyLabel": "Salin daripada",
+        "groupEpanduan": "Laluan yang ada dalam ePanduan",
+        "groupUsual": "Cadangan untuk program {level}",
+        "otherNote": "Pelajar laluan ini biasanya ke program {level}. Pilih hanya jika program ini juga menerima mereka.",
+        "startTitle": "Cara isi syarat",
+        "startEpanduan": "Isi dari teks ePanduan",
+        "startCopy": "Salin dari program lain",
+        "startCopyDetail": "Guna syarat yang sudah terbit di institusi ini.",
+        "startEmpty": "Tulis sendiri",
+        "copyLabel": "Program yang hendak disalin",
         "copyPlaceholder": "Pilih program",
-        "copyRequired": "Pilih program yang syaratnya hendak disalin."
+        "copyRequired": "Pilih program yang hendak disalin.",
+        "emptyDetail": "Keterangan laluan akan ditunjuk di sini.",
+        "isNew": "Belum ada syarat untuk laluan ini.",
+        "isDraft": "Draf untuk laluan ini sudah ada. Anda akan sambung draf itu.",
+        "isPublished": "Syarat laluan ini sudah terbit (versi {n}). Anda akan ubah salinannya. Pelajar masih nampak versi {n} sehingga anda terbitkan yang baharu.",
+        "chosen": "Laluan dipilih",
+        "startEmptyDetail": "Mula dengan borang kosong.",
+        "cancel": "Batal"
       },
       "sections": {
         "label": "Bahagian",
@@ -1674,9 +1771,173 @@
         "missing": "{n} tidak lagi disenaraikan",
         "hide": "Sembunyikan",
         "hidden": "Disembunyikan. Kemas kini seterusnya akan dipaparkan."
+      },
+      "reminders": {
+        "title": "Peringatan tahunan: selepas Tingkatan 3",
+        "ready": {
+          "title": "Data Kolej Vokasional baharu sudah dibaca",
+          "body": "Semak perubahan, kemudian jadikan draf."
+        },
+        "waiting": {
+          "title": "Menunggu KPM membuka sesi baharu Kolej Vokasional",
+          "body": "Portal disemak sendiri setiap minggu. Tiada apa perlu dibuat."
+        },
+        "failed": {
+          "title": "Portal Kolej Vokasional tidak dapat dibaca",
+          "body": "Sistem akan cuba lagi esok. Anda juga boleh cuba sekarang."
+        },
+        "due": {
+          "title": "Sesi baharu Kolej Vokasional perlu dibaca",
+          "body": "Sistem akan membacanya sendiri tidak lama lagi. Anda juga boleh baca sekarang."
+        },
+        "check": {
+          "title": "Semak pakej Tingkatan 4 KPM",
+          "body": "Lihat sama ada KPM mengeluarkan pekeliling baharu tahun ini."
+        }
       }
     },
-    "moreActions": "Tindakan lain"
+    "moreActions": "Tindakan lain",
+    "insights": {
+      "title": "Statistik pelajar",
+      "intro": "Apa yang {count} pelajar di {place} minat, layak dan perlukan.",
+      "introNone": "Apa yang pelajar di seluruh Malaysia minat, layak dan perlukan.",
+      "country": "seluruh Malaysia",
+      "open": "Lihat statistik",
+      "export": "Eksport CSV",
+      "unavailable": "Statistik tidak dapat dibaca sekarang. Cuba lagi sebentar.",
+      "groups": {
+        "all": "Semua",
+        "f1": "Tingkatan 1",
+        "f2": "Tingkatan 2",
+        "f3": "Tingkatan 3",
+        "f45": "Tingkatan 4–5",
+        "spm": "SPM",
+        "spm_eq": "Setaraf SPM",
+        "stpm": "STPM",
+        "stpm_eq": "Setaraf STPM"
+      },
+      "filters": {
+        "label": "Tapisan",
+        "group": "Tahap pelajar",
+        "range": "Tarikh mendaftar",
+        "allTime": "Sepanjang masa",
+        "30": "Mendaftar 30 hari lepas",
+        "90": "Mendaftar 90 hari lepas",
+        "tahun": "Mendaftar tahun ini",
+        "remove": "Buang tapisan {label}"
+      },
+      "base": "Berdasarkan {n} pelajar",
+      "few": "Bawah 5 pelajar",
+      "notEnough": {
+        "title": "Belum cukup data",
+        "count": "{n} daripada {min} pelajar",
+        "few": "Kurang daripada 5 daripada {min} pelajar",
+        "interest": "Dikira selepas pelajar membuat ujian minat.",
+        "match": "Perlukan ujian minat dan keputusan peperiksaan sebenar.",
+        "blockers": "Perlukan keputusan peperiksaan sebenar.",
+        "excellent": "Perlukan pelajar yang ada keputusan dan sudah menyimpan program.",
+        "excellentFew": "Pelajar cemerlang yang menyimpan program belum cukup untuk dibandingkan.",
+        "pathways": "Perlukan keputusan sebenar pelajar lepasan SPM atau STPM.",
+        "states": "Dikira selepas pelajar mengisi \"Negeri anda\" di Tetapan dan membuat ujian minat."
+      },
+      "interest": {
+        "title": "Pelajar minat bidang apa?",
+        "top": "{field} paling diminati: {percent}% pelajar.",
+        "tie": "Beberapa bidang sama popular.",
+        "note": "Seorang pelajar boleh minat lebih daripada satu bidang."
+      },
+      "match": {
+        "title": "Mereka layak untuk bidang yang diminati?",
+        "gap": "Kira-kira {n} daripada 10 pelajar yang minat {field} belum layak.",
+        "even": "Tiada satu bidang yang jurangnya paling ketara.",
+        "none": "Hampir semua pelajar layak untuk bidang yang mereka minat.",
+        "people": "{n} daripada 10 orang belum layak",
+        "eligible": "Layak",
+        "verify": "Perlu disahkan",
+        "notYet": "Belum layak",
+        "unknown": "Belum disemak",
+        "note": "Layak untuk sekurang-kurangnya satu program dalam bidang itu."
+      },
+      "blockers": {
+        "title": "Apa yang paling menghalang mereka?",
+        "grade": "Gred {subject} jadi halangan paling besar.",
+        "gradeOf": "Gred {subject}",
+        "other": "Halangan paling besar: {name}.",
+        "tie": "Beberapa syarat sama kerap menghalang pelajar.",
+        "none": "Tiada satu syarat yang kerap menghalang pelajar.",
+        "note": "Peratus program yang pelajar belum layak kerana syarat itu. Satu program boleh ada beberapa halangan.",
+        "types": {
+          "not_taken": "Subjek yang diminta tidak diambil",
+          "min_credits": "Bilangan kredit tidak cukup",
+          "min_cgpa": "PNGK",
+          "min_muet": "MUET",
+          "related_field": "Bidang pengajian terdahulu",
+          "other": "Syarat lain"
+        }
+      },
+      "excellent": {
+        "title": "Pelajar cemerlang pilih apa?",
+        "top": "{field} jadi pilihan utama: {percent}% pelajar cemerlang menyimpannya.",
+        "tie": "Pelajar cemerlang memilih pelbagai bidang.",
+        "excellent": "Pelajar cemerlang",
+        "others": "Pelajar lain",
+        "programmes": "Program paling banyak disimpan pelajar cemerlang",
+        "note": "Cemerlang: purata gred A, atau PNGK 3.67 ke atas."
+      },
+      "pathways": {
+        "title": "Laluan mana terbuka selepas SPM atau STPM?",
+        "top": "Secara purata, pelajar {group} layak untuk {percent}% program {level}.",
+        "verify": "Kebanyakan pelajar {group} baru disemak pada syarat am.",
+        "eligible": "Layak",
+        "verifyLabel": "Perlu disahkan",
+        "plusVerify": "+{percent}% perlu disahkan",
+        "note": "Purata bahagian program pada peringkat itu yang terbuka kepada seorang pelajar."
+      },
+      "supply": {
+        "title": "Program cukup untuk minat pelajar?",
+        "short": "{percent}% pelajar minat {field}, tetapi hanya {n} daripada {total} program ada dalam bidang itu.",
+        "even": "Bilangan program selari dengan minat pelajar.",
+        "programmesOnly": "{field} ada paling banyak program: {n} daripada {total}.",
+        "interest": "Pelajar yang minat",
+        "programmes": "Program",
+        "waiting": "Minat pelajar belum cukup data, jadi hanya program dipaparkan."
+      },
+      "states": {
+        "title": "Minat ikut negeri",
+        "top": "Minat terhadap {field} paling tinggi di {state}: {percent}% pelajar.",
+        "tie": "Minat terhadap {field} hampir sama di semua negeri.",
+        "field": "Bidang",
+        "cell": "{state}: {percent}% pelajar minat {field}",
+        "empty": "{state}: belum cukup data",
+        "scale": "Peratus pelajar yang minat",
+        "none": "Belum cukup data",
+        "note": "Tekan satu negeri untuk melihat semua carta bagi negeri itu."
+      },
+      "lists": {
+        "stale": "Kelayakan {n} pelajar belum dikira atau sudah lama. Kira semula supaya carta ini tepat.",
+        "refresh": "Kira semula",
+        "running": "Mengira semula: {done} daripada {total} pelajar.",
+        "started": "Pengiraan bermula.",
+        "failed": "Pengiraan tidak dapat dimulakan. Cuba lagi."
+      },
+      "limits": {
+        "title": "Bagaimana angka ini dikira?",
+        "body": "Setiap carta perlukan sekurang-kurangnya 30 pelajar, dan kumpulan bawah 5 pelajar tidak dipaparkan supaya tiada sesiapa boleh dikenal pasti. Minat datang daripada ujian minat. Kelayakan datang daripada keputusan sebenar dan syarat program yang diterbitkan, bukan gred sasaran. \"Perlu disahkan\" bermaksud baru syarat am disemak. Sistem tidak merekod permohonan atau kemasukan universiti, jadi carta ini tidak menunjukkan siapa yang diterima."
+      },
+      "csv": {
+        "question": "Soalan",
+        "item": "Perkara",
+        "measure": "Ukuran",
+        "value": "Nilai",
+        "percent": "Peratus pelajar",
+        "programmes": "Bilangan program",
+        "open": "Purata % program yang layak",
+        "openVerify": "Purata % program perlu disahkan",
+        "blocked": "Peratus program yang belum layak",
+        "base": "Bilangan pelajar",
+        "made": "Dijana"
+      }
+    }
   },
   "footer": {
     "disclaimer": "Penafian: EduLaunch ialah platform bebas. Maklumat program dirujuk kepada sumber rasmi institusi dan agensi berkaitan; sila sahkan dengan pihak berkenaan sebelum membuat permohonan. EduLaunch tidak menjamin tawaran kemasukan.",
@@ -1875,6 +2136,11 @@
         "none": "Tiada subjek dapat dibaca. Cuba PDF dari portal keputusan jika ada, atau ambil gambar dekat dengan cahaya terang supaya jadual subjek memenuhi skrin. Anda juga boleh isi jadual secara manual.",
         "generic": "Slip tidak dapat dibaca sekarang. Cuba lagi sebentar lagi atau isi secara manual."
       }
+    },
+    "mastery": {
+      "column": "TP",
+      "levelFor": "Tahap Penguasaan {subject}",
+      "hint": "TP ialah Tahap Penguasaan (1 hingga 6) dalam laporan PBD anda. Pilihan sahaja, tetapi Kolej Vokasional dan pakej STEM menggunakannya sebagai syarat."
     }
   },
   "profile": {
@@ -2077,12 +2343,14 @@
     "status": {
       "eligible": "Anda memenuhi syarat",
       "almost": "Hampir layak",
-      "not_yet": "Belum memenuhi syarat"
+      "not_yet": "Belum memenuhi syarat",
+      "general_only": "Syarat am dipenuhi, semak Syarat Khas dengan universiti"
     },
     "statusBody": {
       "eligible": "Keputusan anda memenuhi setiap syarat yang disenaraikan untuk laluan {route}.",
       "almost": "Satu syarat masih kurang sedikit. Lihat yang bertanda ✗ di bawah.",
-      "not_yet": "Beberapa syarat belum dipenuhi. Lihat yang bertanda ✗ di bawah."
+      "not_yet": "Beberapa syarat belum dipenuhi. Lihat yang bertanda ✗ di bawah.",
+      "general_only": "Keputusan anda memenuhi syarat am untuk laluan {route}. Sumber rasmi kami tidak menyenaraikan Syarat Khas program ini untuk laluan anda, jadi ini belum bermakna anda layak. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
     },
     "targetNote": "Berdasarkan gred sasaran anda, bukan keputusan sebenar.",
     "oneOf": "Salah satu daripada:",
@@ -2096,6 +2364,7 @@
     "otherSubject": "Subjek",
     "noRequirement": "Syarat program ini belum disahkan, jadi kelayakan anda belum boleh disemak.",
     "noRoute": "Program ini belum menyenaraikan syarat untuk laluan anda. Syarat yang ada: {routes}.",
+    "askUniversity": "Tiada syarat rasmi untuk laluan anda dalam program ini. Semak dengan universiti sebelum memohon.",
     "noResults": "Isi dan sahkan keputusan anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
     "noGrades": "Syarat ini menyemak gred mata pelajaran SPM. Isi keputusan SPM anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
     "noCgpa": "Syarat ini menyemak PNGK. Isi PNGK anda dahulu untuk menyemak kelayakan bagi laluan {route}.",
@@ -2124,7 +2393,10 @@
       "reset": "Set semula",
       "result": "Dengan gred ini: {status}",
       "error": "Tidak dapat menyemak sekarang. Cuba lagi sebentar."
-    }
+    },
+    "masteryUnknown": "{subject}: perlu {required}, TP anda belum diisi",
+    "improveTitleGeneral": "Gred yang memenuhi syarat am",
+    "improveBodyGeneral": "Jika anda mencapai gred ini, anda memenuhi syarat am. Syarat Khas masih perlu disemak dengan universiti:"
   },
   "meritLab": {
     "eyebrow": "KALKULATOR MERIT",
@@ -2251,7 +2523,8 @@
     },
     "status": {
       "eligible": "Layak",
-      "almost": "Hampir layak"
+      "almost": "Hampir layak",
+      "general_only": "Syarat am dipenuhi"
     },
     "stepNote": "Tamat laluan ini tidak menjamin tempat. Semak syarat lepasan laluan tersebut untuk program ini.",
     "none": "Belum ada laluan lain dalam katalog untuk program ini. Senarai bertambah apabila lebih banyak syarat disahkan."
@@ -2312,6 +2585,9 @@
       "fullName": "Nama penuh",
       "school": "Sekolah atau institusi",
       "schoolHint": "Pilihan. Membantu kami menyesuaikan maklumat untuk anda.",
+      "state": "Negeri anda",
+      "stateHint": "Pilihan. Hanya digunakan untuk statistik keseluruhan, bukan untuk cadangan anda.",
+      "stateEmpty": "Belum dipilih",
       "dateOfBirth": "Tarikh lahir",
       "dateOfBirthHint": "Pilihan. Pelajar bawah 18 tahun memerlukan persetujuan ibu bapa untuk sesetengah ciri.",
       "language": "Bahasa",
@@ -2555,12 +2831,14 @@
     "tabs": {
       "eligible": "Layak · {n}",
       "almost": "Hampir layak · {n}",
-      "not_yet": "Belum layak · {n}"
+      "not_yet": "Belum layak · {n}",
+      "general_only": "Syarat am dipenuhi · {n}"
     },
     "status": {
       "eligible": "Layak",
       "almost": "Hampir layak",
-      "not_yet": "Belum layak"
+      "not_yet": "Belum layak",
+      "general_only": "Syarat am dipenuhi"
     },
     "targetSuffix": " · berdasarkan sasaran",
     "topMatch": "Padanan teratas",
@@ -2636,6 +2914,10 @@
       "title": "Belum ada cadangan",
       "body": "Belum ada program pada tahap seterusnya anda yang syaratnya sudah disahkan admin. Cuba teroka program atau kembali kemudian."
     },
+    "askUniversity": {
+      "title": "Tiada syarat rasmi untuk A-Level",
+      "body": "Sumber rasmi kami tidak menyenaraikan syarat untuk lepasan A-Level, jadi kami tidak dapat menyemak kelayakan anda. Pilih program yang anda minati, kemudian semak syaratnya dengan universiti."
+    },
     "emptyTab": "Tiada program dalam kumpulan ini.",
     "explore": "Teroka program",
     "unavailable": "Cadangan tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
@@ -2701,7 +2983,8 @@
           "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
           "other": "Bidang diploma anda bukan dalam bidang yang diterima",
           "unknown": "Bidang diploma anda perlu disahkan sendiri"
-        }
+        },
+        "masteryUnknown": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}. TP anda belum diisi"
       },
       "unmet": {
         "grade": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}, tetapi anda mendapat {actual}",
@@ -2718,7 +3001,8 @@
           "notMet": "Bidang diploma anda (NEC {code}) bukan dalam bidang yang diterima",
           "other": "Bidang diploma anda bukan dalam bidang yang diterima",
           "unknown": "Bidang diploma anda perlu disahkan sendiri"
-        }
+        },
+        "masteryUnknown": "Program ini memerlukan sekurang-kurangnya {required} dalam {subject}. Isi TP anda supaya kami dapat menyemaknya"
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2735,7 +3019,8 @@
           "notMet": "Bidang diploma lain",
           "other": "Bidang diploma lain",
           "unknown": "Bidang diploma perlu disahkan"
-        }
+        },
+        "masteryUnknown": "{subject}: TP belum diisi"
       },
       "chipUnmet": {
         "grade": "{subject}: perlu {required}, anda {actual}",
@@ -2752,7 +3037,8 @@
           "notMet": "Bidang diploma lain",
           "other": "Bidang diploma lain",
           "unknown": "Bidang diploma perlu disahkan"
-        }
+        },
+        "masteryUnknown": "{subject}: perlu {required}"
       }
     },
     "tiles": {
@@ -2796,6 +3082,12 @@
         "almost": "Lihat hampir layak",
         "not_yet": "Lihat belum layak"
       }
+    },
+    "offeredAt": "{n} Kolej Vokasional",
+    "collegeList": "Lihat {n} kolej yang menawarkan kursus ini",
+    "generalOnly": {
+      "title": "Semak Syarat Khas sebelum memohon",
+      "body": "Program ini disemak dengan syarat am sahaja. Sumber rasmi kami tidak menyenaraikan Syarat Khas untuk lepasan Diploma, DVM dan DKM. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
     }
   },
   "home": {
@@ -2833,7 +3125,8 @@
       "notYetBody": "Lihat syarat yang belum dipenuhi bagi setiap program dalam Cadangan saya.",
       "fillSpm": "Isi keputusan SPM",
       "seeWhy": "Lihat sebabnya",
-      "closest": "Paling sepadan dengan minat anda"
+      "closest": "Paling sepadan dengan minat anda",
+      "reasonGeneral": "Syarat am dipenuhi; semak Syarat Khas dengan universiti"
     },
     "steps": {
       "label": "Langkah seterusnya",
@@ -2903,10 +3196,10 @@
       "aProgramme": "program yang anda simpan"
     },
     "school": {
-      "title": "Langkah seterusnya: pilih aliran Tingkatan 4",
-      "lead": "Padanan berdasarkan ujian minat anda. Keputusan akhir mengikut tawaran sekolah.",
-      "leadNoInterest": "Ambil Quest Minat dahulu supaya kami dapat memadankan aliran dengan minat anda.",
-      "all": "Lihat semua aliran",
+      "title": "Langkah seterusnya: selepas Tingkatan 3",
+      "lead": "Pilih pakej di sekolah menengah atau kursus di Kolej Vokasional. Padanan ini berdasarkan ujian minat anda.",
+      "leadNoInterest": "Ambil Quest Minat dahulu supaya kami dapat memadankan pakej dan kursus dengan minat anda.",
+      "all": "Lihat semua pilihan",
       "interest": "Minat anda: {code}",
       "note": "Pemilihan aliran lazimnya dibuat pada hujung Tingkatan 3. Semak tarikh dan syarat dengan sekolah anda.",
       "progress": "Kemajuan anda",
@@ -2916,7 +3209,9 @@
       "resultsTodo": "Prestasi sekolah belum diisi",
       "fillResults": "Isi prestasi sekolah",
       "best": "Paling sepadan",
-      "fit": "Minat: {level}"
+      "fit": "Minat: {level}",
+      "atSchool": "Sekolah menengah, kemudian SPM",
+      "atCollege": "{n} Kolej Vokasional, untuk SVM"
     },
     "after": "Lepasan {name}"
   },
@@ -2945,12 +3240,18 @@
     "gone": "Program ini tiada lagi dalam katalog",
     "view": "Lihat program",
     "pages": "Halaman pilihan disimpan",
+    "viewMode": "Mod paparan",
+    "grid": "Grid",
+    "list": "Senarai",
+    "first": "Halaman pertama",
+    "last": "Halaman terakhir",
     "previous": "Sebelum",
     "next": "Seterusnya",
     "pageOf": "Halaman {page} daripada {total}",
     "followNote": "Notis perubahan syarat boleh dimatikan di Tetapan › Notifikasi.",
     "cannotCheck": {
       "no_route": "Bukan laluan peringkat anda",
+      "ask_university": "Semak dengan universiti",
       "no_results": "Isi keputusan untuk menyemak",
       "no_requirement": "Syarat belum diterbitkan"
     }
@@ -2996,7 +3297,7 @@
     "needTwoTitle": "Simpan sekurang-kurangnya dua program",
     "needTwoBody": "Anda ada {count} program disimpan. Simpan satu lagi dari Cadangan atau Teroka untuk membandingkannya.",
     "tooMany": "Hanya {max} program boleh dibandingkan sekali gus. Yang lain tidak dipaparkan.",
-    "pickTwo": "Pilih sekurang-kurangnya dua program di bawah untuk dibandingkan.",
+    "pickTwo": "Pilih sekurang-kurangnya dua program di atas untuk dibandingkan.",
     "item": "Perkara",
     "remove": "Buang dari perbandingan",
     "semesters": "{n} semester (± {years} tahun)",
@@ -3008,8 +3309,15 @@
     "no": "Tidak",
     "differs": "berbeza",
     "legend": "Kuning menandakan perbezaan antara program.",
-    "pick": "Pilih program untuk dibandingkan (maksimum {max})",
-    "update": "Bandingkan"
+    "comparing": "Membandingkan {count} daripada {total} program yang disimpan.",
+    "change": "Tukar program",
+    "hide": "Sembunyikan pilihan",
+    "pick": "Tukar pilihan perbandingan",
+    "pickHint": "Pilih maksimum {max} program daripada senarai simpanan anda.",
+    "selectedCount": "{count} daripada {max} dipilih",
+    "cancel": "Batal",
+    "update": "Kemas kini",
+    "campusCount": "{n} kampus"
   },
   "roadmap": {
     "eyebrow": "PETA MASA DEPAN",
@@ -3020,7 +3328,7 @@
     "chooseLevel": "Pilih peringkat",
     "routes": {
       "form4_stream": {
-        "name": "Aliran Tingkatan 4",
+        "name": "Selepas Tingkatan 3",
         "detail": "Lazimnya dipilih pada hujung Tingkatan 3"
       },
       "spm": {
@@ -3071,7 +3379,7 @@
         "programme": "Program",
         "career": "Kerjaya",
         "path": "Pilihan",
-        "stream": "Aliran",
+        "stream": "Pakej atau kursus",
         "next": "Kerjaya atau program"
       },
       "legendPlan": "Rancangan anda",
@@ -3087,9 +3395,10 @@
         "route": "Laluan",
         "programme": "Program",
         "career": "Kerjaya",
-        "stream": "Aliran Tingkatan 4",
+        "stream": "Pilihan selepas Tingkatan 3",
         "path": "Selepas Diploma",
-        "more": "Lagi program"
+        "more": "Lagi program",
+        "branch": "Laluan selepas Tingkatan 3"
       },
       "nodes": {
         "reachable": "{count} padanan",
@@ -3114,7 +3423,15 @@
         "addResult": "Masukkan keputusan dahulu",
         "chooseField": "Pilih bidang Diploma",
         "preparing": "Sedang disediakan",
-        "bothSub": "Bandingkan gaji"
+        "bothSub": "Bandingkan gaji",
+        "branches": {
+          "school": "Sekolah menengah",
+          "college": "Kolej Vokasional"
+        },
+        "packages": "{count} pakej",
+        "courses": "{count} kursus",
+        "colleges": "{count} kolej",
+        "generalOnly": "Syarat am dipenuhi"
       },
       "now": {
         "body": "Ini tempat anda sekarang. Tekan satu laluan di sebelah untuk melihat program yang anda boleh capai.",
@@ -3138,7 +3455,8 @@
         "eligibility": {
           "eligible": "Layak",
           "almost": "Hampir layak",
-          "not_yet": "Belum layak"
+          "not_yet": "Belum layak",
+          "general_only": "Syarat am dipenuhi"
         },
         "merit": "Purata merit {year}",
         "hint": "Jadikan program ini sasaran anda, kemudian pilih kerjaya di bawahnya.",
@@ -3165,9 +3483,13 @@
           "medium": "Sederhana",
           "low": "Rendah"
         },
-        "open": "Lihat aliran ini",
+        "open": {
+          "school": "Lihat pakej ini",
+          "college": "Lihat kursus ini"
+        },
         "interest": "Ambil Quest Minat",
-        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan aliran Tingkatan 4 yang sepadan dengan anda."
+        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan pakej sekolah dan kursus Kolej Vokasional yang sepadan dengan anda.",
+        "offeredAt": "Ditawarkan di"
       },
       "work": {
         "body": "Mula bekerja dengan Diploma anda. Kerjaya ini dalam bidang pengajian anda menurut eMASCO.",
@@ -3204,6 +3526,29 @@
         "title": "Langkah seterusnya",
         "all": "Semua langkah ({count})",
         "done": "Semua langkah selesai."
+      },
+      "branch": {
+        "duration": "Tempoh",
+        "award": "Sijil",
+        "next": "Selepas itu",
+        "apply": "Cara masuk",
+        "empty": "Pilihan bagi laluan ini sedang disediakan.",
+        "school": {
+          "body": "Belajar satu pakej mata pelajaran di Tingkatan 4 dan 5, kemudian menduduki SPM.",
+          "duration": "2 tahun",
+          "award": "Sijil Pelajaran Malaysia (SPM)",
+          "next": "Asasi, Matrikulasi, Tingkatan 6, Diploma atau TVET",
+          "apply": "Pakej ditawarkan oleh sekolah anda",
+          "pick": "Pilih pakej"
+        },
+        "college": {
+          "body": "Belajar satu bidang kemahiran secara amali di Kolej Vokasional.",
+          "duration": "2 tahun (4 semester)",
+          "award": "Sijil Vokasional Malaysia (SVM) dan SKM",
+          "next": "Diploma di Kolej Vokasional atau bekerja",
+          "apply": "Mohon di portal SPSKT4 KPM semasa Tingkatan 3",
+          "pick": "Pilih kursus"
+        }
       }
     }
   },

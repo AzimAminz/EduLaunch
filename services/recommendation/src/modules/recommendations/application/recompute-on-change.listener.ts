@@ -1,14 +1,16 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { EventBus } from '@edulaunch/nest-kit';
 import { Events, type EventPayloads } from '@edulaunch/contracts';
 import { GenerateRecommendations } from './generate-recommendations.use-case.js';
 import { RecommendationStore } from './ports.js';
 
-/** Keeps cached recommendations fresh: results, interests or requirements changed → recompute. */
+/**
+ * Keeps cached recommendations fresh. A student's results or interests changed: their list is worked out at once.
+ * The catalogue changed: any student may gain or lose a programme (one that was not on their list too), so every list
+ * is marked out of date and worked out again when its student next opens it, however many programmes are published.
+ */
 @Injectable()
 export class RecomputeOnChange implements OnApplicationBootstrap {
-  private readonly logger = new Logger(RecomputeOnChange.name);
-
   constructor(
     @Inject(EventBus) private readonly events: EventBus,
     private readonly generate: GenerateRecommendations,
@@ -21,12 +23,8 @@ export class RecomputeOnChange implements OnApplicationBootstrap {
       await this.generate.execute({ studentId });
     });
 
-    await this.events.subscribe('requirement-published', [Events.RequirementPublished], async (e) => {
-      const { programId } = e.payload as EventPayloads[typeof Events.RequirementPublished];
-      const affected = await this.store.studentsWithProgramme(programId);
-      this.logger.log(`Requirement changed for ${programId}; recomputing ${affected.length} students`);
-      for (const studentId of affected) await this.generate.execute({ studentId });
-    });
+    // The queue keeps its first name, so no old queue is left collecting messages.
+    await this.events.subscribe('requirement-published', [Events.RequirementPublished, Events.ProgrammeChanged, Events.ProgrammeDeleted, Events.InstitutionDeleted], () => this.store.markAllStale());
 
     // A deleted account takes its cached recommendations with it.
     await this.events.subscribe('account-deleted', [Events.AccountDeleted], async (e) => {

@@ -2,18 +2,22 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { StudyModes } from '@edulaunch/contracts';
+import { MAX_CAMPUSES, StudyModes } from '@edulaunch/contracts';
 import { createProgramme, lookupEpanduanProgramme, updateProgramme, type AdminFormState } from '@/lib/admin/actions';
 import type { PendingDetails, ProgrammeText, TextKind } from '@/lib/admin/api';
 import { suggestText } from '@/lib/admin/programme-text-actions';
 import { EntryRoutes } from '@edulaunch/contracts';
 import { differencesFromEpanduan, draftFromFound, entryRoutesFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
+import { readMerit } from '@/lib/admin/merit-input';
+import { averageGroup } from '@/lib/merit/compare';
+import { routesForLevel } from '@/lib/admin/routes-for-level';
 import { STUDY_LEVEL_OPTIONS } from '@/lib/catalogue/presentation';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { FormAlert, TextField } from '@/components/auth/fields';
 import { Dropdown, type DropdownOption } from '@/components/ui/dropdown';
 import { Modal } from '@/components/ui/modal';
 import { useFormAction } from '@/components/ui/use-form-action';
+import { BlankNote, IgnoredBlanks, useIgnoredBlanks } from './blank-fields';
 import { AdminIcon } from './icons';
 import { StepList, Stepper } from './stepper';
 import { Callout, IconText, buttonClass, fieldClass, focusRing } from './ui';
@@ -47,6 +51,8 @@ interface ProgrammeFormProps {
   /** Names of the entry routes ("Lepasan STPM"). */
   routeNames: Record<string, string>;
   cancelHref: string;
+  /** The field to start at (a key of STEP_OF): its step is open and the field is in focus. */
+  openAt?: string;
   /** The programme's texts with their other language (edit page); a new programme starts with none. */
   texts?: ProgrammeText[];
   /** The form's words in the site's other language, shown when the admin switches the form to it (BM | EN). */
@@ -72,6 +78,27 @@ const OWN_PARTS = new Set(['name', 'career', 'fees', 'note']);
 const CODE = { ms: 'BM', en: 'EN' } as const;
 const FLAGS = ['hasInterview', 'bumiputeraOnly', 'isStem', 'isTvet', 'jointDegree', 'feeder'] as const;
 type Flag = (typeof FLAGS)[number];
+/** The step each field is on. */
+const STEP_OF: Record<string, number> = {
+  studyLevel: 0,
+  institutionId: 0,
+  name: 0,
+  programCode: 0,
+  internalCode: 0,
+  faculty: 0,
+  necCode: 1,
+  durationSemesters: 1,
+  studyMode: 1,
+  campuses: 1,
+  fieldIds: 1,
+  merit: 2,
+  averageMerit: 2,
+  meritYear: 2,
+  careers: 3,
+  fees: 3,
+  note: 3,
+  sourceUrl: 3,
+};
 
 /**
  * The programme form, in the order JPT ePanduan shows a programme: the programme (level, institution, code, name),
@@ -80,7 +107,7 @@ type Flag = (typeof FLAGS)[number];
  * check; without one (a private college, a programme not on ePanduan) everything is typed in the same fields.
  */
 export function ProgrammeForm(props: ProgrammeFormProps) {
-  const { locale, institutions, mode, values, initialInstitutionId, prefill, admission, cancelHref, texts = [], inOther } = props;
+  const { locale, institutions, mode, values, initialInstitutionId, prefill, admission, cancelHref, openAt, texts = [], inOther } = props;
   // The form's texts (name, careers, fees, note) in both languages. The language they are written in is the
   // official one (BM nearly always; a programme written in English is edited in English; a new one in the site's
   // language); the other side is the same form, with each text's translation to write, or to fill automatically.
@@ -109,12 +136,14 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
   const [fees, setFees] = useState(values?.fees ?? '');
   const [note, setNote] = useState(values?.note ?? '');
   const [flags, setFlags] = useState<Record<Flag, boolean>>(() => Object.fromEntries(FLAGS.map((k) => [k, values?.[k] ?? false])) as Record<Flag, boolean>);
+  const [internalCode, setInternalCode] = useState(values?.internalCode ?? '');
+  const [faculty, setFaculty] = useState(values?.faculty ?? '');
   const [routeRows, setRouteRows] = useState<RouteRow[]>(admission?.entryRouteRows ?? []);
   const [merit, setMerit] = useState(admission?.averageMerit ? String(admission.averageMerit.value) : '');
   const [meritYear, setMeritYear] = useState(admission?.averageMerit ? String(admission.averageMerit.intakeYear) : '');
   const [epanduan, setEpanduan] = useState<FromEpanduan | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => (openAt && Object.hasOwn(STEP_OF, openAt) ? STEP_OF[openAt]! : 0));
   /** Problems found before moving to the next step, by field name, as keys of `f.errors`. */
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
   const [leaving, setLeaving] = useState(false);
@@ -127,12 +156,23 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
   const snapshot = () => (formRef.current ? JSON.stringify([...new FormData(formRef.current).entries()]) : '');
   useEffect(() => {
     initial.current = snapshot();
+    // The keys of STEP_OF are plain words, so an address cannot reach anything else on the page.
+    const field = openAt && Object.hasOwn(STEP_OF, openAt) ? formRef.current?.querySelector<HTMLElement>(`[data-field="${openAt}"]`) : null;
+    if (!field) return;
+    field.scrollIntoView({ block: 'center' });
+    field.querySelector<HTMLElement>('input, textarea, [role="combobox"]')?.focus({ preventScroll: true });
+    // Only when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const canPlace = mode !== 'change';
-  const isStream = level === 'form4_stream';
+  // After Form 3: a school package has a name, duration and fields only; one placed at an institution (a Kolej
+  // Vokasional course) has the other details too. Neither has a programme code, an NEC field or an average merit.
+  const afterForm3 = level === 'form4_stream';
+  const isStream = afterForm3 && !institutionId;
   const fieldError = (field: string) => {
-    const key = (stepErrors[field] ?? state.fieldErrors?.[field]) as keyof typeof f.errors | undefined;
+    // A problem found on this step goes as soon as the field is put right.
+    const key = (stepErrors[field] ? problemsIn(step)[field] : state.fieldErrors?.[field]) as keyof typeof f.errors | undefined;
     return key && !pending ? f.errors[key] : undefined;
   };
 
@@ -206,19 +246,19 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
     formRef.current?.requestSubmit(submitter.current ?? undefined);
   };
   const last = step >= steps.length - 1;
-  const STEP_OF: Record<string, number> = { studyLevel: 0, institutionId: 0, name: 0, programCode: 0, durationSemesters: 1, sourceUrl: 3 };
 
   /** The same checks as the server, for the fields of one step, so the admin fixes them before moving on. */
   const problemsIn = (n: number): Record<string, string> => {
     const found: Record<string, string> = {};
     if (n === 0) {
       if (canPlace && !level) found.studyLevel = 'levelRequired';
-      if (canPlace && !isStream && !institutionId) found.institutionId = 'institutionRequired';
+      if (canPlace && !afterForm3 && !institutionId) found.institutionId = 'institutionRequired';
       if (name.trim().length < 3 || name.trim().length > 160) found.name = 'nameRequired';
       // Required, with no fixed format yet (the official guideline for these codes is still being checked).
-      if (!isStream && !upu.trim()) found.programCode = 'upuRequired';
+      if (!afterForm3 && !upu.trim()) found.programCode = 'upuRequired';
     }
     if (n === 1 && duration && (Number(duration) < 1 || Number(duration) > 16)) found.durationSemesters = 'durationInvalid';
+    if (n === 2 && !afterForm3) Object.assign(found, readMerit(merit, meritYear).errors);
     if (n === 3 && source.trim() && !URL_PATTERN.test(source.trim())) found.sourceUrl = 'sourceInvalid';
     return found;
   };
@@ -393,10 +433,15 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
     fees: fees || null,
     note: note || null,
   };
+  /** A route switched on again keeps the candidate categories it had (its requirements are kept by category). */
+  const rowsOf = (route: string): RouteRow[] => {
+    const known = [admission?.entryRouteRows, epanduan?.routes].map((rows) => rows?.filter((r) => r.entryRoute === route) ?? []).find((rows) => rows.length);
+    return known ?? [{ entryRoute: route, sourceCategory: null }];
+  };
   const routeKey = (rows: RouteRow[]) => [...new Set(rows.map((r) => r.entryRoute))].sort().join(',');
   const differs = new Set<EpanduanFormField | 'routes' | 'merit'>(epanduan ? differencesFromEpanduan(current, epanduan.values) : []);
   if (epanduan?.routes.length && routeKey(epanduan.routes) !== routeKey(routeRows)) differs.add('routes');
-  if (epanduan?.merit !== null && epanduan?.merit !== undefined && Number(merit) !== epanduan.merit) differs.add('merit');
+  if (epanduan?.merit !== null && epanduan?.merit !== undefined && (Number(merit) !== epanduan.merit || (epanduan.year !== null && Number(meritYear) !== epanduan.year))) differs.add('merit');
   const fieldName: Record<EpanduanFormField | 'routes' | 'merit', string> = {
     name: f.name,
     durationSemesters: f.duration,
@@ -463,6 +508,21 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
     );
   };
 
+  // Empty fields of an existing programme are marked until filled or ignored; on a new one everything is still empty.
+  const { ignored, ignore } = useIgnoredBlanks(values?.id ?? 'new');
+  const emptyIn: string[][] = !values
+    ? []
+    : [
+        isStream ? [] : [!internalCode.trim() && 'internalCode', !afterForm3 && !faculty.trim() && 'faculty'],
+        [!duration && 'durationSemesters', !fieldIds.length && 'fieldIds', ...(isStream ? [] : [!afterForm3 && !necCode && 'necCode', !afterForm3 && !studyMode && 'studyMode', !campuses.length && 'campuses'])],
+        // As on the programme page: only routes that have an average merit can be missing one.
+        afterForm3 ? [] : [!merit && !!averageGroup(routeRows.map((x) => x.entryRoute)) && 'merit'],
+        isStream ? [] : [!careers.length && 'careers', !fees.trim() && 'fees', !note.trim() && 'note', !source.trim() && 'sourceUrl'],
+      ].map((x) => x.filter((k): k is string => !!k));
+  const isBlank = (field: string) => emptyIn.some((x) => x.includes(field)) && !ignored.has(field);
+  /** What a field needs to be marked while it is empty (see Markable). */
+  const markOf = (field: string, label: string) => ({ field, blank: isBlank(field), label, onIgnore: () => ignore(field), t: t.programme.blank });
+
   return (
     <form ref={formRef} onSubmit={submit} className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]" noValidate>
       <input type="hidden" name="locale" value={locale} />
@@ -470,8 +530,8 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
       {values && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="translations" value={JSON.stringify(keptOther)} />
       {canPlace && <input type="hidden" name="studyLevel" value={level} />}
-      {canPlace && <input type="hidden" name="institutionId" value={isStream ? '' : institutionId} />}
-      <input type="hidden" name="necCode" value={isStream ? '' : necCode} />
+      {canPlace && <input type="hidden" name="institutionId" value={institutionId} />}
+      <input type="hidden" name="necCode" value={afterForm3 ? '' : necCode} />
       <input type="hidden" name="studyMode" value={isStream ? '' : studyMode} />
       {fieldIds.map((id) => (
         <input key={id} type="hidden" name="fieldIds" value={id} />
@@ -492,8 +552,8 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           {routeRows.map((r) => (
             <input key={`${r.entryRoute}|${r.sourceCategory ?? ''}`} type="hidden" name="entryRouteRows" value={`${r.entryRoute}|${r.sourceCategory ?? ''}`} />
           ))}
-          <input type="hidden" name="averageMerit" value={merit} />
-          <input type="hidden" name="meritYear" value={meritYear} />
+          <input type="hidden" name="averageMerit" value={afterForm3 ? '' : merit} />
+          <input type="hidden" name="meritYear" value={afterForm3 ? '' : meritYear} />
         </>
       )}
       {/* The steps down the side (a row of numbers on a phone), and the text language under them. */}
@@ -549,10 +609,10 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
 
       {/* Every step stays in the page (hidden), so the whole form is sent at the end. */}
       <Section hidden={step !== 0}>
-        {!isStream && (
+        {!afterForm3 && (
           <div className="flex flex-col gap-3 rounded-[14px] bg-info-soft/60 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-              <div className="min-w-0 flex-1">
+              <div data-field="programCode" className="min-w-0 flex-1">
                 <TextField
                   name="programCode"
                   label={f.programCode}
@@ -613,22 +673,20 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
               />
               {fieldError('studyLevel') && <p className="text-[13px] text-bad-ink">{fieldError('studyLevel')}</p>}
             </div>
-            {!isStream && (
-              <div className="flex flex-col gap-2">
-                <Dropdown
-                  label={f.institution}
-                  mark
-                  value={institutionId}
-                  onChange={setInstitutionId}
-                  options={institutions}
-                  placeholder={f.institutionPlaceholder}
-                  noMatchesLabel={noMatches}
-                  invalid={!!fieldError('institutionId')}
-                  info={f.noInstitution}
-                />
-                {fieldError('institutionId') && <p className="text-[13px] text-bad-ink">{fieldError('institutionId')}</p>}
-              </div>
-            )}
+            <div className="flex flex-col gap-2">
+              <Dropdown
+                label={f.institution}
+                mark={!afterForm3}
+                value={institutionId}
+                onChange={setInstitutionId}
+                options={afterForm3 && institutionId ? [{ value: '', label: f.noInstitutionOption }, ...institutions] : institutions}
+                placeholder={f.institutionPlaceholder}
+                noMatchesLabel={noMatches}
+                invalid={!!fieldError('institutionId')}
+                info={afterForm3 ? f.institutionAfterForm3 : f.noInstitution}
+              />
+              {fieldError('institutionId') && <p className="text-[13px] text-bad-ink">{fieldError('institutionId')}</p>}
+            </div>
           </div>
         ) : (
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -644,69 +702,83 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
         {otherSide && <OtherText {...otherProps('name')} label={f.name} />}
         {!isStream && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField name="internalCode" label={f.internalCode} placeholder={f.internalPlaceholder} defaultValue={values?.internalCode ?? ''} maxLength={20} />
-            <TextField name="faculty" label={f.faculty} placeholder={f.facultyPlaceholder} defaultValue={values?.faculty ?? ''} maxLength={160} />
+            <Markable {...markOf('internalCode', f.internalCode)}>
+              <TextField name="internalCode" label={f.internalCode} placeholder={f.internalPlaceholder} value={internalCode} onChange={(e) => setInternalCode(e.target.value)} maxLength={20} />
+            </Markable>
+            <Markable {...markOf('faculty', f.faculty)}>
+              <TextField name="faculty" label={f.faculty} placeholder={f.facultyPlaceholder} value={faculty} onChange={(e) => setFaculty(e.target.value)} maxLength={160} />
+            </Markable>
           </div>
         )}
       </Section>
 
       <Section hidden={step !== 1}>
-        {!isStream && (
+        {!afterForm3 && (
           <div className="flex flex-col gap-2">
-            <Dropdown label={f.nec} info={f.necHint} value={necCode} onChange={chooseNec} options={necFields} placeholder={f.necPlaceholder} noMatchesLabel={noMatches} />
+            <Markable {...markOf('necCode', f.nec)}>
+              <Dropdown label={f.nec} info={f.necHint} value={necCode} onChange={chooseNec} options={necFields} placeholder={f.necPlaceholder} noMatchesLabel={noMatches} />
+            </Markable>
             {hint('necCode')}
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
-          <TextField
-            name="durationSemesters"
-            label={f.duration}
-            inputMode="numeric"
-            value={duration}
-            onChange={(e) => setDuration(e.target.value.replace(/\D/g, ''))}
-            placeholder={placeholders[level]}
-            hint={durationHint}
-            error={fieldError('durationSemesters')}
-          />
-          {!isStream && (
-            <Dropdown
-              label={f.studyMode}
-              value={studyMode}
-              onChange={setStudyMode}
-              options={StudyModes.map((m) => ({ value: m, label: f.studyModes[m] }))}
-              placeholder={f.studyModePlaceholder}
-              noMatchesLabel={noMatches}
-              searchable={false}
+          <Markable {...markOf('durationSemesters', f.duration)}>
+            <TextField
+              name="durationSemesters"
+              label={f.duration}
+              inputMode="numeric"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value.replace(/\D/g, ''))}
+              placeholder={placeholders[level]}
+              hint={durationHint}
+              error={fieldError('durationSemesters')}
             />
+          </Markable>
+          {!isStream && (
+            <Markable {...markOf('studyMode', f.studyMode)}>
+              <Dropdown
+                label={f.studyMode}
+                value={studyMode}
+                onChange={setStudyMode}
+                options={StudyModes.map((m) => ({ value: m, label: f.studyModes[m] }))}
+                placeholder={f.studyModePlaceholder}
+                noMatchesLabel={noMatches}
+                searchable={false}
+              />
+            </Markable>
           )}
         </div>
         {hint('durationSemesters')}
         {hint('studyMode')}
         {!isStream && (
-          <ListInput
-            id="campuses"
-            label={f.campuses}
-            placeholder={f.campusesPlaceholder}
-            items={campuses}
-            onChange={setCampuses}
-            most={20}
-            max={120}
-            add={f.addItem}
-            remove={f.removeItem}
-          />
+          <Markable {...markOf('campuses', f.campuses)}>
+            <ListInput
+              id="campuses"
+              label={f.campuses}
+              placeholder={f.campusesPlaceholder}
+              items={campuses}
+              onChange={setCampuses}
+              most={MAX_CAMPUSES}
+              max={120}
+              add={f.addItem}
+              remove={f.removeItem}
+            />
+          </Markable>
         )}
         {!isStream && hint('campuses')}
         <div className="flex flex-col gap-2">
-          <Dropdown
-            label={f.fields}
-            info={f.fieldsHint}
-            value=""
-            onChange={(id) => id && !fieldIds.includes(id) && fieldIds.length < 10 && setFieldIds([...fieldIds, id])}
-            options={fields.filter((o) => !fieldIds.includes(o.value))}
-            placeholder={f.fieldsPlaceholder}
-            noMatchesLabel={noMatches}
-            resetAfterChoice
-          />
+          <Markable {...markOf('fieldIds', f.fields)}>
+            <Dropdown
+              label={f.fields}
+              info={f.fieldsHint}
+              value=""
+              onChange={(id) => id && !fieldIds.includes(id) && fieldIds.length < 10 && setFieldIds([...fieldIds, id])}
+              options={fields.filter((o) => !fieldIds.includes(o.value))}
+              placeholder={f.fieldsPlaceholder}
+              noMatchesLabel={noMatches}
+              resetAfterChoice
+            />
+          </Markable>
           {fieldIds.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {fieldIds.map((id) => (
@@ -743,14 +815,15 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           <div className="flex flex-col gap-2 border-t border-line pt-4">
             <LabelWithInfo label={f.entryRoutes} info={f.entryRoutesHint} />
             <div className="flex flex-wrap gap-2">
-              {EntryRoutes.map((route) => {
+              {/* One saved earlier stays, so it can be taken off. */}
+              {EntryRoutes.filter((route) => routesForLevel(level).includes(route) || routeRows.some((r) => r.entryRoute === route)).map((route) => {
                 const on = routeRows.some((r) => r.entryRoute === route);
                 return (
                   <button
                     key={route}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setRouteRows((rows) => (on ? rows.filter((r) => r.entryRoute !== route) : [...rows, { entryRoute: route, sourceCategory: null }]))}
+                    onClick={() => setRouteRows((rows) => (on ? rows.filter((r) => r.entryRoute !== route) : [...rows, ...rowsOf(route)]))}
                     className={`min-h-9 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                       on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:bg-bg'
                     }`}
@@ -762,9 +835,11 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
             </div>
             {hint('routes')}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(/[^\d.]/g, ''))} placeholder="83.29" info={f.meritHint} />
-            <TextField name="meritYearInput" label={f.meritYear} inputMode="numeric" value={meritYear} onChange={(e) => setMeritYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="2026" />
+          <div hidden={afterForm3} className="grid gap-4 sm:grid-cols-2">
+            <Markable {...markOf('merit', f.merit)}>
+              <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''))} placeholder={f.meritPlaceholder} info={f.meritHint} error={fieldError('averageMerit')} />
+            </Markable>
+            <TextField name="meritYearInput" label={f.meritYear} inputMode="numeric" value={meritYear} onChange={(e) => setMeritYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder={f.meritYearPlaceholder} mark={!!merit} error={fieldError('meritYear')} />
           </div>
           {hint('merit')}
         </Section>
@@ -792,40 +867,49 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
             </div>
           )}
           <div hidden={otherSide} className="flex flex-col gap-4">
-          <ListInput
-            id="careers"
-            label={f.careers}
-            placeholder={f.careersPlaceholder}
-            items={careers}
-            onChange={setCareers}
-            most={40}
-            max={120}
-            add={f.addItem}
-            remove={f.removeItem}
-          />
+          <Markable {...markOf('careers', f.careers)}>
+            <ListInput
+              id="careers"
+              label={f.careers}
+              placeholder={f.careersPlaceholder}
+              items={careers}
+              onChange={setCareers}
+              most={40}
+              max={120}
+              add={f.addItem}
+              remove={f.removeItem}
+            />
+          </Markable>
           {hint('careers')}
-          <Area name="fees" label={f.fees} placeholder={f.feesPlaceholder} value={fees} onChange={setFees} max={1000} />
+          <Markable {...markOf('fees', f.fees)}>
+            <Area name="fees" label={f.fees} placeholder={f.feesPlaceholder} value={fees} onChange={setFees} max={1000} />
+          </Markable>
           {hint('fees')}
           {backButton('fees')}
-          <Area name="note" label={f.note} placeholder={f.notePlaceholder} value={note} onChange={setNote} max={2000} />
+          <Markable {...markOf('note', f.note)}>
+            <Area name="note" label={f.note} placeholder={f.notePlaceholder} value={note} onChange={setNote} max={2000} />
+          </Markable>
           {hint('note')}
           {backButton('note')}
           </div>
           {otherSide && <OtherText {...otherProps('fees')} label={f.fees} multiline />}
           {otherSide && <OtherText {...otherProps('note')} label={f.note} multiline />}
-          <TextField
-            name="sourceUrl"
-            label={f.sourceUrl}
-            placeholder={f.sourcePlaceholder}
-            value={source}
-            onChange={(e) => setSource(e.target.value)}
-            onBlur={() => setTouched({ ...touched, sourceUrl: true })}
-            inputMode="url"
-            info={f.sourceHint}
-            error={sourceError}
-          />
+          <Markable {...markOf('sourceUrl', f.sourceUrl)}>
+            <TextField
+              name="sourceUrl"
+              label={f.sourceUrl}
+              placeholder={f.sourcePlaceholder}
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              onBlur={() => setTouched({ ...touched, sourceUrl: true })}
+              inputMode="url"
+              info={f.sourceHint}
+              error={sourceError}
+            />
+          </Markable>
         </Section>
       )}
+      {values && <IgnoredBlanks programmeId={values.id} blanks={emptyIn[step] ?? []} t={t.programme.blank} />}
 
       </div>
       {/* One bar on every step, at the foot of the form (it does not float over the fields): back on the left, forward on the right. */}
@@ -844,7 +928,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           <span className="ml-auto" />
           {last ? (
             <>
-            <button key="save" type="submit" disabled={pending} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
+            <button key="save" type="submit" disabled={pending} onClick={() => setPublishing(false)} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
               <IconText icon={mode === 'new' ? 'plus' : 'save'} busy={pending && !publishing}>
                 {mode === 'new' ? f.create : mode === 'change' ? f.saveChange : f.save}
               </IconText>
@@ -956,6 +1040,19 @@ export function OtherText({ label, source, value, onChange, onTranslate, busy, f
   );
 }
 
+/**
+ * A field that is marked in the warning colour while it is empty, with "Ignore" under it. The wrapper is always there,
+ * so the field keeps its focus when the mark goes away on the first letter typed.
+ */
+function Markable({ field, blank, label, onIgnore, t, children }: { field: string; blank: boolean; label: string; onIgnore: () => void; t: Dictionary['admin']['programme']['blank']; children: ReactNode }) {
+  return (
+    <div data-field={field} className={`flex min-w-0 flex-col gap-1.5 ${blank ? '[&_[data-box]]:border-warn [&_[data-box]]:bg-warn-soft [&_input]:border-warn [&_input]:bg-warn-soft [&_textarea]:border-warn [&_textarea]:bg-warn-soft' : ''}`}>
+      {children}
+      {blank && <BlankNote label={label} onIgnore={onIgnore} t={t} />}
+    </div>
+  );
+}
+
 /** A group's name with its note behind an "i". */
 function LabelWithInfo({ label, info }: { label: string; info: string }) {
   return (
@@ -1010,7 +1107,7 @@ function Area({ name, label, placeholder, value, onChange, max }: { name: string
   );
 }
 
-/** A list typed one item at a time (Enter or "add"), shown as removable chips: campuses, careers. */
+/** A list typed one item at a time (Enter or "add"), shown as removable chips: campuses, careers. `id` is its field name. */
 function ListInput({ id, label, placeholder, items, onChange, most, max, add, remove }: {
   id: string;
   label: string;
@@ -1023,9 +1120,10 @@ function ListInput({ id, label, placeholder, items, onChange, most, max, add, re
   remove: string;
 }) {
   const [draft, setDraft] = useState('');
+  const item = draft.trim().slice(0, max);
+  const isNew = !!item && items.length < most && !items.some((x) => x.toLowerCase() === item.toLowerCase());
   const push = () => {
-    const item = draft.trim().slice(0, max);
-    if (item && items.length < most && !items.some((x) => x.toLowerCase() === item.toLowerCase())) onChange([...items, item]);
+    if (isNew) onChange([...items, item]);
     setDraft('');
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -1037,6 +1135,8 @@ function ListInput({ id, label, placeholder, items, onChange, most, max, add, re
   };
   return (
     <div className="flex flex-col gap-2">
+      {/* Typed but not added yet: sent with the form too, so it is never lost. */}
+      {isNew && <input type="hidden" name={id} value={item} />}
       <label htmlFor={`${id}-input`} className="text-sm font-semibold">
         {label}
       </label>
@@ -1056,7 +1156,7 @@ function ListInput({ id, label, placeholder, items, onChange, most, max, add, re
         </button>
       </div>
       {items.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex max-h-[220px] flex-wrap gap-2 overflow-y-auto">
           {items.map((item) => (
             <li key={item} className="flex items-center gap-1 rounded-full bg-info-soft py-1 pl-3 pr-1 text-info-ink text-sm font-medium">
               {item}

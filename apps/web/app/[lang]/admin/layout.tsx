@@ -35,6 +35,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       title: t.nav.groupWork,
       items: [
         { href: base, label: t.nav.home, icon: 'home', bar: true },
+        { href: `${base}/statistik`, label: t.nav.insights, icon: 'users' },
         { href: `${base}/pengumuman-keputusan`, label: t.nav.resultReleases, icon: 'bell' },
       ],
     },

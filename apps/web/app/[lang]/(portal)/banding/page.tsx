@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
+import { CompareSection } from '@/components/compare/compare-section';
 import { Pending } from '@/components/ui/pending';
 import { getProgramme, getReferenceData } from '@/lib/catalogue/api';
 import type { ProgramDetail } from '@edulaunch/contracts';
@@ -11,6 +12,7 @@ import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { getEligibility, getRecommendations, type Recommendation } from '@/lib/recommendation/api';
+import { standingOf, type Standing } from '@/lib/recommendation/standing';
 import { CHANCE_LEVEL } from '@/lib/recommendation/present';
 import { getAccessToken } from '@/lib/supabase/server';
 
@@ -25,19 +27,22 @@ export default async function ComparePage({ searchParams }: PageProps<'/[lang]/b
   const dict = await getDictionary(lang);
   const t = dict.compare;
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
-        <p className="text-[15px] text-muted">{t.intro}</p>
-      </header>
-      <Pending label={t.loading} variant="panels">
-        <Compare lang={lang} dict={dict} searchParams={searchParams} />
-      </Pending>
-    </div>
+    <Pending label={t.loading} variant="panels">
+      <Compare lang={lang} dict={dict} searchParams={searchParams} />
+    </Pending>
   );
 }
 
-type Status = 'eligible' | 'almost' | 'not_yet' | null;
+function SimpleHeader({ title, intro }: { title: string; intro: string }) {
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{title}</h1>
+      <p className="text-[15px] text-muted">{intro}</p>
+    </header>
+  );
+}
+
+type Status = Standing | null;
 
 async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: PageProps<'/[lang]/banding'>['searchParams'] }) {
   const t = dict.compare;
@@ -48,21 +53,27 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
     saved = await listSavedProgrammes(token);
   } catch {
     return (
-      <p role="alert" className="rounded-[18px] border border-line bg-white p-6 text-sm">
-        {t.unavailable}
-      </p>
+      <div className="flex flex-col gap-6">
+        <SimpleHeader title={t.title} intro={t.intro} />
+        <p role="alert" className="rounded-[18px] border border-line bg-white p-6 text-sm">
+          {t.unavailable}
+        </p>
+      </div>
     );
   }
   const newest = [...saved].sort((a, b) => (b.savedAt?.getTime() ?? 0) - (a.savedAt?.getTime() ?? 0)).map((s) => s.programId);
   if (newest.length < 2)
     return (
-      <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6 sm:p-8">
-        <h2 className="text-[20px] font-bold">{t.needTwoTitle}</h2>
-        <p className="text-sm text-muted">{format(t.needTwoBody, { count: newest.length })}</p>
-        <Link href={`/${lang}/cadangan`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
-          {dict.nav.recommendations}
-        </Link>
-      </section>
+      <div className="flex flex-col gap-6">
+        <SimpleHeader title={t.title} intro={t.intro} />
+        <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6 sm:p-8">
+          <h2 className="text-[20px] font-bold">{t.needTwoTitle}</h2>
+          <p className="text-sm text-muted">{format(t.needTwoBody, { count: newest.length })}</p>
+          <Link href={`/${lang}/cadangan`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
+            {dict.nav.recommendations}
+          </Link>
+        </section>
+      </div>
     );
 
   const { ids, tooMany } = pickCompared(sp.p, newest);
@@ -79,9 +90,9 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   const statuses: Status[] = await Promise.all(
     chosen.map(async (p) => {
       const rec = inList.get(p.id);
-      if (rec) return rec.eligibility;
+      if (rec) return standingOf(rec.eligibility, rec.details.generalOnly);
       const answer = await getEligibility(token, p.id).catch(() => null);
-      return answer?.state === 'checked' ? answer.status : null;
+      return answer?.state === 'checked' ? standingOf(answer.status, answer.generalOnly) : null;
     }),
   );
   const myMerit = merit ? studentMerit(merit) : null;
@@ -94,7 +105,7 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
     { label: dict.detail.facts.level, values: chosen.map((p) => (dict.levels as Record<string, string>)[p.studyLevel] ?? p.studyLevel) },
     { label: dict.detail.facts.duration, values: chosen.map((p) => (p.durationSemesters ? format(t.semesters, { n: p.durationSemesters, years: p.durationSemesters / 2 }) : null)) },
     { label: dict.detail.facts.mode, values: chosen.map((p) => (p.details.studyMode ? ((dict.detail.modes as Record<string, string>)[p.details.studyMode] ?? p.details.studyMode) : null)) },
-    { label: dict.detail.info.campuses, values: chosen.map((p) => (p.details.campuses.length ? p.details.campuses.join(', ') : null)) },
+    { label: dict.detail.info.campuses, values: chosen.map((p) => (p.details.campuses.length ? p.details.campuses.length > 6 ? format(t.campusCount, { n: p.details.campuses.length }) : p.details.campuses.join(', ') : null)) },
     { label: t.averageMerit, values: chosen.map((p) => (p.averageMerit ? `${p.averageMerit.value.toFixed(2)} (${p.averageMerit.intakeYear})` : null)) },
     { label: t.yourStatus, values: statuses.map((s) => (s ? dict.recommendations.status[s] : null)) },
     {
@@ -115,8 +126,21 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   const without = (id: string) => `/${lang}/banding?p=${chosen.filter((p) => p.id !== id).map((p) => p.id).join(',')}`;
   const anyDiff = rows.some((r) => differs(r.values));
 
+  const options = newest
+    .map((id) => byId.get(id))
+    .filter((p): p is ProgramDetail => Boolean(p))
+    .map((p) => ({ id: p.id, name: p.name, institution: institution(p) }));
+
   return (
-    <>
+    <CompareSection
+      key={chosen.map((p) => p.id).join(',')}
+      action={`/${lang}/banding`}
+      options={options}
+      selectedIds={chosen.map((p) => p.id)}
+      maxCompared={MAX_COMPARED}
+      defaultOpen={chosen.length < 2}
+      t={t}
+    >
       {tooMany && <p className="rounded-[12px] bg-cream px-4 py-3 text-sm">{format(t.tooMany, { max: MAX_COMPARED })}</p>}
 
       {chosen.length >= 2 ? (
@@ -170,29 +194,6 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
           {t.legend}
         </p>
       )}
-
-      {/* Pick from the saved programmes; a plain form, so it works without JavaScript. */}
-      <form action={`/${lang}/banding`} className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:p-6">
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className="pb-2 text-[17px] font-semibold">{format(t.pick, { max: MAX_COMPARED })}</legend>
-          {newest.map((id) => {
-            const p = byId.get(id);
-            if (!p) return null;
-            return (
-              <label key={id} className="flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 hover:bg-bg">
-                <input type="checkbox" name="p" value={id} defaultChecked={ids.includes(id)} className="size-5 shrink-0 accent-[#142747]" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{p.name}</span>
-                  <span className="truncate text-[13px] text-muted">{institution(p)}</span>
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
-        <button type="submit" className="inline-flex h-11 items-center self-start rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
-          {t.update}
-        </button>
-      </form>
-    </>
+    </CompareSection>
   );
 }

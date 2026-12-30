@@ -1,8 +1,11 @@
 import { Logger, type OnModuleInit } from '@nestjs/common';
 import { resolve } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { TextEmbedder } from '../application/ports.js';
 
 type Pipeline = (texts: string[], options: { pooling: 'mean'; normalize: boolean }) => Promise<{ tolist(): number[][] }>;
+
+const BATCH = 16;
 
 /**
  * Sentence embeddings with transformers.js: a small multilingual model (about 120 MB) downloaded once into the
@@ -14,6 +17,7 @@ export class TransformersEmbedder extends TextEmbedder implements OnModuleInit {
   private readonly log = new Logger(TransformersEmbedder.name);
   private readonly vectors = new Map<string, number[]>();
   private loading: Promise<Pipeline | null> | null = null;
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly options: { enabled: boolean; modelsDir: string; model: string }) {
     super();
@@ -33,11 +37,22 @@ export class TransformersEmbedder extends TextEmbedder implements OnModuleInit {
     return p.map((v) => v.reduce((s, x, i) => s + x * q![i]!, 0));
   }
 
-  private async embed(pipe: Pipeline, texts: string[]): Promise<number[][]> {
-    const missing = [...new Set(texts.filter((t) => !this.vectors.has(t)))];
-    if (missing.length) {
-      const rows = (await pipe(missing, { pooling: 'mean', normalize: true })).tolist();
-      missing.forEach((t, i) => this.vectors.set(t, rows[i]!));
+  /** One request at a time: students who come together after a restart would each work out the same programme names. */
+  private embed(pipe: Pipeline, texts: string[]): Promise<number[][]> {
+    const mine = this.queue.then(() => this.vectorsOf(pipe, texts));
+    this.queue = mine.catch(() => undefined);
+    return mine;
+  }
+
+  private async vectorsOf(pipe: Pipeline, texts: string[]): Promise<number[][]> {
+    // Texts of like length together: a batch takes as long as its longest text.
+    const missing = [...new Set(texts.filter((t) => !this.vectors.has(t)))].sort((a, b) => a.length - b.length);
+    // A few at a time, letting other work in between: a thousand names at once held the whole service for seconds.
+    for (let i = 0; i < missing.length; i += BATCH) {
+      const part = missing.slice(i, i + BATCH);
+      const rows = (await pipe(part, { pooling: 'mean', normalize: true })).tolist();
+      part.forEach((t, n) => this.vectors.set(t, rows[n]!));
+      await setImmediate();
     }
     return texts.map((t) => this.vectors.get(t)!);
   }

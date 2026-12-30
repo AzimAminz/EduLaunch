@@ -12,7 +12,7 @@ export async function catalogueCoverage(): Promise<{ institutions: Array<{ id: s
   try {
     const [{ institutions }, { total }] = await Promise.all([getReferenceData(), searchProgrammes({ page: 1 }, 1)]);
     return {
-      institutions: institutions.map((i) => ({ id: i.id, short: i.shortName, name: i.name })).sort((a, b) => (a.short ?? a.name).localeCompare(b.short ?? b.name)),
+      institutions: institutions.filter((i) => i.hasPublished).map((i) => ({ id: i.id, short: i.shortName, name: i.name })).sort((a, b) => (a.short ?? a.name).localeCompare(b.short ?? b.name)),
       programmes: total,
     };
   } catch {

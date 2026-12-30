@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { EligibilityAnswer } from '@/lib/recommendation/api';
 import { explainRule } from '@/lib/eligibility/explain';
 import { format, type Dictionary, type Locale } from '@/lib/i18n/locale';
+import { standingOf } from '@/lib/recommendation/standing';
 import { WhatIf } from './what-if';
 
 interface EligibilityResultProps {
@@ -16,6 +17,7 @@ interface EligibilityResultProps {
 
 const STATUS_STYLE = {
   eligible: 'bg-mint text-navy',
+  general_only: 'bg-blue text-navy',
   almost: 'bg-cream text-navy',
   not_yet: 'bg-red/10 text-navy',
 } as const;
@@ -26,6 +28,7 @@ const STATUS_STYLE = {
  */
 export function EligibilityResult({ locale, answer, subjectNames, t, routeNames, programId }: EligibilityResultProps) {
   const routeName = (route: string) => routeNames[route] ?? route;
+  const standing = answer.state === 'checked' ? standingOf(answer.status, answer.generalOnly) : null;
   const resultsLink = (label: string, query = '') => (
     <Link href={`/${locale}/dokumen${query}`} className="self-start rounded-[10px] bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy/90">
       {label}
@@ -39,7 +42,7 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames,
       </h2>
 
       {answer.state === 'no_requirement' && <p className="text-sm text-muted">{t.noRequirement}</p>}
-      {answer.state === 'no_route' && <p className="text-sm text-muted">{format(t.noRoute, { routes: answer.routes.map(routeName).join(', ') })}</p>}
+      {answer.state === 'no_route' && <p className="text-sm text-muted">{answer.askUniversity ? t.askUniversity : format(t.noRoute, { routes: answer.routes.map(routeName).join(', ') })}</p>}
       {answer.state === 'no_results' && (
         <>
           <p className="text-sm text-muted">{format(answer.missing === 'cgpa' ? t.noCgpa : t.noGrades, { route: routeName(answer.entryRoute) })}</p>
@@ -47,11 +50,11 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames,
         </>
       )}
 
-      {answer.state === 'checked' && (
+      {answer.state === 'checked' && standing && (
         <>
-          <div className={`flex flex-col gap-1 rounded-[14px] px-4 py-3 ${STATUS_STYLE[answer.status]}`}>
-            <p className="text-lg font-semibold">{t.status[answer.status]}</p>
-            <p className="text-sm">{format(t.statusBody[answer.status], { route: routeName(answer.entryRoute) })}</p>
+          <div className={`flex flex-col gap-1 rounded-[14px] px-4 py-3 ${STATUS_STYLE[standing]}`}>
+            <p className="text-lg font-semibold">{t.status[standing]}</p>
+            <p className="text-sm">{format(t.statusBody[standing], { route: routeName(answer.entryRoute) })}</p>
             {answer.isTargetBased && <p className="text-[13px] font-medium">{t.targetNote}</p>}
           </div>
           {/* A plain list split by thin rules: one line per requirement, no box around each. */}
@@ -91,8 +94,8 @@ export function EligibilityResult({ locale, answer, subjectNames, t, routeNames,
           </ul>
           {answer.status !== 'eligible' && answer.improve && answer.improve.length > 0 && (
             <div className="flex flex-col gap-1.5 rounded-[12px] bg-mint/50 px-4 py-3 text-sm">
-              <p className="font-semibold">{t.improveTitle}</p>
-              <p>{answer.isTargetBased ? t.improveBodyTarget : t.improveBody}</p>
+              <p className="font-semibold">{answer.generalOnly ? t.improveTitleGeneral : t.improveTitle}</p>
+              <p>{answer.generalOnly ? t.improveBodyGeneral : answer.isTargetBased ? t.improveBodyTarget : t.improveBody}</p>
               <ul className="flex flex-col gap-1">
                 {answer.improve.map((c) => (
                   <li key={c.subjectId} className="flex gap-2">

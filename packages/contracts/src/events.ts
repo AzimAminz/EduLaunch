@@ -6,6 +6,8 @@ export const Events = {
   RequirementPublished: 'catalogue.requirement.published',
   PathwayPublished: 'catalogue.pathway.published',
   InstitutionDeleted: 'catalogue.institution.deleted',
+  /** A programme was published (new, or with changes), taken back to draft, or archived: what students can see changed. */
+  ProgrammeChanged: 'catalogue.programme.changed',
   ProgrammeDeleted: 'catalogue.programme.deleted',
   AcademicRecordConfirmed: 'profile.academic-record.confirmed',
   AssessmentCompleted: 'profile.assessment.completed',
@@ -23,6 +25,7 @@ export interface EventPayloads {
   [Events.PathwayPublished]: { fromProgramId: string; toProgramId: string };
   /** The institution and every programme it had are gone; other services drop what points to them. */
   [Events.InstitutionDeleted]: { institutionId: string; programIds: string[] };
+  [Events.ProgrammeChanged]: { programId: string };
   /** A draft or archived programme was deleted with its requirements; other services drop what points to it. */
   [Events.ProgrammeDeleted]: { programId: string };
   [Events.AcademicRecordConfirmed]: { studentId: string; recordId: string };

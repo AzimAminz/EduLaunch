@@ -194,7 +194,7 @@ These replace the two-admin rule described in older entries below.
 | Admin console built: home with today's tasks, task inbox (for me / returned / my drafts / waiting), institutions, programmes, requirement wizard and review screen | Step 8; follows Figma Admin v2 (A1, A5, B1, B2, B3) |
 | Programmes now go through the same two-admin rule as requirements: draft → another admin approves → students see it; published programmes can be archived | Nobody publishes their own work |
 | Requirements are written as sentences ("Pelajar perlu minimum B dalam Matematik", "SALAH SATU daripada"), each with the sentence from the source and a link to the official source; a new version starts from the published rules | Admins are mostly not IT people |
-| New entry routes **SVM, SKM, DVM and DKM**; a student uses their own route first, then the closest general one (SVM → certificate → SPM, DVM/DKM → diploma) | Certificate and DVM/DKM holders were checked against the wrong route |
+| New entry routes **SVM, SKM, DVM and DKM**; a student uses their own route first, then the closest general one (SVM → certificate → SPM; since 30 Dec 2026 DVM and DKM use their own route only) | Certificate and DVM/DKM holders were checked against the wrong route |
 | Not in Step 8: training mode, guided tour, help search, audit trail screen, and mapping subjects or fields that students typed themselves | Kept for later steps so Step 8 stays testable |
 
 ### Changes since v3 (levels revised, 26 Oct 2026)

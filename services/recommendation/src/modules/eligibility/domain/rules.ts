@@ -1,4 +1,4 @@
-import { necMatches, type RequirementRuleDto, type StudentSnapshot } from '@edulaunch/contracts';
+import { masteryLevelOf, necMatches, type RequirementRuleDto, type StudentSnapshot } from '@edulaunch/contracts';
 import { Grade } from './grade.js';
 
 /** Declarations (the student or the university confirms) and notes are read, not checked against results. */
@@ -33,6 +33,8 @@ export interface RuleDetail {
 
 export interface RuleOutcome {
   passed: boolean;
+  /** Undecided only because the subject is not in the student's results; a line of the same group that failed decides. */
+  absent?: boolean;
   /** Not decided (not failed): the student confirms it. A group with such a line and no pass is listed to confirm. */
   unknown?: boolean;
   /** Distance to passing, in grade steps (or tenths for CGPA/MUET). Infinity when nothing to compare. */
@@ -61,14 +63,33 @@ export class MinGradeRule extends EligibilityRule {
   evaluate(ctx: RuleContext): RuleOutcome {
     const name = this.subjectName(ctx);
     const taken = ctx.snapshot.grades.find((g) => g.subjectId === this.dto.subjectId);
+    const level = masteryLevelOf(this.dto.minGrade);
+    if (level !== null) return this.mastery(name, level, taken);
+    // Not taken: nothing to compare, and the student's main scale may not have the minimum (B- is an STPM grade, not SPM).
+    if (!taken) {
+      const letter = this.dto.minGrade!;
+      return { passed: false, gap: Infinity, reason: `${name} ${letter} needed — not taken`, detail: this.detail(letter, null, false) };
+    }
     // A subject belongs to one exam, so its grade and the minimum use that exam's scale (SPM, STPM…).
-    const scale = taken?.scale ?? ctx.snapshot.gradeScale;
+    const scale = taken.scale ?? ctx.snapshot.gradeScale;
     const minimum = Grade.of(scale, this.dto.minGrade!);
-    if (!taken) return { passed: false, gap: Infinity, reason: `${name} ${minimum.letter} needed — not taken`, detail: this.detail(minimum.letter, null, false) };
     const grade = Grade.of(scale, taken.grade);
     return grade.meets(minimum)
       ? { passed: true, gap: 0, reason: `${name} ${grade.letter} — minimum ${minimum.letter}`, detail: this.detail(minimum.letter, grade.letter, true) }
       : { passed: false, gap: grade.stepsShortOf(minimum), reason: `${name} needs ${minimum.letter} (you have ${grade.letter})`, detail: this.detail(minimum.letter, grade.letter, false) };
+  }
+
+  /**
+   * A Tahap Penguasaan (PBD) asked of a Form 1–3 subject, compared with the TP the student entered. Never worked out
+   * from the exam grade: without a TP the line is left for the student to confirm.
+   */
+  private mastery(name: string, needed: number, taken: StudentSnapshot['grades'][number] | undefined): RuleOutcome {
+    const required = `TP${needed}`;
+    const actual = taken?.masteryLevel ?? null;
+    if (actual === null) return { passed: false, unknown: true, absent: !taken, gap: Infinity, reason: `${name} ${required} to confirm`, detail: { ...this.detail(required, null, false), unknown: true } };
+    return actual >= needed
+      ? { passed: true, gap: 0, reason: `${name} TP${actual} — minimum ${required}`, detail: this.detail(required, `TP${actual}`, true) }
+      : { passed: false, gap: needed - actual, reason: `${name} needs ${required} (you have TP${actual})`, detail: this.detail(required, `TP${actual}`, false) };
   }
 }
 
@@ -138,13 +159,18 @@ export class SubjectsFromListRule extends EligibilityRule {
   evaluate(ctx: RuleContext): RuleOutcome {
     const needed = this.dto.minCount ?? 1;
     const listed = new Set(this.dto.subjectIds);
+    const level = masteryLevelOf(this.dto.minGrade);
     const count = ctx.snapshot.grades.filter((g) => {
       if (!listed.has(g.subjectId)) return false;
+      if (level !== null) return (g.masteryLevel ?? 0) >= level;
       // Each subject keeps its own exam's scale (SPM, STPM…).
       const scale = g.scale ?? ctx.snapshot.gradeScale;
       return Grade.of(scale, g.grade).meets(Grade.of(scale, this.dto.minGrade ?? 'C'));
     }).length;
     const detail = { ...this.detail(needed, count, count >= needed), minGrade: this.dto.minGrade, subjectIds: [...this.dto.subjectIds] };
+    // Listed subjects whose TP the student has not entered could still make up the number: theirs to confirm.
+    const unsure = level === null ? 0 : ctx.snapshot.grades.filter((g) => listed.has(g.subjectId) && (g.masteryLevel ?? null) === null).length;
+    if (count < needed && count + unsure >= needed) return { passed: false, unknown: true, gap: Infinity, reason: `${this.dto.minGrade} in ${needed} of the listed subjects to confirm`, detail: { ...detail, unknown: true } };
     return count >= needed
       ? { passed: true, gap: 0, reason: `${count} of the listed subjects at ${this.dto.minGrade} — minimum ${needed}`, detail }
       : { passed: false, gap: needed - count, reason: `Needs ${this.dto.minGrade} in ${needed} of the listed subjects (you have ${count})`, detail };

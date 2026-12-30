@@ -1,6 +1,7 @@
 import type { Caller } from '@edulaunch/nest-kit';
-import type { ProgramSummary, PublishedRequirement, StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
+import type { EntryRoute, ProgramSummary, PublishedRequirement, StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
 import type { Riasec } from '../domain/scoring.js';
+import type { StudentOutlook } from '../domain/outlook.js';
 import type { RecommendationItem } from '../domain/recommendation-list.js';
 
 /** What this service needs from the catalogue service. */
@@ -8,7 +9,8 @@ export abstract class CatalogueGateway {
   abstract programmesAt(levels: StudyLevel[]): Promise<ProgramSummary[]>;
   /** One published programme; null when there is none (a draft, or a wrong id). */
   abstract programme(id: string): Promise<ProgramSummary | null>;
-  abstract publishedRequirements(programIds: string[]): Promise<PublishedRequirement[]>;
+  /** Every route's requirements, or only those of the routes given. */
+  abstract publishedRequirements(programIds: string[], entryRoutes?: EntryRoute[]): Promise<PublishedRequirement[]>;
   abstract subjectNames(): Promise<Map<string, string>>;
   /** NEC field (4 digits) -> the broad field it belongs to, for "diploma in a related field" lines. */
   abstract necFields(): Promise<Map<string, string | null>>;
@@ -34,11 +36,13 @@ export abstract class ProfileGateway {
 }
 
 export abstract class RecommendationStore {
-  abstract replaceFor(studentId: string, items: RecommendationItem[]): Promise<void>;
+  /** Replaces the list, and the summary of every programme checked that the statistics read. */
+  abstract replaceFor(studentId: string, items: RecommendationItem[], outlook: StudentOutlook): Promise<void>;
   abstract listFor(studentId: string): Promise<RecommendationItem[]>;
   /** When the student's list was last worked out and with which scoring; null when there is none. */
   abstract status(studentId: string): Promise<{ generatedAt: Date; scoringVersion: number } | null>;
-  abstract studentsWithProgramme(programId: string): Promise<string[]>;
+  /** Every kept list is out of date: each is worked out again on that student's next visit. */
+  abstract markAllStale(): Promise<void>;
   /** Removes everything kept for a student (they deleted their account). */
   abstract forget(studentId: string): Promise<void>;
 }

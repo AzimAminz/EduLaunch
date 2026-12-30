@@ -137,6 +137,26 @@ Facts and links from eMASCO (KESUMA), loaded from `services/catalogue/src/seed/d
 `pnpm --filter @edulaunch/catalogue-service masco:load` (also part of `pnpm db:seed`). eMASCO's terms forbid copying
 it for commercial use, so only titles, codes, the salary guide and labels are kept, each linked to its eMASCO page.
 
+**After Form 3 (Form 4 packages and Kolej Vokasional)**: two institutions, KPM (5 school packages) and KV (45 courses).
+The 86 colleges are stored as campuses of their courses ("KV Kluang, Johor"), not as institutions. KV data comes from the
+SPSKT4 portal through the snapshot `services/catalogue/src/seed/data/form4-kv.json`; the packages are in
+`services/catalogue/src/seed/form4/school-packages.ts` and are updated by hand when KPM issues a new circular.
+Everything is loaded as drafts; an admin reviews and publishes.
+
+Yearly refresh, without commands: from 1 July the catalogue service reads the portal by itself (one page a week until the
+new session opens, the next day after a failure) and keeps the result in `after_form3_reading`. The admin home page shows a
+reminder; the Import tab of Kolej Vokasional lists what changed and turns it into drafts. Drafts edited by an admin are left
+alone, published records get a change to approve, and courses no longer offered are only listed. If the entry conditions on
+the portal changed, KV requirements are not written until `kv-rules.ts` is updated. The school packages follow PDF circulars
+without a fixed address, so an admin is reminded each July to read them and confirms on the KPM Import tab.
+
+The same can be done by command (`pnpm --filter @edulaunch/catalogue-service <command>`): `form4:collect` updates the snapshot
+file that new installations start from, `form4:check` shows what loading that file would change, `form4:load` makes the drafts.
+
+**after_form3_reading**: each reading of the portal or check of the circulars. `source` (kv, kpm); `status` (running, done,
+not_open, failed); `pages_read`; `snapshot`; `error`; `started_at`; `finished_at`; `loaded_at` (its drafts were made, or it
+changed nothing).
+
 **masco_release**: the edition loaded. `edition` (MASCO 2020); `source`; `url`; `retrieved_at`.
 
 **masco_unit_group**: a 4-digit unit group. `code`; `title`; `title_en`; `critical` (KESUMA's critical occupation

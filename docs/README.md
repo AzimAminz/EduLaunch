@@ -5,6 +5,8 @@
 | [edulaunch-guide.md](edulaunch-guide.md) | **Start here.** Plain-language guide to the whole system, with 12 student and admin scenarios |
 | [setup.md](setup.md) | Run EduLaunch on your computer, step by step |
 | [testing/manual-checklist.md](testing/manual-checklist.md) | Checks to do by hand in the browser after each step |
+| [testing/audit/laporan-audit-2026-12-30.md](testing/audit/laporan-audit-2026-12-30.md) | System audit of 30 December 2026: what was tested, bugs found, what is still untested (Malay) |
+| [testing/reset-data.md](testing/reset-data.md) | Empty the local database and fill it again from official sources (Malay) |
 | [architecture.md](architecture.md) | How the five services, gateway, database schemas and events fit together |
 | [system-design.md](system-design.md) | Roles, architecture, the ten modules, data flows, API outline, security, testing |
 | [ai-and-cost-plan.md](ai-and-cost-plan.md) | Recommendation, offer-chance prediction, content collection, model choices, keeping cost near zero |

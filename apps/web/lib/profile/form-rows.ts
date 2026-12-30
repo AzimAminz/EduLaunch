@@ -13,4 +13,4 @@ export const subjectOptions = (reference: Reference, qualification: string, lang
 
 /** A saved record's rows in form order, or the starting rows when nothing is saved yet. */
 export const toRows = (record: AcademicRecord | null, subjects: SubjectOption[], lang: Locale) =>
-  record ? sortRows(record.subjects.map((s) => ({ subjectId: s.subjectId, grade: s.grade, customName: s.customName })), subjects, lang) : startingRows(subjects, lang);
+  record ? sortRows(record.subjects.map((s) => ({ subjectId: s.subjectId, grade: s.grade, customName: s.customName, masteryLevel: s.masteryLevel })), subjects, lang) : startingRows(subjects, lang);

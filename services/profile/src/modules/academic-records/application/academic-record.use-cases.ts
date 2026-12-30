@@ -25,7 +25,7 @@ export interface SaveRecordInput extends Partial<ResultDetails> {
   examYear: number | null;
   /** School grades and SPM targets: the form they are for. Left out, the record keeps the form it has. */
   formLevel?: number | null;
-  subjects: Array<{ subjectId: string; grade: string; customName?: string | null }>;
+  subjects: Array<{ subjectId: string; grade: string; customName?: string | null; masteryLevel?: number | null }>;
 }
 
 /** All edits go through the aggregate; the caller can only touch their own records. */

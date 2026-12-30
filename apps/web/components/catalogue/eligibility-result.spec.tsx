@@ -22,6 +22,7 @@ const checked: Extract<EligibilityAnswer, { state: 'checked' }> = {
   entryRoute: 'spm',
   status: 'almost',
   isTargetBased: true,
+  generalOnly: false,
   groups: [
     { passed: true, rules: [{ type: 'min_grade', subjectId: 'bm', required: 'C', actual: 'B', passed: true }] },
     { passed: false, rules: [{ type: 'min_grade', subjectId: 'm', required: 'B', actual: 'C+', passed: false }] },
@@ -65,9 +66,12 @@ describe('EligibilityResult', () => {
   });
 
   it('explains a missing route and unverified requirements without guessing', () => {
-    const { unmount } = show({ state: 'no_route', routes: ['spm'] });
+    const { unmount } = show({ state: 'no_route', routes: ['spm'], askUniversity: false });
     expect(screen.getByText(/Syarat yang ada: Lepasan SPM/)).toBeInTheDocument();
     unmount();
+    const aLevel = show({ state: 'no_route', routes: ['stpm'], askUniversity: true });
+    expect(screen.getByText(/Semak dengan universiti/)).toBeInTheDocument();
+    aLevel.unmount();
     show({ state: 'no_requirement' });
     expect(screen.getByText(/belum disahkan/)).toBeInTheDocument();
   });
@@ -76,5 +80,18 @@ describe('EligibilityResult', () => {
     show({ ...checked, status: 'eligible', isTargetBased: false });
     expect(screen.getByText('Anda memenuhi syarat')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Kemas kini keputusan' })).not.toBeInTheDocument();
+  });
+
+  it('never says "you meet the requirements" when only Syarat Am was checked', () => {
+    show({ ...checked, entryRoute: 'diploma', status: 'eligible', isTargetBased: false, generalOnly: true });
+    expect(screen.getByText('Syarat am dipenuhi, semak Syarat Khas dengan universiti')).toBeInTheDocument();
+    expect(screen.getByText(/belum bermakna anda layak/)).toBeInTheDocument();
+    expect(screen.queryByText('Anda memenuhi syarat')).not.toBeInTheDocument();
+  });
+
+  it('keeps a missed general requirement as missed, and promises the general requirements only', () => {
+    show({ ...checked, entryRoute: 'diploma', isTargetBased: false, generalOnly: true });
+    expect(screen.getByText('Hampir layak')).toBeInTheDocument();
+    expect(screen.getByText('Gred yang memenuhi syarat am')).toBeInTheDocument();
   });
 });

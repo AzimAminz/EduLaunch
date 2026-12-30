@@ -1,0 +1,1 @@
+ALTER TABLE "profile"."record_subject" ADD COLUMN "mastery_level" smallint;

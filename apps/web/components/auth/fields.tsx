@@ -52,6 +52,31 @@ export function TextField({ label, error, hint, info, mark, trailing, ...input }
   );
 }
 
+/** A labelled choice from a list; the first, empty option means "not set". */
+export function SelectField({ label, hint, empty, options, ...select }: { name: string; label: string; hint?: string; empty: string; options: readonly string[]; defaultValue?: string; autoComplete?: string }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <select id={id} aria-describedby={hint ? `${id}-note` : undefined} className={`${INPUT} border-[#9aa3b2]`} {...select}>
+        <option value="">{empty}</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      {hint && (
+        <p id={`${id}-note`} className="text-[13px] leading-tight text-muted">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Password input with a "Show" / "Hide" switch, as in the Figma screens. */
 export function PasswordField({ showLabel, hideLabel, ...props }: FieldProps & { showLabel: string; hideLabel: string }) {
   const [visible, setVisible] = useState(false);

@@ -5,7 +5,7 @@ import { Events } from '@edulaunch/contracts';
 import { env } from '../config.js';
 import { and, eq, sql } from 'drizzle-orm';
 import * as schema from '../infrastructure/db/schema.js';
-import { HigherQualifications, MAX_SEMESTERS, MAX_SUBJECTS_PER_RECORD, MatriculationStreams, RecordQualifications, StudentSnapshot } from '@edulaunch/contracts';
+import { HigherQualifications, MalaysianStates, MAX_SEMESTERS, MAX_SUBJECTS_PER_RECORD, MatriculationStreams, RecordQualifications, StudentSnapshot } from '@edulaunch/contracts';
 import { z } from 'zod';
 import { GetOrCreateMe, GetStudentSnapshot, PreviewLevelChange, UpdateEducationLevel } from '../modules/students/application/student.use-cases.js';
 import { AcademicRecordService } from '../modules/academic-records/application/academic-record.use-cases.js';
@@ -13,6 +13,7 @@ import { AcademicRecordService } from '../modules/academic-records/application/a
 /** Personal details the student sets in Settings. A date of birth must be a real past date (age 8 to 100). */
 const DetailsBody = z.object({
   schoolName: z.string().trim().max(160).nullable().optional(),
+  state: z.enum(MalaysianStates).nullable().optional(),
   dateOfBirth: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -47,7 +48,7 @@ const SaveRecordBody = RecordKey.extend({
   examYear: z.number().int().min(2000).max(2100).nullable().default(null),
   formLevel: z.number().int().min(1).max(5).nullable().optional(),
   subjects: z
-    .array(z.object({ subjectId: z.uuid(), grade: z.string().min(1).max(3), customName: z.string().trim().min(1).max(80).nullable().default(null) }))
+    .array(z.object({ subjectId: z.uuid(), grade: z.string().min(1).max(3), customName: z.string().trim().min(1).max(80).nullable().default(null), masteryLevel: z.number().int().min(1).max(6).nullable().optional() }))
     .max(MAX_SUBJECTS_PER_RECORD),
   cgpa: z.number().min(0).max(4).nullable().default(null),
   muetBand: z.number().nullable().default(null),
@@ -173,16 +174,16 @@ export class ProfileController {
     return this.snapshot.execute({ studentId: id });
   }
 
-  /** The student's personal details (school, date of birth) and whether a parent has agreed. */
+  /** The student's personal details (school, state, date of birth) and whether a parent has agreed. */
   @Roles('student')
   @Get('me/details')
   async details(@CurrentCaller() caller: Caller) {
     const { studentId } = await this.me.execute(caller);
     const [row] = await this.db
-      .select({ schoolName: schema.students.schoolName, dateOfBirth: schema.students.dateOfBirth, parentConsentAt: schema.students.parentConsentAt })
+      .select({ schoolName: schema.students.schoolName, state: schema.students.state, dateOfBirth: schema.students.dateOfBirth, parentConsentAt: schema.students.parentConsentAt })
       .from(schema.students)
       .where(eq(schema.students.id, studentId));
-    return row ?? { schoolName: null, dateOfBirth: null, parentConsentAt: null };
+    return row ?? { schoolName: null, state: null, dateOfBirth: null, parentConsentAt: null };
   }
 
   @Roles('student')
@@ -191,6 +192,7 @@ export class ProfileController {
     const { studentId } = await this.me.execute(caller);
     const set: Partial<typeof schema.students.$inferInsert> = {};
     if (body.schoolName !== undefined) set.schoolName = body.schoolName || null;
+    if (body.state !== undefined) set.state = body.state;
     if (body.dateOfBirth !== undefined) set.dateOfBirth = body.dateOfBirth;
     if (Object.keys(set).length) await this.db.update(schema.students).set(set).where(eq(schema.students.id, studentId));
     return this.details(caller);

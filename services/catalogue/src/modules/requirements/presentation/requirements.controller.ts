@@ -43,7 +43,11 @@ const EditBody = z.object({ sourceUrl: z.string().max(600).nullable().default(nu
 
 const CopyBody = z.object({ programIds: z.array(z.uuid()).min(1).max(100), part: z.enum(['general', 'all']).default('general') });
 
-const PublishedQuery = z.object({ programIds: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.uuid()).max(200)) });
+const PublishedQuery = z.object({
+  programIds: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.uuid()).max(200)),
+  /** Only these routes; all of them when left out. */
+  entryRoutes: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.enum(EntryRoutes))).optional(),
+});
 
 @Controller('requirements')
 export class RequirementsController {
@@ -60,7 +64,7 @@ export class RequirementsController {
   @Public()
   @Get('published')
   getPublished(@Query(new ZodPipe(PublishedQuery)) q: z.infer<typeof PublishedQuery>) {
-    return this.published.execute({ programIds: q.programIds });
+    return this.published.execute(q);
   }
 
   @Roles('admin')

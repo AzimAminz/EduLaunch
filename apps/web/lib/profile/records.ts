@@ -1,4 +1,4 @@
-import { GradeScales, MAX_SEMESTERS, MAX_SUBJECTS_PER_RECORD, MatriculationStreams, MuetBands, hasCgpa, hasProgramme, hasSemesters, hasSubjectGrades, qualificationLevelsFor, requiresSubjects, type HigherQualification, type MatriculationStream, type StudentSnapshot } from '@edulaunch/contracts';
+import { GradeScales, MASTERY_MAX, MASTERY_MIN, MAX_SEMESTERS, MAX_SUBJECTS_PER_RECORD, MatriculationStreams, MuetBands, hasCgpa, hasProgramme, hasSemesters, hasSubjectGrades, qualificationLevelsFor, requiresSubjects, type HigherQualification, type MatriculationStream, type StudentSnapshot } from '@edulaunch/contracts';
 import { QUALIFICATION_CHOICES } from './levels';
 import { z } from 'zod';
 
@@ -74,6 +74,8 @@ export interface SubjectRow {
   grade: string;
   /** Set for a subject the student typed because it is not in the official list. */
   customName?: string | null;
+  /** Form 1–3: Tahap Penguasaan (PBD, 1 to 6), when the student entered it. */
+  masteryLevel?: number | null;
 }
 
 /** Compulsory subjects first, then by name, so the table reads like a results slip. Typed subjects go last. */
@@ -106,14 +108,14 @@ export function matchOfficialSubject(name: string, subjects: SubjectOption[]): S
 
 export type RecordFormError = 'noSubjects' | 'missingGrade' | 'yearRequired' | 'formRequired' | 'yearTaken' | 'generic';
 
-const Rows = z.array(z.object({ subjectId: z.uuid(), grade: z.string(), customName: z.string().nullish() }));
+const Rows = z.array(z.object({ subjectId: z.uuid(), grade: z.string(), customName: z.string().nullish(), masteryLevel: z.number().int().min(MASTERY_MIN).max(MASTERY_MAX).nullish() }));
 
 /** Reads the submitted form: the rows travel as JSON in one hidden field. */
 export function parseRecordSubmission(
   form: FormData,
   grades: readonly string[],
-  options: { yearRequired?: boolean } = {},
-): { examYear: number | null; subjects: Array<{ subjectId: string; grade: string; customName: string | null }> } | { error: RecordFormError } {
+  options: { yearRequired?: boolean; /** Form 1–3: also read each subject's Tahap Penguasaan. */ mastery?: boolean } = {},
+): { examYear: number | null; subjects: Array<{ subjectId: string; grade: string; customName: string | null; masteryLevel?: number | null }> } | { error: RecordFormError } {
   let rows: z.infer<typeof Rows>;
   try {
     rows = Rows.parse(JSON.parse(String(form.get('subjects') ?? '[]')));
@@ -128,7 +130,7 @@ export function parseRecordSubmission(
   if (rows.some((r) => !grades.includes(r.grade))) return { error: 'missingGrade' };
   if (new Set(rows.map((r) => r.subjectId)).size !== rows.length) return { error: 'generic' };
 
-  return { examYear, subjects: rows.map((r) => ({ subjectId: r.subjectId, grade: r.grade, customName: r.customName ? cleanSubjectName(r.customName) : null })) };
+  return { examYear, subjects: rows.map((r) => ({ subjectId: r.subjectId, grade: r.grade, customName: r.customName ? cleanSubjectName(r.customName) : null, ...(options.mastery ? { masteryLevel: r.masteryLevel ?? null } : {}) })) };
 }
 
 // ── Results after SPM (pre-university and diploma) ──────────────────────────

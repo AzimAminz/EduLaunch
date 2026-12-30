@@ -15,6 +15,17 @@ export function requirementsFor(requirements: PublishedRequirement[], snapshot: 
   return [];
 }
 
+/** Routes for which the official source publishes only the general requirements (Syarat Am), never a programme's own. */
+const GENERAL_ONLY_ROUTES = new Set(['diploma', 'dvm', 'dkm']);
+
+/**
+ * Whether only Syarat Am is known for this requirement. Meeting it does not mean the student can enter (Medicine asks
+ * a diploma holder for far more than a pass in Bahasa Melayu), so it is worded apart from "eligible". It ends by
+ * itself once a Syarat Khas line is added.
+ */
+export const isGeneralOnly = (requirement: PublishedRequirement): boolean =>
+  GENERAL_ONLY_ROUTES.has(requirement.entryRoute) && !requirement.rules.some((r) => r.part === 'special');
+
 const RANK = { eligible: 0, almost: 1, not_yet: 2 } as const;
 
 /**

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FormAlert, PasswordField, TextField } from '@/components/auth/fields';
+import { MalaysianStates } from '@edulaunch/contracts';
+import { FormAlert, PasswordField, SelectField, TextField } from '@/components/auth/fields';
 import { Modal } from '@/components/ui/modal';
 import { Notice } from '@/components/ui/notice';
 import { useFormAction } from '@/components/ui/use-form-action';
@@ -119,7 +120,7 @@ function ReadRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export function ProfileForm({ locale, values, t, errors }: { locale: string; values: { fullName: string; schoolName: string; dateOfBirth: string }; t: T; errors: Errors }) {
+export function ProfileForm({ locale, values, t, errors }: { locale: string; values: { fullName: string; schoolName: string; state: string; dateOfBirth: string }; t: T; errors: Errors }) {
   const [editing, setEditing] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -142,6 +143,7 @@ export function ProfileForm({ locale, values, t, errors }: { locale: string; val
     pendingValues.current = {
       fullName: String(fd.get('fullName') ?? '').trim(),
       schoolName: String(fd.get('schoolName') ?? '').trim(),
+      state: String(fd.get('state') ?? ''),
       dateOfBirth: String(fd.get('dateOfBirth') ?? '').trim(),
     };
     onSubmit(e);
@@ -173,6 +175,7 @@ export function ProfileForm({ locale, values, t, errors }: { locale: string; val
           <dl className="divide-y divide-line border-t border-line pt-2">
             <ReadRow label={t.profile.fullName} value={shown.fullName || <span className="font-normal text-muted">{t.view.notSet}</span>} />
             <ReadRow label={t.profile.school} value={shown.schoolName || <span className="font-normal text-muted">{t.view.notSet}</span>} />
+            <ReadRow label={t.profile.state} value={shown.state || <span className="font-normal text-muted">{t.view.notSet}</span>} />
             <ReadRow label={t.profile.dateOfBirth} value={shown.dateOfBirth || <span className="font-normal text-muted">{t.view.notSet}</span>} />
           </dl>
         }
@@ -182,6 +185,7 @@ export function ProfileForm({ locale, values, t, errors }: { locale: string; val
             <FormAlert>{!pending && state.error ? errors[state.error] : undefined}</FormAlert>
             <TextField name="fullName" label={t.profile.fullName} defaultValue={shown.fullName} maxLength={120} autoComplete="name" required error={err(state, errors, 'fullName')} />
             <TextField name="schoolName" label={t.profile.school} hint={t.profile.schoolHint} defaultValue={shown.schoolName} maxLength={160} autoComplete="organization" error={err(state, errors, 'schoolName')} />
+            <SelectField name="state" label={t.profile.state} hint={t.profile.stateHint} empty={t.profile.stateEmpty} options={MalaysianStates} defaultValue={shown.state} autoComplete="address-level1" />
             <TextField name="dateOfBirth" type="date" label={t.profile.dateOfBirth} hint={t.profile.dateOfBirthHint} defaultValue={shown.dateOfBirth} autoComplete="bday" error={err(state, errors, 'dateOfBirth')} />
             <EditFooter pending={pending} saveLabel={t.view.saveChanges} cancelLabel={t.view.cancel} onCancel={requestCancel} />
           </form>

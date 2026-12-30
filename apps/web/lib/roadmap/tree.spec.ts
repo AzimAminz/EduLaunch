@@ -5,7 +5,7 @@ const texts: TreeInput['t'] = {
   routes: { form4_stream: { name: 'Aliran' }, spm: { name: 'SPM' }, foundation: { name: 'Asasi' }, matriculation: { name: 'Matrikulasi' }, stpm: { name: 'STPM' }, diploma: { name: 'Diploma' }, tvet: { name: 'TVET' }, degree: { name: 'Ijazah' } },
   reachable: '{count} padanan',
   noMatch: 'Tiada padanan',
-  eligible: 'Layak',
+  eligible: 'Layak', generalOnly: 'Syarat am dipenuhi',
   almost: 'Hampir layak',
   notYet: 'Belum layak',
   more: '+{count} lagi',
@@ -18,6 +18,10 @@ const texts: TreeInput['t'] = {
   chooseField: 'Pilih bidang',
   preparing: 'Sedang disediakan',
   bothSub: 'Bandingkan gaji',
+  branches: { school: 'Sekolah menengah', college: 'Kolej Vokasional' },
+  packages: '{count} pakej',
+  courses: '{count} kursus',
+  colleges: '{count} kolej',
 };
 
 const rec = (id: string, studyLevel: string, eligibility: 'eligible' | 'almost' | 'not_yet', score = 0) => ({
@@ -38,6 +42,7 @@ const input = (over: Partial<TreeInput>): TreeInput => ({
   planProgramme: null,
   institution: () => 'Universiti Teknikal Malaysia Melaka',
   institutionShort: () => 'UTeM',
+  isCollege: (id) => id === 'kv',
   levelName: (l) => l,
   diploma: null,
   recommendationsHref: '/ms/cadangan',
@@ -65,6 +70,26 @@ describe('buildTree', () => {
     expect(diploma.tone).toBe('plan');
     expect(diploma.children[0]).toMatchObject({ id: 'p:z', tone: 'plan', sub: 'UTeM · Hampir layak' });
     expect(planPath(root)).toEqual(['r:diploma', 'p:z']);
+  });
+
+  it('gives Form 1–3 two ways: a school package, and a Kolej Vokasional course taught at several colleges', () => {
+    const at = (id: string, institutionId: string | null, colleges = 1) => ({ ...rec(id, 'form4_stream', 'eligible'), details: { ...rec(id, 'form4_stream', 'eligible').details, institutionId, campuses: Array.from({ length: colleges }, (_, i) => `KV Ujian ${i}, Johor`) } });
+    const root = buildTree(input({ level: 'form1_3', items: [at('stem', 'kpm'), at('elektrik', 'kv', 56), at('marin', 'kv')] }));
+    expect(root.children.map((c) => [c.id, c.sub])).toEqual([['b:school', '1 pakej'], ['b:college', '2 kursus']]);
+    expect(root.children[1]!.children.map((c) => c.sub)).toEqual(['56 kolej', 'KV Ujian 0, Johor']);
+  });
+
+  it('keeps the vocational way in view while it has no courses yet', () => {
+    const root = buildTree(input({ level: 'form1_3', items: [rec('stem', 'form4_stream', 'eligible')] }));
+    expect(root.children[1]).toMatchObject({ id: 'b:college', tone: 'muted', sub: 'Sedang disediakan', children: [] });
+  });
+
+  it('says "general requirements met", not "eligible", when only Syarat Am was checked', () => {
+    const r = rec('x', 'degree', 'eligible');
+    const root = buildTree(input({ level: 'after_preu', higherQualification: 'diploma', items: [{ ...r, details: { ...r.details, generalOnly: true } }], diploma: { hasResult: true, nec: '0613', groups: [] } }));
+    const node = root.children.find((c) => c.id === 'path:degree')!.children[0]!;
+    expect(node.sub).toContain('Syarat am dipenuhi');
+    expect(node.info).toMatchObject({ kind: 'programme', eligibility: 'general_only' });
   });
 
   it('gives a diploma holder three paths, built from the diploma field', () => {

@@ -93,7 +93,7 @@ export class UpdateEducationLevel implements UseCase<LevelChange, MeView> {
 /** Read model for the recommendation service. */
 type RecordSnapshot = ReturnType<AcademicRecordSnapshotSource['toSnapshot']>;
 interface AcademicRecordSnapshotSource {
-  toSnapshot(): { qualification: string; kind: string; subjects: Array<{ subjectId: string; grade: string; customName: string | null }> };
+  toSnapshot(): { qualification: string; kind: string; subjects: Array<{ subjectId: string; grade: string; customName: string | null; masteryLevel?: number | null }> };
 }
 
 /**
@@ -141,7 +141,7 @@ export class GetStudentSnapshot implements UseCase<{ studentId: string }, Studen
       gradeScale: graded?.qualification === 'school' ? 'school' : 'spm',
       // Subjects typed by the student are not in the catalogue, so no programme requirement can refer to them.
       grades: [
-        ...(graded?.subjects ?? []).filter((s) => s.customName === null).map((s) => ({ subjectId: s.subjectId, grade: s.grade, scale: graded!.qualification as 'spm' | 'school' })),
+        ...(graded?.subjects ?? []).filter((s) => s.customName === null).map((s) => ({ subjectId: s.subjectId, grade: s.grade, scale: graded!.qualification as 'spm' | 'school', masteryLevel: s.masteryLevel ?? null })),
         // STPM, A-Level, matriculation and foundation subject grades, for degree requirements on those subjects.
         ...(higher && hasSubjectGrades(higher.qualification) ? higher.subjects : [])
           .filter((s) => s.customName === null)

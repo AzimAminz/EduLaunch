@@ -1,0 +1,3267 @@
+{
+  "collected_on": "2026-12-30",
+  "total": 86,
+  "colleges": [
+    {
+      "college_id": "kv-ert-azizah",
+      "official_name": "KOLEJ VOKASIONAL (ERT) AZIZAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL (ERT) AZIZAH"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "JALAN DATIN HALIMAH, 80350 JOHOR BAHRU, JOHOR",
+      "address_on_spskt4": [
+        "JALAN DATIN HALIMAH | 80350,JOHOR BAHRU | NO. TEL: 07-2361040"
+      ],
+      "website": "https://kvertazizah.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kvazizah@gmail.com",
+        "jha1002@moe.gov.my"
+      ],
+      "phone": "07-2361040",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalERTAzizah/",
+        "https://www.tiktok.com/@kv.ert.azizah",
+        "https://www.youtube.com/@kvertazizah3864"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "519"
+    },
+    {
+      "college_id": "kv-batu-pahat",
+      "official_name": "KOLEJ VOKASIONAL BATU PAHAT",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BATU PAHAT"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "KM 7, JALAN KLUANG, 83000 BATU PAHAT, JOHOR",
+      "address_on_spskt4": [
+        "KM 7, JALAN KLUANG | 83000,BATU PAHAT | NO. TEL: 07-4312051"
+      ],
+      "website": "https://kvbatupahat.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "JHA0002@moe.edu.my",
+        "smtbp@streamyx.com"
+      ],
+      "phone": "07-4312051",
+      "social_media": [
+        "https://www.facebook.com/kvbatupahatjohor/",
+        "https://www.youtube.com/@StudioKVoBP/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "520"
+    },
+    {
+      "college_id": "kv-kluang",
+      "official_name": "KOLEJ VOKASIONAL KLUANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KLUANG"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "Km 3, Jalan Mengkibol, 86000, Kluang, Johor.",
+      "address_on_spskt4": [
+        "KM 3, JALAN MENGKIBOL | 86000,KLUANG | NO. TEL: 07-7721482"
+      ],
+      "website": "https://kvkluang.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kvkluang@gmail.com/jha2001@moe.edu.my"
+      ],
+      "phone": "07-7721482",
+      "social_media": [
+        "https://www.facebook.com/kvkluang/",
+        "https://www.instagram.com/kvkluang/",
+        "https://www.tiktok.com/@kvkluang",
+        "https://www.youtube.com/@kvkluang"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "517"
+    },
+    {
+      "college_id": "kv-kota-tinggi",
+      "official_name": "KOLEJ VOKASIONAL KOTA TINGGI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KOTA TINGGI"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "PETI SURAT 65, 81907 KOTA TINGGI, JOHOR",
+      "address_on_spskt4": [
+        "PETI SURAT 65 | 81907,KOTA TINGGI | NO. TEL: 07-8835367"
+      ],
+      "website": "https://kvkotatinggi.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha3002@moe.edu.my"
+      ],
+      "phone": "07-8835367",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Kota-Tinggi-Rasmi-100080126628142/",
+        "https://www.instagram.com/kv.kotatinggi/",
+        "https://www.tiktok.com/@kvkt.rasmi",
+        "https://www.youtube.com/@kolejvokasionalkotatinggi4570"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "522"
+    },
+    {
+      "college_id": "kv-muar",
+      "official_name": "KOLEJ VOKASIONAL MUAR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL MUAR"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "JALAN SUNGAI ABONG, 84000 MUAR, JOHOR",
+      "address_on_spskt4": [
+        "JALAN SUNGAI ABONG | 84000,MUAR | NO. TEL: 06-9512212"
+      ],
+      "website": "https://kvmuar.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha5001@moe.edu.my"
+      ],
+      "phone": "06-9512212",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalMuar/",
+        "https://www.instagram.com/kolejvokasionalmuar/",
+        "https://www.tiktok.com/@kolejvokasionalmuar",
+        "https://www.youtube.com/@tvpsskovartv"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "516"
+    },
+    {
+      "college_id": "kv-pagoh",
+      "official_name": "KOLEJ VOKASIONAL PAGOH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PAGOH"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "JALAN RENCHONG-GOMBANG",
+      "address_on_spskt4": [
+        "JALAN RENCHONG-GOMBANG, PAGOH | 84600,MUAR | NO. TEL: 06-9741069"
+      ],
+      "website": "https://kvpagoh.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha5002@moe.edu.my",
+        "kvpagoh@gmail.com"
+      ],
+      "phone": "013-2342277",
+      "social_media": [
+        "https://www.facebook.com/kv.pagoh.7/",
+        "https://www.instagram.com/kvpagoh_official",
+        "https://www.tiktok.com/@kvpagohofficial",
+        "https://www.youtube.com/@tvpsskovartv"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"013-2342277\"; SPSKT4 \"JALAN RENCHONG-GOMBANG, PAGOH | 84600,MUAR | NO. TEL: 06-9741069\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "598"
+    },
+    {
+      "college_id": "kv-pasir-gudang",
+      "official_name": "KOLEJ VOKASIONAL PASIR GUDANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PASIR GUDANG"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "JALAN LIMBUNGAN, KAMPUNG PASIR PUTIH 81700 PASIR GUDANG JOHOR",
+      "address_on_spskt4": [
+        "JALAN LIMBUNGAN | 81700,PASIR GUDANG | NO. TEL: 07-2712066"
+      ],
+      "website": "Not Found",
+      "website_check": "Not Found",
+      "emails": [
+        "jha1004@moe.edu.my"
+      ],
+      "phone": "072712066",
+      "social_media": "Not Found",
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district",
+        "website",
+        "diploma_programmes"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "19976"
+    },
+    {
+      "college_id": "kv-perdagangan",
+      "official_name": "KOLEJ VOKASIONAL PERDAGANGAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PERDAGANGAN JOHOR BAHRU"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "SUSUR 7, JALAN TUN ABDUL RAZAK 80350 JOHOR BAHRU, JOHOR DARUL TAKZIM",
+      "address_on_spskt4": [
+        "JALAN TUN ABDUL RAZAK | 80350,JOHOR BAHRU | NO. TEL: 07-2374378"
+      ],
+      "website": "https://kvdagang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "JHA1003@moe.edu.my"
+      ],
+      "phone": "07-2374378",
+      "social_media": [
+        "https://www.facebook.com/KVPerdaganganJB",
+        "https://www.tiktok.com/@kvdagang",
+        "https://www.youtube.com/@kvperdagangan/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "592"
+    },
+    {
+      "college_id": "kv-segamat",
+      "official_name": "KOLEJ VOKASIONAL SEGAMAT",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SEGAMAT"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "KM.5 JALAN GENUANG 85000 SEGAMAT JOHOR",
+      "address_on_spskt4": [
+        "KM 5, JALAN GENUANG | 85000,SEGAMAT | NO. TEL: 07-9433103"
+      ],
+      "website": "https://kvsegamat.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha7002@moe.edu.my"
+      ],
+      "phone": "079433103",
+      "social_media": [
+        "https://www.facebook.com/kvsegamat.johor/",
+        "https://www.instagram.com/kvsegamat/",
+        "https://www.tiktok.com/@kvsegamatjohor",
+        "https://www.youtube.com/@kolejvokasionalsegamat3466"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "521"
+    },
+    {
+      "college_id": "kv-tanjung-piai",
+      "official_name": "KOLEJ VOKASIONAL TANJUNG PIAI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TANJUNG PIAI"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "Kampung Sungai Buntu, Penerok, 82300 Kukup, Pontian, Johor.",
+      "address_on_spskt4": [
+        "KAMPUNG SUNGAI BUNTU | 82300,KUKUP PONTIAN | NO. TEL: 07-6960535"
+      ],
+      "website": "https://kvtpiai.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha6001@moe.edu.my"
+      ],
+      "phone": "076960535",
+      "social_media": [
+        "https://www.instagram.com/kvtanjungpiai_official/",
+        "https://www.tiktok.com/@kvtpi_official",
+        "https://www.youtube.com/@KVTPi_JHA6001"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "594"
+    },
+    {
+      "college_id": "kv-tanjung-puteri",
+      "official_name": "KOLEJ VOKASIONAL TANJUNG PUTERI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TANJUNG PUTERI"
+      ],
+      "state": "Johor",
+      "district": "Not Found",
+      "address": "774, JALAN YAHYA AL-DATAR, 80300 JOHOR BAHRU, JOHOR",
+      "address_on_spskt4": [
+        "JALAN YAHYA AL-DATAR | 80300,JOHOR BAHRU | NO. TEL: 07-2220051"
+      ],
+      "website": "https://kvtp.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "jha1001@moe.edu.my"
+      ],
+      "phone": "07-2220051",
+      "social_media": [
+        "https://www.facebook.com/kvtpjb/",
+        "https://www.instagram.com/kvtpjb/",
+        "https://www.tiktok.com/@kvtpjb",
+        "https://www.youtube.com/@tvpsskvtp"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "518"
+    },
+    {
+      "college_id": "kv-alor-setar",
+      "official_name": "KOLEJ VOKASIONAL ALOR SETAR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL ALOR SETAR"
+      ],
+      "state": "Kedah",
+      "district": "Not Found",
+      "address": "JALAN STADIUM, KOMPLEKS PENDIDIKAN JALAN STADIUM, 05100 ALOR SETAR, KEDAH",
+      "address_on_spskt4": [
+        "KOMPLEKS PENDIDIKAN, JALAN STADIUM | 05100,ALOR SETAR | NO. TEL: 04-7333363"
+      ],
+      "website": "https://kvalorsetar.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kha2001@moe.edu.my"
+      ],
+      "phone": "04-7333363",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalalorsetar/",
+        "https://www.instagram.com/kvalorsetar/",
+        "https://www.tiktok.com/@kolejvokasionalalorsetar",
+        "https://www.youtube.com/@KVAlorSetarMedia"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "523"
+    },
+    {
+      "college_id": "kv-kulim",
+      "official_name": "KOLEJ VOKASIONAL KULIM",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KULIM"
+      ],
+      "state": "Kedah",
+      "district": "Not Found",
+      "address": "KOLEJ VOKASIONAL KULIM, JALAN JUNJONG, KULIM",
+      "address_on_spskt4": [
+        "JALAN JUNJUNG | 09000,KULIM | NO. TEL: 04-4905432"
+      ],
+      "website": "https://kvkulim.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kha5002@moe.edu.my"
+      ],
+      "phone": "04-4905432",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalkulim/",
+        "https://www.instagram.com/kvkulim/",
+        "https://www.tiktok.com/@kvkulimdihati",
+        "https://www.youtube.com/@KVKULIM-CM1KPM-SK-Laman"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "524"
+    },
+    {
+      "college_id": "kv-pulau-langkawi",
+      "official_name": "KOLEJ VOKASIONAL PULAU LANGKAWI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL LANGKAWI"
+      ],
+      "state": "Kedah",
+      "district": "Not Found",
+      "address": "JALAN BATU ASAH, 07000 LANGKAWI, KEDAH",
+      "address_on_spskt4": [
+        "JALAN PADANG GAUNG | 07000,LANGKAWI | NO. TEL: 04-9666454"
+      ],
+      "website": "https://kvlangkawi.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kha6002@moe.edu.my",
+        "tekniklangkawi@yahoo.com"
+      ],
+      "phone": "04-9666454",
+      "social_media": [
+        "https://www.facebook.com/KOVLAKVLANGKAWI/",
+        "https://www.instagram.com/kv_langkawi/",
+        "https://www.tiktok.com/@kvlangkawiofficial",
+        "https://www.youtube.com/@kvlangkawi8826"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "526"
+    },
+    {
+      "college_id": "kv-sungai-petani-1",
+      "official_name": "KOLEJ VOKASIONAL SUNGAI PETANI 1",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SUNGAI PETANI 1"
+      ],
+      "state": "Kedah",
+      "district": "Not Found",
+      "address": "LOT 82, KAMPUNG SUNGAI TUKANG, 08000 SUNGAI PETANI, KEDAH",
+      "address_on_spskt4": [
+        "LOT 82, KAMPUNG SUNGAI TUKANG | 08000,SUNGAI PETANI | NO. TEL: 04-4428972"
+      ],
+      "website": "https://kvsp1.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "kha3003@moe.edu.my"
+      ],
+      "phone": "04-4428972",
+      "social_media": [
+        "https://www.facebook.com/kvsp1",
+        "https://www.instagram.com/kv_sungai_petani1/",
+        "https://www.tiktok.com/@kvsungaipetani1",
+        "https://www.youtube.com/@kvsp1_kpm"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "525"
+    },
+    {
+      "college_id": "kv-sungai-petani-2",
+      "official_name": "KOLEJ VOKASIONAL SUNGAI PETANI 2",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SUNGAI PETANI 2"
+      ],
+      "state": "Kedah",
+      "district": "Not Found",
+      "address": "LOT 82, KG. SG. TUKANG, 08000 SUNGAI PETANI, KEDAH",
+      "address_on_spskt4": [
+        "LOT 82, KAMPUNG SUNGAI TUKANG | 08000,SUNGAI PETANI | NO. TEL: 04-4429034"
+      ],
+      "website": "https:/kvsp2.moe.edu.my",
+      "website_check": "Tidak dapat dicapai pada 2026-12-30",
+      "emails": [
+        "kha3004@moe.edu.my"
+      ],
+      "phone": "04-4429034",
+      "social_media": "Not Found",
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district",
+        "social_media"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "527"
+    },
+    {
+      "college_id": "kv-bachok",
+      "official_name": "KOLEJ VOKASIONAL BACHOK",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BACHOK"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "PERSIARAN TAN SRI MOHAMAED YAACOB 16300 BACHOK, KELANTAN",
+      "address_on_spskt4": [
+        "TANGOK | 16300,BACHOK | NO. TEL: 09-7859042"
+      ],
+      "website": "https://kvbachok.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha0001@moe.edu.my"
+      ],
+      "phone": "09-7783834",
+      "social_media": [
+        "https://www.facebook.com/KVBachok",
+        "https://www.tiktok.com/@kvbachok",
+        "https://www.youtube.com/@KVBachokStrim"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"09-7783834\"; SPSKT4 \"TANGOK | 16300,BACHOK | NO. TEL: 09-7859042\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "585"
+    },
+    {
+      "college_id": "kv-kuala-krai",
+      "official_name": "KOLEJ VOKASIONAL KUALA KRAI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUALA KRAI"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "KM2 LEBUHRAYA KUALA KRAI - GUA MUSANG, 18000 KUALA KRAI, KELANTAN",
+      "address_on_spskt4": [
+        "LEBUHRAYA KUALA KRAI - GUA MUSANG | 18000,KUALA KRAI | NO. TEL: 09-9653023"
+      ],
+      "website": "https://kvkualakrai.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha7002@moe.edu.my",
+        "smtkkrai@gmail.com"
+      ],
+      "phone": "09-9602400",
+      "social_media": [
+        "https://www.facebook.com/kv.kualakrai.7/",
+        "https://www.instagram.com/mppkvkk_official/",
+        "https://www.tiktok.com/@upkkvkkrai/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"09-9602400\"; SPSKT4 \"LEBUHRAYA KUALA KRAI - GUA MUSANG | 18000,KUALA KRAI | NO. TEL: 09-9653023\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "529"
+    },
+    {
+      "college_id": "kv-pasir-mas",
+      "official_name": "KOLEJ VOKASIONAL PASIR MAS",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PASIR MAS"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "JALAN TENDONG-BUNUT SUSU, 17020 PASIR MAS, KELANTAN",
+      "address_on_spskt4": [
+        "JALAN TENDONG - BUNUT SUSU | 17020,PASIR MAS | NO. TEL: 09-7198622"
+      ],
+      "website": "https://kvpasirmas.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha3002@moe.edu.my"
+      ],
+      "phone": "09-7198622",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Pasir-Mas-100063598570014/",
+        "https://www.instagram.com/upk_kvpm",
+        "https://www.tiktok.com/@upk_kvpm/",
+        "https://www.youtube.com/@upkkvpasirmas7153"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "531"
+    },
+    {
+      "college_id": "kv-pasir-puteh",
+      "official_name": "KOLEJ VOKASIONAL PASIR PUTEH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PASIR PUTEH"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "JALAN PASIR PUTEH - SEMERAK 16800 PASIR PUTEH",
+      "address_on_spskt4": [
+        "JALAN PASIR PUTEH - SEMERAK | 16800,PASIR PUTEH | NO. TEL: 09-7860517"
+      ],
+      "website": "https://kvpp.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha4001@moe.edu.my"
+      ],
+      "phone": "097860517",
+      "social_media": [
+        "https://www.facebook.com/kvpasirputeh/",
+        "https://www.tiktok.com/@kvpasirputeh",
+        "https://www.youtube.com/@teaminovasikvpp"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "595"
+    },
+    {
+      "college_id": "kv-pengkalan-chepa",
+      "official_name": "KOLEJ VOKASIONAL PENGKALAN CHEPA",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PENGKALAN CHEPA"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "PENGKALAN CHEPA 16100 KOTA BHARU KELANTAN",
+      "address_on_spskt4": [
+        "PENGKALAN CHEPA | 16100,KOTA BHARU | NO. TEL: 09-7738382"
+      ],
+      "website": "https://kvpc.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha1001@moe.edu.my"
+      ],
+      "phone": "09-7738382",
+      "social_media": [
+        "https://www.facebook.com/KVKualaKlawangOfficial/",
+        "https://www.youtube.com/@tvpsskvkk8570"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "528"
+    },
+    {
+      "college_id": "kv-tanah-merah",
+      "official_name": "KOLEJ VOKASIONAL TANAH MERAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TANAH MERAH"
+      ],
+      "state": "Kelantan",
+      "district": "Not Found",
+      "address": "KM3 JALAN TANAH MERAH, MACHANG, 17500 TANAH MERAH, KELANTAN",
+      "address_on_spskt4": [
+        "KM 3, JALAN TANAH MERAH - MACHANG | 17500,TANAH MERAH | NO. TEL: 09-9556078"
+      ],
+      "website": "https://kvtanahmerah.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "dha5002@moe.edu.my",
+        "kvtmerah@gmail.com"
+      ],
+      "phone": "09-9502250",
+      "social_media": [
+        "https://www.facebook.com/KVTanahMerah/",
+        "https://www.instagram.com/kv_tanah_merah_offical/",
+        "https://www.tiktok.com/@kvtanahmerahrasmi",
+        "https://www.youtube.com/@kvtm2624"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"09-9502250\"; SPSKT4 \"KM 3, JALAN TANAH MERAH - MACHANG | 17500,TANAH MERAH | NO. TEL: 09-9556078\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "530"
+    },
+    {
+      "college_id": "kv-ert-setapak",
+      "official_name": "KOLEJ VOKASIONAL ERT SETAPAK",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL (ERT) SETAPAK"
+      ],
+      "state": "Kuala Lumpur",
+      "district": "Not Found",
+      "address": "JALAN GENTING KELANG SETAPAK 53300 KUALA LUMPUR",
+      "address_on_spskt4": [
+        "JALAN GENTING KELANG | 53300,KUALA LUMPUR | NO. TEL: 03-41492099"
+      ],
+      "website": "https://kverts.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "wha0001@moe.edu.my"
+      ],
+      "phone": "03-41492099",
+      "social_media": [
+        "https://www.facebook.com/official.kverts/",
+        "https://www.instagram.com/kvertsetapak/",
+        "https://www.tiktok.com/@kvertsetapak",
+        "https://www.youtube.com/@UPKKVERTS"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "533"
+    },
+    {
+      "college_id": "kv-setapak",
+      "official_name": "KOLEJ VOKASIONAL SETAPAK",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SETAPAK"
+      ],
+      "state": "Kuala Lumpur",
+      "district": "Not Found",
+      "address": "JALAN GENTING KLANG, SETAPAK, 53300 SETAPAK, KUALA LUMPUR",
+      "address_on_spskt4": [
+        "JALAN GENTING KELANG | 53300,KUALA LUMPUR | NO. TEL: 03-41495578"
+      ],
+      "website": "https://kvsetapak.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "wha0002@moe.gov.my"
+      ],
+      "phone": "03-41495578",
+      "social_media": [
+        "https://www.instagram.com/kvsetapak_official/",
+        "https://www.tiktok.com/@kvsetapakkl",
+        "https://www.youtube.com/@kvsetapak-dl"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "532"
+    },
+    {
+      "college_id": "kv-labuan",
+      "official_name": "KOLEJ VOKASIONAL LABUAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL LABUAN"
+      ],
+      "state": "Labuan",
+      "district": "Not Found",
+      "address": "KM 7, JALAN TANJUNG KUBONG 87013 W.P. LABUAN, D/A : PETI SURAT 80276,",
+      "address_on_spskt4": [
+        "KM 7, JALAN TANJUNG KUBONG, | 87013,LABUAN | NO. TEL: 087-461970"
+      ],
+      "website": "https://kvlabuan.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "wha1099@moe.edu.my"
+      ],
+      "phone": "087-461970",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalLabuan/",
+        "https://www.instagram.com/kolejvokasionallabuan/",
+        "https://www.tiktok.com/@kvlabuan",
+        "https://www.youtube.com/@kolejvokasionallabuan9366"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "534"
+    },
+    {
+      "college_id": "kv-datuk-seri-abu-zahar-isnin",
+      "official_name": "KOLEJ VOKASIONAL DATUK SERI ABU ZAHAR ISNIN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL DATUK SERI ABU ZAHAR ISNIN"
+      ],
+      "state": "Melaka",
+      "district": "Not Found",
+      "address": "77000 JASIN, MELAKA.",
+      "address_on_spskt4": [
+        "TEMELONG | 77000,JASIN | NO. TEL: 06-5291010"
+      ],
+      "website": "https://kvdsazi.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "mha1001@moe.edu.my"
+      ],
+      "phone": "06-5291010",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalDSAZI/",
+        "https://www.tiktok.com/@kvdsazi.melaka"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "537"
+    },
+    {
+      "college_id": "kv-datuk-seri-mohd-zin",
+      "official_name": "KOLEJ VOKASIONAL DATUK SERI MOHD. ZIN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL DATUK SERI MOHD ZIN"
+      ],
+      "state": "Melaka",
+      "district": "Not Found",
+      "address": "JALAN PENGKALAN 78000 ALOR GAJAH MELAKA",
+      "address_on_spskt4": [
+        "JALAN PENGKALAN | 78000,ALOR GAJAH | NO. TEL: 06-5561200"
+      ],
+      "website": "https://kvdsmz.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "mha0001@moe.edu.my"
+      ],
+      "phone": "06-5560200",
+      "social_media": [
+        "https://www.facebook.com/KvDatukSeriMohdZin/",
+        "https://www.tiktok.com/@kvdsmz.official",
+        "https://www.youtube.com/@kolejvokasionaldatukserimo3711"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"06-5560200\"; SPSKT4 \"JALAN PENGKALAN | 78000,ALOR GAJAH | NO. TEL: 06-5561200\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "535"
+    },
+    {
+      "college_id": "kv-melaka-tengah",
+      "official_name": "KOLEJ VOKASIONAL MELAKA TENGAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL MELAKA TENGAH"
+      ],
+      "state": "Melaka",
+      "district": "Not Found",
+      "address": "BUKIT KATIL, 75450 MELAKA TENGAH, MELAKA",
+      "address_on_spskt4": [
+        "BUKIT KATIL | 75450,MELAKA | NO. TEL: 06-2326190"
+      ],
+      "website": "https://kvmelakatengah.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "mha2002@moe.edu.my"
+      ],
+      "phone": "06-2326190",
+      "social_media": [
+        "https://www.facebook.com/kvmelakatengah/",
+        "https://www.instagram.com/kvmelakatengah/",
+        "https://www.tiktok.com/@kv.melaka.tengah/",
+        "https://www.youtube.com/kvmelakatengah"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "536"
+    },
+    {
+      "college_id": "kv-ampangan",
+      "official_name": "KOLEJ VOKASIONAL AMPANGAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL AMPANGAN"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "AMPANGAN 70400 AMPANGAN NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "AMPANGAN | 70400,SEREMBAN | NO. TEL: 06-7624981"
+      ],
+      "website": "https://kvampangan.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "nha4001@moe.edu.my"
+      ],
+      "phone": "06-7624981",
+      "social_media": [
+        "https://www.facebook.com/pages/Kolej-Vokasional-Ampangan-Seremban/825786940922560",
+        "https://www.instagram.com/kvampangan/",
+        "https://www.tiktok.com/@kvampangan"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "538"
+    },
+    {
+      "college_id": "kv-dato-lela-maharaja",
+      "official_name": "KOLEJ VOKASIONAL DATO LELA MAHARAJA",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL DATO' LELA MAHARAJA"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "KM 20, JALAN SEREMBAN TAMPIN, CHEMBONG, 71300 REMBAU NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "KM 20, JALAN SEREMBAN TAMPIN, CHEMBONG | 71300,REMBAU | NO. TEL: 06-6851218"
+      ],
+      "website": "https://kvdlm.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "nha3002@moe.edu.my"
+      ],
+      "phone": "06-6851218",
+      "social_media": [
+        "https://www.facebook.com/kvdlm/",
+        "https://www.youtube.com/@kvdlmtv9146"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "543"
+    },
+    {
+      "college_id": "kv-dato-undang-hj-muhamad-sharip",
+      "official_name": "KOLEJ VOKASIONAL DATO' UNDANG HJ. MUHAMAD SHARIP",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL DATO' UNDANG HJ. MUHAMAD SHARIP"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "JALAN DATO' RAJA MOHD. DOM 71300 REMBAU NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "JALAN RAJA MOHD DOM | 71300,REMBAU | NO. TEL: 06-6851241"
+      ],
+      "website": "https://kvduhms.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "nha3001@moe.edu.my",
+        "kvduhms@gmail.com"
+      ],
+      "phone": "06-6851241",
+      "social_media": [
+        "https://www.facebook.com/KV.Dato.Undang.Hj.Muhamad.Sharip/",
+        "https://www.instagram.com/kv_duhms/",
+        "https://www.tiktok.com/@kvduhms_rembau",
+        "https://www.youtube.com/@kvdatoundanghj.muhamadshar7404/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "542"
+    },
+    {
+      "college_id": "kv-juasseh",
+      "official_name": "KOLEJ VOKASIONAL JUASSEH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL JUASSEH"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "JALAN BATU KIKIR, 72500 JUASSEH NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "JALAN BATU KIKIR | 72500,KUALA PILAH | NO. TEL: 06-4981572"
+      ],
+      "website": "https://kvjuasseh.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "nha1001@moe.edu.my"
+      ],
+      "phone": "06-4981572",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Juasseh-100075950515870/",
+        "https://www.instagram.com/kv_juasseh/",
+        "https://www.tiktok.com/@kvjuasseh_n9",
+        "https://www.youtube.com/@TvKvj-td7jc"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "539"
+    },
+    {
+      "college_id": "kv-kuala-klawang",
+      "official_name": "KOLEJ VOKASIONAL KUALA KLAWANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUALA KLAWANG"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "KM 3, JALAN TITI 71600 KUALA KLAWANG NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "KM 3, JALAN TITI, | 71600,JELEBU | NO. TEL: 06-6137463"
+      ],
+      "website": "https://kvkualaklawang.moe.edu.my",
+      "website_check": "Tidak dapat dicapai pada 2026-12-30",
+      "emails": [
+        "nha0001@moe.edu.my"
+      ],
+      "phone": "06-6137463",
+      "social_media": "Not Found",
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district",
+        "social_media"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "541"
+    },
+    {
+      "college_id": "kv-port-dickson",
+      "official_name": "KOLEJ VOKASIONAL PORT DICKSON",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PORT DICKSON"
+      ],
+      "state": "Negeri Sembilan",
+      "district": "Not Found",
+      "address": "KM 5, JALAN SEREMBAN 71000 PORT DICKSON NEGERI SEMBILAN",
+      "address_on_spskt4": [
+        "KM 5, JALAN SEREMBAN | 71000,PORT DICKSON | NO. TEL: 06-6512266"
+      ],
+      "website": "https://kvportdickson.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "nha2002@moe.edu.my"
+      ],
+      "phone": "06-6512266",
+      "social_media": [
+        "https://www.facebook.com/people/KV-Port-Dickson/61581708341579/#",
+        "https://www.instagram.com/kvpdofficial/",
+        "https://www.tiktok.com/@mpp_kvpd",
+        "https://www.youtube.com/@upkkolejvokasionalportdick5738"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "540"
+    },
+    {
+      "college_id": "kv-pertanian-chenor",
+      "official_name": "KOLEJ VOKASIONAL (PERTANIAN) CHENOR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL (PERTANIAN) CHENOR"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "BANDAR BARU CHENOR 28100 CHENOR PAHANG",
+      "address_on_spskt4": [
+        "BANDAR BARU CHENOR | 28100,MARAN | NO. TEL: 09-2995330"
+      ],
+      "website": "https://kvchenor.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha9001@moe.edu.my"
+      ],
+      "phone": "092995330",
+      "social_media": [
+        "https://www.facebook.com/Kvpchenor/",
+        "https://www.tiktok.com/@kvpchenor",
+        "https://www.youtube.com/@kvchenor2689"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "550"
+    },
+    {
+      "college_id": "kv-kuantan",
+      "official_name": "KOLEJ VOKASIONAL KUANTAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUANTAN"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "JALAN TENGKU MUHAMAD, 25050 KUANTAN, PAHANG",
+      "address_on_spskt4": [
+        "JALAN TENGKU MUHAMAD | 25050,KUANTAN | NO. TEL: 09-5661705"
+      ],
+      "website": "https://kvkuantan.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha4001@moe.edu.my"
+      ],
+      "phone": "09-5661 705",
+      "social_media": [
+        "https://www.facebook.com/KVKuantan/",
+        "https://www.instagram.com/mppkvkuantan/",
+        "https://www.tiktok.com/@kvkuantan",
+        "https://www.youtube.com/@kolejvokasionalkuantan7658"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "545"
+    },
+    {
+      "college_id": "kv-muadzam-shah",
+      "official_name": "KOLEJ VOKASIONAL MUADZAM SHAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL MUADZAM SHAH"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "JALAN ISTANA 26700 MUADZAM SHAH PAHANG",
+      "address_on_spskt4": [
+        "JALAN ISTANA | 26700,MUADZAM SHAH | NO. TEL: 09-4522788"
+      ],
+      "website": "https://kvmuadzamshah.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha8002@moe.edu.my"
+      ],
+      "phone": "09-4522788",
+      "social_media": [
+        "https://www.facebook.com/kvmuadzamshah.moe.edu.my/",
+        "https://www.instagram.com/kv_muadzamshah/",
+        "https://www.tiktok.com/@kvmuadzamshah",
+        "https://www.youtube.com/@kvmuadzamshah2839"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "1004"
+    },
+    {
+      "college_id": "kv-puteri",
+      "official_name": "KOLEJ VOKASIONAL PUTERI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL PUTERI"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "KM 5, JALAN MENTAKAB 28000 TEMERLOH PAHANG",
+      "address_on_spskt4": [
+        "KM 5, JALAN MENTAKAB | 28000,TEMERLOH | NO. TEL: 09-2961246"
+      ],
+      "website": "https://kvputeritemerloh.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha7001@moe.edu.my"
+      ],
+      "phone": "09-2961246",
+      "social_media": [
+        "https://www.facebook.com/kvputeri.temerloh/",
+        "https://www.tiktok.com/@kv_puteritml",
+        "https://www.youtube.com/@kvputeritemerlohofficial/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "549"
+    },
+    {
+      "college_id": "kv-sultan-ahmad-shah",
+      "official_name": "KOLEJ VOKASIONAL SULTAN AHMAD SHAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SULTAN AHMAD SHAH"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "KOLEJ VOKASIONAL SULTAN AHMAD SHAH, JALAN ROMPIN-ENDAU, Kuala Rompin, Pahang.",
+      "address_on_spskt4": [
+        "JALAN ENDAU - ROMPIN | 26800,KUALA ROMPIN | NO. TEL: 09-4146622"
+      ],
+      "website": "https://kvsas.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha8001@moe.edu.my"
+      ],
+      "phone": "094146622",
+      "social_media": [
+        "https://www.facebook.com/kvsasrompinofficial/",
+        "https://www.instagram.com/kvsas_rompin/",
+        "https://www.tiktok.com/@kvsasrompin",
+        "https://www.youtube.com/@kvsultanahmadshahkpm-sk-ad2615"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "548"
+    },
+    {
+      "college_id": "kv-sultan-haji-ahmad-shah-al-mustain-billah",
+      "official_name": "KOLEJ VOKASIONAL SULTAN HAJI AHMAD SHAH AL-MUSTAIN BILLAH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SULTAN HAJI AHMAD SHAH AL MUSTAIN BILLAH"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "KM 13, JLN LIPIS BENTA 27200 KUALA LIPIS PAHANG",
+      "address_on_spskt4": [
+        "KM 13, JALAN LIPIS - BENTA | 27200,KUALA LIPIS | NO. TEL: 09-3227955"
+      ],
+      "website": "https://kvshaslipis.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha3002@moe.edu.my"
+      ],
+      "phone": "093227955",
+      "social_media": [
+        "https://www.facebook.com/kvshaslipisofficial/",
+        "https://www.instagram.com/kv_sultanhajiahmadshahlipis/",
+        "https://www.tiktok.com/@kvshaslipis",
+        "https://www.youtube.com/@kvsultanahmadshahkpm-sk-ad2615"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "546"
+    },
+    {
+      "college_id": "kv-temerloh",
+      "official_name": "KOLEJ VOKASIONAL TEMERLOH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TEMERLOH"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "Simpang Sanggang, 28020 Temerloh, Pahang.",
+      "address_on_spskt4": [
+        "SIMPANG SANGGANG | 28000,TEMERLOH | NO. TEL: 09-2846344"
+      ],
+      "website": "https://kvtemerloh.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha7002@moe.edu.my"
+      ],
+      "phone": "09-2846344",
+      "social_media": [
+        "https://www.facebook.com/kvtemerlohpahang/",
+        "https://www.instagram.com/kvtemerloh/",
+        "https://www.tiktok.com/@kvtemerloh",
+        "https://www.youtube.com/@kolejvokasionaltemerloh7297"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "544"
+    },
+    {
+      "college_id": "kv-tengku-ampuan-afzan",
+      "official_name": "KOLEJ VOKASIONAL TENGKU AMPUAN AFZAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TENGKU AMPUAN AFZAN"
+      ],
+      "state": "Pahang",
+      "district": "Not Found",
+      "address": "KM 6, JLN KUALA LUMPUR 28700 BENTONG PAHANG",
+      "address_on_spskt4": [
+        "KM 6, JALAN KUALA LUMPUR | 28700,BENTONG | NO. TEL: 09-2225466"
+      ],
+      "website": "https://kvtaabentong.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "cha0002@moe.edu.my"
+      ],
+      "phone": "09-2225466",
+      "social_media": [
+        "https://www.facebook.com/kvtaabentongpahang/",
+        "https://www.instagram.com/kvtaamedia/",
+        "https://www.tiktok.com/@kv.tengku.ampuan",
+        "https://www.youtube.com/@kvtaamediasosial9047"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "547"
+    },
+    {
+      "college_id": "kv-pertanian-teluk-intan",
+      "official_name": "KOLEJ VOKASIONAL (PERTANIAN) TELUK INTAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL (PERTANIAN) TELUK INTAN"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "36000 TELOK INTAN PERAK DARUL RIDZUAN",
+      "address_on_spskt4": [
+        "BATU 4, JALAN CHANGKAT JONG | 36000,TELUK INTAN | NO. TEL: 05-6227322"
+      ],
+      "website": "https://kvtelukintan.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha5001@moe.edu.my"
+      ],
+      "phone": "05-6227322",
+      "social_media": [
+        "https://www.facebook.com/kvpti/",
+        "https://www.instagram.com/kvpti_officials/",
+        "https://www.tiktok.com/@kv_telukintan",
+        "https://www.youtube.com/@kolejvokasionalpertaniante1417"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "553"
+    },
+    {
+      "college_id": "kv-gerik",
+      "official_name": "KOLEJ VOKASIONAL GERIK",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL GERIK"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "KM 4, JALAN KUALA RUI, 33300 GERIK, PERAK",
+      "address_on_spskt4": [
+        "KM 4, JALAN KUALA RUI | 33300,GERIK | NO. TEL: 05-7916288"
+      ],
+      "website": "https://kvgerik.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha7001@moe.edu.my"
+      ],
+      "phone": "057916288",
+      "social_media": [
+        "https://www.facebook.com/kvgerik/",
+        "https://www.instagram.com/kvgerik/",
+        "https://www.tiktok.com/@kvgerik",
+        "https://www.youtube.com/@kvgerik"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "586"
+    },
+    {
+      "college_id": "kv-ipoh",
+      "official_name": "KOLEJ VOKASIONAL IPOH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL IPOH"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "PERSIARAN BRASH, 31400 IPOH PERAK",
+      "address_on_spskt4": [
+        "PERSIARAN BRASH | 31400,IPOH | NO. TEL: 05-5477405"
+      ],
+      "website": "https://kvipoh.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha2002@moe.edu.my"
+      ],
+      "phone": "05-5477405",
+      "social_media": [
+        "https://www.facebook.com/kvipoh/",
+        "https://www.instagram.com/kvipoh_official/",
+        "https://www.tiktok.com/@kviofficial",
+        "https://www.youtube.com/@kolejvokasionalipoh4567"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "593"
+    },
+    {
+      "college_id": "kv-kerian",
+      "official_name": "KOLEJ VOKASIONAL KERIAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KERIAN"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "JALAN SIAKAP 34300 KERIAN PERAK",
+      "address_on_spskt4": [
+        "JALAN SIAKAP | 34300,BAGAN SERAI | NO. TEL: 05-7217084"
+      ],
+      "website": "https://kvkerian.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha3002@moe.edu.my"
+      ],
+      "phone": "05-7217084",
+      "social_media": [
+        "https://www.facebook.com/UNITPERHUBUNGANAWAM/",
+        "https://www.instagram.com/kolej_vokasionalkerian/",
+        "https://www.tiktok.com/@media.kv.kerian",
+        "https://www.youtube.com/@mediakolejvokasionalkerian381"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "558"
+    },
+    {
+      "college_id": "kv-kuala-kangsar",
+      "official_name": "KOLEJ VOKASIONAL KUALA KANGSAR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUALA KANGSAR"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "33700 PADANG RENGAS PERAK DARUL RIDZUAN",
+      "address_on_spskt4": [
+        "SIMPANG KE KG BUAIA,JALAN TAIPING - KUALA KANGSAR | 33700,PADANG RENGAS | NO. TEL: 05-7584099"
+      ],
+      "website": "https://kvkualakangsar.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "ahaa4002@moe.edu.my"
+      ],
+      "phone": "05-7584424",
+      "social_media": [
+        "https://www.facebook.com/groups/kvkualakangsar",
+        "https://www.instagram.com/kv_kualakangsar_official/",
+        "https://www.tiktok.com/@kv_kualakangsar_official",
+        "https://www.youtube.com/@kvkualakangsar_official"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"05-7584424\"; SPSKT4 \"SIMPANG KE KG BUAIA,JALAN TAIPING - KUALA KANGSAR | 33700,PADANG RENGAS | NO. TEL: 05-7584099\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "555"
+    },
+    {
+      "college_id": "kv-lebuh-cator",
+      "official_name": "KOLEJ VOKASIONAL LEBUH CATOR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL LEBUH CATOR"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "LEBUH CATOR, 30450 IPOH, PERAK",
+      "address_on_spskt4": [
+        "LEBUH CATOR | 30450,IPOH | NO. TEL: 05-2549151"
+      ],
+      "website": "https://kvlebuhcator.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha2001@moe.edu.my"
+      ],
+      "phone": "05-2549151",
+      "social_media": [
+        "https://www.facebook.com/kvlebuhcatoripoh/",
+        "https://www.instagram.com/kv_lebuhcator/",
+        "https://www.tiktok.com/@kvlebuhcator",
+        "https://www.youtube.com/@kvlebuhcator_official/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "552"
+    },
+    {
+      "college_id": "kv-seri-iskandar",
+      "official_name": "KOLEJ VOKASIONAL SERI ISKANDAR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SERI ISKANDAR"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "SERI ISKANDAR 32610 BOTA, PERAK DARUL RIDZUAN",
+      "address_on_spskt4": [
+        "SERI ISKANDAR | 32600,BOTA | NO. TEL: 05-3711370"
+      ],
+      "website": "https://kvseriiskandar.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha8002@moe.edu.my"
+      ],
+      "phone": "05-3711370",
+      "social_media": [
+        "https://www.facebook.com/5satsmvsi",
+        "https://www.instagram.com/kvseriiskandar/",
+        "https://www.tiktok.com/@kv.seri.iskandarofficial",
+        "https://www.youtube.com/@kvsitv8389"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "556"
+    },
+    {
+      "college_id": "kv-seri-manjung",
+      "official_name": "KOLEJ VOKASIONAL SERI MANJUNG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SERI MANJUNG"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "SERI MANJUNG",
+      "address_on_spskt4": [
+        "BANDAR SERI MANJUNG | 32040,SERI MANJUNG | NO. TEL: 05-6881608"
+      ],
+      "website": "https://kvserimanjung.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "aha1002@edu.gov.my"
+      ],
+      "phone": "05-6881608",
+      "social_media": [
+        "https://www.facebook.com/KVSeriManjungOfficial/",
+        "https://www.instagram.com/upk_kvsm/",
+        "https://www.tiktok.com/@kvserimanjung",
+        "https://www.youtube.com/@kvsmofficial4119"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "557"
+    },
+    {
+      "college_id": "kv-slim-river",
+      "official_name": "KOLEJ VOKASIONAL SLIM RIVER",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SLIM RIVER"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "JALAN MELATI, 35800 SLIM RIVER PERAK",
+      "address_on_spskt4": [
+        "JALAN MELATI | 35800,SLIM RIVER | NO. TEL: 05-4528408"
+      ],
+      "website": "https://kvslimriver.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "ahaa001@moe.edu.my",
+        "kvslimriver@yahoo.com"
+      ],
+      "phone": "05-4528408",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalslimriver/",
+        "https://www.instagram.com/kvslimriver/",
+        "https://www.tiktok.com/@KVSR_official",
+        "https://www.youtube.com/@KVSR_official"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "554"
+    },
+    {
+      "college_id": "kv-taiping",
+      "official_name": "KOLEJ VOKASIONAL TAIPING",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TAIPING"
+      ],
+      "state": "Perak",
+      "district": "Not Found",
+      "address": "JALAN KAMUNTING, 34600 KAMUNTING PERAK DARUL RIDZUAN",
+      "address_on_spskt4": [
+        "BATU 4, KAMUNTING | 34600,TAIPING | NO. TEL: 05-8839371"
+      ],
+      "website": "https://kvtaiping.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "ake6159@moe.edu.my",
+        "kvtaiping@gmail.com"
+      ],
+      "phone": "05-8839371",
+      "social_media": [
+        "http://www.youtube.com/@kolejvokasionaltaiping-cm1624",
+        "https://www.facebook.com/profile.php?id=61565013273847",
+        "https://www.instagram.com/kvtaiping_official1/",
+        "https://www.tiktok.com/@kvtaiping"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "551"
+    },
+    {
+      "college_id": "kv-arau",
+      "official_name": "KOLEJ VOKASIONAL ARAU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL ARAU"
+      ],
+      "state": "Perlis",
+      "district": "Not Found",
+      "address": "JALAN PADANG NYU 02600 ARAU PERLIS",
+      "address_on_spskt4": [
+        "JALAN PADANG NYU | 02600,ARAU | NO. TEL: 04-9865211"
+      ],
+      "website": "https://kvarau.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "rha0003@moe.edu.my"
+      ],
+      "phone": "04-9865211",
+      "social_media": [
+        "https://www.facebook.com/AutomotifKVarau/",
+        "https://www.youtube.com/@kvarauofficial2197"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "560"
+    },
+    {
+      "college_id": "kv-kangar",
+      "official_name": "KOLEJ VOKASIONAL KANGAR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KANGAR"
+      ],
+      "state": "Perlis",
+      "district": "Not Found",
+      "address": "JALAN SEKOLAH DERMA 01000 KANGAR PERLIS",
+      "address_on_spskt4": [
+        "JALAN SEKOLAH DERMA | 01000,KANGAR | NO. TEL: 04-9760471"
+      ],
+      "website": "https://kvkangar.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "rha0002@moe.edu.my"
+      ],
+      "phone": "04-9760471",
+      "social_media": [
+        "https://www.facebook.com/kvkangar/",
+        "https://www.instagram.com/kolej.vokasional.kangar/",
+        "https://www.tiktok.com/@kolej.vokasional.kangar",
+        "https://www.youtube.com/@kvkangar"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "559"
+    },
+    {
+      "college_id": "kv-balik-pulau",
+      "official_name": "KOLEJ VOKASIONAL BALIK PULAU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BALIK PULAU"
+      ],
+      "state": "Pulau Pinang",
+      "district": "Not Found",
+      "address": "11000 BALIK PULAU PULAU PINANG",
+      "address_on_spskt4": [
+        "GENTING | 11000,BALIK PULAU | NO. TEL: 04-8666229"
+      ],
+      "website": "https://kvbp.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "pha3001@moe.edu.my"
+      ],
+      "phone": "04-8666229",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalbalikpulau/",
+        "https://www.youtube.com/@kvbalikpulaumedia4020"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "563"
+    },
+    {
+      "college_id": "kv-batu-lanchang",
+      "official_name": "KOLEJ VOKASIONAL BATU LANCHANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BATU LANCHANG"
+      ],
+      "state": "Pulau Pinang",
+      "district": "Not Found",
+      "address": "LORONG BATU LANCHANG, 11600 GEORGETOWN PULAU PINANG",
+      "address_on_spskt4": [
+        "LORONG BATU LANCHANG | 11600,JELUTONG | NO. TEL: 04-8284389"
+      ],
+      "website": "https://kvbatulanchang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "PHA1001@moe.edu.my",
+        "kvbatulanchang13@gmail.com"
+      ],
+      "phone": "04-8284389",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalbatulanchang/",
+        "https://www.instagram.com/kbl_official/",
+        "https://www.tiktok.com/@kvbl_official",
+        "https://www.youtube.com/@kvbl_official"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "564"
+    },
+    {
+      "college_id": "kv-butterworth",
+      "official_name": "KOLEJ VOKASIONAL BUTTERWORTH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BUTTERWORTH"
+      ],
+      "state": "Pulau Pinang",
+      "district": "Not Found",
+      "address": "TELUK AIR TAWAR 13050 TELUK AIR TAWAR PULAU PINANG",
+      "address_on_spskt4": [
+        "TELUK AIR TAWAR | 13050,BUTTERWORTH | NO. TEL: 04-3514495"
+      ],
+      "website": "https://kvbutterworth.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "pha2001@moe.edu.my"
+      ],
+      "phone": "04-3514495",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasionalbutterworth/",
+        "https://www.youtube.com/@mediakolejvokasionalbutter5850"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "561"
+    },
+    {
+      "college_id": "kv-nibong-tebal",
+      "official_name": "KOLEJ VOKASIONAL NIBONG TEBAL",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL NIBONG TEBAL"
+      ],
+      "state": "Pulau Pinang",
+      "district": "Not Found",
+      "address": "JALAN BUKIT PANCHOR 14300 NIBONG TEBAL PULAU PINANG",
+      "address_on_spskt4": [
+        "JALAN BUKIT PANCHOR | 14300,NIBONG TEBAL | NO. TEL: 04-5932904"
+      ],
+      "website": "https://kvnibongtebal.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "pha4002@moe.edu.my"
+      ],
+      "phone": "04-5932904",
+      "social_media": [
+        "https://www.facebook.com/kolejvokasional/",
+        "https://www.instagram.com/kolejvokasionalnibongtebal/",
+        "https://www.tiktok.com/@kvnibongtebal",
+        "https://www.youtube.com/@kvnibongtebal7124"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "562"
+    },
+    {
+      "college_id": "kv-seberang-perai",
+      "official_name": "KOLEJ VOKASIONAL SEBERANG PERAI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SEBERANG PRAI"
+      ],
+      "state": "Pulau Pinang",
+      "district": "Not Found",
+      "address": "BUKIT MINYAK 14000 BUKIT MERTAJAM, PULAU PINANG",
+      "address_on_spskt4": [
+        "BUKIT MINYAK | 14000,BUKIT MERTAJAM | NO. TEL: 04-5021939"
+      ],
+      "website": "https://kvseberangperai.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "pha0001@moe.edu.my"
+      ],
+      "phone": "04-5022079",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalSeberangPerai/",
+        "https://www.instagram.com/kvseberangperai/",
+        "https://www.youtube.com/@kvseberangperai5789"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"04-5022079\"; SPSKT4 \"BUKIT MINYAK | 14000,BUKIT MERTAJAM | NO. TEL: 04-5021939\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "587"
+    },
+    {
+      "college_id": "kv-beaufort",
+      "official_name": "KOLEJ VOKASIONAL BEAUFORT",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BEAUFORT"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "KM. 3, JALAN BEAUFORT-SIPITANG, KAMPUNG PADAS VALLEY 89808 BEAUFORT SABAH",
+      "address_on_spskt4": [
+        "KM3, JALAN BEAUFORT - SIPITANG, | 89808,BEAUFORT | NO. TEL: 087-217011"
+      ],
+      "website": "https://kvbeaufort.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xha3102@moe.edu.my",
+        "kvbeaufort@gmail.com"
+      ],
+      "phone": "087217014",
+      "social_media": [
+        "https://www.facebook.com/kvbeaufort/",
+        "https://www.youtube.com/@upkkvbeaufort2210"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"087217014\"; SPSKT4 \"KM3, JALAN BEAUFORT - SIPITANG, | 89808,BEAUFORT | NO. TEL: 087-217011\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "571"
+    },
+    {
+      "college_id": "kv-keningau",
+      "official_name": "KOLEJ VOKASIONAL KENINGAU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KENINGAU"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "BEG BERKUNCI NO. 4 89009 KENINGAU SABAH",
+      "address_on_spskt4": [
+        "BEG BERKUNCI NO 4 | 89000,KENINGAU | NO. TEL: 087-331091"
+      ],
+      "website": "https://kvkeningau.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xka1099@moe.edu.my"
+      ],
+      "phone": "087-331091",
+      "social_media": [
+        "https://www.facebook.com/kvkeningau/",
+        "https://www.instagram.com/kvkeningau/",
+        "https://www.tiktok.com/@kvkeningau",
+        "https://www.youtube.com/@kolejvokasionalkeningausab4193"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "567"
+    },
+    {
+      "college_id": "kv-kudat",
+      "official_name": "KOLEJ VOKASIONAL KUDAT",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUDAT"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "PETI SURAT 141 89057 KUDAT SABAH",
+      "address_on_spskt4": [
+        "PETI SURAT 141 | 89057,KUDAT | NO. TEL: 088-613246"
+      ],
+      "website": "https://kvkudat.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xha5002@moe.edu.my"
+      ],
+      "phone": "088-613246",
+      "social_media": [
+        "https://www.facebook.com/kvkudatsabah/",
+        "https://www.facebook.com/mppkvkkudat/?locale=ms_MY",
+        "https://www.instagram.com/kvkudat_official/",
+        "https://www.tiktok.com/@kvkudatofficial",
+        "https://www.youtube.com/@kolejvokasionalkudatoffici6372"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "569"
+    },
+    {
+      "college_id": "kv-lahad-datu",
+      "official_name": "KOLEJ VOKASIONAL LAHAD DATU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL LAHAD DATU"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "KM 13, LEBUHRAYA LAHAD DATU-SANDAKAN, PETI SURAT 60173, 91111 LAHAD DATU, SABAH.",
+      "address_on_spskt4": [
+        "PETI SURAT 60173 | 91111,LAHAD DATU | NO. TEL: 089-884957"
+      ],
+      "website": "https://kvld.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xha3103@moe.edu.my",
+        "kvlahaddatu@gmail.com"
+      ],
+      "phone": "089-884957/8",
+      "social_media": [
+        "https://www.facebook.com/kvldu/",
+        "https://www.instagram.com/kv_lahad_datu/",
+        "https://www.tiktok.com/@kv_lahad_datu",
+        "https://www.youtube.com/@kvlahaddatukvld6862"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"089-884957/8\"; SPSKT4 \"PETI SURAT 60173 | 91111,LAHAD DATU | NO. TEL: 089-884957\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "570"
+    },
+    {
+      "college_id": "kv-likas",
+      "official_name": "KOLEJ VOKASIONAL LIKAS",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL LIKAS"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "PETI SURAT 10821 88809 LIKAS SABAH",
+      "address_on_spskt4": [
+        "PETI SURAT 10821, JALAN VOKASIONAL | 88100,KOTA KINABALU | NO. TEL: 088-423742"
+      ],
+      "website": "https://kvlikas.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xkb4001@moe.edu.my"
+      ],
+      "phone": "088-423742",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Likas-Kota-Kinabalu-100090237742302/",
+        "https://www.instagram.com/kvlikasofficial/",
+        "https://www.tiktok.com/@officialtvpskvlikas",
+        "https://www.youtube.com/@TVPSSKOLEJVOKASIONALLIKAS"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "565"
+    },
+    {
+      "college_id": "kv-sandakan",
+      "official_name": "KOLEJ VOKASIONAL SANDAKAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SANDAKAN"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "PETI SURAT 1162 90713 SANDAKAN SABAH",
+      "address_on_spskt4": [
+        "PETI SURAT 1162 | 90713,SANDAKAN | NO. TEL: 089-213350"
+      ],
+      "website": "https://kvsandakan.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xha2001@moe.edu.my"
+      ],
+      "phone": "089-213350",
+      "social_media": [
+        "https://www.facebook.com/kvsandakan1/",
+        "https://www.instagram.com/kolejvokasionalsandakan/",
+        "https://www.tiktok.com/@kvsandakan",
+        "https://www.youtube.com/@KVSandakan"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "566"
+    },
+    {
+      "college_id": "kv-sandakan-2",
+      "official_name": "KOLEJ VOKASIONAL SANDAKAN 2",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SANDAKAN 2"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "KOLEJ VOKASIONAL SANDAKAN 2, BEG BERKUNCI 31, 90009 SANDAKAN, SABAH .......................................... Alamat lokasi: KOLEJ VOKASIONAL SANDAKAN 2 HUB PENDIDIKAN BATU 10 JALAN SUNGAI BATANG 90000 SANDAKAN SABAH",
+      "address_on_spskt4": [
+        "HUB PENDIDIKAN, BATU 10, JALAN SUNGAI BATANG | 9000,SANDAKAN"
+      ],
+      "website": "https://kvsandakan2.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xha2002@moe.edu.my"
+      ],
+      "phone": "089-295963",
+      "social_media": [
+        "https://www.facebook.com/kvsandakan02/",
+        "https://www.instagram.com/kvsandakan2/",
+        "https://www.tiktok.com/@kolejvokasionalsandakan2"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "19724"
+    },
+    {
+      "college_id": "kv-tawau",
+      "official_name": "KOLEJ VOKASIONAL TAWAU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL TAWAU"
+      ],
+      "state": "Sabah",
+      "district": "Not Found",
+      "address": "PETI SURAT 61156 91021 TAWAU SABAH",
+      "address_on_spskt4": [
+        "PETI SURAT 61156 | 91021,TAWAU | NO. TEL: 089-713384"
+      ],
+      "website": "https://kvtawau.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "xka3099@moe.gov.my"
+      ],
+      "phone": "089-713-384",
+      "social_media": [
+        "https://www.instagram.com/kvtawau_official/",
+        "https://www.tiktok.com/@kvtawau_official",
+        "https://www.youtube.com/@KvtTvPss"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "568"
+    },
+    {
+      "college_id": "kv-betong",
+      "official_name": "KOLEJ VOKASIONAL BETONG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BETONG"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "BETONG 95700 BETONG SARAWAK",
+      "address_on_spskt4": [
+        "BAHAGIAN SERI AMAN | 95700,BETONG | NO. TEL: 083-472160"
+      ],
+      "website": "https://kvbetong.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yha2401@moe.edu.my"
+      ],
+      "phone": "083-472160",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalBetong/",
+        "https://www.youtube.com/@kvbetongvokbetmedia4752"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "576"
+    },
+    {
+      "college_id": "kv-bintulu",
+      "official_name": "KOLEJ VOKASIONAL BINTULU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BINTULU"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "KM. 12, JALAN TANJUNG KIDURONG, 97000 BINTULU SARAWAK",
+      "address_on_spskt4": [
+        "KM 12, JALAN TANJUNG KIDURONG | 97000,BINTULU | NO. TEL: 086-251436"
+      ],
+      "website": "https://kvbintulu.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yke9101@moe.edu.my"
+      ],
+      "phone": "086-251436",
+      "social_media": [
+        "https://www.facebook.com/kvbtu/",
+        "https://www.youtube.com/@kvbintuluofficial4484"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "575"
+    },
+    {
+      "college_id": "kv-kuching",
+      "official_name": "KOLEJ VOKASIONAL KUCHING",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUCHING"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "Jalan Kolej Batu Lintang 93200 Kuching Sarawak",
+      "address_on_spskt4": [
+        "JALAN KOLEJ, BATU LINTANG | 93200,KUCHING | NO. TEL: 082-251716"
+      ],
+      "website": "https://kvkuching.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yha1201@moe.edu.my",
+        "kvokasionalkuching@gmail.com"
+      ],
+      "phone": "082-420814",
+      "social_media": [
+        "https://www.facebook.com/kvkuching/",
+        "https://www.instagram.com/kolejvokasionalkuching/",
+        "https://www.tiktok.com/@kv.kuching",
+        "https://www.youtube.com/@KVKUCHING"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"082-420814\"; SPSKT4 \"JALAN KOLEJ, BATU LINTANG | 93200,KUCHING | NO. TEL: 082-251716\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "572"
+    },
+    {
+      "college_id": "kv-matang",
+      "official_name": "KOLEJ VOKASIONAL MATANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL MATANG"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "KM. 14, JALAN MATANG 93050 MATANG SARAWAK",
+      "address_on_spskt4": [
+        "JALAN MATANG | 93050,KUCHING | NO. TEL: 082-641582"
+      ],
+      "website": "https://kvmatang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yha1302@moe.edu.my"
+      ],
+      "phone": "082-641582",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Matang-100068668737026/",
+        "https://www.instagram.com/officialmppkvmatang/",
+        "https://www.tiktok.com/@rasmikvmatang",
+        "https://www.youtube.com/@vokmattv1238"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "577"
+    },
+    {
+      "college_id": "kv-miri",
+      "official_name": "KOLEJ VOKASIONAL MIRI",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL MIRI"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "JALAN JEE FOH, LORONG 10, KROKOP 98000 MIRI, SARAWAK",
+      "address_on_spskt4": [
+        "JALAN JEE FOH, LORONG 10 KROKOP | 98000,MIRI | NO. TEL: 085-431121"
+      ],
+      "website": "https://kvmiri.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yha4101@moe.edu.my"
+      ],
+      "phone": "085-431121",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalMiri/",
+        "https://www.instagram.com/mpp_kv_miri/",
+        "https://www.tiktok.com/@kv.myy",
+        "https://www.youtube.com/@KolejVokasionalMiri"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "574"
+    },
+    {
+      "college_id": "kv-sibu",
+      "official_name": "KOLEJ VOKASIONAL SIBU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SIBU"
+      ],
+      "state": "Sarawak",
+      "district": "Not Found",
+      "address": "JALAN DESHON 96000 SIBU SARAWAK",
+      "address_on_spskt4": [
+        "JALAN DESHON | 96000,SIBU | NO. TEL: 084-322260"
+      ],
+      "website": "https://kvsibu.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "yha3101@moe.edu.my"
+      ],
+      "phone": "(084)-322260",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalSibu/",
+        "https://www.instagram.com/prskvsibu_official/",
+        "https://www.tiktok.com/@kv.sibu.official7",
+        "https://www.youtube.com/@kvsibueedepartmentstudio"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "573"
+    },
+    {
+      "college_id": "kv-gombak",
+      "official_name": "KOLEJ VOKASIONAL GOMBAK",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL GOMBAK"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "KOLEJ VOKASIONAL GOMBAK, JLN. SG. PUSU",
+      "address_on_spskt4": [
+        "JALAN SUNGAI PUSU | 53100,GOMBAK | NO. TEL: 03-61860085"
+      ],
+      "website": "https://kvgombak.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bha7001@moe.edu.my"
+      ],
+      "phone": "03-61860176",
+      "social_media": [
+        "https://www.facebook.com/KolejVokasionalGombak/",
+        "https://www.instagram.com/kv_gombak/",
+        "https://www.tiktok.com/@kvgombak",
+        "https://www.youtube.com/@kvgombak"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"03-61860176\"; SPSKT4 \"JALAN SUNGAI PUSU | 53100,GOMBAK | NO. TEL: 03-61860085\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "590"
+    },
+    {
+      "college_id": "kv-kajang",
+      "official_name": "KOLEJ VOKASIONAL KAJANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KAJANG"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "JALAN SEMENYIH, 43000 KAJANG SELANGOR",
+      "address_on_spskt4": [
+        "JALAN SEMENYIH | 43000,KAJANG | NO. TEL: 03-87363955"
+      ],
+      "website": "https://kvkajang.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bka4001@moe.edu.my"
+      ],
+      "phone": "03-87363955",
+      "social_media": [
+        "https://www.facebook.com/kvkajang/",
+        "https://www.instagram.com/kvkajang_official/",
+        "https://www.tiktok.com/@kvkajang_official",
+        "https://www.youtube.com/@mediakvkajang6178"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "580"
+    },
+    {
+      "college_id": "kv-klang",
+      "official_name": "KOLEJ VOKASIONAL KLANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KLANG"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "KM 3, PERS TG. AMPUAN RAHIMAH 41200 KLANG SELANGOR",
+      "address_on_spskt4": [
+        "KM 3, PERSIARAN TENGKU AMPUAN RAHIMAH | 41200,KLANG | NO. TEL: 03-33234507"
+      ],
+      "website": "https://kvklang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bke0001@moe.edu.my"
+      ],
+      "phone": "03-33234507",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-KLANG-Kvk-100063479953473/",
+        "https://www.instagram.com/mppkvklang/",
+        "https://www.tiktok.com/@kvklang",
+        "https://www.youtube.com/@kvklang5168/"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "578"
+    },
+    {
+      "college_id": "kv-kuala-selangor",
+      "official_name": "KOLEJ VOKASIONAL KUALA SELANGOR",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUALA SELANGOR"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "45600 BESTARI JAYA, SELANGOR",
+      "address_on_spskt4": [
+        "BESTARI JAYA | 45600,BATANG BERJUNTAI | NO. TEL: 03-32718370"
+      ],
+      "website": "https://kvkualaselangor.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bha3001@moe.edu.my"
+      ],
+      "phone": "03-32718370",
+      "social_media": [
+        "https://www.facebook.com/KV-Kuala-Selangor-Rasmi-61578604694183/",
+        "https://www.instagram.com/kvkualaselangor_official/",
+        "https://www.tiktok.com/@tiktokkvkualaselangor",
+        "https://www.youtube.com/@kvkualaselangor_official8551"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "589"
+    },
+    {
+      "college_id": "kv-sepang",
+      "official_name": "KOLEJ VOKASIONAL SEPANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SEPANG"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "JALAN DENGKIL,43800 DENGKIL SELANGOR",
+      "address_on_spskt4": [
+        "DENGKIL | 43800,SEPANG | NO. TEL: 03-89255255"
+      ],
+      "website": "https://kvsepang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bha9001@moe.edu.my"
+      ],
+      "phone": "03-89255255",
+      "social_media": [
+        "https://www.facebook.com/KVSepang/",
+        "https://www.instagram.com/kvsepang_official/",
+        "https://www.tiktok.com/@kv.sepang.official",
+        "https://www.youtube.com/@kvsepangkpm-sk-admin755"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "591"
+    },
+    {
+      "college_id": "kv-shah-alam",
+      "official_name": "KOLEJ VOKASIONAL SHAH ALAM",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SHAH ALAM"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "JALAN BATU 3, 40300 SHAH ALAM SELANGOR",
+      "address_on_spskt4": [
+        "JALAN BATU 3 | 40300,SHAH ALAM | NO. TEL: 03-51916326"
+      ],
+      "website": "https://kvshahalam.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bha8004@moe.edu.my"
+      ],
+      "phone": "03-51916326",
+      "social_media": [
+        "https://www.facebook.com/kvsaofficial/",
+        "https://www.instagram.com/kvshahalam.official/",
+        "https://www.tiktok.com/@kvshahalam",
+        "https://www.youtube.com/@kolejvokasionalshahalam9778"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "581"
+    },
+    {
+      "college_id": "kv-sultan-abdul-samad",
+      "official_name": "KOLEJ VOKASIONAL SULTAN ABDUL SAMAD",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SULTAN ABDUL SAMAD"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "JALAN SULTAN ABDUL SAMAD, TELOK DATOK",
+      "address_on_spskt4": [
+        "TELOK DATOK | 42700,BANTING | NO. TEL: 03-31871246"
+      ],
+      "website": "https://kvsasamad.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "beb1070@moe.edu.my"
+      ],
+      "phone": "0331871246",
+      "social_media": [
+        "https://www.facebook.com/kvsas/",
+        "https://www.instagram.com/kvsas_banting/",
+        "https://www.tiktok.com/@kvsasbanting",
+        "https://www.youtube.com/@kvsasbanting3408"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "1331"
+    },
+    {
+      "college_id": "kv-sungai-buloh",
+      "official_name": "KOLEJ VOKASIONAL SUNGAI BULOH",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL SUNGAI BULOH"
+      ],
+      "state": "Selangor",
+      "district": "Not Found",
+      "address": "JALAN KUALA SELANGOR U20 Shah Alam",
+      "address_on_spskt4": [
+        "KM 22 JALAN KUALA SELANGOR | 47000,SUNGAI BULOH | NO. TEL: 03-61565433"
+      ],
+      "website": "https://kvsb.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "bha8002@moe.edu.my"
+      ],
+      "phone": "03 61565433",
+      "social_media": [
+        "https://www.facebook.com/kvsgbuloh/",
+        "https://www.instagram.com/kvsungaibuloh_/",
+        "https://www.tiktok.com/@kv.sungaibuloh",
+        "https://www.youtube.com/@kvsungaibulohofficial4433"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "579"
+    },
+    {
+      "college_id": "kv-besut",
+      "official_name": "KOLEJ VOKASIONAL BESUT",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL BESUT"
+      ],
+      "state": "Terengganu",
+      "district": "Not Found",
+      "address": "KAMPONG RAJA, 22200 BESUT TERENGGANU",
+      "address_on_spskt4": [
+        "KAMPUNG RAJA | 22200,BESUT | NO. TEL: 09-6956669"
+      ],
+      "website": "https://kvbesut.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "tha0001@moe.edu.my",
+        "smtb.ppdbesut@gmail.com"
+      ],
+      "phone": "09-6979379",
+      "social_media": [
+        "https://www.facebook.com/KVBesut/",
+        "https://www.youtube.com/@kolejvokasionalbesut4356"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [
+        "Nombor telefon berbeza: TVET MADANI \"09-6979379\"; SPSKT4 \"KAMPUNG RAJA | 22200,BESUT | NO. TEL: 09-6956669\""
+      ],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "584"
+    },
+    {
+      "college_id": "kv-dungun",
+      "official_name": "KOLEJ VOKASIONAL DUNGUN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL DUNGUN"
+      ],
+      "state": "Terengganu",
+      "district": "Not Found",
+      "address": "KM 5, JALAN PAKA, 23000 DUNGUN, TERENGGANU.",
+      "address_on_spskt4": [
+        "BATU 7, MUKIM SURA | 23000,DUNGUN | NO. TEL: 09-8452700"
+      ],
+      "website": "https://kvdungun.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "tha1001@moe.gov.my"
+      ],
+      "phone": "09-8452700",
+      "social_media": [
+        "https://www.facebook.com/kvdungun/",
+        "https://www.instagram.com/kolejvokasionaldungun/",
+        "https://www.tiktok.com/@kvdungun",
+        "https://www.youtube.com/@dvchanneltvpsskvdunguntere4606"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "588"
+    },
+    {
+      "college_id": "kv-kemaman",
+      "official_name": "KOLEJ VOKASIONAL KEMAMAN",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KEMAMAN"
+      ],
+      "state": "Terengganu",
+      "district": "Not Found",
+      "address": "KM 6, JALAN AYER PUTEH, BINJAI 24000 KEMAMAN, TERENGGANU",
+      "address_on_spskt4": [
+        "KM 6, JALAN AIR PUTIH BINJAI | 24000,KEMAMAN | NO. TEL: 09-8593178"
+      ],
+      "website": "https://kvkemaman.moe.edu.my",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "tha2002@moe.edu.my"
+      ],
+      "phone": "09-8593178",
+      "social_media": [
+        "https://www.facebook.com/Kolej-Vokasional-Kemaman-100054270650117/",
+        "https://www.instagram.com/vokemmdc_studio/",
+        "https://www.tiktok.com/@kvkemaman_vokem",
+        "https://www.youtube.com/@vokemtv7704"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "583"
+    },
+    {
+      "college_id": "kv-kuala-berang",
+      "official_name": "KOLEJ VOKASIONAL KUALA BERANG",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL KUALA BERANG"
+      ],
+      "state": "Terengganu",
+      "district": "Not Found",
+      "address": "KM7 JALAN KUALA BERANG -SUNGAI TONG KAMPUNG TAJIN, HULU TERENGGANU TERENGGANU 21700 KUALA BERANG TERENGGANU",
+      "address_on_spskt4": [
+        "KM 7, JLN KUALA BERANG | 21700,HULU TERENGGANU | NO. TEL: 09-6814100"
+      ],
+      "website": "https://kvkualaberang.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "tha5001@moe.edu.my",
+        "tha5001kuber@gmail.com"
+      ],
+      "phone": "09-6814100",
+      "social_media": [
+        "https://www.facebook.com/kvkuberofficial/",
+        "https://www.instagram.com/kvkualaberang/",
+        "https://www.tiktok.com/@kvkuberofficial",
+        "https://www.youtube.com/@kolejvokasionalkualaberang2907"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "597"
+    },
+    {
+      "college_id": "kv-wakaf-tembesu",
+      "official_name": "KOLEJ VOKASIONAL WAKAF TEMBESU",
+      "name_on_spskt4": [
+        "KOLEJ VOKASIONAL WAKAF TEMBESU"
+      ],
+      "state": "Terengganu",
+      "district": "Not Found",
+      "address": "JALAN TENGKU OMAR, 21300 KUALA TERENGGANU TERENGGANU",
+      "address_on_spskt4": [
+        "JALAN TENGKU OMAR | 21300,KUALA TERENGGANU | NO. TEL: 09-6664220"
+      ],
+      "website": "https://kvwakaftembesu.moe.edu.my/",
+      "website_check": "HTTP 200 pada 2026-12-30",
+      "emails": [
+        "tha7001@moe.edu.my"
+      ],
+      "phone": "09-6664220",
+      "social_media": [
+        "https://www.facebook.com/kvwakaftembesu/",
+        "https://www.instagram.com/kvwakaftembesu/",
+        "https://www.tiktok.com/@kvwakaftembesu",
+        "https://www.youtube.com/@mediakvwt3593"
+      ],
+      "in_tvet_madani_list": true,
+      "in_spskt4_list": true,
+      "status": "confirmed",
+      "conflicts": [],
+      "missing": [
+        "district"
+      ],
+      "sources": [
+        "S4",
+        "S5",
+        "S3"
+      ],
+      "tvet_madani_id": "582"
+    }
+  ]
+}

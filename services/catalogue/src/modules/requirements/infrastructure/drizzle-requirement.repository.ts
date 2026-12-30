@@ -16,6 +16,18 @@ const keyOf = (programId: string, entryRoute: string, sourceCategory: string | n
 /** Lines that name one subject (the rest name a list, or none). */
 const ONE_SUBJECT = new Set(['min_grade', 'key_subject']);
 
+/** Rows by the value they share, in their order. */
+function groupBy<T>(rows: T[], keyOf: (row: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    const group = out.get(key);
+    if (group) group.push(row);
+    else out.set(key, [row]);
+  }
+  return out;
+}
+
 @Injectable()
 export class DrizzleRequirementRepository extends RequirementRepository {
   constructor(@Inject(DRIZZLE) private readonly db: Database<typeof schema>) {
@@ -28,16 +40,16 @@ export class DrizzleRequirementRepository extends RequirementRepository {
     return this.toDomain(row, await this.conditionsOf([id]));
   }
 
-  async findPublished(programIds: string[]): Promise<Requirement[]> {
-    if (programIds.length === 0) return [];
+  async findPublished(programIds: string[], entryRoutes?: string[]): Promise<Requirement[]> {
+    if (programIds.length === 0 || entryRoutes?.length === 0) return [];
     const rows = await this.db
       .selectDistinctOn([requirements.programId, requirements.entryRoute, requirements.sourceCategory])
       .from(requirements)
-      .where(and(inArray(requirements.programId, programIds), eq(requirements.reviewStatus, 'published')))
+      .where(and(inArray(requirements.programId, programIds), eq(requirements.reviewStatus, 'published'), entryRoutes ? inArray(requirements.entryRoute, entryRoutes) : undefined))
       .orderBy(requirements.programId, requirements.entryRoute, requirements.sourceCategory, desc(requirements.versionNo));
     if (rows.length === 0) return [];
-    const rules = await this.conditionsOf(rows.map((r) => r.id));
-    return rows.map((r) => this.toDomain(r, rules.filter((x) => x.requirementId === r.id)));
+    const rules = groupBy(await this.conditionsOf(rows.map((r) => r.id)), (x) => x.requirementId);
+    return rows.map((r) => this.toDomain(r, rules.get(r.id) ?? []));
   }
 
   /** The lines of these requirements in order, each with the subjects (condition_subject) and NEC fields (condition_nec) it names. */
@@ -53,10 +65,13 @@ export class DrizzleRequirementRepository extends RequirementRepository {
       this.db.select().from(conditionSubjects).where(inArray(conditionSubjects.conditionId, ids)).orderBy(conditionSubjects.position),
       this.db.select().from(conditionNecs).where(inArray(conditionNecs.conditionId, ids)).orderBy(conditionNecs.position),
     ]);
+    // Looked up, not searched: a hundred programmes have thousands of lines.
+    const subjectsOf = groupBy(links, (l) => l.conditionId);
+    const necsOf = groupBy(necs, (l) => l.conditionId);
     return rows.map((r) => ({
       ...r,
-      subjectIds: links.filter((l) => l.conditionId === r.id).map((l) => l.subjectId),
-      necCodes: necs.filter((l) => l.conditionId === r.id).map((l) => l.necCode),
+      subjectIds: (subjectsOf.get(r.id) ?? []).map((l) => l.subjectId),
+      necCodes: (necsOf.get(r.id) ?? []).map((l) => l.necCode),
     }));
   }
 
@@ -84,7 +99,7 @@ export class DrizzleRequirementRepository extends RequirementRepository {
         })
         .onConflictDoUpdate({
           target: requirements.id,
-          set: { sourceUrl: s.sourceUrl, sourceCategory: s.sourceCategory, approvedBy: s.approvedBy, reviewStatus: s.status, returnReason: s.returnReason, updatedAt: new Date() },
+          set: { sourceUrl: s.sourceUrl, sourceCategory: s.sourceCategory, preparedBy: s.preparedBy, approvedBy: s.approvedBy, reviewStatus: s.status, returnReason: s.returnReason, updatedAt: new Date() },
         });
       await tx.delete(requirementConditions).where(eq(requirementConditions.requirementId, s.id));
       if (s.rules.length) {
@@ -122,8 +137,8 @@ export class DrizzleRequirementRepository extends RequirementRepository {
       .where(and(eq(requirements.programId, programId), inArray(requirements.reviewStatus, ['draft', 'returned', 'in_review'])))
       .orderBy(requirements.versionNo);
     if (rows.length === 0) return [];
-    const rules = await this.conditionsOf(rows.map((r) => r.id));
-    return rows.map((r) => this.toDomain(r, rules.filter((x) => x.requirementId === r.id)));
+    const rules = groupBy(await this.conditionsOf(rows.map((r) => r.id)), (x) => x.requirementId);
+    return rows.map((r) => this.toDomain(r, rules.get(r.id) ?? []));
   }
 
   async findOpen(programId: string, entryRoute: string, sourceCategory: string | null): Promise<Requirement | null> {

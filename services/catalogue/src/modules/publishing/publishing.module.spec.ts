@@ -33,12 +33,13 @@ describe('PublishProgrammes', () => {
     const { use, events } = setUp([p1, p2], [requirement('r1', 'p1'), requirement('r2', 'p2', null)]);
     expect(await use.execute({ ids: ['p1', 'p2', 'p1'], adminId: 'a' })).toEqual({ published: ['p1', 'p2'], failed: [], requirements: 1, requirementsLeft: 1 });
     expect([p1.status, p2.status]).toEqual(['published', 'published']);
-    expect(events.published.map((e) => e.name)).toEqual([Events.RequirementPublished]);
+    expect(events.published.map((e) => e.name)).toEqual([Events.ProgrammeChanged, Events.RequirementPublished, Events.ProgrammeChanged]);
   });
 
   it('publishes the requirement drafts of a programme that is already published', async () => {
-    const { use } = setUp([programme('p1', 'published')], [requirement('r1', 'p1')]);
+    const { use, events } = setUp([programme('p1', 'published')], [requirement('r1', 'p1')]);
     expect(await use.execute({ ids: ['p1'], adminId: 'a' })).toMatchObject({ published: ['p1'], requirements: 1 });
+    expect(events.published.map((e) => e.name)).toEqual([Events.RequirementPublished]);
   });
 
   it('reports what cannot be published and goes on with the rest', async () => {

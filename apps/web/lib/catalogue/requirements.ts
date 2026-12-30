@@ -1,3 +1,4 @@
+import { withoutGradeWord } from '@/lib/academic/mastery-text';
 import type { PublishedRequirement, RequirementRuleDto } from '@edulaunch/contracts';
 import { format, type Dictionary } from '../i18n/locale';
 
@@ -33,7 +34,7 @@ function describeSingle(rule: RequirementRuleDto, names: ReadonlyMap<string, str
     case 'subjects_from_list':
       return {
         title: format(t.fromList, { count: rule.minCount ?? 1 }),
-        detail: format(t.fromListDetail, { grade: rule.minGrade ?? '', count: rule.minCount ?? 1, subjects: rule.subjectIds.map((id) => names.get(id) ?? t.otherSubject).join(', ') }),
+        detail: withoutGradeWord(format(t.fromListDetail, { grade: rule.minGrade ?? '', count: rule.minCount ?? 1, subjects: rule.subjectIds.map((id) => names.get(id) ?? t.otherSubject).join(', ') })),
       };
     case 'declaration':
       return { title: t.toConfirm, detail: (rule.officialText ?? '').replace(SAMPLE_MARKER, '').trim() };
@@ -47,7 +48,7 @@ function describeSingle(rule: RequirementRuleDto, names: ReadonlyMap<string, str
     case 'min_muet':
       return { title: t.muet, detail: format(t.atLeastBand, { value: rule.minValue ?? '' }) };
     default:
-      return { title: subjectName(rule, names, t), detail: format(t.atLeastGrade, { grade: rule.minGrade ?? '' }) };
+      return { title: subjectName(rule, names, t), detail: withoutGradeWord(format(t.atLeastGrade, { grade: rule.minGrade ?? '' })) };
   }
 }
 
@@ -58,7 +59,7 @@ function describeGroup(rules: RequirementRuleDto[], names: ReadonlyMap<string, s
     grades.size === 1
       ? format(t.sameGrade, { subjects: joinOr(rules.map((r) => subjectName(r, names, t)), t), grade: rules[0]!.minGrade ?? '' })
       : joinOr(rules.map((r) => format(t.subjectGrade, { subject: subjectName(r, names, t), grade: r.minGrade ?? '' })), t);
-  return { title: t.oneOf, detail };
+  return { title: t.oneOf, detail: withoutGradeWord(detail) };
 }
 
 /** Turns stored rules into short sentences a student can read: one item per group, groups in order. */

@@ -3,7 +3,7 @@ import type { Requirement } from './requirement.js';
 export abstract class RequirementRepository {
   abstract findById(id: string): Promise<Requirement | null>;
   /** Latest published version per programme and entry route. */
-  abstract findPublished(programIds: string[]): Promise<Requirement[]>;
+  abstract findPublished(programIds: string[], entryRoutes?: string[]): Promise<Requirement[]>;
   /** Versions are counted per programme, route and official candidate category (null: written without one). */
   abstract nextVersionNo(programId: string, entryRoute: string, sourceCategory: string | null): Promise<number>;
   abstract save(requirement: Requirement): Promise<void>;

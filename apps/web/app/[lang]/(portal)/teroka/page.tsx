@@ -45,7 +45,7 @@ async function Search({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
     <SearchPanel
       action={`/${lang}/teroka`}
       filters={filters}
-      institutions={institutions.map((i) => ({ value: i.id, label: i.name }))}
+      institutions={institutions.filter((i) => i.hasPublished).map((i) => ({ value: i.id, label: i.name }))}
       fields={fields.map((f) => ({ value: f.id, label: fieldName(f, lang) })).sort((a, b) => a.label.localeCompare(b.label, lang))}
       dict={dict}
     />

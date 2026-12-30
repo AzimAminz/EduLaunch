@@ -1,46 +1,12 @@
 import 'server-only';
 import { EntryRoutes, InstitutionSourceKinds, InstitutionTypes, MalaysianStates, ConditionType, StudyLevel, StudyModes } from '@edulaunch/contracts';
 import { z } from 'zod';
+import { callService } from './service';
 
-const GATEWAY_URL = process.env.GATEWAY_URL ?? 'http://127.0.0.1:4000';
-
-/** A refusal from the catalogue service, by its error code (forbidden, draft_exists, invalid_rule…). */
-export class AdminApiError extends Error {
-  constructor(
-    public readonly code: string,
-    public readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { AdminApiError } from './service';
 
 /** Calls the catalogue service through the gateway as the signed-in admin. Never cached. */
 const call = <T extends z.ZodType>(token: string, path: string, schema: T, init: RequestInit = {}) => callService('catalogue', token, path, schema, init);
-
-/** Calls a service ('catalogue' or 'content') through the gateway as the signed-in admin. Never cached. */
-async function callService<T extends z.ZodType>(service: 'catalogue' | 'content', token: string, path: string, schema: T, init: RequestInit = {}): Promise<z.infer<T>> {
-  let res: Response;
-  try {
-    res = await fetchService(service, token, path, init);
-  } catch {
-    // The gateway (or the service behind it) did not answer at all.
-    throw new AdminApiError('service_unavailable', 503, `The ${service} service did not answer for ${path}`);
-  }
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
-    throw new AdminApiError(body?.code ?? (res.status >= 502 ? 'service_unavailable' : 'generic'), res.status, body?.message ?? `Request failed (${res.status}) for ${path}`);
-  }
-  if (res.status === 204) return undefined as z.infer<T>;
-  return schema.parse(await res.json());
-}
-
-const fetchService = (service: 'catalogue' | 'content', token: string, path: string, init: RequestInit) =>
-  fetch(`${GATEWAY_URL}/api/${service}${path}`, {
-    ...init,
-    headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    cache: 'no-store',
-  });
 
 const send = (body: unknown, method = 'POST'): RequestInit => ({ method, body: JSON.stringify(body) });
 
@@ -401,6 +367,10 @@ export const removeEntryRoute = (token: string, id: string, entryRoute: string, 
 export const recordAverageMerit = (token: string, id: string, body: { intakeYear: number; averageMerit: number }) =>
   call(token, `/programmes/${encodeURIComponent(id)}/admission-stats`, z.undefined(), send(body, 'PUT'));
 
+/** The average merit as the admin leaves it in the programme form: the one shown from now on, or none (null). */
+export const setAverageMerit = (token: string, id: string, averageMerit: { intakeYear: number; value: number } | null) =>
+  call(token, `/programmes/${encodeURIComponent(id)}/average-merit`, z.undefined(), send({ averageMerit }, 'PUT'));
+
 /** An institution's programmes with the values an import compares. */
 const InstitutionProgramme = z.object({
   id: z.uuid(),
@@ -497,6 +467,43 @@ const EpanduanRun = z.object({
   programmes: z.array(FoundProgramme),
 });
 export type EpanduanRun = z.infer<typeof EpanduanRun>;
+
+/** The choices after Form 3, kept up to date from their own official sources: KPM's Kolej Vokasional portal and circulars. */
+const AfterForm3Status = z.object({
+  kv: z.object({
+    session: z.string(),
+    collectedAt: z.coerce.date(),
+    colleges: z.number(),
+    courses: z.number(),
+    expectedSession: z.string(),
+    /** A newer session is expected (from 1 July) and not read yet. */
+    due: z.boolean(),
+    last: z.object({ status: z.enum(['running', 'done', 'not_open', 'failed']), pagesRead: z.number(), error: z.string().nullable(), startedAt: z.coerce.date(), finishedAt: z.coerce.date().nullable() }).nullable(),
+    changes: z
+      .object({ newColleges: z.array(z.string()), goneColleges: z.array(z.string()), newOffers: z.array(z.string()), goneOffers: z.array(z.string()), renamedCourses: z.array(z.string()), changedDescriptions: z.array(z.string()), conditionsChanged: z.boolean() })
+      .nullable(),
+    conditionsKnown: z.boolean(),
+    sources: z.array(z.string()),
+  }),
+  kpm: z.object({ packages: z.array(z.string()), checkedAt: z.coerce.date(), due: z.boolean(), sources: z.array(z.string()) }),
+});
+export type AfterForm3Status = z.infer<typeof AfterForm3Status>;
+const AfterForm3Report = z.object({
+  newProgrammes: z.array(z.string()),
+  updatedDrafts: z.array(z.string()),
+  proposedChanges: z.array(z.string()),
+  leftToAdmin: z.array(z.string()),
+  noLongerListed: z.array(z.string()),
+  withoutRequirement: z.number(),
+});
+export type AfterForm3Report = z.infer<typeof AfterForm3Report>;
+export type AfterForm3Source = 'kv' | 'kpm';
+
+export const getAfterForm3 = (token: string) => call(token, '/admin/after-form3', AfterForm3Status);
+/** Starts reading the Kolej Vokasional portal (a few minutes, in the background). */
+export const startKvReading = (token: string) => call(token, '/admin/after-form3/kv/readings', z.object({ id: z.uuid() }), send({}));
+export const loadAfterForm3 = (token: string, source: AfterForm3Source) => call(token, `/admin/after-form3/${source}/drafts`, AfterForm3Report, send({}));
+export const markPackagesChecked = (token: string) => call(token, '/admin/after-form3/kpm/checks', z.undefined(), send({}));
 
 /** Starts reading one institution's programmes from ePanduan (it takes a minute or two). */
 export const startEpanduanRun = (token: string, institutionCode: string) =>

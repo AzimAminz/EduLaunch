@@ -34,6 +34,8 @@ export const students = profile.table('student', {
   higherQualification: text('higher_qualification'),
   streamProgramId: uuid('stream_program_id'),
   schoolName: text('school_name'),
+  /** One of MalaysianStates; optional, only ever used in totals per state. */
+  state: text('state'),
   dateOfBirth: date('date_of_birth'),
   parentConsentAt: timestamp('parent_consent_at', { withTimezone: true }),
   /** Result of the interest test (RIASEC), worked out from the student's answers in `assessment`. */
@@ -87,6 +89,8 @@ export const recordSubjects = profile.table(
     /** How sure the slip reader was of this grade (0 to 1); low values are flagged for the student to check. */
     ocrConfidence: numeric('ocr_confidence', { precision: 3, scale: 2 }),
     reviewNote: text('review_note'),
+    /** Form 1–3: Tahap Penguasaan in classroom assessment (PBD), 1 to 6; null when not entered. */
+    masteryLevel: smallint('mastery_level'),
   },
   (t) => [primaryKey({ columns: [t.recordId, t.subjectId] })],
 );

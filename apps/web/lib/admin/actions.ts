@@ -1,6 +1,6 @@
 'use server';
 
-import { EntryRoutes, EpanduanInstitutions, InstitutionSourceKinds, InstitutionTypes, MalaysianStates, StudyLevel, StudyModes, isEntryRoute } from '@edulaunch/contracts';
+import { EntryRoutes, EpanduanInstitutions, InstitutionSourceKinds, InstitutionTypes, MAX_CAMPUSES, MalaysianStates, StudyLevel, StudyModes, isEntryRoute } from '@edulaunch/contracts';
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -8,11 +8,13 @@ import { readFrom, withFrom } from './trail';
 import { isLocale, type Locale } from '../i18n/locale';
 import { getAccount, getAccessToken } from '../supabase/server';
 import * as api from './api';
+import { afterForm3Source } from './after-form3';
 import { acceptable, compareFound, draftFromFound, entryRoutesFromFound, onlyRoutesChanged, updateFromFound } from './epanduan-import';
 import { markInstitutionSeen } from './epanduan-updates';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
 import { holdReasons, hasUnpublished, type HoldReason } from './publishable';
+import { readMerit } from './merit-input';
 import { newestVersion, rereadDecision, type RereadSkip } from './reread';
 import { requirementSlots } from './requirement-slots';
 import { loadCatalogueData } from './catalogue-data';
@@ -52,6 +54,8 @@ export interface AdminFormState {
   published?: PublishSummary;
   /** Reading requirements again from ePanduan: drafts made or refilled, slots already the same, and slots left alone. */
   reread?: RereadSummary;
+  /** Drafts made from the official data for the choices after Form 3. */
+  afterForm3?: api.AfterForm3Report;
 }
 
 /** What a publish did. */
@@ -139,8 +143,8 @@ export async function saveInstitution(_prev: AdminFormState, form: FormData): Pr
   // The directory filters list institutions from a cached copy; this refreshes it.
   updateTag('catalogue-reference');
   refresh();
-  // A new institution opens on its profile; one from ePanduan opens on Import, where its programmes are read next.
-  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode ? '?tab=import' : ''}`);
+  // A new institution opens on its profile; one from ePanduan, KPM or Kolej Vokasional opens on Import, where its programmes are read next.
+  if (created) redirect(`/${locale}/admin/institusi/${created}${body.epanduanCode || afterForm3Source(body.type) ? '?tab=import' : ''}`);
   return { savedAt: Date.now() };
 }
 
@@ -203,6 +207,7 @@ function programmeDetails(form: FormData, isStream: boolean) {
   if (programCode && programCode.length > 30) fieldErrors.programCode = 'upuTooLong';
   const sourceUrl = text(form, 'sourceUrl') || null;
   if (sourceUrl && !/^https?:\/\/\S+$/.test(sourceUrl)) fieldErrors.sourceUrl = 'sourceInvalid';
+  Object.assign(fieldErrors, readMerit(text(form, 'averageMerit'), text(form, 'meritYear')).errors);
   const flag = (name: string) => form.get(name) === 'on';
   const list = (name: string) => form.getAll(name).map((v) => String(v).trim()).filter(Boolean);
   return {
@@ -215,7 +220,7 @@ function programmeDetails(form: FormData, isStream: boolean) {
       faculty: text(form, 'faculty') || null,
       necCode: /^\d{4}$/.test(text(form, 'necCode')) ? text(form, 'necCode') : null,
       studyMode: StudyModes.find((m) => m === text(form, 'studyMode')) ?? null,
-      campuses: list('campuses').slice(0, 20),
+      campuses: list('campuses').slice(0, MAX_CAMPUSES),
       hasInterview: flag('hasInterview'),
       isStem: flag('isStem'),
       isTvet: flag('isTvet'),
@@ -235,7 +240,7 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
   const locale = localeOf(form);
   const institutionId = text(form, 'institutionId');
   const level = StudyLevel.safeParse(text(form, 'studyLevel'));
-  // Form 4 streams belong to no institution; every other programme needs one.
+  // A choice after Form 3 has no programme code, and only a Kolej Vokasional course has an institution.
   const isStream = level.success && level.data === 'form4_stream';
   const { details, fieldErrors } = programmeDetails(form, isStream);
   if (!level.success) fieldErrors.studyLevel = 'levelRequired';
@@ -245,16 +250,17 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
   const token = await adminToken(locale);
   let id: string;
   try {
-    ({ id } = await api.createProgramme(token, { ...details, institutionId: isStream ? null : institutionId, studyLevel: level.data }));
+    ({ id } = await api.createProgramme(token, { ...details, institutionId: institutionId || null, studyLevel: level.data }));
   } catch (err) {
     return { error: errorKey(err) };
   }
-  await saveAdmission(token, id, form).catch(() => null);
+  const admissionSaved = await saveAdmission(token, id, form).then(() => true, () => false);
   await keepFormTranslations(token, form);
   // Typed with an ePanduan code: Syarat Khas is read in the background, as for accepted programmes.
   if (details.programCode) await api.readSpecialRequirements(token, details.programCode.slice(0, 2), [details.programCode]).catch(() => null);
   refresh();
-  redirect(`/${locale}/admin/program/${id}`);
+  // The programme exists by now, so sending the form again would only say its code is taken: the admin goes on in its edit form.
+  redirect(`/${locale}/admin/program/${id}${admissionSaved ? '' : '/sunting?medan=merit&separa=1'}`);
 }
 
 const FormTranslations = z.array(
@@ -292,11 +298,8 @@ async function saveAdmission(token: string, id: string, form: FormData) {
     })
     .filter((r) => isEntryRoute(r.entryRoute));
   await api.setEntryRoutes(token, id, rows);
-  const merit = Number(text(form, 'averageMerit'));
-  const year = Number(text(form, 'meritYear'));
-  if (text(form, 'averageMerit') && merit >= 0 && merit <= 100 && Number.isInteger(year) && year >= 2000 && year <= 2100) {
-    await api.recordAverageMerit(token, id, { intakeYear: year, averageMerit: merit });
-  }
+  // Checked with the other fields before anything is saved; an empty field takes the figure off.
+  await api.setAverageMerit(token, id, readMerit(text(form, 'averageMerit'), text(form, 'meritYear')).merit);
 }
 
 export type EpanduanLookup =
@@ -330,7 +333,7 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
   // A draft that was never published may still move to another institution or level.
   const level = StudyLevel.safeParse(text(form, 'studyLevel'));
   const institutionId = text(form, 'institutionId');
-  const placement = form.has('studyLevel') && level.success ? { studyLevel: level.data, institutionId: level.data === 'form4_stream' ? null : institutionId || null } : {};
+  const placement = form.has('studyLevel') && level.success ? { studyLevel: level.data, institutionId: institutionId || null } : {};
   if (form.has('studyLevel') && level.success && level.data !== 'form4_stream' && !institutionId) fieldErrors.institutionId = 'institutionRequired';
   if (Object.keys(fieldErrors).length) return { fieldErrors };
   const token = await adminToken(locale);
@@ -338,7 +341,11 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
     await api.updateProgramme(token, id, { ...details, ...placement });
     await saveAdmission(token, id, form);
     await keepFormTranslations(token, form);
-    if (text(form, 'intent') === 'publish') await api.publishProgrammes(token, [id]);
+    if (text(form, 'intent') === 'publish') {
+      // A refusal comes back in the answer, not as an error.
+      const [refused] = (await api.publishProgrammes(token, [id])).failed;
+      if (refused) return { error: knownError(refused.code) };
+    }
   } catch (err) {
     return { error: errorKey(err) };
   }
@@ -708,8 +715,16 @@ async function syncEpanduanDrafts(
     }
     // A first draft, made from Syarat Am before Syarat Khas was read, and not edited since: take Syarat Khas too.
     const [only1] = slot.versions;
-    if (slot.versions.length !== 1 || only1!.status !== 'draft' || slot.group.special?.status !== 'done') continue;
+    if (slot.versions.length !== 1 || only1!.status !== 'draft') continue;
+    if (slot.group.special && slot.group.special.status !== 'done') continue;
     const detail = await api.getRequirementDetail(token, only1!.id);
+    // Creating a draft and saving its rules are two requests: one that stopped in between left an empty draft.
+    if (detail.rules.length === 0 && rules.length > 0) {
+      await api.saveRequirementDraft(token, only1!.id, { sourceUrl: groupSourceUrl(slot.group), sourceCategory: slot.category, rules });
+      result.updated += 1;
+      continue;
+    }
+    if (!slot.group.special) continue;
     const withoutSpecial = rulesFromGroup({ ...slot.group, special: null }, reading.subjects, reading.validGrade);
     if (sameRules(detail.rules, withoutSpecial) && !sameRules(detail.rules, rules)) {
       await api.saveRequirementDraft(token, only1!.id, { sourceUrl: detail.sourceUrl ?? groupSourceUrl(slot.group), sourceCategory: slot.category, rules });
@@ -816,6 +831,45 @@ export async function startEpanduanImport(_prev: AdminFormState, form: FormData)
   } catch (err) {
     // Already being read (for example from another tab): the tab simply shows that run.
     if (!(err instanceof api.AdminApiError && err.code === 'run_in_progress')) return { error: errorKey(err) };
+  }
+  refresh();
+  return { savedAt: Date.now() };
+}
+
+/** Reads the Kolej Vokasional portal now, instead of waiting for the yearly reading. */
+export async function readKvPortal(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  try {
+    await api.startKvReading(token);
+  } catch (err) {
+    // Already being read: the tab simply shows that reading.
+    if (!(err instanceof api.AdminApiError && err.code === 'run_in_progress')) return { error: errorKey(err) };
+  }
+  refresh();
+  return { savedAt: Date.now() };
+}
+
+/** Makes the drafts of Kolej Vokasional or the school packages from the newest official data. Nothing is published. */
+export async function loadAfterForm3Drafts(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const source = text(form, 'source');
+  if (source !== 'kv' && source !== 'kpm') return { error: 'generic' };
+  const token = await adminToken(localeOf(form));
+  try {
+    const afterForm3 = await api.loadAfterForm3(token, source);
+    refresh();
+    return { savedAt: Date.now(), afterForm3 };
+  } catch (err) {
+    return { error: errorKey(err) };
+  }
+}
+
+/** The admin read KPM's circulars for this year; the reminder goes until next July. */
+export async function confirmPackagesChecked(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const token = await adminToken(localeOf(form));
+  try {
+    await api.markPackagesChecked(token);
+  } catch (err) {
+    return { error: errorKey(err) };
   }
   refresh();
   return { savedAt: Date.now() };

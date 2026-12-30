@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InternalHeaders, type Caller } from '@edulaunch/nest-kit';
-import { ProgramSummary, PublishedRequirement, StudentSnapshot, type StudyLevel } from '@edulaunch/contracts';
+import { ProgramSummary, PublishedRequirement, StudentSnapshot, type EntryRoute, type StudyLevel } from '@edulaunch/contracts';
 import { z } from 'zod';
 import { CatalogueGateway, ProfileGateway } from '../application/ports.js';
 import type { Riasec } from '../domain/scoring.js';
 
 /** Small HTTP client: internal token on every call, typed responses validated with zod. */
-class ServiceClient {
+export class ServiceClient {
   private readonly logger = new Logger(ServiceClient.name);
 
   constructor(
@@ -66,12 +66,13 @@ export class HttpCatalogueGateway extends CatalogueGateway {
     return this.client.find(`/programmes/${id}`, ProgramSummary);
   }
 
-  async publishedRequirements(programIds: string[]) {
+  async publishedRequirements(programIds: string[], entryRoutes?: EntryRoute[]) {
     if (!programIds.length) return [];
+    const routes = entryRoutes ? `&entryRoutes=${entryRoutes.join(',')}` : '';
     const out: PublishedRequirement[] = [];
     for (let i = 0; i < programIds.length; i += 100) {
       const ids = programIds.slice(i, i + 100).join(',');
-      out.push(...(await this.client.get(`/requirements/published?programIds=${ids}`, z.array(PublishedRequirement))));
+      out.push(...(await this.client.get(`/requirements/published?programIds=${ids}${routes}`, z.array(PublishedRequirement))));
     }
     return out;
   }

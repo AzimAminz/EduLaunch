@@ -1,6 +1,6 @@
 import { routesFor, type ProgramSummary, type PublishedRequirement, type StudentSnapshot, type StudyLevel } from '@edulaunch/contracts';
 import { EligibilityEngine, type Eligibility } from './eligibility-engine.js';
-import { bestOf, requirementsFor } from './entry-route.js';
+import { bestOf, isGeneralOnly, requirementsFor } from './entry-route.js';
 import type { RuleContext } from './rules.js';
 
 /**
@@ -18,6 +18,8 @@ export interface PathwayOption {
   necCode: string | null;
   status: Extract<Eligibility, 'eligible' | 'almost'>;
   sameInstitution: boolean;
+  /** Checked on Syarat Am only (see isGeneralOnly). */
+  generalOnly: boolean;
 }
 
 export interface PathwayStep {
@@ -76,7 +78,7 @@ export function findPathways(
     if (close === null || p.id === target.id) return null;
     const best = bestOf(requirementsFor(input.requirements.filter((r) => r.programId === p.id), snapshot), (r) => engine.check(r, input.ctx));
     if (!best || best.result.status === 'not_yet') return null;
-    return { programId: p.id, name: p.name, institutionId: p.institutionId, studyLevel: p.studyLevel, necCode: p.necCode, status: best.result.status, sameInstitution: !!target.institutionId && p.institutionId === target.institutionId, close };
+    return { programId: p.id, name: p.name, institutionId: p.institutionId, studyLevel: p.studyLevel, necCode: p.necCode, status: best.result.status, sameInstitution: !!target.institutionId && p.institutionId === target.institutionId, generalOnly: isGeneralOnly(best.requirement), close };
   };
   // Can enter first, then the same institution, then the closest field, then by name.
   const rank = (list: Array<PathwayOption & { close: number }>) =>

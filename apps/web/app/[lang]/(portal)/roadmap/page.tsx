@@ -94,6 +94,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     plan: { programId: planStep?.programId ?? null, career: planCareer },
     planProgramme: planProgramme ? { id: planProgramme.id, name: planProgramme.name, studyLevel: planProgramme.studyLevel, institutionId: planProgramme.institutionId, durationSemesters: planProgramme.durationSemesters } : null,
     institution: (id) => reference?.institutions.find((i) => i.id === id)?.name ?? '—',
+    isCollege: (id) => reference?.institutions.find((i) => i.id === id)?.type === 'vocational_college',
     institutionShort: (id) => reference?.institutions.find((i) => i.id === id)?.shortName ?? null,
     levelName: (studyLevel) => (dict.levels as Record<string, string>)[studyLevel] ?? studyLevel,
     diploma: diplomaHolder ? { hasResult: diploma !== null, nec: diploma?.necCode ?? null, groups: diplomaCareers && diplomaCareers.match !== 'none' ? diplomaCareers.groups : [] } : null,
@@ -104,7 +105,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   });
 
   const columns = school
-    ? [tt.columns.now, tt.columns.stream]
+    ? [tt.columns.now, tt.columns.path, tt.columns.stream]
     : diplomaHolder
       ? [tt.columns.now, tt.columns.path, tt.columns.next, tt.columns.career]
       : [tt.columns.now, tt.columns.route, tt.columns.programme, tt.columns.career];
@@ -136,7 +137,7 @@ async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       ? []
       : target
         ? [
-            { text: format(t.actions.check, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: rec?.eligibility === 'eligible' },
+            { text: format(t.actions.check, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: rec?.eligibility === 'eligible' && !rec.details.generalOnly },
             { text: format(t.actions.save, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: saved.some((s) => s.programId === target.id) },
           ]
         : []),

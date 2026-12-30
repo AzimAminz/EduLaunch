@@ -18,6 +18,23 @@ export function isValidGrade(qualification: Qualification, grade: string): boole
 }
 
 /**
+ * Tahap Penguasaan (TP) of a Form 1–3 subject in classroom assessment (PBD), 1 to 6, 6 the best. It is recorded beside
+ * the exam grade and never converted to one: KPM sets some conditions on the grade, some on the TP.
+ */
+export const MASTERY_MIN = 1;
+export const MASTERY_MAX = 6;
+export const MasteryGrades = ['TP6', 'TP5', 'TP4', 'TP3', 'TP2', 'TP1'] as const;
+
+/** The level a requirement's minimum names ("TP3" is 3), or null when the minimum is an exam grade. */
+export function masteryLevelOf(minGrade: string | null | undefined): number | null {
+  const match = /^TP([1-6])$/.exec(minGrade?.trim().toUpperCase() ?? '');
+  return match ? Number(match[1]) : null;
+}
+
+/** The minimums a requirement can set on a subject: a grade of its exam or, for a Form 1–3 subject, a TP. */
+export const minimumsFor = (qualification: Qualification): readonly string[] => (qualification === 'school' ? [...GradeScales.school, ...MasteryGrades] : GradeScales[qualification]);
+
+/**
  * Every kind of result a student can record. Only SPM, school, STPM and A-Level have subject grades;
  * the others are judged on CGPA (PNGK), field of study and MUET, plus the student's basic SPM results.
  */

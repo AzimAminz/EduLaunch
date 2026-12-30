@@ -1,6 +1,8 @@
+import { CampusList } from '@/components/catalogue/campus-list';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { asksUniversity } from '@edulaunch/contracts';
 import { lang as rootLang } from 'next/root-params';
 import { RefreshButton } from '@/components/recommendations/refresh-button';
 import { Icon } from '@/components/ui/icon';
@@ -14,6 +16,7 @@ import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit, type MeritInputs } from '@/lib/merit/student';
 import { recalculateRecommendations } from '@/lib/recommendation/actions';
 import { getRecommendations, type Recommendation, type Recommendations } from '@/lib/recommendation/api';
+import { standingOf } from '@/lib/recommendation/standing';
 import { getAccessToken } from '@/lib/supabase/server';
 import { listSavedProgrammes } from '@/lib/profile/api';
 import { SaveButton } from '@/components/saved/save-button';
@@ -104,6 +107,8 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
   const code = (interest?.result?.code.split('') ?? []) as RiasecType[];
   const typeNames = (types: RiasecType[]) => types.map((x) => dict.interest.types[x].name).join(' · ');
   const noResults = merit.basis === 'none';
+  // Diploma, DVM and DKM holders are checked on Syarat Am only: the first tab says so instead of "eligible".
+  const generalOnly = counts.eligible > 0 && list.items.every((i) => i.eligibility !== 'eligible' || i.details.generalOnly);
   const pathwaysTab = counts.almost > 0 ? 'almost' : counts.not_yet > 0 ? 'not_yet' : null;
 
   return (
@@ -118,6 +123,8 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
         <div className="flex flex-col gap-4">
           {noResults && list.items.length === 0 ? (
             <Prompt title={t.noResults.title} body={t.noResults.body} href={`/${lang}/dokumen`} action={t.noResults.action} />
+          ) : list.items.length === 0 && asksUniversity(merit.higherQualification) ? (
+            <Prompt title={t.askUniversity.title} body={t.askUniversity.body} href={`/${lang}/teroka`} action={t.explore} />
           ) : list.items.length === 0 ? (
             <Prompt title={t.empty.title} body={t.empty.body} href={`/${lang}/teroka`} action={t.explore} />
           ) : (
@@ -130,10 +137,11 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
                     aria-current={s === status ? 'page' : undefined}
                     className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${s === status ? 'bg-navy text-white' : 'bg-white text-navy hover:bg-white/70'}`}
                   >
-                    {format(t.tabs[s], { n: counts[s] })}
+                    {format(t.tabs[s === 'eligible' && generalOnly ? 'general_only' : s], { n: counts[s] })}
                   </Link>
                 ))}
               </nav>
+              {status === 'eligible' && generalOnly && <Prompt title={t.generalOnly.title} body={t.generalOnly.body} href={`/${lang}/cadangan`} action={null} />}
               {/* Few programmes to enter yet: the next tab's programme pages show the grades to aim for and other routes in. */}
               {list.needsAlternativePathways && pathwaysTab && (
                 <Prompt title={t.fewEligible.title} body={t.fewEligible.body} href={query({ status: pathwaysTab })} action={status !== pathwaysTab ? t.fewEligible.action[pathwaysTab] : null} />
@@ -312,7 +320,9 @@ function Card({
   const field = d.interest?.fieldId ? reference.fields.find((f) => f.id === d.interest!.fieldId) : undefined;
   const fieldLabel = field ? fieldName(field, lang) : null;
   const years = d.durationSemesters ? format(t.years, { n: d.durationSemesters / 2 }) : null;
-  const subtitle = [institution?.name ?? t.streamProvider, (dict.levels as Record<string, string>)[d.studyLevel] ?? d.studyLevel, years].filter(Boolean).join(' · ');
+  // A Kolej Vokasional course is taught at many colleges: which ones matters more than the shared institution name.
+  const colleges = institution?.type === 'vocational_college' ? d.campuses : [];
+  const subtitle = [colleges.length ? format(t.offeredAt, { n: colleges.length }) : (institution?.name ?? t.streamProvider), (dict.levels as Record<string, string>)[d.studyLevel] ?? d.studyLevel, years].filter(Boolean).join(' · ');
   type Rule = Recommendation['details']['met'][number];
   // Chips say it in a few words; the full sentence is the chip's tooltip and what screen readers hear.
   const say = (rule: Rule, texts: Parameters<typeof explainRule>[2]) => explainRule(rule, subjectNames, texts);
@@ -384,8 +394,8 @@ function Card({
           <p className="text-sm text-muted">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
-          <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${STATUS_STYLE[item.eligibility]}`}>
-            {t.status[item.eligibility]}
+          <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${item.eligibility === 'eligible' && d.generalOnly ? 'bg-blue' : STATUS_STYLE[item.eligibility]}`}>
+            {t.status[standingOf(item.eligibility, d.generalOnly)]}
             {item.isTargetBased && t.targetSuffix}
           </span>
           <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${MATCH_STYLE[match].badge}`}>
@@ -434,6 +444,8 @@ function Card({
           </ul>
         </section>
       )}
+
+      {colleges.length > 0 && <CampusList campuses={colleges} summary={format(t.collegeList, { n: colleges.length })} />}
 
       <footer className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-1.5 text-xs text-muted" title={t.source}>

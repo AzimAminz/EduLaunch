@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DomainError, NotFoundError, type UseCase } from '@edulaunch/ddd';
 import { EventBus } from '@edulaunch/nest-kit';
-import { hasSubjectGrades, isValidGrade, type PublishedRequirement, type RecordQualification } from '@edulaunch/contracts';
+import { hasSubjectGrades, minimumsFor, type PublishedRequirement, type RecordQualification } from '@edulaunch/contracts';
 import { randomUUID } from 'node:crypto';
 import { Requirement, type RequirementRule } from '../domain/requirement.js';
 import { RequirementRepository } from '../domain/requirement.repository.js';
@@ -17,7 +17,7 @@ export interface DraftInput {
 }
 
 /**
- * Grade rules must name a known subject and a grade from that subject's scale (SPM A+–G, STPM A–F…); related-field
+ * Grade rules must name a known subject and a grade from that subject's scale (SPM A+–G, STPM A–F, a Form 1–3 TP…); related-field
  * lines must name NEC fields the catalogue knows.
  */
 async function checkGrades(requirements: RequirementRepository, rules: Omit<RequirementRule, 'id'>[]) {
@@ -32,7 +32,7 @@ async function checkGrades(requirements: RequirementRepository, rules: Omit<Requ
       if (!subjectId) continue;
       const qualification = known.get(subjectId) as RecordQualification | undefined;
       if (!qualification) throw new DomainError('invalid_rule', 'Choose subjects from the list');
-      if (rule.minGrade && hasSubjectGrades(qualification) && !isValidGrade(qualification, rule.minGrade)) {
+      if (rule.minGrade && hasSubjectGrades(qualification) && !minimumsFor(qualification).includes(rule.minGrade)) {
         throw new DomainError('invalid_rule', `${rule.minGrade} is not a grade for this subject`);
       }
     }
@@ -201,11 +201,11 @@ export class PublishRequirement implements UseCase<{ id: string; adminId: string
 }
 
 @Injectable()
-export class GetPublishedRequirements implements UseCase<{ programIds: string[] }, PublishedRequirement[]> {
+export class GetPublishedRequirements implements UseCase<{ programIds: string[]; entryRoutes?: string[] }, PublishedRequirement[]> {
   constructor(private readonly requirements: RequirementRepository) {}
 
-  async execute({ programIds }: { programIds: string[] }) {
-    const found = await this.requirements.findPublished(programIds);
+  async execute({ programIds, entryRoutes }: { programIds: string[]; entryRoutes?: string[] }) {
+    const found = await this.requirements.findPublished(programIds, entryRoutes);
     return found.map((r) => r.toPublishedDto());
   }
 }

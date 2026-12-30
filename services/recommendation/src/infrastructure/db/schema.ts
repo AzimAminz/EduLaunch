@@ -1,4 +1,5 @@
 import { boolean, integer, jsonb, numeric, pgSchema, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { StudentOutlook } from '../../modules/recommendations/domain/outlook.js';
 import type { RecommendationDetails } from '../../modules/recommendations/domain/recommendation-list.js';
 
 /** Cached results, recomputed when results, interests or requirements change. */
@@ -29,3 +30,13 @@ export const recommendations = recommendation.table(
   },
   (t) => [primaryKey({ columns: [t.studentId, t.programId] })],
 );
+
+/** Every programme checked for a student, summed up (the list above keeps only the best of each status). For the admin statistics. */
+export const studentOutlooks = recommendation.table('student_outlook', {
+  studentId: uuid('student_id').primaryKey(),
+  outlook: jsonb('outlook').$type<StudentOutlook>().notNull(),
+  /** When the student first had recommendations; kept when the list is worked out again. */
+  firstGeneratedAt: timestamp('first_generated_at', { withTimezone: true }).notNull().defaultNow(),
+  generatedAt: timestamp('generated_at', { withTimezone: true }).notNull().defaultNow(),
+  scoringVersion: integer('scoring_version').notNull(),
+});

@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Injectable, Module, Post } from '@nestjs/common';
-import { DomainError, type UseCase } from '@edulaunch/ddd';
+import { DomainError, createEvent, type UseCase } from '@edulaunch/ddd';
+import { Events } from '@edulaunch/contracts';
 import { CurrentCaller, EventBus, Roles, ZodPipe, type Caller } from '@edulaunch/nest-kit';
 import { z } from 'zod';
 import { ProgrammesModule } from '../programmes/programmes.module.js';
@@ -40,6 +41,7 @@ export class PublishProgrammes implements UseCase<{ ids: string[]; adminId: stri
         if (program.hasUnpublished || open.length === 0 || program.status === 'archived') {
           program.publish(adminId);
           await this.programs.save(program);
+          await this.events.publish([createEvent(Events.ProgrammeChanged, { programId: id })]);
         }
         for (const req of open) {
           if (req.publishProblem) {

@@ -36,7 +36,7 @@
     "crumbRecordDetail": "Saved record"
   },
   "levels": {
-    "form4_stream": "Form 4 stream",
+    "form4_stream": "After Form 3",
     "certificate": "Certificate",
     "skills": "Skills certificate (SKM)",
     "foundation": "Foundation",
@@ -115,7 +115,8 @@
       "nec": "NEC field",
       "fields": "Fields",
       "campuses": "Campuses",
-      "routes": "Entry routes"
+      "routes": "Entry routes",
+      "campusList": "See {n} campuses"
     },
     "careers": "Careers",
     "fees": "Fees",
@@ -351,7 +352,8 @@
       "careerDrafts": "Careers",
       "more": "More",
       "account": "Account",
-      "close": "Close"
+      "close": "Close",
+      "insights": "Student insights"
     },
     "status": {
       "draft": "Draft",
@@ -451,7 +453,8 @@
       "unit": "programmes",
       "searchAll": "Search name, programme code, NEC code or institution",
       "state": "State",
-      "allStates": "All states"
+      "allStates": "All states",
+      "campusCount": "{n} campuses"
     },
     "programmeForm": {
       "newTitle": "Add a new programme",
@@ -478,7 +481,9 @@
         "durationInvalid": "Duration is a whole number from 1 to 16.",
         "sourceInvalid": "The link must start with https://",
         "upuRequired": "Enter the programme code as written in ePanduan or the prospectus.",
-        "upuTooLong": "The programme code is too long (30 characters at most)."
+        "upuTooLong": "The programme code is too long (30 characters at most).",
+        "meritInvalid": "The average merit is a number from 0 to 100, for example 83.29.",
+        "meritYearRequired": "Enter the year of this merit (2000 to next year). Without it the merit cannot be saved."
       },
       "sections": {
         "identity": "Programme",
@@ -598,7 +603,12 @@
         "from": "Translate from {lang}",
         "backHint": "Press \"Translate from\" on the {lang} side to fill the {lang} field.",
         "allFrom": "Translate all from {lang} ({n})"
-      }
+      },
+      "noInstitutionOption": "No institution (a package at any school)",
+      "institutionAfterForm3": "Only for a vocational college course, or a package under a special institution. Leave it empty for a general school package.",
+      "partlySaved": "The programme is saved, but its entry routes and average merit are not. Fill them in again here and save.",
+      "meritPlaceholder": "e.g. 83.29",
+      "meritYearPlaceholder": "e.g. 2026"
     },
     "programme": {
       "preparedBy": "Prepared by {who}",
@@ -726,7 +736,19 @@
         "none": "Not shown on ePanduan yet",
         "noneForRoutes": "Not given for these routes"
       },
-      "notFilled": "Not filled in:",
+      "blank": {
+        "label": "Not filled in",
+        "ignore": "Ignore",
+        "ignoreField": "Ignore {field}",
+        "ignored": "{n} empty fields ignored.",
+        "restore": "Show again",
+        "about": "Explain: {field} is not filled in",
+        "title": "{field} is not filled in",
+        "body": "The programme can still be published without this. Fill it in if you have it, or ignore it if there is none.",
+        "bodyRequired": "This is required. Fill it in before saving the form.",
+        "fill": "Fill in",
+        "cancel": "Cancel"
+      },
       "moreItems": "{n} more",
       "ready": {
         "nec": "NEC field",
@@ -809,6 +831,7 @@
         "community_college": "Community college",
         "matriculation_college": "Matriculation college",
         "vocational_college": "Vocational college",
+        "secondary_school": "Secondary school",
         "skills_institute": "Skills institute (ILKA, IKBN, ADTEC)",
         "private_college": "Private college"
       },
@@ -1193,9 +1216,76 @@
           "FB": "e.g. Politeknik Ungku Omar",
           "FC": "e.g. Kolej Komuniti Selayang",
           "OP": "e.g. Kolej Profesional MARA Beranang"
+        },
+        "afterForm3": "After Form 3 (KPM)",
+        "afterForm3Body": "KPM secondary schools and Kolej Vokasional. Pick one to add.",
+        "afterForm3Title": "Institutions after Form 3",
+        "afterForm3Hint": "Both are under the Ministry of Education Malaysia and are not in ePanduan.",
+        "afterForm3Rows": {
+          "KPM": "One institution for all secondary schools. Its programmes are the Form 4 and 5 subject packages.",
+          "KV": "One institution for every Kolej Vokasional. Each college is a campus of its programmes, e.g. KV Kluang, Johor."
         }
       },
-      "campusCount": "{campuses} campuses · {states} states"
+      "campusCount": "{campuses} campuses · {states} states",
+      "afterForm3": {
+        "how": "How does this work?",
+        "sources": "Official sources",
+        "drafts": "Make drafts",
+        "draftsNow": "Programmes and requirements are saved as drafts to check and publish.",
+        "draftsDone": "This data is on the Programmes tab already.",
+        "load": "Make drafts",
+        "toProgrammes": "Open Programmes tab",
+        "more": "{n} more",
+        "result": "{created} new programmes, {updated} drafts updated, {proposed} changes to published programmes.",
+        "left": "Not changed because you are editing them: {names}",
+        "gone": "No longer on the portal, check and archive yourself: {names}",
+        "withoutRequirement": "{n} programmes got no requirements because the wording on the portal has changed.",
+        "nothingYet": "No programmes yet. Open Import to add the official KPM data.",
+        "sourceShort": {
+          "kv": "KPM Kolej Vokasional portal",
+          "kpm": "KPM circulars"
+        },
+        "kv": {
+          "title": "Courses from the KPM Kolej Vokasional portal",
+          "intro": "KV courses are not in ePanduan. The system reads them from SPSKT4, KPM's official application portal. From 1 July each year it reads the portal by itself, and tries again every week until the new session opens. You check the changes and make the drafts. Nothing is published by itself, and drafts you edited are not changed.",
+          "read": "Read the KPM portal",
+          "facts": "Session {session}: {courses} courses at {colleges} colleges",
+          "reading": "Reading the portal… {pages} pages",
+          "readWhen": "Read {when}",
+          "notOpen": "Checked {when}. Session {session} is not open yet; it is checked again next week.",
+          "failed": "The reading failed {when}. The data you have was not changed.",
+          "readNow": "Read now",
+          "review": "Check changes",
+          "nothingNew": "No changes waiting.",
+          "reviewBelow": "See the list below.",
+          "yearOnly": "Same colleges and courses. Only the year or small details changed.",
+          "changesTitle": "Changes in session {session}",
+          "newColleges": "New colleges",
+          "goneColleges": "Colleges no longer listed",
+          "newOffers": "New courses at colleges",
+          "goneOffers": "Courses no longer offered",
+          "renamedCourses": "Renamed courses",
+          "changedDescriptions": "Changed course descriptions",
+          "conditionsChanged": "The wording of the entry conditions on the portal has changed. Programmes can still become drafts, but their requirements must be written by hand or updated by a developer first.",
+          "sourceNames": [
+            "Courses and colleges",
+            "Entry conditions"
+          ]
+        },
+        "kpm": {
+          "title": "Form 4 packages from KPM circulars",
+          "intro": "Subject packages are not in ePanduan. They follow KPM circulars, PDF documents with no fixed address, so the system does not read them by itself. Every July you are reminded to check for a new circular.",
+          "checked": "Checked on {date}",
+          "dueBody": "Check whether KPM issued a new circular. If something changed, edit the packages on the Programmes tab first, then press this button.",
+          "okBody": "The next reminder comes in July.",
+          "confirm": "Checked",
+          "packages": "{n} packages",
+          "sourceNames": [
+            "Subject packages circular (SPI 6/2019)",
+            "STEM package criteria (2021)"
+          ]
+        }
+      }
     },
     "requirement": {
       "meta": "{institution} · {route} · version {version}",
@@ -1375,22 +1465,29 @@
       },
       "chooser": {
         "title": "Add a route",
-        "intro": "Choose the route to write requirements for.",
-        "hasDraft": "Continue draft",
-        "hasPublished": "New version",
+        "intro": "Which qualification do applicants to this programme hold? Pick one, then write its requirements.",
+        "hasDraft": "Has a draft",
+        "hasPublished": "Published",
         "next": "Next",
         "required": "Choose a route first.",
-        "groupEpanduan": "On ePanduan",
-        "groupUsual": "Usual for this level",
-        "groupOther": "Other routes",
-        "startTitle": "Start with",
-        "startEpanduan": "ePanduan text",
-        "startCopy": "Copy published requirements",
-        "startCopyDetail": "From another programme at this institution.",
-        "startEmpty": "Empty, write them yourself",
-        "copyLabel": "Copy from",
+        "groupEpanduan": "Routes listed in ePanduan",
+        "groupUsual": "Suggested for a {level} programme",
+        "otherNote": "Applicants on these routes usually go to a {level} programme. Choose one only if this programme takes them too.",
+        "startTitle": "How to fill in the requirements",
+        "startEpanduan": "Fill from the ePanduan text",
+        "startCopy": "Copy from another programme",
+        "startCopyDetail": "Use requirements already published at this institution.",
+        "startEmpty": "Write them yourself",
+        "copyLabel": "Programme to copy",
         "copyPlaceholder": "Choose a programme",
-        "copyRequired": "Choose the programme to copy requirements from."
+        "copyRequired": "Choose the programme to copy.",
+        "emptyDetail": "Details of the route will show here.",
+        "isNew": "This route has no requirements yet.",
+        "isDraft": "This route already has a draft. You will continue it.",
+        "isPublished": "This route's requirements are published (version {n}). You will edit a copy. Students still see version {n} until you publish the new one.",
+        "chosen": "Chosen route",
+        "startEmptyDetail": "Start with an empty form.",
+        "cancel": "Cancel"
       },
       "sections": {
         "label": "Sections",
@@ -1674,9 +1771,173 @@
         "missing": "No longer listed: {n}",
         "hide": "Hide",
         "hidden": "Hidden. Later updates will show here."
+      },
+      "reminders": {
+        "title": "Yearly reminder: after Form 3",
+        "ready": {
+          "title": "New Kolej Vokasional data has been read",
+          "body": "Check the changes, then make the drafts."
+        },
+        "waiting": {
+          "title": "Waiting for KPM to open the new Kolej Vokasional session",
+          "body": "The portal is checked every week by itself. Nothing to do."
+        },
+        "failed": {
+          "title": "The Kolej Vokasional portal could not be read",
+          "body": "The system tries again tomorrow. You can also try now."
+        },
+        "due": {
+          "title": "The new Kolej Vokasional session needs reading",
+          "body": "The system reads it by itself soon. You can also read it now."
+        },
+        "check": {
+          "title": "Check the KPM Form 4 packages",
+          "body": "See whether KPM issued a new circular this year."
+        }
       }
     },
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "insights": {
+      "title": "Student insights",
+      "intro": "What {count} students in {place} like, qualify for and need.",
+      "introNone": "What students across Malaysia like, qualify for and need.",
+      "country": "Malaysia",
+      "open": "Open insights",
+      "export": "Export CSV",
+      "unavailable": "Statistics cannot be read right now. Try again shortly.",
+      "groups": {
+        "all": "All",
+        "f1": "Form 1",
+        "f2": "Form 2",
+        "f3": "Form 3",
+        "f45": "Form 4–5",
+        "spm": "SPM",
+        "spm_eq": "SPM equivalents",
+        "stpm": "STPM",
+        "stpm_eq": "STPM equivalents"
+      },
+      "filters": {
+        "label": "Filters",
+        "group": "Student level",
+        "range": "Registration date",
+        "allTime": "All time",
+        "30": "Registered in the last 30 days",
+        "90": "Registered in the last 90 days",
+        "tahun": "Registered this year",
+        "remove": "Remove the filter {label}"
+      },
+      "base": "Based on {n} students",
+      "few": "Under 5 students",
+      "notEnough": {
+        "title": "Not enough data yet",
+        "count": "{n} of {min} students",
+        "few": "Fewer than 5 of {min} students",
+        "interest": "Counted once students do the interest test.",
+        "match": "Needs the interest test and actual exam results.",
+        "blockers": "Needs actual exam results.",
+        "excellent": "Needs students with results who have saved a programme.",
+        "excellentFew": "Too few excellent students have saved a programme to compare.",
+        "pathways": "Needs actual results of students past SPM or STPM.",
+        "states": "Counted once students fill in \"Your state\" in Settings and do the interest test."
+      },
+      "interest": {
+        "title": "Which fields do students like?",
+        "top": "{field} is the most liked: {percent}% of students.",
+        "tie": "Several fields are equally popular.",
+        "note": "A student can like more than one field."
+      },
+      "match": {
+        "title": "Do they qualify for the fields they like?",
+        "gap": "About {n} in 10 students who like {field} do not qualify yet.",
+        "even": "No single field has the widest gap.",
+        "none": "Almost all students qualify for the fields they like.",
+        "people": "{n} of 10 people do not qualify yet",
+        "eligible": "Eligible",
+        "verify": "To be verified",
+        "notYet": "Not eligible yet",
+        "unknown": "Not checked",
+        "note": "Eligible for at least one programme in the field."
+      },
+      "blockers": {
+        "title": "What stands in their way most?",
+        "grade": "The {subject} grade is the biggest obstacle.",
+        "gradeOf": "{subject} grade",
+        "other": "The biggest obstacle: {name}.",
+        "tie": "Several requirements stand in the way equally often.",
+        "none": "No single requirement often stands in the way.",
+        "note": "The share of programmes students miss because of that requirement. A programme can have several obstacles.",
+        "types": {
+          "not_taken": "Required subject not taken",
+          "min_credits": "Not enough credits",
+          "min_cgpa": "CGPA",
+          "min_muet": "MUET",
+          "related_field": "Field of earlier study",
+          "other": "Other requirement"
+        }
+      },
+      "excellent": {
+        "title": "What do excellent students choose?",
+        "top": "{field} comes first: {percent}% of excellent students saved it.",
+        "tie": "Excellent students choose a range of fields.",
+        "excellent": "Excellent students",
+        "others": "Other students",
+        "programmes": "Programmes excellent students save most",
+        "note": "Excellent: an A average, or a CGPA of 3.67 and above."
+      },
+      "pathways": {
+        "title": "Which pathways are open after SPM or STPM?",
+        "top": "On average, {group} students qualify for {percent}% of {level} programmes.",
+        "verify": "Most {group} students were only checked on general requirements.",
+        "eligible": "Eligible",
+        "verifyLabel": "To be verified",
+        "plusVerify": "+{percent}% to be verified",
+        "note": "The average share of programmes at that level open to a student."
+      },
+      "supply": {
+        "title": "Are there enough programmes for what students like?",
+        "short": "{percent}% of students like {field}, but only {n} of {total} programmes are in that field.",
+        "even": "The programmes match what students like.",
+        "programmesOnly": "{field} has the most programmes: {n} of {total}.",
+        "interest": "Students who like it",
+        "programmes": "Programmes",
+        "waiting": "There is not enough interest data yet, so only programmes are shown."
+      },
+      "states": {
+        "title": "Interest by state",
+        "top": "Interest in {field} is highest in {state}: {percent}% of students.",
+        "tie": "Interest in {field} is about the same in every state.",
+        "field": "Field",
+        "cell": "{state}: {percent}% of students like {field}",
+        "empty": "{state}: not enough data",
+        "scale": "Share of students who like it",
+        "none": "Not enough data",
+        "note": "Press a state to see every chart for it."
+      },
+      "lists": {
+        "stale": "Eligibility for {n} students is missing or out of date. Work it out again to keep these charts right.",
+        "refresh": "Work out again",
+        "running": "Working out: {done} of {total} students.",
+        "started": "Started.",
+        "failed": "Could not start. Try again."
+      },
+      "limits": {
+        "title": "How are these figures worked out?",
+        "body": "Every chart needs at least 30 students, and groups under 5 students are not shown so nobody can be recognised. Interest comes from the interest test. Eligibility comes from actual results and published requirements, not target grades. \"To be verified\" means only the general requirements were checked. The system does not record university applications or admissions, so these charts do not show who was accepted."
+      },
+      "csv": {
+        "question": "Question",
+        "item": "Item",
+        "measure": "Measure",
+        "value": "Value",
+        "percent": "Percent of students",
+        "programmes": "Number of programmes",
+        "open": "Average % of programmes eligible for",
+        "openVerify": "Average % of programmes to be verified",
+        "blocked": "Percent of programmes missed",
+        "base": "Number of students",
+        "made": "Generated"
+      }
+    }
   },
   "footer": {
     "disclaimer": "Disclaimer: EduLaunch is an independent platform. Programme information refers to official sources from institutions and related agencies; please confirm with them before applying. EduLaunch does not guarantee an offer of admission.",
@@ -1875,6 +2136,11 @@
         "none": "No subjects could be read. Try the PDF from the results portal if you have it, or take the photo close up in good light so the subject table fills the screen. You can also fill in the table by hand.",
         "generic": "The slip could not be read right now. Try again shortly or fill it in by hand."
       }
+    },
+    "mastery": {
+      "column": "TP",
+      "levelFor": "Mastery level (TP) for {subject}",
+      "hint": "TP is the Tahap Penguasaan (mastery level, 1 to 6) in your PBD report. It is optional, but vocational colleges and STEM packages use it as a requirement."
     }
   },
   "profile": {
@@ -2077,12 +2343,14 @@
     "status": {
       "eligible": "You meet the requirements",
       "almost": "Almost eligible",
-      "not_yet": "Not eligible yet"
+      "not_yet": "Not eligible yet",
+      "general_only": "General requirements met, check the programme requirements with the university"
     },
     "statusBody": {
       "eligible": "Your results meet every requirement listed for the {route} route.",
       "almost": "One requirement is still slightly short. See the ones marked ✗ below.",
-      "not_yet": "Some requirements are not met yet. See the ones marked ✗ below."
+      "not_yet": "Some requirements are not met yet. See the ones marked ✗ below.",
+      "general_only": "Your results meet the general requirements for the {route} route. Our official source does not list this programme's own requirements (Syarat Khas) for your route, so this does not mean you are eligible yet. Ask the university about the minimum CGPA and the fields it accepts."
     },
     "targetNote": "Based on your target grades, not actual results.",
     "oneOf": "One of:",
@@ -2096,6 +2364,7 @@
     "otherSubject": "Subject",
     "noRequirement": "This programme's requirements are not verified yet, so your eligibility cannot be checked.",
     "noRoute": "This programme does not list requirements for your route yet. Routes listed: {routes}.",
+    "askUniversity": "No official requirements are listed for your route in this programme. Check with the university before you apply.",
     "noResults": "Enter and confirm your results first to check eligibility for the {route} route.",
     "noGrades": "These requirements check SPM subject grades. Enter your SPM results first to check eligibility for the {route} route.",
     "noCgpa": "These requirements check your CGPA. Enter your CGPA first to check eligibility for the {route} route.",
@@ -2124,7 +2393,10 @@
       "reset": "Reset",
       "result": "With these grades: {status}",
       "error": "Could not check right now. Please try again shortly."
-    }
+    },
+    "masteryUnknown": "{subject}: {required} needed, your TP is not entered",
+    "improveTitleGeneral": "Grades that meet the general requirements",
+    "improveBodyGeneral": "If you reach these grades, you meet the general requirements. The programme's own requirements still need checking with the university:"
   },
   "meritLab": {
     "eyebrow": "MERIT CALCULATOR",
@@ -2251,7 +2523,8 @@
     },
     "status": {
       "eligible": "Eligible",
-      "almost": "Almost eligible"
+      "almost": "Almost eligible",
+      "general_only": "General requirements met"
     },
     "stepNote": "Finishing a route does not guarantee a place. Check this programme's requirements for that route.",
     "none": "No other routes in the catalogue for this programme yet. The list grows as more requirements are verified."
@@ -2312,6 +2585,9 @@
       "fullName": "Full name",
       "school": "School or institution",
       "schoolHint": "Optional. Helps us tailor information to you.",
+      "state": "Your state",
+      "stateHint": "Optional. Only used in overall statistics, not in your recommendations.",
+      "stateEmpty": "Not chosen",
       "dateOfBirth": "Date of birth",
       "dateOfBirthHint": "Optional. Students under 18 need a parent's consent for some features.",
       "language": "Language",
@@ -2555,12 +2831,14 @@
     "tabs": {
       "eligible": "Eligible · {n}",
       "almost": "Almost eligible · {n}",
-      "not_yet": "Not yet eligible · {n}"
+      "not_yet": "Not yet eligible · {n}",
+      "general_only": "General requirements met · {n}"
     },
     "status": {
       "eligible": "Eligible",
       "almost": "Almost eligible",
-      "not_yet": "Not yet eligible"
+      "not_yet": "Not yet eligible",
+      "general_only": "General requirements met"
     },
     "targetSuffix": " · based on targets",
     "topMatch": "Top match",
@@ -2636,6 +2914,10 @@
       "title": "No recommendations yet",
       "body": "No programme at your next level has requirements verified by an admin yet. Explore programmes or come back later."
     },
+    "askUniversity": {
+      "title": "No official A-Level requirements",
+      "body": "Our official sources list no requirements for A-Level students, so we cannot check whether you qualify. Pick a programme you like, then check its requirements with the university."
+    },
     "emptyTab": "No programmes in this group.",
     "explore": "Explore programmes",
     "unavailable": "Recommendations cannot be loaded right now. Try again shortly.",
@@ -2701,7 +2983,8 @@
           "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
           "other": "Your diploma field is not one of the accepted fields",
           "unknown": "Your diploma field needs your own confirmation"
-        }
+        },
+        "masteryUnknown": "This programme needs at least {required} in {subject}. Your TP is not entered"
       },
       "unmet": {
         "grade": "This programme needs at least {required} in {subject}, but you got {actual}",
@@ -2718,7 +3001,8 @@
           "notMet": "Your diploma field (NEC {code}) is not one of the accepted fields",
           "other": "Your diploma field is not one of the accepted fields",
           "unknown": "Your diploma field needs your own confirmation"
-        }
+        },
+        "masteryUnknown": "This programme needs at least {required} in {subject}. Enter your TP so we can check it"
       },
       "chipMet": {
         "grade": "{subject} {actual}",
@@ -2735,7 +3019,8 @@
           "notMet": "Different diploma field",
           "other": "Different diploma field",
           "unknown": "Diploma field to confirm"
-        }
+        },
+        "masteryUnknown": "{subject}: TP not entered"
       },
       "chipUnmet": {
         "grade": "{subject}: {required} needed, you have {actual}",
@@ -2752,7 +3037,8 @@
           "notMet": "Different diploma field",
           "other": "Different diploma field",
           "unknown": "Diploma field to confirm"
-        }
+        },
+        "masteryUnknown": "{subject}: {required} needed"
       }
     },
     "tiles": {
@@ -2796,6 +3082,12 @@
         "almost": "See almost eligible",
         "not_yet": "See not yet eligible"
       }
+    },
+    "offeredAt": "{n} vocational colleges",
+    "collegeList": "See the {n} colleges that offer this course",
+    "generalOnly": {
+      "title": "Check the programme requirements before you apply",
+      "body": "These programmes were checked against the general requirements only. Our official source does not list programme requirements (Syarat Khas) for Diploma, DVM and DKM holders. Ask the university about the minimum CGPA and the fields it accepts."
     }
   },
   "home": {
@@ -2833,7 +3125,8 @@
       "notYetBody": "See which requirements are not met yet for each programme in Suggestions.",
       "fillSpm": "Enter SPM results",
       "seeWhy": "See why",
-      "closest": "Closest to your interests"
+      "closest": "Closest to your interests",
+      "reasonGeneral": "General requirements met; check the programme requirements with the university"
     },
     "steps": {
       "label": "Next step",
@@ -2903,10 +3196,10 @@
       "aProgramme": "a programme you saved"
     },
     "school": {
-      "title": "Next step: choose your Form 4 stream",
-      "lead": "Matched on your interest test. The final decision follows your school's offer.",
-      "leadNoInterest": "Take the Interest Quest first so we can match streams to your interests.",
-      "all": "See all streams",
+      "title": "Next step: after Form 3",
+      "lead": "Choose a package at a secondary school or a course at a vocational college. These matches rest on your interest test.",
+      "leadNoInterest": "Take the Interest Quest first so we can match packages and courses to your interests.",
+      "all": "See every option",
       "interest": "Your interests: {code}",
       "note": "Streams are usually chosen at the end of Form 3. Check the dates and requirements with your school.",
       "progress": "Your progress",
@@ -2916,7 +3209,9 @@
       "resultsTodo": "School results not entered yet",
       "fillResults": "Enter school results",
       "best": "Best fit",
-      "fit": "Interest: {level}"
+      "fit": "Interest: {level}",
+      "atSchool": "Secondary school, then SPM",
+      "atCollege": "{n} vocational colleges, for the SVM"
     },
     "after": "After {name}"
   },
@@ -2945,12 +3240,18 @@
     "gone": "This programme is no longer in the catalogue",
     "view": "View programme",
     "pages": "Saved programmes pages",
+    "viewMode": "View mode",
+    "grid": "Grid",
+    "list": "List",
+    "first": "First page",
+    "last": "Last page",
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "followNote": "Requirement change notices can be turned off in Settings › Notifications.",
     "cannotCheck": {
       "no_route": "Not a route for your level",
+      "ask_university": "Check with the university",
       "no_results": "Enter results to check",
       "no_requirement": "Requirements not published yet"
     }
@@ -2996,7 +3297,7 @@
     "needTwoTitle": "Save at least two programmes",
     "needTwoBody": "You have {count} saved programmes. Save one more from Suggestions or Explore to compare them.",
     "tooMany": "Only {max} programmes can be compared at once. The others are not shown.",
-    "pickTwo": "Choose at least two programmes below to compare.",
+    "pickTwo": "Choose at least two programmes above to compare.",
     "item": "Item",
     "remove": "Remove from comparison",
     "semesters": "{n} semesters (~{years} years)",
@@ -3008,8 +3309,15 @@
     "no": "No",
     "differs": "differs",
     "legend": "Yellow marks where the programmes differ.",
-    "pick": "Choose programmes to compare (up to {max})",
-    "update": "Compare"
+    "comparing": "Comparing {count} of {total} saved programmes.",
+    "change": "Change programmes",
+    "hide": "Hide selection",
+    "pick": "Change comparison selection",
+    "pickHint": "Select up to {max} programmes from your saved list.",
+    "selectedCount": "{count} of {max} selected",
+    "cancel": "Cancel",
+    "update": "Update",
+    "campusCount": "{n} campuses"
   },
   "roadmap": {
     "eyebrow": "FUTURE MAP",
@@ -3020,7 +3328,7 @@
     "chooseLevel": "Choose level",
     "routes": {
       "form4_stream": {
-        "name": "Form 4 stream",
+        "name": "After Form 3",
         "detail": "Usually chosen at the end of Form 3"
       },
       "spm": {
@@ -3071,7 +3379,7 @@
         "programme": "Programme",
         "career": "Career",
         "path": "Option",
-        "stream": "Stream",
+        "stream": "Package or course",
         "next": "Career or programme"
       },
       "legendPlan": "Your plan",
@@ -3087,9 +3395,10 @@
         "route": "Route",
         "programme": "Programme",
         "career": "Career",
-        "stream": "Form 4 stream",
+        "stream": "Option after Form 3",
         "path": "After your diploma",
-        "more": "More programmes"
+        "more": "More programmes",
+        "branch": "Path after Form 3"
       },
       "nodes": {
         "reachable": "{count} matches",
@@ -3114,7 +3423,15 @@
         "addResult": "Add your result first",
         "chooseField": "Choose your diploma field",
         "preparing": "Being prepared",
-        "bothSub": "Compare salaries"
+        "bothSub": "Compare salaries",
+        "branches": {
+          "school": "Secondary school",
+          "college": "Vocational college"
+        },
+        "packages": "{count} packages",
+        "courses": "{count} courses",
+        "colleges": "{count} colleges",
+        "generalOnly": "General requirements met"
       },
       "now": {
         "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
@@ -3138,7 +3455,8 @@
         "eligibility": {
           "eligible": "Eligible",
           "almost": "Almost eligible",
-          "not_yet": "Not yet eligible"
+          "not_yet": "Not yet eligible",
+          "general_only": "General requirements met"
         },
         "merit": "Average merit {year}",
         "hint": "Make this programme your target, then choose a career under it.",
@@ -3165,9 +3483,13 @@
           "medium": "Medium",
           "low": "Low"
         },
-        "open": "See this stream",
+        "open": {
+          "school": "See this package",
+          "college": "See this course"
+        },
         "interest": "Take the Interest Quest",
-        "interestBody": "Answer the Interest Quest so we can suggest Form 4 streams that suit you."
+        "interestBody": "Answer the Interest Quest so we can suggest school packages and vocational college courses that suit you.",
+        "offeredAt": "Offered at"
       },
       "work": {
         "body": "Start working with your diploma. These careers are in your field of study according to eMASCO.",
@@ -3204,6 +3526,29 @@
         "title": "Next step",
         "all": "All steps ({count})",
         "done": "All steps done."
+      },
+      "branch": {
+        "duration": "Duration",
+        "award": "Certificate",
+        "next": "After that",
+        "apply": "How to enter",
+        "empty": "The options on this path are being prepared.",
+        "school": {
+          "body": "Study one subject package in Form 4 and 5, then sit for SPM.",
+          "duration": "2 years",
+          "award": "Sijil Pelajaran Malaysia (SPM)",
+          "next": "Foundation, Matriculation, Form 6, a diploma or TVET",
+          "apply": "Packages are offered by your school",
+          "pick": "Choose a package"
+        },
+        "college": {
+          "body": "Learn one skilled field hands-on at a vocational college (Kolej Vokasional).",
+          "duration": "2 years (4 semesters)",
+          "award": "Sijil Vokasional Malaysia (SVM) and SKM",
+          "next": "A diploma at a vocational college, or work",
+          "apply": "Apply on the KPM SPSKT4 portal while in Form 3",
+          "pick": "Choose a course"
+        }
       }
     }
   },

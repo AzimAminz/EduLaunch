@@ -7,6 +7,13 @@ describe('OfferChanceEstimator', () => {
     expect(est.estimate(74, [75, 75, 75]).band).toBe('medium');
     expect(est.estimate(70, [75, 75, 75]).band).toBe('low');
   });
+  it('includes the edge of each band (+3 is high, -2 is medium) and leaves out years before the last three', () => {
+    expect(est.estimate(78, [75, 75, 75]).band).toBe('high');
+    expect(est.estimate(77.9, [75, 75, 75]).band).toBe('medium');
+    expect(est.estimate(73, [75, 75, 75]).band).toBe('medium');
+    expect(est.estimate(72.9, [75, 75, 75]).band).toBe('low');
+    expect(est.estimate(80, [10, 75, 75, 75]).margin).toBe(5);
+  });
   it('says "no data" instead of guessing', () => {
     expect(est.estimate(80, [])).toEqual({ band: 'no_data', margin: null });
   });
@@ -49,6 +56,7 @@ describe('interestFit (shape of the profiles)', () => {
 describe('fitLevel and sharedTypes', () => {
   it('labels the fit', () => {
     expect([fitLevel(0.9), fitLevel(0.6), fitLevel(0.3)]).toEqual(['high', 'medium', 'low']);
+    expect([fitLevel(0.75), fitLevel(0.749), fitLevel(0.55), fitLevel(0.549)]).toEqual(['high', 'medium', 'medium', 'low']);
   });
   it("names the student's top types the field also leans on, strongest first", () => {
     const student = { R: 18, I: 19, A: 4, S: 6, E: 5, C: 12 };

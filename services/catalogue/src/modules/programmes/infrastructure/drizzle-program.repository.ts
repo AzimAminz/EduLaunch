@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DRIZZLE, type Database } from '@edulaunch/nest-kit';
 import type { Page } from '@edulaunch/ddd';
-import { and, count, desc, eq, ilike, inArray, isNotNull, or, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gt, ilike, inArray, isNotNull, or, type SQL } from 'drizzle-orm';
+import { containing } from '../../../infrastructure/db/like.js';
 import * as schema from '../../../infrastructure/db/schema.js';
 import { Program, type PendingChange, type PendingStatus, type ProgramFacts } from '../domain/program.js';
 import { ProgramRepository, type ProgramSearch } from '../domain/program.repository.js';
@@ -54,8 +55,8 @@ export class DrizzleProgramRepository extends ProgramRepository {
     if (c.query) {
       // The English name finds a programme too.
       const t = schema.translations;
-      const english = this.db.select({ name: t.source }).from(t).where(and(eq(t.kind, 'programme_name'), eq(t.status, 'approved'), ilike(t.translated, `%${c.query}%`)));
-      filters.push(or(ilike(programs.name, `%${c.query}%`), inArray(programs.name, english))!);
+      const english = this.db.select({ name: t.source }).from(t).where(and(eq(t.kind, 'programme_name'), eq(t.status, 'approved'), ilike(t.translated, containing(c.query))));
+      filters.push(or(ilike(programs.name, containing(c.query)), inArray(programs.name, english))!);
     }
     if (c.institutionId) filters.push(eq(programs.institutionId, c.institutionId));
     if (c.studyLevel) filters.push(eq(programs.studyLevel, c.studyLevel));
@@ -160,16 +161,28 @@ export class DrizzleProgramRepository extends ProgramRepository {
   }
 
   async recordAverageMerit(programId: string, intakeYear: number, averageMerit: number): Promise<void> {
+    await this.db.transaction((tx) => this.putMerit(tx, programId, intakeYear, averageMerit));
+  }
+
+  async setAverageMerit(programId: string, merit: { intakeYear: number; value: number } | null): Promise<void> {
     const stats = schema.admissionStats;
     await this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .select({ id: stats.id })
-        .from(stats)
-        .where(and(eq(stats.programId, programId), eq(stats.intakeYear, intakeYear)))
-        .limit(1);
-      if (row) await tx.update(stats).set({ averageMerit: averageMerit.toFixed(2) }).where(eq(stats.id, row.id));
-      else await tx.insert(stats).values({ programId, intakeYear, averageMerit: averageMerit.toFixed(2) });
+      // Only the average goes: a year's row may hold other official figures.
+      const later = merit ? [gt(stats.intakeYear, merit.intakeYear)] : [];
+      await tx.update(stats).set({ averageMerit: null }).where(and(eq(stats.programId, programId), ...later));
+      if (merit) await this.putMerit(tx, programId, merit.intakeYear, merit.value);
     });
+  }
+
+  private async putMerit(tx: Pick<Database<typeof schema>, 'select' | 'update' | 'insert'>, programId: string, intakeYear: number, averageMerit: number): Promise<void> {
+    const stats = schema.admissionStats;
+    const [row] = await tx
+      .select({ id: stats.id })
+      .from(stats)
+      .where(and(eq(stats.programId, programId), eq(stats.intakeYear, intakeYear)))
+      .limit(1);
+    if (row) await tx.update(stats).set({ averageMerit: averageMerit.toFixed(2) }).where(eq(stats.id, row.id));
+    else await tx.insert(stats).values({ programId, intakeYear, averageMerit: averageMerit.toFixed(2) });
   }
 
   async institutionExists(id: string): Promise<boolean> {

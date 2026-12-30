@@ -883,3 +883,29 @@ Belum dibina (langkah kemudian): mod latihan, lawatan berpandu, carian bantuan, 
 - Menu ⋯ pada laluan yang sudah ada syarat kini ada **Salin ke laluan lain**. Tetingkap kecil meminta laluan baharu (laluan tanpa syarat sahaja; laluan biasa untuk peringkat program di atas), kemudian **Salin & buka** mencipta draf untuk laluan itu dengan semua baris disalin dan terus membuka editor untuk disemak.
 - Kategori ePanduan tidak ikut disalin ke laluan lain; draf baharu kekal dengan kategori laluannya sendiri.
 - Jika syarat tidak dapat disalin (contoh subjek tidak sesuai untuk laluan itu), editor dibuka dengan amaran kuning dan pengguna boleh tulis atau isi dari ePanduan.
+
+## 54. Medan kosong program: tanda kuning di tempatnya (29 Dis 2026)
+
+- Ayat "Belum diisi: Fakulti, Kampus, ..." di hujung paparan dibuang. Di paparan program, medan kosong kekal dalam format biasa dengan nilai "—" dan ikon amaran kuning kecil sebelah label. Ikon membuka modal: penerangan, **Batal**, **Abaikan**, dan **Isi** (membuka borang Sunting terus pada medan itu). Di borang Sunting, kotak medan kosong berwarna kuning dengan **Abaikan** di bawahnya.
+- Medan yang diabaikan tidak lagi ditanda di kedua-dua tempat. Baris "N medan kosong diabaikan. Tunjuk semula" mengembalikannya.
+- Pilihan Abaikan disimpan dalam pelayar (localStorage), bukan dalam data program. Kod program tidak boleh diabaikan kerana ia wajib. Borang program baharu tidak ditanda kerana semua medan memang masih kosong.
+
+## 55. Tambah laluan: dua lajur (29 Dis 2026)
+
+- Kiri: senarai laluan padat dalam kumpulan "Laluan yang ada dalam ePanduan", "Cadangan untuk program {peringkat}" dan laluan selebihnya dalam kumpulan dilipat ikut program yang biasa diambil pelajarnya (pada program Diploma: "Cadangan untuk program Ijazah sarjana muda"). "Tingkatan 3" hanya ditunjuk untuk program Aliran Tingkatan 4. Kanan (di bawah senarai pada telefon): laluan yang dipilih, keadaannya, cara mula, **Batal** dan **Seterusnya**.
+- Status ditulis sebagai keadaan ("Sudah terbit", "Ada draf"), bukan tindakan ("Versi baharu", "Sambung draf").
+- "Cara isi syarat" hanya untuk laluan yang belum ada syarat. Versi baharu sentiasa bermula daripada versi yang diterbitkan, dan draf sedia ada disambung, jadi pilihan itu tidak memberi kesan di situ.
+
+## 56. Selepas Tingkatan 3: KPM dan Kolej Vokasional (30 Dis 2026)
+
+- **Tambah institusi** ada pilihan ketiga untuk laluan selepas Tingkatan 3, dengan dua baris: Sekolah Menengah KPM dan Kolej Vokasional. Yang sudah wujud ditanda "Sudah ada".
+- Kolej Vokasional ialah satu institusi. Setiap kolej ialah kampus bagi kursusnya. Lebih daripada 6 kampus ditunjuk sebagai senarai tertutup ("57 kampus") yang dikumpul ikut negeri, di halaman admin, Cadangan dan Teroka.
+- Maklumat program selepas Tingkatan 3 tidak menunjukkan NEC, fakulti, kod program, mod pengajian dan purata merit jika kosong, kerana kursus ini tidak memerlukannya. Tiada amaran kuning untuk medan itu.
+- Jadual keputusan Tingkatan 1 hingga 3 ada lajur **TP** (Tahap Penguasaan 1 hingga 6), pilihan. Pilihan kosong ditulis "–".
+- Roadmap Tingkatan 3 ada dua cabang: sekolah menengah KPM dan Kolej Vokasional.
+
+## 57. Import khas KV dan KPM, dan peringatan Julai (30 Dis 2026)
+
+- Tab **Import** bagi Kolej Vokasional dan Sekolah Menengah KPM tidak lagi menunjukkan ePanduan atau prospektus. KV: tiga langkah (Baca portal KPM, Semak perubahan, Jadikan draf) dengan senarai perubahan di bawah. KPM: tarikh semakan pekeliling, pautan rasmi, senarai pakej dan butang **Sudah semak**.
+- Kod ePanduan tidak ditunjukkan dalam Ringkasan dan Tetapan kedua-dua institusi ini.
+- **Utama** admin ada kad peringatan tahunan mulai 1 Julai. Setiap baris membuka tab Import yang berkaitan.

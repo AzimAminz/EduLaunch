@@ -56,5 +56,6 @@ describe('continuityScore', () => {
     expect(continuityLevel(1)).toBe('high');
     expect(continuityLevel(0.5)).toBe('medium');
     expect(continuityLevel(0.2)).toBe('low');
+    expect([continuityLevel(0.65), continuityLevel(0.649), continuityLevel(0.35), continuityLevel(0.349)]).toEqual(['high', 'medium', 'medium', 'low']);
   });
 });

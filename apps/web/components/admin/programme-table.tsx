@@ -96,7 +96,7 @@ export function ProgrammeTable({ rows, locale, dict, now, sort, from, showInstit
   if (layout === 'institution') {
     const columns = showInstitution ? ALL_COLUMNS : INSTITUTION_COLUMNS;
     /** Under the name: the institution's short name (all institutions only), its campuses and faculty. */
-    const sub = (p: ProgrammeRow) => [...(showInstitution ? [p.institutionShortName ?? p.institutionName ?? t.programmes.noInstitution] : []), ...p.campuses, ...(p.faculty ? [p.faculty] : [])];
+    const sub = (p: ProgrammeRow) => [...(showInstitution ? [p.institutionShortName ?? p.institutionName ?? t.programmes.noInstitution] : []), ...(p.campuses.length > 3 ? [format(t.programmes.campusCount, { n: p.campuses.length })] : p.campuses), ...(p.faculty ? [p.faculty] : [])];
     return (
       <div className={listStyle.shell}>
         <div className={`${listStyle.head} ${columns}`}>

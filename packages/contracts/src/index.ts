@@ -7,3 +7,5 @@ export * from './merit-subjects.js';
 export * from './merit.js';
 export * from './nec.js';
 export * from './official-text.js';
+export * from './performance.js';
+export * from './insights.js';

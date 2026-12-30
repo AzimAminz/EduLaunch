@@ -24,13 +24,15 @@ export type EligibilityGroup = z.infer<typeof Group>;
 
 export const EligibilityAnswer = z.discriminatedUnion('state', [
   z.object({ state: z.literal('no_requirement') }),
-  z.object({ state: z.literal('no_route'), routes: z.array(z.string()) }),
+  z.object({ state: z.literal('no_route'), routes: z.array(z.string()), askUniversity: z.boolean().default(false) }),
   z.object({ state: z.literal('no_results'), entryRoute: z.string(), missing: z.enum(['grades', 'cgpa']).default('grades') }),
   z.object({
     state: z.literal('checked'),
     entryRoute: z.string(),
     status: z.enum(['eligible', 'almost', 'not_yet']),
     isTargetBased: z.boolean(),
+    /** Only Syarat Am is published for this route (see standingOf). */
+    generalOnly: z.boolean().default(false),
     groups: z.array(Group),
     /** Conditions the student confirms or the university checks (interview, citizenship, health). */
     toConfirm: z.array(z.string()).default([]),
@@ -72,6 +74,7 @@ const PathwayOption = z.object({
   necCode: z.string().nullable(),
   status: z.enum(['eligible', 'almost']),
   sameInstitution: z.boolean(),
+  generalOnly: z.boolean().default(false),
 });
 export type PathwayOption = z.infer<typeof PathwayOption>;
 
@@ -117,6 +120,7 @@ export const Recommendation = z.object({
     studyLevel: z.string(),
     durationSemesters: z.number().int().nullable(),
     entryRoute: z.string(),
+    generalOnly: z.boolean().default(false),
     entryRoutes: z.array(z.string()),
     averageMerit: z.object({ intakeYear: z.number().int(), value: z.number() }).nullable(),
     interest: z.object({ fit: z.number(), level: z.enum(['high', 'medium', 'low']), sharedTypes: z.array(RiasecType), fieldId: z.uuid().nullable(), specialisation: z.string().nullable().default(null) }).nullable(),
@@ -124,6 +128,8 @@ export const Recommendation = z.object({
       .object({ score: z.number(), level: z.enum(['high', 'medium', 'low']), fieldMatch: z.enum(['same', 'related', 'none']).nullable(), textSimilarity: z.number().nullable(), qualification: z.string(), name: z.string().nullable() })
       .nullable()
       .default(null),
+    /** Where it is offered (for a Kolej Vokasional course, every college that teaches it). */
+    campuses: z.array(z.string()).default([]),
     met: z.array(RuleDetail),
     unmet: z.array(z.array(RuleDetail)),
     toConfirm: z.array(z.string()),

@@ -15,6 +15,8 @@ export const ProgramSummary = z.object({
   necCode: z.string().nullable().default(null),
   /** Entry routes the programme takes candidates from (as the official source lists them). */
   entryRoutes: z.array(z.string()).default([]),
+  /** Where it is offered, as the official source names the campuses. */
+  campuses: z.array(z.string()).default([]),
   /** The newest published average merit (ePanduan), for offer chances. */
   averageMerit: z.object({ intakeYear: z.number().int(), value: z.number() }).nullable().default(null),
 });
@@ -107,7 +109,15 @@ export const StudentSnapshot = z.object({
   /** Scale of the main subject grades (SPM, or school grades before SPM); used for "credits" rules. */
   gradeScale: z.enum(['spm', 'school', 'stpm']),
   /** SPM (or school) grades, plus STPM or A-Level grades after pre-university; `scale` says which. */
-  grades: z.array(z.object({ subjectId: z.uuid(), grade: z.string(), scale: z.enum(['spm', 'school', 'stpm', 'a_level', 'matriculation', 'foundation']).optional() })),
+  grades: z.array(
+    z.object({
+      subjectId: z.uuid(),
+      grade: z.string(),
+      scale: z.enum(['spm', 'school', 'stpm', 'a_level', 'matriculation', 'foundation']).optional(),
+      /** Form 1–3: the subject's Tahap Penguasaan (PBD, 1 to 6), when the student entered it. */
+      masteryLevel: z.number().int().min(1).max(6).nullable().optional(),
+    }),
+  ),
   /** After SPM: the qualification (certificate, svm, skm, stpm, matriculation, foundation, a_level, diploma, dvm, dkm). */
   higherQualification: z.enum(HigherQualifications).nullable().optional(),
   cgpa: z.number().nullable(),
