@@ -11,5 +11,7 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['**/*.spec.{ts,tsx}'],
     exclude: ['node_modules', '.next'],
+    // Typing through a whole form is slow on a small CI machine; what is checked stays the same.
+    testTimeout: 20_000,
   },
 });

@@ -6,6 +6,9 @@ import { graphProblems } from './graph.js';
 import { canProgress, leadsToWork, type UnverifiedQualification } from './progression.js';
 import { RoadmapBuilder, type FieldRoadmap, type Roadmap } from './roadmap.js';
 
+/** For the tests that build a roadmap for every grade or every field, hundreds in all: seconds on a slow machine. */
+const EXHAUSTIVE_MS = 60_000;
+
 const index = testCatalogue();
 const build = (s: Partial<StudentSnapshot>, field: string | null = null, viewAs: UnverifiedQualification | null = null) => new RoadmapBuilder(index, student(s), { viewAs }).build(field);
 
@@ -125,7 +128,7 @@ describe('Form 4 and 5', () => {
         }
       }
     }
-  });
+  }, EXHAUSTIVE_MS);
 });
 
 describe('after SPM', () => {
@@ -317,7 +320,7 @@ describe('every level in every field', () => {
   ];
   it('keeps to the progression table', () => {
     for (const s of levels) for (const riasec of [null, INTERESTS.social]) for (const field of index.fieldsOfStudy.keys()) checkSound(build({ ...s, riasec }, field));
-  });
+  }, EXHAUSTIVE_MS);
 });
 
 describe('kinds of foundation and diploma to choose from', () => {
