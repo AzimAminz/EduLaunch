@@ -4,7 +4,7 @@ import { EntryRoutes, MAX_CAMPUSES, StudyLevel, StudyModes } from '@edulaunch/co
 import { z } from 'zod';
 import { SearchProgrammes } from '../application/search-programmes.use-case.js';
 import { GetProgramme } from '../application/get-programme.use-case.js';
-import { CreateProgramme, DeleteProgramme, RecordAverageMerit, RemoveEntryRoute, ChangeProgrammeStatus, SetEntryRoutes, UpdateProgramme } from '../application/manage-programme.use-cases.js';
+import { CreateProgramme, DeleteProgramme, RecordAverageMerit, RemoveEntryRoute, ChangeProgrammeStatus, SetAverageMerit, SetEntryRoutes, UpdateProgramme } from '../application/manage-programme.use-cases.js';
 
 const SearchQuery = z.object({
   q: z.string().trim().max(100).optional(),
@@ -46,6 +46,7 @@ const EntryRoutesBody = z.object({
   routes: z.array(z.object({ entryRoute: z.enum(EntryRoutes), sourceCategory: z.string().max(20).nullable() })).max(40),
 });
 
+const AverageMeritBody = z.object({ averageMerit: z.object({ intakeYear: z.number().int().min(2000).max(2100), value: z.number().min(0).max(100) }).nullable() });
 const MeritBody = z.object({ intakeYear: z.number().int().min(2000).max(2100), averageMerit: z.number().min(0).max(100) });
 
 @Controller('programmes')
@@ -58,6 +59,7 @@ export class ProgrammesController {
     private readonly changeStatus: ChangeProgrammeStatus,
     private readonly deleteProgramme: DeleteProgramme,
     private readonly recordAverageMerit: RecordAverageMerit,
+    private readonly setAverageMerit: SetAverageMerit,
     private readonly setEntryRoutes: SetEntryRoutes,
     private readonly removeEntryRoute: RemoveEntryRoute,
   ) {}
@@ -124,6 +126,14 @@ export class ProgrammesController {
   @HttpCode(204)
   admissionStats(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(MeritBody)) body: z.infer<typeof MeritBody>) {
     return this.recordAverageMerit.execute({ id, ...body });
+  }
+
+  /** The average merit as the admin leaves it in the form: the one shown from now on, or none (null). */
+  @Roles('admin')
+  @Put(':id/average-merit')
+  @HttpCode(204)
+  averageMerit(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(AverageMeritBody)) body: z.infer<typeof AverageMeritBody>) {
+    return this.setAverageMerit.execute({ id, ...body });
   }
 
   /** Deletes a draft or archived programme, with its requirements. */

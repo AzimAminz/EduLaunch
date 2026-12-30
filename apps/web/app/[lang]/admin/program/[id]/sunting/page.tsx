@@ -89,6 +89,11 @@ async function Edit({ locale, dict, params, searchParams }: { locale: Locale; di
   return (
     <>
       {heading}
+            {sp.separa === '1' && (
+              <Callout tone="warn" role="status">
+                {t.programmeForm.partlySaved}
+              </Callout>
+            )}
             {/* Every new visit (and every saved change) starts from the stored values; back/forward keeps the draft. */}
             <FreshOnNavigate>
               <ProgrammeForm

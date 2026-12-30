@@ -401,6 +401,10 @@ export const removeEntryRoute = (token: string, id: string, entryRoute: string, 
 export const recordAverageMerit = (token: string, id: string, body: { intakeYear: number; averageMerit: number }) =>
   call(token, `/programmes/${encodeURIComponent(id)}/admission-stats`, z.undefined(), send(body, 'PUT'));
 
+/** The average merit as the admin leaves it in the programme form: the one shown from now on, or none (null). */
+export const setAverageMerit = (token: string, id: string, averageMerit: { intakeYear: number; value: number } | null) =>
+  call(token, `/programmes/${encodeURIComponent(id)}/average-merit`, z.undefined(), send({ averageMerit }, 'PUT'));
+
 /** An institution's programmes with the values an import compares. */
 const InstitutionProgramme = z.object({
   id: z.uuid(),

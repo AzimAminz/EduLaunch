@@ -14,6 +14,7 @@ import { markInstitutionSeen } from './epanduan-updates';
 import { checkLines, EditorState, gradesFor, type CheckedLines } from './requirement-form';
 import { groupSourceUrl, rulesFromGroup, type MatchableSubject } from './epanduan-text';
 import { holdReasons, hasUnpublished, type HoldReason } from './publishable';
+import { readMerit } from './merit-input';
 import { newestVersion, rereadDecision, type RereadSkip } from './reread';
 import { requirementSlots } from './requirement-slots';
 import { loadCatalogueData } from './catalogue-data';
@@ -206,6 +207,7 @@ function programmeDetails(form: FormData, isStream: boolean) {
   if (programCode && programCode.length > 30) fieldErrors.programCode = 'upuTooLong';
   const sourceUrl = text(form, 'sourceUrl') || null;
   if (sourceUrl && !/^https?:\/\/\S+$/.test(sourceUrl)) fieldErrors.sourceUrl = 'sourceInvalid';
+  Object.assign(fieldErrors, readMerit(text(form, 'averageMerit'), text(form, 'meritYear')).errors);
   const flag = (name: string) => form.get(name) === 'on';
   const list = (name: string) => form.getAll(name).map((v) => String(v).trim()).filter(Boolean);
   return {
@@ -252,12 +254,13 @@ export async function createProgramme(_prev: AdminFormState, form: FormData): Pr
   } catch (err) {
     return { error: errorKey(err) };
   }
-  await saveAdmission(token, id, form).catch(() => null);
+  const admissionSaved = await saveAdmission(token, id, form).then(() => true, () => false);
   await keepFormTranslations(token, form);
   // Typed with an ePanduan code: Syarat Khas is read in the background, as for accepted programmes.
   if (details.programCode) await api.readSpecialRequirements(token, details.programCode.slice(0, 2), [details.programCode]).catch(() => null);
   refresh();
-  redirect(`/${locale}/admin/program/${id}`);
+  // The programme exists by now, so sending the form again would only say its code is taken: the admin goes on in its edit form.
+  redirect(`/${locale}/admin/program/${id}${admissionSaved ? '' : '/sunting?medan=merit&separa=1'}`);
 }
 
 const FormTranslations = z.array(
@@ -295,11 +298,8 @@ async function saveAdmission(token: string, id: string, form: FormData) {
     })
     .filter((r) => isEntryRoute(r.entryRoute));
   await api.setEntryRoutes(token, id, rows);
-  const merit = Number(text(form, 'averageMerit'));
-  const year = Number(text(form, 'meritYear'));
-  if (text(form, 'averageMerit') && merit >= 0 && merit <= 100 && Number.isInteger(year) && year >= 2000 && year <= 2100) {
-    await api.recordAverageMerit(token, id, { intakeYear: year, averageMerit: merit });
-  }
+  // Checked with the other fields before anything is saved; an empty field takes the figure off.
+  await api.setAverageMerit(token, id, readMerit(text(form, 'averageMerit'), text(form, 'meritYear')).merit);
 }
 
 export type EpanduanLookup =
@@ -341,7 +341,11 @@ export async function updateProgramme(_prev: AdminFormState, form: FormData): Pr
     await api.updateProgramme(token, id, { ...details, ...placement });
     await saveAdmission(token, id, form);
     await keepFormTranslations(token, form);
-    if (text(form, 'intent') === 'publish') await api.publishProgrammes(token, [id]);
+    if (text(form, 'intent') === 'publish') {
+      // A refusal comes back in the answer, not as an error.
+      const [refused] = (await api.publishProgrammes(token, [id])).failed;
+      if (refused) return { error: knownError(refused.code) };
+    }
   } catch (err) {
     return { error: errorKey(err) };
   }

@@ -121,6 +121,20 @@ describe('DrizzleProgramRepository (integration)', () => {
     expect((await repo.admissionFacts([p.id])).get(p.id)?.entryRoutes).toEqual(['matrikulasi']);
   });
 
+  it('makes the corrected average merit the newest, and can leave the programme without one', async () => {
+    const p = programme('Ijazah Merit Dibetulkan');
+    await repo.save(p);
+    const shown = async () => (await repo.admissionFacts([p.id])).get(p.id)?.averageMerit;
+    await repo.recordAverageMerit(p.id, 2024, 70);
+    await repo.setAverageMerit(p.id, { intakeYear: 2027, value: 80 });
+    expect(await shown()).toEqual({ intakeYear: 2027, value: 80 });
+    // The year was wrong: the figure for 2027 must not win over the corrected one.
+    await repo.setAverageMerit(p.id, { intakeYear: 2026, value: 80 });
+    expect(await shown()).toEqual({ intakeYear: 2026, value: 80 });
+    await repo.setAverageMerit(p.id, null);
+    expect(await shown()).toBeNull();
+  });
+
   it('returns null for an unknown id', async () => {
     expect(await repo.findById(randomUUID())).toBeNull();
   });

@@ -480,7 +480,9 @@
         "durationInvalid": "Duration is a whole number from 1 to 16.",
         "sourceInvalid": "The link must start with https://",
         "upuRequired": "Enter the programme code as written in ePanduan or the prospectus.",
-        "upuTooLong": "The programme code is too long (30 characters at most)."
+        "upuTooLong": "The programme code is too long (30 characters at most).",
+        "meritInvalid": "The average merit is a number from 0 to 100, for example 83.29.",
+        "meritYearRequired": "Enter the year of this merit (2000 to next year). Without it the merit cannot be saved."
       },
       "sections": {
         "identity": "Programme",
@@ -602,7 +604,10 @@
         "allFrom": "Translate all from {lang} ({n})"
       },
       "noInstitutionOption": "No institution (a package at any school)",
-      "institutionAfterForm3": "Only for a vocational college course, or a package under a special institution. Leave it empty for a general school package."
+      "institutionAfterForm3": "Only for a vocational college course, or a package under a special institution. Leave it empty for a general school package.",
+      "partlySaved": "The programme is saved, but its entry routes and average merit are not. Fill them in again here and save.",
+      "meritPlaceholder": "e.g. 83.29",
+      "meritYearPlaceholder": "e.g. 2026"
     },
     "programme": {
       "preparedBy": "Prepared by {who}",

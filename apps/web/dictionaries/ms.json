@@ -480,7 +480,9 @@
         "durationInvalid": "Tempoh ialah nombor bulat 1 hingga 16.",
         "sourceInvalid": "Pautan mesti bermula dengan https://",
         "upuRequired": "Isi kod program seperti yang tertulis dalam ePanduan atau prospektus.",
-        "upuTooLong": "Kod program terlalu panjang (paling banyak 30 aksara)."
+        "upuTooLong": "Kod program terlalu panjang (paling banyak 30 aksara).",
+        "meritInvalid": "Purata merit ialah nombor 0 hingga 100, contohnya 83.29.",
+        "meritYearRequired": "Isi tahun data merit ini (2000 hingga tahun depan). Tanpa tahun, merit tidak dapat disimpan."
       },
       "sections": {
         "identity": "Program",
@@ -602,7 +604,10 @@
         "allFrom": "Terjemah semua dari {lang} ({n})"
       },
       "noInstitutionOption": "Tiada institusi (pakej di mana-mana sekolah)",
-      "institutionAfterForm3": "Isi hanya untuk kursus Kolej Vokasional atau pakej di bawah institusi khas. Biarkan kosong untuk pakej umum sekolah."
+      "institutionAfterForm3": "Isi hanya untuk kursus Kolej Vokasional atau pakej di bawah institusi khas. Biarkan kosong untuk pakej umum sekolah.",
+      "partlySaved": "Program sudah disimpan, tetapi laluan masuk dan purata merit belum. Isi semula di sini dan simpan.",
+      "meritPlaceholder": "cth. 83.29",
+      "meritYearPlaceholder": "cth. 2026"
     },
     "programme": {
       "preparedBy": "Disediakan oleh {who}",

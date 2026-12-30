@@ -27,6 +27,8 @@ export abstract class ProgramRepository {
   abstract admissionFacts(programIds: string[]): Promise<Map<string, { entryRoutes: string[]; averageMerit: { intakeYear: number; value: number } | null }>>;
   /** The average merit of one intake year (from ePanduan), replacing an earlier figure for that year. */
   abstract recordAverageMerit(programId: string, intakeYear: number, averageMerit: number): Promise<void>;
+  /** Makes this the newest average merit (a later year typed by mistake goes), or with null leaves the programme without one. */
+  abstract setAverageMerit(programId: string, merit: { intakeYear: number; value: number } | null): Promise<void>;
   abstract institutionExists(id: string): Promise<boolean>;
   abstract necCodeExists(code: string): Promise<boolean>;
   /** Whether another programme already uses this JPT / UPU code. */

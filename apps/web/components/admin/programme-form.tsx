@@ -8,6 +8,7 @@ import type { PendingDetails, ProgrammeText, TextKind } from '@/lib/admin/api';
 import { suggestText } from '@/lib/admin/programme-text-actions';
 import { EntryRoutes } from '@edulaunch/contracts';
 import { differencesFromEpanduan, draftFromFound, entryRoutesFromFound, type EpanduanFormField } from '@/lib/admin/epanduan-import';
+import { readMerit } from '@/lib/admin/merit-input';
 import { averageGroup } from '@/lib/merit/compare';
 import { routesForLevel } from '@/lib/admin/routes-for-level';
 import { STUDY_LEVEL_OPTIONS } from '@/lib/catalogue/presentation';
@@ -91,6 +92,8 @@ const STEP_OF: Record<string, number> = {
   campuses: 1,
   fieldIds: 1,
   merit: 2,
+  averageMerit: 2,
+  meritYear: 2,
   careers: 3,
   fees: 3,
   note: 3,
@@ -168,7 +171,8 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
   const afterForm3 = level === 'form4_stream';
   const isStream = afterForm3 && !institutionId;
   const fieldError = (field: string) => {
-    const key = (stepErrors[field] ?? state.fieldErrors?.[field]) as keyof typeof f.errors | undefined;
+    // A problem found on this step goes as soon as the field is put right.
+    const key = (stepErrors[field] ? problemsIn(step)[field] : state.fieldErrors?.[field]) as keyof typeof f.errors | undefined;
     return key && !pending ? f.errors[key] : undefined;
   };
 
@@ -254,6 +258,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
       if (!afterForm3 && !upu.trim()) found.programCode = 'upuRequired';
     }
     if (n === 1 && duration && (Number(duration) < 1 || Number(duration) > 16)) found.durationSemesters = 'durationInvalid';
+    if (n === 2 && !afterForm3) Object.assign(found, readMerit(merit, meritYear).errors);
     if (n === 3 && source.trim() && !URL_PATTERN.test(source.trim())) found.sourceUrl = 'sourceInvalid';
     return found;
   };
@@ -428,10 +433,15 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
     fees: fees || null,
     note: note || null,
   };
+  /** A route switched on again keeps the candidate categories it had (its requirements are kept by category). */
+  const rowsOf = (route: string): RouteRow[] => {
+    const known = [admission?.entryRouteRows, epanduan?.routes].map((rows) => rows?.filter((r) => r.entryRoute === route) ?? []).find((rows) => rows.length);
+    return known ?? [{ entryRoute: route, sourceCategory: null }];
+  };
   const routeKey = (rows: RouteRow[]) => [...new Set(rows.map((r) => r.entryRoute))].sort().join(',');
   const differs = new Set<EpanduanFormField | 'routes' | 'merit'>(epanduan ? differencesFromEpanduan(current, epanduan.values) : []);
   if (epanduan?.routes.length && routeKey(epanduan.routes) !== routeKey(routeRows)) differs.add('routes');
-  if (epanduan?.merit !== null && epanduan?.merit !== undefined && Number(merit) !== epanduan.merit) differs.add('merit');
+  if (epanduan?.merit !== null && epanduan?.merit !== undefined && (Number(merit) !== epanduan.merit || (epanduan.year !== null && Number(meritYear) !== epanduan.year))) differs.add('merit');
   const fieldName: Record<EpanduanFormField | 'routes' | 'merit', string> = {
     name: f.name,
     durationSemesters: f.duration,
@@ -542,8 +552,8 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           {routeRows.map((r) => (
             <input key={`${r.entryRoute}|${r.sourceCategory ?? ''}`} type="hidden" name="entryRouteRows" value={`${r.entryRoute}|${r.sourceCategory ?? ''}`} />
           ))}
-          <input type="hidden" name="averageMerit" value={merit} />
-          <input type="hidden" name="meritYear" value={meritYear} />
+          <input type="hidden" name="averageMerit" value={afterForm3 ? '' : merit} />
+          <input type="hidden" name="meritYear" value={afterForm3 ? '' : meritYear} />
         </>
       )}
       {/* The steps down the side (a row of numbers on a phone), and the text language under them. */}
@@ -813,7 +823,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
                     key={route}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setRouteRows((rows) => (on ? rows.filter((r) => r.entryRoute !== route) : [...rows, { entryRoute: route, sourceCategory: null }]))}
+                    onClick={() => setRouteRows((rows) => (on ? rows.filter((r) => r.entryRoute !== route) : [...rows, ...rowsOf(route)]))}
                     className={`min-h-9 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50 ${
                       on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:bg-bg'
                     }`}
@@ -827,9 +837,9 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           </div>
           <div hidden={afterForm3} className="grid gap-4 sm:grid-cols-2">
             <Markable {...markOf('merit', f.merit)}>
-              <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(/[^\d.]/g, ''))} placeholder="83.29" info={f.meritHint} />
+              <TextField name="meritInput" label={f.merit} inputMode="decimal" value={merit} onChange={(e) => setMerit(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''))} placeholder={f.meritPlaceholder} info={f.meritHint} error={fieldError('averageMerit')} />
             </Markable>
-            <TextField name="meritYearInput" label={f.meritYear} inputMode="numeric" value={meritYear} onChange={(e) => setMeritYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="2026" />
+            <TextField name="meritYearInput" label={f.meritYear} inputMode="numeric" value={meritYear} onChange={(e) => setMeritYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder={f.meritYearPlaceholder} mark={!!merit} error={fieldError('meritYear')} />
           </div>
           {hint('merit')}
         </Section>
@@ -918,7 +928,7 @@ export function ProgrammeForm(props: ProgrammeFormProps) {
           <span className="ml-auto" />
           {last ? (
             <>
-            <button key="save" type="submit" disabled={pending} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
+            <button key="save" type="submit" disabled={pending} onClick={() => setPublishing(false)} className={`${buttonClass(mode === 'change' ? 'secondary' : 'primary')} ml-auto sm:ml-0`}>
               <IconText icon={mode === 'new' ? 'plus' : 'save'} busy={pending && !publishing}>
                 {mode === 'new' ? f.create : mode === 'change' ? f.saveChange : f.save}
               </IconText>
@@ -1097,7 +1107,7 @@ function Area({ name, label, placeholder, value, onChange, max }: { name: string
   );
 }
 
-/** A list typed one item at a time (Enter or "add"), shown as removable chips: campuses, careers. */
+/** A list typed one item at a time (Enter or "add"), shown as removable chips: campuses, careers. `id` is its field name. */
 function ListInput({ id, label, placeholder, items, onChange, most, max, add, remove }: {
   id: string;
   label: string;
@@ -1110,9 +1120,10 @@ function ListInput({ id, label, placeholder, items, onChange, most, max, add, re
   remove: string;
 }) {
   const [draft, setDraft] = useState('');
+  const item = draft.trim().slice(0, max);
+  const isNew = !!item && items.length < most && !items.some((x) => x.toLowerCase() === item.toLowerCase());
   const push = () => {
-    const item = draft.trim().slice(0, max);
-    if (item && items.length < most && !items.some((x) => x.toLowerCase() === item.toLowerCase())) onChange([...items, item]);
+    if (isNew) onChange([...items, item]);
     setDraft('');
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -1124,6 +1135,8 @@ function ListInput({ id, label, placeholder, items, onChange, most, max, add, re
   };
   return (
     <div className="flex flex-col gap-2">
+      {/* Typed but not added yet: sent with the form too, so it is never lost. */}
+      {isNew && <input type="hidden" name={id} value={item} />}
       <label htmlFor={`${id}-input`} className="text-sm font-semibold">
         {label}
       </label>
