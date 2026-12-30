@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InternalHeaders, type Caller } from '@edulaunch/nest-kit';
 import { ProgramSummary, PublishedRequirement, StudentSnapshot, type EntryRoute, type StudyLevel } from '@edulaunch/contracts';
 import { z } from 'zod';
-import { CatalogueGateway, ProfileGateway } from '../application/ports.js';
+import { CatalogueGateway, ProfileGateway, SkillsGateway } from '../application/ports.js';
 import type { Riasec } from '../domain/scoring.js';
 
 /** Small HTTP client: internal token on every call, typed responses validated with zod. */
@@ -82,6 +82,10 @@ export class HttpCatalogueGateway extends CatalogueGateway {
     return new Map(rows.map((r) => [r.id, r.name]));
   }
 
+  subjects() {
+    return this.client.get('/subjects', z.array(z.object({ id: z.string(), name: z.string(), nameEn: z.string().nullable().default(null), qualification: z.string() })));
+  }
+
   async necFields() {
     const rows = await this.client.get('/nec-fields', z.array(z.object({ code: z.string(), fieldId: z.string().nullable().default(null) })));
     return new Map(rows.map((r) => [r.code, r.fieldId]));
@@ -95,6 +99,26 @@ export class HttpCatalogueGateway extends CatalogueGateway {
   async activityFields() {
     const rows = await this.client.get('/activities', z.array(z.object({ id: z.string(), fieldId: z.string() })));
     return new Map(rows.map((r) => [r.id, r.fieldId]));
+  }
+}
+
+const Skills = z.object({
+  readAt: z.string().nullable(),
+  courses: z.array(z.object({ name: z.string(), level: z.number().int(), centres: z.number().int(), field: z.string().nullable() })),
+  colleges: z.array(z.object({ name: z.string(), field: z.string().nullable() })),
+});
+
+@Injectable()
+export class HttpSkillsGateway extends SkillsGateway {
+  private readonly client: ServiceClient;
+
+  constructor(baseUrl: string, internalToken: string) {
+    super();
+    this.client = new ServiceClient(baseUrl, internalToken);
+  }
+
+  skills() {
+    return this.client.get('/internal/skills', Skills);
   }
 }
 

@@ -57,7 +57,9 @@ export function Modal({ open, onClose, title, description, icon, tone = 'neutral
       else gsap.fromTo(panel.current, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.6)' });
     }
     // The first field, or the element marked to take focus, else the panel itself.
-    (panel.current.querySelector<HTMLElement>('[data-autofocus]') ?? panel.current.querySelector<HTMLElement>('input, textarea, select') ?? panel.current).focus();
+    const target = panel.current.querySelector<HTMLElement>('[data-autofocus]') ?? panel.current.querySelector<HTMLElement>('input, textarea, select') ?? panel.current;
+    // A long list that takes the focus must not scroll the title out of view; a field or button is brought into view.
+    target.focus({ preventScroll: !target.matches('input, textarea, select, button') });
     // The page scrolls again whenever the dialog stops being shown: closed, removed, or its page moved away from while
     // still open (a save that opens another page; Next keeps the old page hidden, so this runs then too).
     return () => {

@@ -353,7 +353,8 @@
       "more": "Lagi",
       "account": "Akaun",
       "close": "Tutup",
-      "insights": "Statistik pelajar"
+      "insights": "Statistik pelajar",
+      "skills": "Kursus kemahiran"
     },
     "status": {
       "draft": "Draf",
@@ -1922,6 +1923,38 @@
         "base": "Bilangan pelajar",
         "made": "Dijana"
       }
+    },
+    "skills": {
+      "readLine": "Dibaca {when} · sistem membaca sendiri setiap minggu",
+      "neverRead": "Belum pernah dibaca · sistem membaca sendiri setiap minggu",
+      "readNow": "Baca sekarang",
+      "reading": "Membaca…",
+      "starting": "Baru bermula",
+      "progress": "{read} daripada {pages} halaman",
+      "startError": "Tidak dapat mula membaca. Cuba lagi.",
+      "failed": "Bacaan terakhir tidak berjaya. Senarai lama masih digunakan dan sistem akan cuba lagi.",
+      "changed": "Bacaan terakhir: {added} kursus baharu, {removed} dibuang.",
+      "empty": "Senarai belum dibaca. Tekan Baca sekarang.",
+      "how": "Dari mana senarai ini datang?",
+      "intro": "Kursus SKM dan DKM datang daripada senarai program bertauliah JPK. AI memilih bidang bagi setiap kursus, termasuk kursus Kolej Vokasional. Jika bidangnya salah, tukar di sini. AI tidak akan mengubah pilihan anda.",
+      "source": "Lihat senarai JPK (MySPIKE)",
+      "search": "Cari kursus atau bidang",
+      "filter": "Tapis kursus",
+      "filters": {
+        "all": "Semua",
+        "none": "Tiada bidang",
+        "admin": "Dibetulkan"
+      },
+      "noMatch": "Tiada kursus yang sepadan.",
+      "unit": "kursus",
+      "facts": "Tahap {levels} · {n} pusat",
+      "notListed": "Kolej Vokasional, atau tiada lagi dalam senarai JPK",
+      "byAdmin": "Dibetulkan",
+      "waiting": "Menunggu AI",
+      "fieldOf": "Bidang untuk {name}",
+      "noField": "Tiada bidang yang sesuai",
+      "saved": "{name}: bidang disimpan.",
+      "saveError": "Tidak dapat disimpan. Cuba lagi."
     }
   },
   "footer": {
@@ -3305,236 +3338,320 @@
     "campusCount": "{n} kampus"
   },
   "roadmap": {
-    "eyebrow": "PETA MASA DEPAN",
     "title": "Roadmap saya",
-    "intro": "Laluan dari tempat anda sekarang hingga kerjaya, berdasarkan keputusan anda dan program dalam katalog.",
     "loading": "Memuatkan roadmap…",
-    "needLevel": "Pilih peringkat pendidikan anda dahulu supaya kami boleh melukis laluan anda.",
+    "unavailable": "Roadmap tidak dapat dimuatkan sekarang. Cuba lagi sebentar lagi.",
+    "needLevel": "Pilih peringkat pendidikan anda dahulu supaya kami boleh menyediakan roadmap anda.",
     "chooseLevel": "Pilih peringkat",
-    "routes": {
-      "form4_stream": {
-        "name": "Selepas Tingkatan 3",
-        "detail": "Lazimnya dipilih pada hujung Tingkatan 3"
+    "or": " atau ",
+    "and": " dan ",
+    "close": "Tutup",
+    "now": {
+      "after": "Lepasan {name}",
+      "form": "Tingkatan {form}",
+      "missingItems": {
+        "results": "Isi keputusan anda",
+        "spm": "Isi keputusan SPM",
+        "interest": "Ambil Quest Minat",
+        "cgpa": "Isi PNGK",
+        "muet": "Isi band MUET",
+        "study": "Isi bidang pengajian lepas"
+      },
+      "other": "Guna kelayakan lain?",
+      "back": "Kembali ke roadmap saya",
+      "unverified": "Ini panduan umum untuk {name}. Sahkan syaratnya dengan universiti atau kolej."
+    },
+    "picks": {
+      "title": "Bidang yang dicadangkan",
+      "browse": "Lihat semua bidang",
+      "browseTitle": "Semua bidang",
+      "search": "Cari bidang, contohnya jururawat",
+      "empty": "Tiada bidang sepadan. Cuba perkataan lain.",
+      "noRoute": "Tiada laluan disahkan",
+      "question": "Anda nak belajar bidang apa?",
+      "browseAll": "Pilih bidang",
+      "failed": "Tidak dapat disimpan. Cuba lagi."
+    },
+    "groups": {
+      "computing": "Komputer dan data",
+      "engineering": "Kejuruteraan",
+      "built": "Bangunan dan alam bina",
+      "health": "Kesihatan",
+      "science": "Sains",
+      "agriculture": "Pertanian dan alam sekitar",
+      "business": "Perniagaan dan kewangan",
+      "social": "Kemanusiaan dan masyarakat",
+      "education": "Pendidikan",
+      "arts": "Seni dan media",
+      "services": "Perkhidmatan"
+    },
+    "reasons": {
+      "interestHigh": "Minat {types} anda sangat sesuai di sini.",
+      "interest": "Minat {types} anda sesuai di sini.",
+      "strengths": "Anda kuat dalam {subjects}.",
+      "continues": "Anda sudah ada asas daripada {name}.",
+      "improve": "Beri lebih masa kepada {subjects}."
+    },
+    "standing": {
+      "eligible": "Syarat dipenuhi",
+      "almost": "Hampir layak",
+      "not_yet": "Belum cukup syarat",
+      "verify": "Perlu disahkan",
+      "later": "Langkah nanti",
+      "no_results": "Perlu keputusan anda",
+      "open": "Masih terbuka"
+    },
+    "map": {
+      "label": "Peta laluan ke {field}",
+      "work": "Boleh terus bekerja",
+      "career": "Kerjaya",
+      "noRoute": "Belum ada laluan yang disahkan ke bidang ini untuk kelayakan anda. Cuba bidang lain.",
+      "saveError": "Tidak dapat disimpan. Cuba lagi.",
+      "open": "Lihat butiran {name}",
+      "hint": "Tekan mana-mana kotak untuk lihat pilihan anda.",
+      "keep": "Pilih bidang ini",
+      "change": "Tukar bidang",
+      "reset": "Mula semula",
+      "changeRoute": "Tukar laluan"
+    },
+    "detail": {
+      "what": "Apa itu?",
+      "duration": "Tempoh",
+      "position": "Kedudukan anda",
+      "requirements": "Syarat yang disemak",
+      "requirementsNote": "Syarat program yang paling hampir dengan keputusan anda.",
+      "met": "Dipenuhi",
+      "unmet": "Belum dipenuhi",
+      "notes": "Perlu tahu",
+      "next": "Langkah seterusnya",
+      "work": "Kerjaya selepas kelayakan ini",
+      "noWork": "Kelayakan ini untuk sambung belajar. Kerjaya datang selepas ijazah.",
+      "programmes": "Lihat program dalam Teroka",
+      "why": "Kenapa bidang ini?"
+    },
+    "position": {
+      "reach": "Anda memenuhi syarat {open} daripada {total} program {name} berkaitan.",
+      "general": "Anda memenuhi syarat am {open} daripada {total} program {name} berkaitan.",
+      "spm": "SPM anda memenuhi syarat {open} daripada {total} ijazah dalam bidang ini.",
+      "accepts": "{count} ijazah dalam bidang ini menerima laluan ini.",
+      "verify": "Kami belum ada syarat rasmi yang disahkan untuk langkah ini. Semak di laman rasminya.",
+      "noResults": "Isi keputusan anda dahulu supaya kami boleh menyemaknya.",
+      "generalOnly": "Hanya syarat am diterbitkan untuk laluan ini. Tanya universiti tentang syarat khas dan bidang yang diterima.",
+      "cgpa": "PNGK paling rendah {lowest}. Program yang lebih ketat meminta {demanding}.",
+      "cgpaOne": "PNGK minimum {lowest}.",
+      "muet": "MUET sekurang-kurangnya Band {band}."
+    },
+    "targets": {
+      "title": {
+        "school": "Gred untuk dijaga",
+        "spm": "Sasaran gred",
+        "fixed": "Keputusan SPM anda",
+        "degree": "Syarat masuk ijazah"
+      },
+      "current": "Sekarang",
+      "required": "Minimum",
+      "suggested": "Sasaran",
+      "none": "Tiada",
+      "start": "Mula di sini",
+      "how": "Macam mana nak naikkan?",
+      "tips": {
+        "numbers": "Ulang kaji satu topik lemah setiap minggu, kemudian jawab soalan tahun lepas tanpa melihat jawapan.",
+        "science": "Buat nota ringkas konsep utama, latih soalan eksperimen dan semak semula kesilapan.",
+        "language": "Baca dan tulis sedikit setiap hari. Minta guru menyemak karangan anda.",
+        "facts": "Buat garis masa atau peta minda, kemudian uji ingatan anda setiap minggu."
+      },
+      "cgpa": "PNGK",
+      "muet": "MUET",
+      "band": "Band {n}",
+      "more": "Semua subjek ({n})",
+      "reached": "Sudah cukup",
+      "disclaimer": "Cukup syarat belum tentu dapat tawaran. Universiti yang buat keputusan.",
+      "edit": "Kemas kini gred",
+      "fixedTitle": "Anda masih ada pilihan",
+      "fixedRoute": "Cuba melalui {name}.",
+      "fixedField": "Tengok {field}. Anda sudah cukup syarat.",
+      "notTakenHelp": "Anda tidak ambil subjek ini. Tanya guru anda dahulu.",
+      "blocking": "Yang masih kurang",
+      "fixedRepeat": "Ambil SPM Ulangan untuk Bahasa Melayu, Sejarah atau Matematik. Untuk subjek lain, tanya Lembaga Peperiksaan.",
+      "opens": {
+        "degreeSpm": "Dengan gred ini, SPM anda cukup untuk {open} daripada {total} ijazah.",
+        "degree": "Anda cukup syarat untuk {open} daripada {total} ijazah.",
+        "general": "Anda cukup syarat am untuk {open} daripada {total} ijazah. Syarat khas perlu ditanya kepada universiti.",
+        "diploma": "Anda cukup syarat untuk {open} daripada {total} Diploma.",
+        "suggested": "Kalau capai sasaran di bawah, {open} daripada {total} terbuka.",
+        "zero": "Buat masa ini, anda belum cukup syarat untuk bidang ini."
+      }
+    },
+    "streams": {
+      "opens": "{open} daripada {total} ijazah",
+      "degrees": "{count} ijazah",
+      "names": {
+        "stpm_science": "Sains",
+        "stpm_arts": "Sastera",
+        "science": "Sains",
+        "social_science": "Sains Sosial",
+        "accounting": "Perakaunan",
+        "tvet": "TVET"
+      }
+    },
+    "careers": {
+      "tiers": {
+        "skills": "Selepas sijil atau SKM",
+        "diploma": "Selepas Diploma",
+        "degree": "Selepas ijazah",
+        "senior": "Selepas pengalaman atau pengajian lanjut"
+      },
+      "salary": "Gaji mula RM{amount} sebulan",
+      "critical": "Permintaan tinggi",
+      "empty": "Senarai kerjaya untuk bidang ini belum tersedia.",
+      "source": "Sumber: eMASCO (MASCO 2020) dan panduan gaji permulaan KESUMA. Gaji ialah panduan, bukan jaminan.",
+      "more": "{n} lagi",
+      "chosen": "Sasaran saya"
+    },
+    "qualifications": {
+      "lower_secondary": {
+        "name": "Tingkatan 1–3",
+        "what": "Masa untuk kukuhkan asas dan kenal minat anda.",
+        "next": "Jaga gred subjek asas dan cuba pelbagai aktiviti."
+      },
+      "upper_secondary": {
+        "name": "Tingkatan 4–5",
+        "what": "Belajar mengikut pakej mata pelajaran, kemudian ambil SPM.",
+        "duration": "2 tahun",
+        "next": "Pilih pakej yang membuka bidang yang anda minati."
+      },
+      "vocational_college": {
+        "name": "Kolej Vokasional",
+        "what": "Belajar kemahiran secara amali selepas Tingkatan 3.",
+        "duration": "2 tahun",
+        "next": "Semak kursus dan cara memohon semasa Tingkatan 3."
       },
       "spm": {
         "name": "SPM",
-        "detail": "Peperiksaan pada hujung Tingkatan 5"
+        "what": "Peperiksaan pada hujung Tingkatan 5. Keputusannya menentukan pilihan seterusnya.",
+        "next": "Rancang gred setiap subjek dari awal."
+      },
+      "igcse": {
+        "name": "IGCSE",
+        "what": "Kelayakan antarabangsa pada peringkat setara Tingkatan 5.",
+        "next": "Minta universiti atau kolej sahkan kesetaraan keputusan anda."
+      },
+      "o_level": {
+        "name": "O-Level",
+        "what": "Kelayakan antarabangsa pada peringkat setara Tingkatan 5.",
+        "next": "Minta universiti atau kolej sahkan kesetaraan keputusan anda."
+      },
+      "svm": {
+        "name": "SVM",
+        "what": "Sijil selepas tamat pengajian di Kolej Vokasional.",
+        "next": "Kekalkan keputusan yang baik untuk sambung ke DVM."
+      },
+      "skm": {
+        "name": "SKM",
+        "what": "Sijil kemahiran yang diperoleh melalui latihan amali.",
+        "duration": "Ikut tahap dan pusat latihan",
+        "next": "Cari pusat latihan bertauliah yang menawarkan bidang ini."
+      },
+      "certificate": {
+        "name": "Sijil",
+        "what": "Kursus kemahiran asas di politeknik atau kolej.",
+        "duration": "Ikut program",
+        "next": "Semak syarat program dengan institusi yang menawarkannya."
       },
       "foundation": {
         "name": "Asasi",
-        "detail": "Program asas universiti, lazimnya 1 tahun"
+        "what": "Persediaan untuk masuk ijazah. Bukan kelayakan untuk terus bekerja.",
+        "duration": "Lazimnya 1 tahun",
+        "next": "Pilih Asasi yang diterima oleh ijazah dalam bidang ini."
       },
       "matriculation": {
         "name": "Matrikulasi",
-        "detail": "Program Kementerian Pendidikan, 1 atau 2 tahun"
+        "what": "Program Kementerian Pendidikan untuk persediaan masuk ijazah.",
+        "duration": "1 atau 2 tahun",
+        "next": "Semak syarat dan tarikh permohonan di laman rasmi KPM."
       },
       "stpm": {
-        "name": "STPM (Tingkatan 6)",
-        "detail": "Lazimnya 1 tahun setengah di Tingkatan 6"
+        "name": "STPM",
+        "what": "Tingkatan 6, persediaan untuk masuk ijazah.",
+        "duration": "Lazimnya 1 tahun setengah",
+        "next": "Pilih subjek STPM yang diminta oleh ijazah dalam bidang ini."
+      },
+      "a_level": {
+        "name": "A-Level",
+        "what": "Kelayakan antarabangsa sebelum masuk ijazah.",
+        "next": "Minta universiti sahkan syarat untuk pemegang A-Level."
+      },
+      "ib": {
+        "name": "IB Diploma",
+        "what": "Kelayakan antarabangsa sebelum masuk ijazah.",
+        "next": "Minta universiti sahkan syarat untuk pemegang IB."
+      },
+      "stam": {
+        "name": "STAM",
+        "what": "Sijil Tinggi Agama Malaysia, diambil sebelum masuk ijazah.",
+        "next": "Minta universiti sahkan bidang yang menerima STAM."
       },
       "diploma": {
         "name": "Diploma",
-        "detail": "Lazimnya 2 tahun setengah hingga 3 tahun"
+        "what": "Belajar satu bidang secara khusus. Selepas tamat, anda boleh bekerja atau sambung ijazah.",
+        "duration": "Lazimnya 2 tahun setengah hingga 3 tahun",
+        "next": "Semak syarat setiap program Diploma sebelum memohon."
       },
-      "tvet": {
-        "name": "TVET (Sijil, SKM, SVM)",
-        "detail": "Kemahiran di institusi teknikal dan vokasional"
+      "dvm": {
+        "name": "DVM",
+        "what": "Diploma Vokasional Malaysia, sambungan selepas SVM.",
+        "duration": "Lazimnya 2 tahun",
+        "next": "Tanya Kolej Vokasional anda tentang syarat dan pengambilan."
       },
-      "degree": {
-        "name": "Ijazah sarjana muda",
-        "detail": "Lazimnya 3 hingga 5 tahun di universiti"
-      }
-    },
-    "actions": {
-      "title": "Tindakan seterusnya",
-      "results": "Lengkapkan keputusan akademik anda",
-      "interest": "Ambil Quest Minat",
-      "check": "Semak syarat {programme}",
-      "save": "Simpan {programme} untuk menerima notis perubahan syarat",
-      "pickTarget": "Pilih program sasaran dari Cadangan saya",
-      "targets": "Tetapkan sasaran gred SPM anda",
-      "doneLabel": "Selesai:"
-    },
-    "tree": {
-      "label": "Carta laluan anda",
-      "intro": "Tekan mana-mana kotak untuk melihat butirannya.",
-      "columns": {
-        "now": "Sekarang",
-        "route": "Laluan",
-        "programme": "Program",
-        "career": "Kerjaya",
-        "path": "Pilihan",
-        "stream": "Pakej atau kursus",
-        "next": "Kerjaya atau program"
-      },
-      "legendPlan": "Rancangan anda",
-      "legendMuted": "Belum ada padanan",
-      "onPlan": "Dalam rancangan anda:",
-      "loading": "Memuatkan…",
-      "close": "Tutup",
-      "saving": "Menyimpan…",
-      "saveError": "Pilihan tidak dapat disimpan. Cuba lagi.",
-      "addResult": "Masukkan keputusan Diploma anda",
-      "kinds": {
-        "now": "Anda sekarang",
-        "route": "Laluan",
-        "programme": "Program",
-        "career": "Kerjaya",
-        "stream": "Pilihan selepas Tingkatan 3",
-        "path": "Selepas Diploma",
-        "more": "Lagi program",
-        "branch": "Laluan selepas Tingkatan 3"
-      },
-      "nodes": {
-        "reachable": "{count} padanan",
-        "noMatch": "Belum ada padanan",
-        "eligible": "Layak",
-        "almost": "Hampir layak",
-        "notYet": "Belum layak",
-        "more": "+{count} lagi",
-        "takeInterest": "Ambil Quest Minat dahulu",
-        "interestFit": {
-          "high": "Minat: tinggi",
-          "medium": "Minat: sederhana",
-          "low": "Minat: rendah"
-        },
-        "paths": {
-          "work": "Kerja sekarang",
-          "degree": "Sambung Ijazah",
-          "both": "Kerja dulu, sambung kemudian"
-        },
-        "careers": "{count} kerjaya",
-        "degrees": "{count} program Ijazah",
-        "addResult": "Masukkan keputusan dahulu",
-        "chooseField": "Pilih bidang Diploma",
-        "preparing": "Sedang disediakan",
-        "bothSub": "Bandingkan gaji",
-        "branches": {
-          "school": "Sekolah menengah",
-          "college": "Kolej Vokasional"
-        },
-        "packages": "{count} pakej",
-        "courses": "{count} kursus",
-        "colleges": "{count} kolej",
-        "generalOnly": "Syarat am dipenuhi"
-      },
-      "now": {
-        "body": "Ini tempat anda sekarang. Tekan satu laluan di sebelah untuk melihat program yang anda boleh capai.",
-        "start": "Mula pilih laluan",
-        "change": "Tukar peringkat pendidikan"
-      },
-      "route": {
-        "matches": "Padanan anda",
-        "count": "{count} program layak atau hampir layak",
-        "none": "Belum ada",
-        "pick": "Pilih program di laluan ini",
-        "complete": "Lengkapkan keputusan anda",
-        "all": "Lihat semua dalam Cadangan saya"
-      },
-      "programme": {
-        "institution": "Institusi",
-        "level": "Peringkat",
-        "duration": "Tempoh",
-        "semesters": "{count} semester",
-        "status": "Kelayakan",
-        "eligibility": {
-          "eligible": "Layak",
-          "almost": "Hampir layak",
-          "not_yet": "Belum layak",
-          "general_only": "Syarat am dipenuhi"
-        },
-        "merit": "Purata merit {year}",
-        "hint": "Jadikan program ini sasaran anda, kemudian pilih kerjaya di bawahnya.",
-        "isTarget": "Ini program sasaran anda. Pilih satu kerjaya di bawahnya untuk melengkapkan rancangan.",
-        "choose": "Jadikan sasaran saya",
-        "seeCareers": "Lihat kerjaya",
-        "open": "Lihat butiran program"
-      },
-      "career": {
-        "salary": "Gaji permulaan ({qualification})",
-        "demand": "Permintaan",
-        "critical": "Tinggi (pekerjaan kritikal KESUMA)",
-        "examples": "Contoh pekerjaan",
-        "sourceMasco": "Sumber: eMASCO (MASCO 2020) dan panduan gaji permulaan KESUMA. Gaji ialah panduan, bukan jaminan.",
-        "sourceEpanduan": "Sumber: kerjaya yang disenaraikan ePanduan untuk program ini.",
-        "choose": "Pilih kerjaya ini",
-        "chosen": "✓ Kerjaya pilihan anda",
-        "emasco": "Lihat di eMASCO"
-      },
-      "stream": {
-        "fit": "Padanan minat",
-        "levels": {
-          "high": "Tinggi",
-          "medium": "Sederhana",
-          "low": "Rendah"
-        },
-        "open": {
-          "school": "Lihat pakej ini",
-          "college": "Lihat kursus ini"
-        },
-        "interest": "Ambil Quest Minat",
-        "interestBody": "Jawab Quest Minat supaya kami boleh mencadangkan pakej sekolah dan kursus Kolej Vokasional yang sepadan dengan anda.",
-        "offeredAt": "Ditawarkan di"
-      },
-      "work": {
-        "body": "Mula bekerja dengan Diploma anda. Kerjaya ini dalam bidang pengajian anda menurut eMASCO.",
-        "pay": "Gaji permulaan Diploma",
-        "chooseField": "Pilih bidang Diploma anda",
-        "pick": "Pilih kerjaya di sebelah"
+      "dkm": {
+        "name": "DKM",
+        "what": "Diploma Kemahiran Malaysia, sambungan selepas SKM.",
+        "duration": "Ikut pusat latihan",
+        "next": "Tidak semua ijazah menerima DKM. Tanya universiti dahulu."
       },
       "degree": {
-        "body": "Sambung ke Ijazah sarjana muda. Program ini daripada cadangan anda, berdasarkan keputusan dan bidang Diploma anda.",
-        "complete": "Lengkapkan keputusan SPM dan Diploma",
-        "pick": "Pilih program di sebelah"
-      },
-      "both": {
-        "body": "Mula bekerja dengan Diploma, kemudian sambung Ijazah. Syarat masuk program boleh berubah setiap tahun, jadi semak semula sebelum memohon.",
-        "compare": "Gaji permulaan untuk kerjaya yang sama:",
-        "now": "Dengan Diploma",
-        "later": "Dengan Ijazah"
-      },
-      "more": {
-        "body": "Ada {count} lagi program di laluan ini dalam senarai cadangan anda."
-      },
-      "steps": {
-        "title": "Rancangan anda dalam 3 langkah",
-        "route": "Laluan",
-        "programme": "Program",
-        "career": "Kerjaya",
-        "empty": "Belum dipilih",
-        "clear": "Mula semula",
-        "hintRoute": "Tekan satu laluan dalam carta, kemudian pilih program yang anda minati.",
-        "hintCareer": "Tekan program sasaran anda dalam carta, kemudian pilih satu kerjaya.",
-        "hintDone": "Rancangan anda lengkap. Anda boleh menukarnya bila-bila masa."
-      },
-      "next": {
-        "title": "Langkah seterusnya",
-        "all": "Semua langkah ({count})",
-        "done": "Semua langkah selesai."
-      },
-      "branch": {
-        "duration": "Tempoh",
-        "award": "Sijil",
-        "next": "Selepas itu",
-        "apply": "Cara masuk",
-        "empty": "Pilihan bagi laluan ini sedang disediakan.",
-        "school": {
-          "body": "Belajar satu pakej mata pelajaran di Tingkatan 4 dan 5, kemudian menduduki SPM.",
-          "duration": "2 tahun",
-          "award": "Sijil Pelajaran Malaysia (SPM)",
-          "next": "Asasi, Matrikulasi, Tingkatan 6, Diploma atau TVET",
-          "apply": "Pakej ditawarkan oleh sekolah anda",
-          "pick": "Pilih pakej"
-        },
-        "college": {
-          "body": "Belajar satu bidang kemahiran secara amali di Kolej Vokasional.",
-          "duration": "2 tahun (4 semester)",
-          "award": "Sijil Vokasional Malaysia (SVM) dan SKM",
-          "next": "Diploma di Kolej Vokasional atau bekerja",
-          "apply": "Mohon di portal SPSKT4 KPM semasa Tingkatan 3",
-          "pick": "Pilih kursus"
-        }
+        "name": "Ijazah Sarjana Muda",
+        "what": "Pengajian universiti dalam bidang pilihan anda.",
+        "duration": "Lazimnya 3 hingga 5 tahun",
+        "next": "Lihat program ijazah dan syarat khas setiap satu."
       }
+    },
+    "choices": {
+      "career": "Pilih satu kerjaya dalam bidang {field} sebagai sasaran.",
+      "streams": "Aliran yang diterima oleh ijazah {field}.",
+      "of": {
+        "foundation": "Asasi yang boleh ke ijazah {field}.",
+        "diploma": "Diploma dalam bidang {field}.",
+        "upper_secondary": "Pakej dan ijazah {field} yang boleh dimohon selepasnya.",
+        "vocational_college": "Kursus yang hampir dengan {field}.",
+        "degree": "Program ijazah dalam bidang {field}.",
+        "certificate": "Sijil dalam bidang {field}.",
+        "skm": "Kursus kemahiran dalam bidang {field}.",
+        "dkm": "Kursus diploma kemahiran dalam bidang {field}.",
+        "svm": "Kursus Kolej Vokasional dalam bidang {field}.",
+        "dvm": "Kursus Kolej Vokasional dalam bidang {field}."
+      },
+      "more": "Syarat dan maklumat lanjut",
+      "others": "Asasi untuk bidang lain ({n})",
+      "spm": {
+        "eligible": "Syarat SPM dipenuhi",
+        "almost": "Hampir cukup syarat SPM",
+        "not_yet": "Belum cukup syarat SPM"
+      },
+      "all": "Lihat {n} lagi",
+      "none": "Belum ada program bidang ini dalam senarai kami.",
+      "skillsNote": "Tahap {levels} · {n} pusat bertauliah",
+      "skillsSource": "Sumber: senarai program bertauliah JPK (MySPIKE)."
+    },
+    "ask": {
+      "afterSpm": "Selepas SPM, anda nak ambil apa?",
+      "route": "Anda nak ikut laluan mana?",
+      "after": "Selepas {name}, anda nak buat apa?",
+      "work": "Kerja",
+      "study": "Sambung belajar",
+      "career": "Anda nak kerja apa?",
+      "unsure": "Belum pasti",
+      "back": "Kembali"
     }
   },
   "site": {

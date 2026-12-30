@@ -9,3 +9,5 @@ export * from './nec.js';
 export * from './official-text.js';
 export * from './performance.js';
 export * from './insights.js';
+export * from './study-fields.js';
+export * from './course-fields.js';

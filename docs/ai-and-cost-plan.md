@@ -26,6 +26,7 @@ The main idea: **use AI only where it is clearly needed.** Most of the "smart" b
 | Requirement extraction from official pages | Rules turn page text into a structured draft; an LLM only if new phrasing appears | Not now: rules read every condition in the imported text (1 Dec 2026) | Rules (§5.8); a local model only if needed later |
 | Search and Q&A embeddings | Local multilingual embedding model | No (embedding model) | Free |
 | "Ask AI" answers | Retrieval + LLM, answers must cite sources | Yes | Free tier, cached; local fallback |
+| Skills courses (SKM, DKM, Kolej Vokasional) placed in a field of study | LLM picks from the fields their industry allows; an admin can correct it | Yes | Free tier in batches, new courses only; local fallback |
 
 ---
 

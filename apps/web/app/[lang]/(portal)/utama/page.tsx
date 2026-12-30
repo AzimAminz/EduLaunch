@@ -17,7 +17,7 @@ import { getMe, listRecords, listSavedProgrammes } from '@/lib/profile/api';
 import { getRecommendations, type Recommendation } from '@/lib/recommendation/api';
 import { standingOf } from '@/lib/recommendation/standing';
 import { CHANCE_LEVEL, MATCH_STYLE, matchOf } from '@/lib/recommendation/present';
-import { isCollegeCourse } from '@/lib/roadmap/tree';
+import { isCollegeCourse } from '@/lib/recommendation/college';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
 
 type Reference = Awaited<ReturnType<typeof getReferenceData>>;

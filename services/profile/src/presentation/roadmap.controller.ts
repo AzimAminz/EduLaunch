@@ -8,13 +8,14 @@ import { GetOrCreateMe } from '../modules/students/application/student.use-cases
 const { roadmapSteps } = schema;
 
 /**
- * A step of the student's plan, in order: the route after their current level (e.g. "diploma"), the programme they
- * aim for, the career it leads to, or a note. Programme and career names come from the catalogue (ePanduan); the
+ * A step of the student's plan, in order: the route after their current level (e.g. "diploma"), the field of study
+ * (a StudyFields key, e.g. "nursing"), the programme they aim for, the career it leads to, or a note. Programme and career names come from the catalogue (ePanduan); the
  * label keeps what the student saw, so the plan still reads if the catalogue changes.
  */
 const Step = z.discriminatedUnion('type', [
   z.object({ type: z.literal('route'), label: z.string().trim().min(1).max(60) }),
   z.object({ type: z.literal('programme'), programId: z.uuid(), label: z.string().trim().min(1).max(200) }),
+  z.object({ type: z.literal('field'), label: z.string().trim().min(1).max(60) }),
   z.object({ type: z.literal('career'), label: z.string().trim().min(1).max(120) }),
   z.object({ type: z.literal('note'), label: z.string().trim().min(1).max(200) }),
 ]);

@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
+import { FieldWork, IndustryFields, StudyFields } from '@edulaunch/contracts';
 import { DRIZZLE, Public, type Database } from '@edulaunch/nest-kit';
 import { eq, isNotNull, sql } from 'drizzle-orm';
 import * as schema from '../../infrastructure/db/schema.js';
@@ -125,6 +126,13 @@ export class ReferenceController {
   @Get('internal/epanduan-codes')
   epanduanCodes() {
     return this.queries.epanduanCodes();
+  }
+
+  /** What the content service's AI is given to place a skills or vocational course in a field of study. */
+  @Public()
+  @Get('internal/course-fields')
+  courseFields() {
+    return { fields: StudyFields.map((f) => ({ key: f.key, name: f.en, work: FieldWork[f.key] ?? '' })), industries: IndustryFields };
   }
 
   @Public()

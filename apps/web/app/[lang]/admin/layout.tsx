@@ -46,6 +46,7 @@ async function Frame({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         // A requirement belongs to its programme.
         { href: `${base}/program`, also: [`${base}/syarat`], label: t.nav.programmes, icon: 'programme', bar: true },
         { href: `${base}/draf-kerjaya`, label: t.nav.careerDrafts, icon: 'briefcase' },
+        { href: `${base}/kursus-kemahiran`, label: t.nav.skills, icon: 'tag' },
       ],
     },
   ];

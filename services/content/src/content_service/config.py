@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     epanduan_readers: int = 3
     # Re-read every institution's ePanduan list once a week (off by default: turn on only where reading is allowed).
     epanduan_weekly_recheck: bool = False
+    # JPK's public lists of accredited skills programmes on MySPIKE, read again once a week.
+    myspike_base_url: str = "https://www.myspike.my"
+    myspike_weekly_recheck: bool = True
+    # The AI that places those courses in a field of study: any OpenAI-compatible address. Empty uses the local model.
+    # Only public course names are sent. For Gemini: https://generativelanguage.googleapis.com/v1beta/openai
+    sorting_url: str = ""
+    sorting_key: str = ""
+    sorting_model: str = ""
     # Ask AI: published facts come from the catalogue; answers from free models running on this machine (llama.cpp's
     # llama-server, OpenAI-compatible). Empty URLs switch Ask AI off; the rest of the service works without it.
     catalogue_url: str = "http://127.0.0.1:4101"
