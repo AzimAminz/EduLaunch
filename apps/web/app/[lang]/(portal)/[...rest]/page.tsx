@@ -5,8 +5,8 @@ import { FieldIllustration } from '@/components/catalogue/field-illustration';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { isLocale } from '@/lib/i18n/locale';
 
-// Sidebar sections that are not built yet land here instead of a bare 404.
-export default async function ComingSoon() {
+// Portal addresses that do not exist (or no longer do) land here, with the menu still in place.
+export default async function UnknownPage() {
   // Only the language is read, so the page can be prerendered; the rest of the path does not matter here.
   const lang = await rootLang();
   if (!isLocale(lang)) notFound();

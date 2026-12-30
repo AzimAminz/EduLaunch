@@ -14,7 +14,6 @@ const Notification = z.object({
   readAt: z.coerce.date().nullable(),
   createdAt: z.coerce.date(),
 });
-export type Notification = z.infer<typeof Notification>;
 
 async function call<T extends z.ZodType>(token: string, path: string, schema: T, init: RequestInit = {}): Promise<z.infer<T>> {
   const res = await fetch(`${GATEWAY_URL}/api/engagement${path}`, {
@@ -26,11 +25,8 @@ async function call<T extends z.ZodType>(token: string, path: string, schema: T,
   return schema.parse(await res.json());
 }
 
-/** The student's latest notices (up to 50), newest first. */
+/** The student's latest notices (up to 50), newest first. The mobile app shows them; here only for "download my data". */
 export const listNotifications = (token: string) => call(token, '/me/notifications', z.array(Notification));
-export const unreadNotificationCount = (token: string) => call(token, '/me/notifications/unread-count', z.object({ count: z.number() }));
-export const markAllNotificationsRead = (token: string) => call(token, '/me/notifications/read-all', z.object({ ok: z.boolean() }), { method: 'POST' });
-export const markNotificationRead = (token: string, id: string) => call(token, `/me/notifications/${encodeURIComponent(id)}/read`, z.object({ ok: z.boolean() }), { method: 'POST' });
 
 /** A refused request with the service's error code (e.g. too_many_open). */
 export class EngagementError extends Error {

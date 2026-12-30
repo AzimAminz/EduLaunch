@@ -43,7 +43,7 @@ describe('guard', () => {
 
   it('keeps admins out of every student page', () => {
     expect(guard('/ms/admin', admin)).toBeNull();
-    for (const page of ['utama', 'teroka', 'teroka/abc', 'banding', 'mula', 'kemas-kini']) {
+    for (const page of ['utama', 'teroka', 'teroka/abc', 'banding', 'mula']) {
       expect(guard(`/ms/${page}`, admin)).toEqual({ redirect: '/ms/admin' });
     }
   });

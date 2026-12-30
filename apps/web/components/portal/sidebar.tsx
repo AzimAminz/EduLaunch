@@ -34,7 +34,6 @@ export interface SidebarAccount {
 interface SidebarProps {
   locale: Locale;
   groups: NavGroup[];
-  footer: NavLink[];
   /** Where the logo leads. */
   homeHref: string;
   labels: { toggleSidebar: string; signOut: string; signedInAs: string; viewProfile: string };
@@ -75,7 +74,7 @@ function subscribeCollapsed(onChange: () => void) {
  * Desktop (1024px and wider): a fixed column that can be narrowed to icons only; the choice is remembered.
  * Phones and tablets: a top bar with a menu button that slides the same sidebar in over the page.
  */
-export function Sidebar({ locale, groups, footer, homeHref, labels, logoutConfirm, language, account }: SidebarProps) {
+export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, language, account }: SidebarProps) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   // The phone menu belongs to the page it was opened on, so it closes by itself after navigating.
@@ -157,7 +156,6 @@ export function Sidebar({ locale, groups, footer, homeHref, labels, logoutConfir
           </div>
         ))}
         <div className="min-h-4 flex-1" />
-        {footer.map(link)}
         {account && (
           <div className={`mt-2 flex flex-col gap-2 border-t border-line pt-3 ${narrow ? 'lg:items-center' : ''}`}>
             <Link

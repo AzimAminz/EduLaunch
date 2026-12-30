@@ -11,7 +11,7 @@ import { getAccessToken, requireRole } from '@/lib/supabase/server';
 
 /**
  * "Notis keputusan": an admin records when SPM, STPM or matriculation results come out, from the official
- * announcement. On that date, students who still have to enter those results get a notice in Kemas kini.
+ * announcement. On that date, students who still have to enter those results get a notice in the Android app (the website has no notices page).
  */
 export default async function ResultReleasesPage({ params }: PageProps<'/[lang]/admin/pengumuman-keputusan'>) {
   const { lang } = await params;

@@ -18,7 +18,6 @@ const TOP_LEVEL: ReadonlyArray<{ slug: string; key: keyof Nav }> = [
   { slug: 'penilaian-minat', key: 'interest' },
   { slug: 'dokumen', key: 'documents' },
   { slug: 'tanya-ai', key: 'askAi' },
-  { slug: 'kemas-kini', key: 'updates' },
   { slug: 'tetapan', key: 'settings' },
 ];
 

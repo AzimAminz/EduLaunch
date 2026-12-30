@@ -83,12 +83,10 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 5.9 | `/ms/roadmap` | Jawab soalan satu demi satu: bidang, **Diploma**, satu program diploma, **Sambung belajar**, satu program ijazah, satu kerjaya. Muat semula halaman. Kemudian tekan setiap kotak pada peta dan tukar program diploma, cuba **Belum pasti**, **Kembali**, **Tukar laluan** (pilih **Asasi**), **Tukar bidang** dan **Mula semula** | Peta hanya keluar selepas soalan habis dan menunjukkan program yang dipilih di setiap kotak; semuanya kekal selepas muat semula; soalan ijazah meletakkan yang paling hampir dengan diploma tadi di atas; menukar diploma mengosongkan pilihan ijazah selepasnya ("Belum dipilih"); **Belum pasti** melangkau soalan itu; senarai hanya menunjukkan program bidang yang dipilih, dan kalau panjang, lima cadangan dahulu; **Lihat lagi** membuka semua pilihan di panel sebelah kanan dengan carian; laluan yang tiada program (contohnya Sijil sebelum program Politeknik diterbitkan) tidak ditawarkan; Asasi, Matrikulasi dan STPM hanya menuju ijazah, dan STPM serta Matrikulasi bertanya aliran; SKM dan DKM menyenaraikan kursus JPK dengan tahap dan bilangan pusat; anak panah pada satu program membukanya di Teroka; **Mula semula** membawa balik ke soalan bidang | [ ] |
 | 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
 
-## 6. Notifikasi, tetapan dan aplikasi
+## 6. Tetapan dan aplikasi
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 6.2 | `/ms/kemas-kini` | Selepas admin menerbitkan perubahan syarat program yang disimpan | Notis perubahan; lencana belum dibaca pada menu | [ ] |
-| 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
 | 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
 | 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
 | 6.6 | `/ms/tanya-ai` | Tanya "Apakah syarat Diploma Sains Komputer di UiTM?" | Jawapan pendek dengan sumber; label beta | [ ] |
@@ -183,9 +181,9 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ke
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
 | 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
-| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
+| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis dalam aplikasi Android (Kemas kini) dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
 | 8.3 | `/ms/admin/sokongan`, `/ms/bantuan`, `/ms/hubungi` | Buka setiap satu | Halaman tidak dijumpai (ciri Sokongan dibuang); tiada pautan Sokongan, Bantuan atau Hubungi di menu dan footer | [ ] |
-| 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
+| 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat dalam aplikasi Android | [ ] |
 
 ## 9. Keselamatan dan ralat
 
