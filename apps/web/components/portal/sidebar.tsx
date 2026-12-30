@@ -12,6 +12,8 @@ export interface NavLink {
   href: string;
   label: string;
   icon: string;
+  /** Other pages that belong to this item. */
+  also?: string[];
 }
 
 export interface NavGroup {
@@ -104,7 +106,7 @@ export function Sidebar({ locale, groups, homeHref, labels, logoutConfirm, langu
   const link = (item: NavLink) => {
     const { href } = item;
     // The admin home is a prefix of every admin page, so it is active only on itself.
-    const active = pathname === href || (href !== homeHref && pathname.startsWith(`${href}/`));
+    const active = [href, ...(item.also ?? [])].some((h) => pathname === h || (h !== homeHref && pathname.startsWith(`${h}/`)));
     return (
       <Link
         key={href}

@@ -25,7 +25,7 @@ export function SaveButton({
   programName?: string;
   initialSaved: boolean;
   t: T;
-  tone?: 'light' | 'outline' | 'dark' | 'icon';
+  tone?: 'light' | 'outline' | 'dark' | 'icon' | 'bare';
   className?: string;
 }) {
   const [saved, setSaved] = useState(initialSaved);
@@ -51,9 +51,11 @@ export function SaveButton({
     setConfirming(false);
     commit(false);
   };
-  const icon = tone === 'icon';
+  const icon = tone === 'icon' || tone === 'bare';
   const look =
-    icon
+    tone === 'bare'
+      ? 'text-navy hover:bg-bg'
+      : icon
       ? saved
         ? 'bg-navy text-white'
         : 'bg-white/90 text-navy ring-1 ring-line hover:bg-blue'

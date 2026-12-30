@@ -11,7 +11,6 @@ type SettingsSectionKey = keyof Dictionary['settings']['sections'];
 const TOP_LEVEL: ReadonlyArray<{ slug: string; key: keyof Nav }> = [
   { slug: 'cadangan', key: 'recommendations' },
   { slug: 'teroka', key: 'explore' },
-  { slug: 'banding', key: 'compare' },
   { slug: 'simpanan', key: 'saved' },
   { slug: 'merit-lab', key: 'meritLab' },
   { slug: 'roadmap', key: 'roadmap' },
@@ -84,6 +83,10 @@ function BreadcrumbsInner({ locale, nav, settingsSections }: { locale: Locale; n
 
     if (first === 'profil') {
       current = nav.crumbProfile;
+    } else if (first === 'banding') {
+      // The comparison is opened from the saved programmes, so it leads back to them.
+      crumbs.push({ label: nav.saved, href: readLastUrl('simpanan', `${base}/simpanan`) });
+      current = nav.compare;
     } else {
       const match = TOP_LEVEL.find((item) => item.slug === first);
       if (!match) return null;

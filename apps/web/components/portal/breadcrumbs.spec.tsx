@@ -60,6 +60,14 @@ describe('PortalBreadcrumbs', () => {
     expect(screen.getByText('Programme details')).toHaveAttribute('aria-current', 'page');
   });
 
+  it('leads from the comparison back to the saved programmes', () => {
+    navState.pathname = '/en/banding';
+    navState.search = 'p=a,b';
+    render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
+    expect(screen.getByRole('link', { name: 'Saved programmes' })).toHaveAttribute('href', '/en/simpanan');
+    expect(screen.getByText('Compare programmes')).toHaveAttribute('aria-current', 'page');
+  });
+
   it('maps academic document record routes', () => {
     navState.pathname = '/en/dokumen/rekod/rec-1';
     navState.search = '';
