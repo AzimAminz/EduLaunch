@@ -25,3 +25,16 @@ export function nearestPairs(text: string, from: 'ms' | 'en', pairs: readonly Pa
     .map((x) => x.pair)
     .reverse();
 }
+
+/**
+ * Pairs of several lines, as pairs of single lines. The model reads one line at a time, so whole notes as examples
+ * only make it slow (thousands of words to read before each line). Lines that do not match up are left out.
+ */
+export function byLine(pairs: readonly Pair[]): Pair[] {
+  return pairs.flatMap((pair) => {
+    const [ms, en] = [pair.ms.split('\n'), pair.en.split('\n')];
+    if (ms.length === 1 && en.length === 1) return [pair];
+    if (ms.length !== en.length) return [];
+    return ms.map((line, i) => ({ ms: line.trim(), en: en[i]!.trim() })).filter((x) => x.ms && x.en && x.ms !== x.en);
+  });
+}

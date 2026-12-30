@@ -1,4 +1,4 @@
-import { everyLine, sameInBoth, keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
+import { isInstitutionName, everyLine, sameInBoth, keepsFacts, languageOf, translateProgrammeName, translateRequirement } from './rules.js';
 
 describe('programme names', () => {
   it.each([
@@ -101,5 +101,12 @@ describe('sameInBoth', () => {
     expect(sameInBoth('- Hepatitis B')).toBe(true);
     expect(sameInBoth('- HIV / AIDS')).toBe(true);
     expect(sameInBoth('Lulus dalam ujian')).toBe(false);
+  });
+});
+
+describe('isInstitutionName', () => {
+  it('knows a line that is only a name', () => {
+    for (const x of ['Universiti Malaysia Perlis (UniMAP)', 'Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)', "Politeknik Sultan Abdul Halim Mu'adzam Shah"]) expect(isInstitutionName(x)).toBe(true);
+    for (const x of ['Universiti menetapkan yuran.', 'Agroteknologi: Politeknik Sandakan Sabah (PSS)', 'Politeknik']) expect(isInstitutionName(x)).toBe(false);
   });
 });

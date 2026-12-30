@@ -238,6 +238,9 @@ export function keepsFacts(source: string, translated: string, from: 'ms' | 'en'
   return acronyms.every((a) => translated.includes(a));
 }
 
+/** A line that is only an institution's name ("Universiti Malaysia Perlis (UniMAP)"): a name is never translated. */
+export const isInstitutionName = (text: string) => /^(?:Universiti|Politeknik|Kolej|Institut)(?: \(?\p{Lu}[\p{L}'’.-]*\)?)+$/u.test(text);
+
 /** A short name with no common Malay or English word in it ("Hepatitis B"), which reads the same in both languages. */
 export const sameInBoth = (text: string) => text.length <= 120 && text.toLowerCase().split(/[^a-z-]+/).every((w) => !MALAY.test(w) && !/^(?:sekurang|peringkat|pelajar|program|ujian|temu|duga|sihat|kesihatan)$/.test(w));
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestPairs } from './examples.js';
+import { byLine, nearestPairs } from './examples.js';
 
 const pairs = [
   { ms: 'Jurutera Mekanikal', en: 'Mechanical Engineer' },
@@ -15,5 +15,15 @@ describe('nearestPairs', () => {
   it('gives none when nothing is alike', () => {
     expect(nearestPairs('Arkitek', 'ms', pairs)).toEqual([]);
     expect(nearestPairs('3D', 'ms', pairs)).toEqual([]);
+  });
+});
+
+describe('byLine', () => {
+  it('gives the lines of a long note, without the ones that read the same or do not match up', () => {
+    expect(byLine([
+      pairs[0]!,
+      { ms: 'Bidang ditawarkan:\n\nUniversiti Malaya (UM)\nAwam', en: 'Fields offered:\n\nUniversiti Malaya (UM)\nCivil' },
+      { ms: 'Satu\nDua', en: 'One and two' },
+    ])).toEqual([pairs[0], { ms: 'Bidang ditawarkan:', en: 'Fields offered:' }, { ms: 'Awam', en: 'Civil' }]);
   });
 });

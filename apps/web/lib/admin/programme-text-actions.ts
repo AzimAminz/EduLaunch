@@ -43,8 +43,16 @@ export async function suggestText(locale: string, kind: TextKind, text: string, 
   if (!parsed.success) return { ok: false, translated: null };
   const t = await token(locale);
   try {
-    const out = await suggestTranslation(t, parsed.data);
-    return { ok: true, translated: out.translated };
+    // One line at a time: the model on this machine is slow, and a long note in one request runs into the gateway's limit.
+    const lines: string[] = [];
+    let asWritten = 0;
+    for (const line of parsed.data.text.split('\n').map((x) => x.trim())) {
+      const out = line ? (await suggestTranslation(t, { ...parsed.data, text: line })).translated : '';
+      if (out === null) asWritten++;
+      lines.push(out ?? line);
+    }
+    // As in the catalogue: a refused line stays as written; with more than a quarter refused, the whole text does.
+    return { ok: true, translated: asWritten > lines.filter(Boolean).length / 4 ? null : lines.join('\n') };
   } catch {
     return { ok: false, translated: null };
   }
