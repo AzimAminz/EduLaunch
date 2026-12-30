@@ -22,12 +22,12 @@ def test_due_after_a_week_and_never_while_running():
 
 class Catalogue:
     def epanduan_codes(self):
-        return ["FB", "UK", "UM", "UT"]  # FB is shared by every polytechnic: never read weekly
+        return ["FB", "UK", "UM", "UT"]
 
 
 class Runs:
     def latest(self, code):
-        return {"UK": run(NOW - timedelta(days=1)), "UM": None, "UT": run(NOW - timedelta(days=9))}[code]
+        return {"FB": None, "UK": run(NOW - timedelta(days=1)), "UM": None, "UT": run(NOW - timedelta(days=9))}[code]
 
 
 class Find:
@@ -46,4 +46,4 @@ class Find:
 def test_once_reads_only_due_institutions_one_by_one():
     find = Find()
     done = asyncio.run(WeeklyRecheck(Catalogue(), Runs(), find).once(NOW))
-    assert done == ["UM"] and find.read == ["UM"]
+    assert done == ["FB", "UM"] and find.read == ["FB", "UM"]

@@ -2,6 +2,7 @@ import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { EventBus } from '@edulaunch/nest-kit';
 import { Events, type EventPayloads } from '@edulaunch/contracts';
 import { GenerateRecommendations } from './generate-recommendations.use-case.js';
+import { RoadmapCatalogue } from '../../roadmap/application/get-roadmap.use-case.js';
 import { RecommendationStore } from './ports.js';
 
 /**
@@ -15,6 +16,7 @@ export class RecomputeOnChange implements OnApplicationBootstrap {
     @Inject(EventBus) private readonly events: EventBus,
     private readonly generate: GenerateRecommendations,
     private readonly store: RecommendationStore,
+    private readonly roadmap: RoadmapCatalogue,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -24,7 +26,10 @@ export class RecomputeOnChange implements OnApplicationBootstrap {
     });
 
     // The queue keeps its first name, so no old queue is left collecting messages.
-    await this.events.subscribe('requirement-published', [Events.RequirementPublished, Events.ProgrammeChanged, Events.ProgrammeDeleted, Events.InstitutionDeleted], () => this.store.markAllStale());
+    await this.events.subscribe('requirement-published', [Events.RequirementPublished, Events.ProgrammeChanged, Events.ProgrammeDeleted, Events.InstitutionDeleted], () => {
+      this.roadmap.clear();
+      return this.store.markAllStale();
+    });
 
     // A deleted account takes its cached recommendations with it.
     await this.events.subscribe('account-deleted', [Events.AccountDeleted], async (e) => {

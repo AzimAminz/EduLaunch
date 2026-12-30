@@ -1,222 +1,236 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
-import type { ProgramDetail } from '@edulaunch/contracts';
-import { PlanSteps, RoadmapTree } from '@/components/roadmap/roadmap-tree';
+import { StudyFieldGroups, StudyFields, studyField } from '@edulaunch/contracts';
+import { AskField, type FieldOption } from '@/components/roadmap/field-picker';
+import { RoadMap, type SavedPath } from '@/components/roadmap/road-map';
+import type { Choice, Choices } from '@/components/roadmap/programme-list';
+import { TargetPlanner, type OtherWay } from '@/components/roadmap/targets';
 import { Pending } from '@/components/ui/pending';
-import { getCareers, getProgramme, getReferenceData } from '@/lib/catalogue/api';
+import { getCareers, getReferenceData, getTranslator, localName } from '@/lib/catalogue/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
-import { getInterestTest } from '@/lib/interests/api';
-import { getMe, getRoadmap, listRecords, listSavedProgrammes } from '@/lib/profile/api';
-import { getRecommendations } from '@/lib/recommendation/api';
-import { diplomaRecord, isDiplomaHolder } from '@/lib/roadmap/after-diploma';
-import type { Route } from '@/lib/roadmap/paths';
-import { buildTree, planPath } from '@/lib/roadmap/tree';
+import { getMe, getRoadmap } from '@/lib/profile/api';
+import { getPersonalRoadmap } from '@/lib/roadmap/api';
+import type { Picks } from '@/lib/roadmap/questions';
+import { OtherQualifications, Qualifications, type Qualification, type Roadmap } from '@/lib/roadmap/types';
+import { TONES, careerTiers, reasonTexts, requirementsOf, routeViews } from '@/lib/roadmap/view';
 import { getAccessToken } from '@/lib/supabase/server';
 
+type SearchParams = PageProps<'/[lang]/roadmap'>['searchParams'];
+
 /**
- * "Roadmap saya": the road from where the student is now as a tree they open one branch at a time (routes, then
- * programmes, then careers), with a panel for each node's details. Above it, the plan in three steps and what to do
- * next; the page itself stays short. Nothing is invented: a branch without data says so.
+ * "Roadmap saya": the way from where the student is now to one field of study (never to one university), and the grades
+ * to aim for. The recommendation service works it out from the student's results, interests and the published
+ * requirements. It asks for the field first and keeps the answer. The page itself says little: the map, whose stops open the choices (the programmes
+ * or courses of the field, careers to aim for) and the requirements, and the grades.
  */
-export default async function RoadmapPage() {
+export default async function RoadmapPage({ searchParams }: PageProps<'/[lang]/roadmap'>) {
   const lang = await rootLang();
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const t = dict.roadmap;
   return (
     <div className="flex flex-col gap-5">
-      <header className="relative flex flex-col gap-2 sm:pr-40">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.eyebrow}</p>
-        <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
-        <p className="text-[15px] text-muted">{t.intro}</p>
-        <Image src="/illustrations/rimau-waving.png" alt="" width={120} height={120} className="pointer-events-none absolute -top-4 right-0 hidden sm:block" />
-      </header>
+      <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
       <Pending label={t.loading} variant="panels">
-        <Roadmap lang={lang} dict={dict} />
+        <Journey lang={lang} dict={dict} searchParams={searchParams} />
       </Pending>
     </div>
   );
 }
 
-async function Roadmap({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+/** Stages with a programme of their own behind them. */
+const HOLDS: readonly Qualification[] = ['certificate', 'skm', 'svm', 'foundation', 'matriculation', 'stpm', 'a_level', 'diploma', 'dvm', 'dkm'];
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? null;
+const MISSING: Record<Roadmap['missing'][number], string> = { results: 'dokumen', spm: 'dokumen', interest: 'penilaian-minat', cgpa: 'dokumen', muet: 'dokumen', study: 'dokumen' };
+
+async function Journey({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: SearchParams }) {
   const t = dict.roadmap;
-  const tt = t.tree;
   const token = await getAccessToken();
   if (!token) notFound();
-  const [me, recs, saved, plan, records, interest, reference] = await Promise.all([
-    getMe(token).catch(() => null),
-    getRecommendations(token, lang).catch(() => null),
-    listSavedProgrammes(token).catch(() => []),
-    getRoadmap(token).catch(() => null),
-    listRecords(token).catch(() => []),
-    getInterestTest(token).catch(() => null),
-    getReferenceData().catch(() => null),
-  ]);
-  const level = me?.educationLevel ?? null;
-  if (!level)
+  const query = await searchParams;
+  const as = OtherQualifications.find((q) => q === one(query.sebagai)) ?? null;
+  const [me, plan, reference, tr] = await Promise.all([getMe(token).catch(() => null), getRoadmap(token).catch(() => null), getReferenceData().catch(() => null), getTranslator(lang)]);
+  if (!me?.educationLevel)
     return (
       <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6">
         <p className="text-sm">{t.needLevel}</p>
-        <Link href={`/${lang}/profil#tahap`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white">
-          {t.chooseLevel}
-        </Link>
+        <Link href={`/${lang}/profil#tahap`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white">{t.chooseLevel}</Link>
       </section>
     );
 
-  const items = recs?.items ?? [];
-  const school = level === 'form1_3';
-  const steps = plan?.steps ?? [];
-  const planStep = steps.find((s) => s.type === 'programme') ?? null;
-  const planCareer = steps.find((s) => s.type === 'career')?.label ?? null;
-  const planRoute = steps.find((s) => s.type === 'route')?.label ?? null;
-  const planProgramme: ProgramDetail | null = planStep?.programId ? await getProgramme(planStep.programId, lang).catch(() => null) : null;
+  const goal = plan?.steps.find((s) => s.type === 'field')?.label ?? null;
+  // Each qualification of the path, followed by the programme chosen there.
+  const path: Qualification[] = [];
+  const picks: Picks = {};
+  for (const s of plan?.steps ?? []) {
+    const q = s.type === 'route' ? Qualifications.find((x) => x === s.label) : undefined;
+    if (q) path.push(q);
+    else if (s.type === 'programme' && path.length) picks[path[path.length - 1]!] = s.label;
+  }
+  const goalPath: SavedPath | null = path[0] ? { route: path[0], end: path[path.length - 1]!, picks } : null;
+  const goalCareer = plan?.steps.find((s) => s.type === 'career')?.label ?? null;
+  const wanted = one(query.bidang) ?? goal;
+  const roadmap = await getPersonalRoadmap(token, { field: wanted, as }).catch(() => null);
+  // Without the saved plan the page would ask again, and the answer would replace what the student chose before.
+  if (!roadmap || !plan) return <p role="alert" className="rounded-[22px] bg-white p-6 text-sm">{t.unavailable}</p>;
 
-  const diplomaHolder = isDiplomaHolder(level, me?.higherQualification ?? null);
-  const diploma = diplomaHolder ? diplomaRecord(records) : null;
-  const diplomaCareers = diploma?.necCode ? await getCareers(diploma.necCode).catch(() => null) : null;
+  const subjects = new Map((reference?.subjects ?? []).map((s) => [s.id, localName(s, lang).replace(/ \((sekolah|school)\)$/i, '')]));
+  const words = { t, rules: dict.eligibility, subjects };
+  const nameOf = (key: string) => studyField(key)?.[lang] ?? key;
+  const hrefOf = (key: string) => `/${lang}/roadmap?${new URLSearchParams({ bidang: key, ...(as ? { sebagai: as } : {}) })}#laluan`;
+  const typeName = (type: string) => (dict.interest.types as Record<string, { name: string }>)[type]?.name ?? type;
+  const school = roadmap.stage === 'lower_secondary';
+  const status = (standing: Roadmap['fields'][number]['standing']) => (school ? t.standing.open : t.standing[standing]);
+  const nowName = as
+    ? t.qualifications[as].name
+    : school || roadmap.stage === 'upper_secondary'
+      ? me.formYear ? format(t.now.form, { form: me.formYear }) : t.qualifications[roadmap.stage].name
+      : format(t.now.after, { name: t.qualifications[roadmap.stage].name });
 
-  const nowLabel =
-    school && me?.formYear
-      ? format(dict.onboarding.levels.form1_3.short, { form: me.formYear })
-      : me?.higherQualification
-        ? format(dict.home.after, { name: dict.higher.shortNames[me.higherQualification] })
-        : dict.onboarding.levels[level].title;
+  const options: FieldOption[] = StudyFieldGroups.flatMap((group) =>
+    StudyFields.filter((f) => f.group === group).flatMap((f) => {
+      const own = roadmap.fields.find((x) => x.key === f.key);
+      if (!own) return [];
+      return [{ key: f.key, name: f[lang], search: `${f.ms} ${f.en} ${f.words}`.toLowerCase(), group: t.groups[group], href: hrefOf(f.key), tone: school || !own.route ? 'idle' : TONES[own.standing], status: own.route ? status(own.standing) : t.picks.noRoute } satisfies FieldOption];
+    }),
+  );
+  // The service answers with its best suggestion when no field is asked for; the student is asked first.
+  const selected = roadmap.selected?.key === wanted ? roadmap.selected : null;
 
-  const root = buildTree({
-    level,
-    higherQualification: me?.higherQualification ?? null,
-    nowLabel,
-    lang,
-    items,
-    plan: { programId: planStep?.programId ?? null, career: planCareer },
-    planProgramme: planProgramme ? { id: planProgramme.id, name: planProgramme.name, studyLevel: planProgramme.studyLevel, institutionId: planProgramme.institutionId, durationSemesters: planProgramme.durationSemesters } : null,
-    institution: (id) => reference?.institutions.find((i) => i.id === id)?.name ?? '—',
-    isCollege: (id) => reference?.institutions.find((i) => i.id === id)?.type === 'vocational_college',
-    institutionShort: (id) => reference?.institutions.find((i) => i.id === id)?.shortName ?? null,
-    levelName: (studyLevel) => (dict.levels as Record<string, string>)[studyLevel] ?? studyLevel,
-    diploma: diplomaHolder ? { hasResult: diploma !== null, nec: diploma?.necCode ?? null, groups: diplomaCareers && diplomaCareers.match !== 'none' ? diplomaCareers.groups : [] } : null,
-    recommendationsHref: `/${lang}/cadangan`,
-    resultsHref: `/${lang}/dokumen`,
-    interestHref: `/${lang}/penilaian-minat`,
-    t: { routes: t.routes, ...tt.nodes },
-  });
-
-  const columns = school
-    ? [tt.columns.now, tt.columns.path, tt.columns.stream]
-    : diplomaHolder
-      ? [tt.columns.now, tt.columns.path, tt.columns.next, tt.columns.career]
-      : [tt.columns.now, tt.columns.route, tt.columns.programme, tt.columns.career];
-
-  // The plan in three steps (not for Form 1–3, who choose a stream, not a programme).
-  const routeName =
-    diplomaHolder && planRoute === 'degree'
-      ? tt.nodes.paths.degree
-      : planRoute && planRoute in t.routes
-        ? t.routes[planRoute as Route].name
-        : planCareer && !planStep && diplomaHolder
-          ? tt.nodes.paths.work
-          : null;
-  const planSteps = [
-    { label: tt.steps.route, value: routeName },
-    { label: tt.steps.programme, value: planProgramme?.name ?? planStep?.label ?? (routeName && !planStep && planCareer ? '—' : null) },
-    { label: tt.steps.career, value: planCareer },
-  ];
-  const hint = planCareer ? tt.steps.hintDone : planStep ? tt.steps.hintCareer : tt.steps.hintRoute;
-
-  // What to do next, from what the student has and has not done.
-  const hasResults = school ? records.some((r) => r.qualification === 'school') : records.some((r) => r.qualification === 'spm' || r.qualification === me?.higherQualification);
-  const target = planProgramme;
-  const rec = target ? items.find((i) => i.programId === target.id) : undefined;
-  const actions: Array<{ text: string; href: string; done: boolean }> = [
-    { text: t.actions.results, href: `/${lang}/dokumen`, done: hasResults },
-    { text: t.actions.interest, href: `/${lang}/penilaian-minat`, done: Boolean(interest?.result) },
-    ...(school
-      ? []
-      : target
-        ? [
-            { text: format(t.actions.check, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: rec?.eligibility === 'eligible' && !rec.details.generalOnly },
-            { text: format(t.actions.save, { programme: target.name }), href: `/${lang}/teroka/${target.id}`, done: saved.some((s) => s.programId === target.id) },
-          ]
-        : []),
-    ...(level === 'form4_5' ? [{ text: t.actions.targets, href: `/${lang}/dokumen`, done: records.some((r) => r.kind === 'target') }] : []),
-  ];
+  const why = reasonTexts(roadmap.picks.find((p) => p.field === selected?.key)?.reasons ?? [], words, typeName);
 
   return (
     <>
-      {!school && <PlanSteps t={tt} steps={planSteps} hint={hint} canClear={steps.length > 0} />}
+      {(as || roadmap.unverified) && (
+        <p className="text-sm text-muted">
+          {format(t.now.unverified, { name: t.qualifications[roadmap.stage].name })}{' '}
+          {as && <Link href={`/${lang}/roadmap`} className="font-medium text-navy underline underline-offset-4">{t.now.back}</Link>}
+        </p>
+      )}
+      {roadmap.missing.length > 0 && (
+        <p className="flex flex-wrap gap-2">
+          {roadmap.missing.map((m) => <Link key={m} href={`/${lang}/${MISSING[m]}`} className="inline-flex min-h-11 items-center rounded-full bg-yellow px-4 text-sm font-semibold hover:bg-yellow/85">{t.now.missingItems[m]}</Link>)}
+        </p>
+      )}
 
-      <section aria-labelledby="tree-title" className="flex flex-col gap-3 rounded-[22px] bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="tree-title" className="text-[17px] font-bold">
-              {tt.label}
-            </h2>
-            <p className="text-[13px] text-muted">{tt.intro}</p>
-          </div>
-          <ul className="flex gap-3 text-[12px] text-muted" aria-hidden>
-            <li className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[4px] bg-mint ring-2 ring-[#1f8a5b]" />
-              {tt.legendPlan}
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[4px] border-2 border-dashed border-line" />
-              {tt.legendMuted}
-            </li>
-          </ul>
-        </div>
-        <RoadmapTree
-          lang={lang}
-          t={tt}
-          routes={t.routes}
-          root={root}
-          initialOpen={planPath(root)}
-          columns={columns}
-          links={{ results: `/${lang}/dokumen`, recommendations: `/${lang}/cadangan`, interest: `/${lang}/penilaian-minat`, profile: `/${lang}/profil#tahap` }}
-        />
-      </section>
+      {!selected && <AskField t={t.picks} close={t.close} fields={options} suggested={roadmap.picks.map((p) => p.field)} home={`/${lang}/roadmap`} keep={!as} />}
+      {selected && <Selected lang={lang} dict={dict} roadmap={roadmap} selected={selected} subjects={subjects} fieldName={nameOf(selected.key)} nowName={nowName} why={why} fields={options} mine={!as && goal === selected.key} saved={!as && goal === selected.key ? goalPath : null} target={!as && goal === selected.key ? goalCareer : null} canSave={!as} hrefOf={hrefOf} tr={tr} />}
 
-      <NextStep t={t} actions={actions} />
+      {!as && (
+        <details className="text-sm text-muted">
+          <summary className="flex min-h-11 w-fit cursor-pointer items-center underline underline-offset-4">{t.now.other}</summary>
+          <p className="flex flex-wrap gap-2">
+            {OtherQualifications.map((q) => <Link key={q} href={`/${lang}/roadmap?sebagai=${q}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 font-medium text-navy hover:bg-blue">{t.qualifications[q].name}</Link>)}
+          </p>
+        </details>
+      )}
     </>
   );
 }
 
-/** One next step in view; the full list folds open. */
-function NextStep({ t, actions }: { t: Dictionary['roadmap']; actions: Array<{ text: string; href: string; done: boolean }> }) {
-  const next = actions.find((a) => !a.done);
+async function Selected({ lang, dict, roadmap, selected, subjects, fieldName, nowName, why, fields, mine, saved, target, canSave, hrefOf, tr }: {
+  lang: Locale;
+  dict: Dictionary;
+  roadmap: Roadmap;
+  selected: NonNullable<Roadmap['selected']>;
+  subjects: ReadonlyMap<string, string>;
+  fieldName: string;
+  nowName: string;
+  /** Why this field is suggested, a sentence each; empty for one the student looked up. */
+  why: string[];
+  fields: FieldOption[];
+  mine: boolean;
+  saved: SavedPath | null;
+  target: string | null;
+  canSave: boolean;
+  hrefOf: (key: string) => string;
+  tr: (text: string) => string;
+}) {
+  const t = dict.roadmap;
+  const answers = await Promise.all(selected.necCodes.map((nec) => getCareers(nec).catch(() => null)));
+  const careers = careerTiers(answers.filter((a) => a !== null), lang);
+  const routes = routeViews(selected.routes, { t, rules: dict.eligibility, subjects }, roadmap.stage);
+  const plan = selected.targets;
+  // Teroka searches programme names: the first word group of the field ("Sains Data" of "Sains Data & Kecerdasan Buatan").
+  const search = encodeURIComponent((studyField(selected.key)?.ms ?? '').split(/[,&]/)[0]!.trim());
+  const explore = { foundation: `/${lang}/teroka?studyLevel=foundation`, diploma: `/${lang}/teroka?studyLevel=diploma&q=${search}`, degree: `/${lang}/teroka?studyLevel=degree&q=${search}` };
+
+  // It belongs to another field and also prepares for this one.
+  const related = (from: string | null) => (from ? format(t.choices.related, { field: studyField(from)?.[lang] ?? '' }) : undefined);
+  // An English name is held for the whole published name, which may carry more than the short one.
+  const list = (level: 'foundation' | 'certificate' | 'diploma' | 'degree', kinds: typeof selected.foundations): Choice[] =>
+    kinds.map((k) => ({ id: k.name, name: lang === 'ms' ? k.name : tr(k.source), standing: k.standing, note: related(k.from), href: `/${lang}/teroka?${new URLSearchParams({ studyLevel: level, q: k.name })}` }));
+  // JPK's own list; these courses have no page in Teroka.
+  const skills = (qualification: 'skm' | 'dkm'): Choice[] =>
+    selected.skills
+      .filter((s) => s.qualification === qualification)
+      .map((s) => ({ id: s.name, name: s.name, standing: null, note: [format(t.choices.skillsNote, { levels: s.levels.length > 1 ? `${s.levels[0]}–${s.levels[s.levels.length - 1]}` : `${s.levels[0]}`, n: s.centres }), related(s.from)].filter(Boolean).join(' · ') }));
+  const after3 = (kind: 'school' | 'college'): Choice[] =>
+    selected.streams.filter((s) => s.kind === kind).map((s) => ({ id: s.name, name: tr(s.name), standing: s.standing, href: `/${lang}/teroka/${s.programId}`, note: s.opens ? format(t.streams.opens, { open: s.opens.open, total: s.opens.total }) : undefined }));
+  const colleges: Choice[] = selected.colleges.map((c) => ({ id: c.name, name: tr(c.name), standing: null, note: related(c.from), href: `/${lang}/teroka/${c.programId}` }));
+  const judgedCourses = after3('college');
+  const choices: Choices = {
+    foundation: list('foundation', selected.foundations),
+    certificate: list('certificate', selected.certificates),
+    diploma: list('diploma', selected.diplomas),
+    degree: list('degree', selected.degrees),
+    skm: skills('skm'),
+    dkm: skills('dkm'),
+    upper_secondary: after3('school'),
+    vocational_college: judgedCourses.length ? judgedCourses : colleges,
+    svm: colleges,
+    dvm: colleges,
+  };
+  // STPM and matriculation are chosen by stream.
+  for (const s of routes.flatMap((r) => r.steps)) if (s.streams.length) choices[s.qualification] = s.streams.map((x) => ({ id: x.id, name: x.name, standing: null, note: x.count }));
+
+  const otherWays: OtherWay[] = [];
+  const finished = roadmap.stage === 'spm';
+  // Still at school, a subject never taken cannot be raised: the student needs another way as much as one who has finished.
+  const stuck = roadmap.stage === 'upper_secondary' && plan?.opens.now === 0 && plan.subjects.some((s) => s.blocks && s.current === null);
+  if (plan && (stuck || (finished && plan.opens.now < plan.opens.total))) {
+    const best = selected.routes.find((r) => r.standing !== 'not_yet');
+    if (best) otherWays.push({ text: format(t.targets.fixedRoute, { name: t.qualifications[best.key].name }), href: null });
+    const group = studyField(selected.key)?.group;
+    const met = roadmap.fields.filter((f) => f.key !== selected.key && f.standing === 'eligible');
+    const near = met.find((f) => studyField(f.key)?.group === group) ?? met[0];
+    if (near) otherWays.push({ text: format(t.targets.fixedField, { field: studyField(near.key)?.[lang] ?? '' }), href: hrefOf(near.key) });
+    if (finished) otherWays.push({ text: t.targets.fixedRepeat, href: null });
+  }
+  const entry = plan?.mode === 'degree' && plan.opens.now === 0 ? selected.routes[0]?.steps[0]?.reach?.closest ?? [] : [];
+  const blocking = requirementsOf(entry, { t, rules: dict.eligibility, subjects }).filter((r) => !r.met).map((r) => r.text);
+
+  // Grades for a degree say nothing to a student who stops at a diploma to work, so the map shows them only where they fit.
+  const grades = plan && (plan.subjects.length > 0 || plan.numbers.length > 0) && (
+    <TargetPlanner t={t.targets} plan={plan} names={subjects} generalOnly={selected.routes.some((r) => r.steps[0]?.conditions?.generalOnly)} blocking={blocking} resultsHref={`/${lang}/dokumen`} otherWays={otherWays} />
+  );
+
   return (
-    <section aria-labelledby="next-title" className="flex flex-col gap-2 rounded-[22px] bg-blue p-5 sm:p-6">
-      <h2 id="next-title" className="text-[17px] font-bold">
-        {t.tree.next.title}
-      </h2>
-      {next ? (
-        <Link href={next.href} className="flex min-h-11 items-center justify-between gap-3 rounded-[12px] bg-white px-4 py-2 text-[15px] font-semibold hover:bg-white/80">
-          <span>{next.text}</span>
-          <span aria-hidden>→</span>
-        </Link>
-      ) : (
-        <p className="text-sm">{t.tree.next.done}</p>
-      )}
-      <details className="group">
-        <summary className="cursor-pointer text-[13px] font-semibold text-muted hover:text-navy">{format(t.tree.next.all, { count: actions.length })}</summary>
-        <ul className="mt-2 flex flex-col gap-1">
-          {actions.map((a) => (
-            <li key={a.text}>
-              <Link href={a.href} className={`flex items-start gap-2 rounded-[10px] px-2 py-1.5 text-sm hover:bg-white/60 ${a.done ? 'text-muted line-through' : 'font-semibold'}`}>
-                <span aria-hidden className={a.done ? 'text-[#1f8a5b]' : ''}>
-                  {a.done ? '✓' : '○'}
-                </span>
-                <span>
-                  {a.done && <span className="sr-only">{t.actions.doneLabel} </span>}
-                  {a.text}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </section>
+    <RoadMap
+      key={selected.key}
+      t={{ map: t.map, ask: t.ask, detail: t.detail, careers: t.careers, close: t.close, choices: t.choices, streams: t.streams, standing: t.standing, next: t.next, picks: t.picks }}
+      field={selected.key}
+      fieldName={fieldName}
+      now={nowName}
+      afterSpm={roadmap.stage === 'spm' || roadmap.stage === 'upper_secondary'}
+      why={why}
+      home={`/${lang}/roadmap`}
+      mine={mine}
+      routes={routes}
+      careers={careers}
+      saved={saved}
+      holds={canSave && HOLDS.includes(roadmap.stage) ? { qualification: roadmap.stage, name: t.qualifications[roadmap.stage].name, pick: null } : null}
+      target={target}
+      explore={explore}
+      canSave={canSave}
+      choices={choices}
+      spmOnly={roadmap.stage === 'spm' || roadmap.stage === 'upper_secondary'}
+      fields={fields}
+      suggested={roadmap.picks.map((p) => p.field)}
+      degreeNotes={grades}
+      diplomaNotes={plan?.goal === 'diploma' ? grades : null}
+    />
   );
 }

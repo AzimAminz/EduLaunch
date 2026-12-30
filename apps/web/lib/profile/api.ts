@@ -136,12 +136,6 @@ export const getDetails = (token: string) => call(token, '/me/details', Details)
 export const updateDetails = (token: string, body: { schoolName?: string | null; state?: string | null; dateOfBirth?: string | null }) =>
   call(token, '/me/details', Details, { method: 'PATCH', body: JSON.stringify(body) });
 
-const NotificationPrefs = z.object({ requirementChanges: z.boolean(), resultReleases: z.boolean().default(true) });
-export type NotificationPrefs = z.infer<typeof NotificationPrefs>;
-
-export const getNotificationPrefs = (token: string) => call(token, '/me/notifications', NotificationPrefs);
-export const setNotificationPrefs = (token: string, body: z.input<typeof NotificationPrefs>) => call(token, '/me/notifications', NotificationPrefs, { method: 'PATCH', body: JSON.stringify(body) });
-
 /** Records that a parent or guardian agreed (students under 18). */
 export const giveParentConsent = (token: string) => call(token, '/me/parent-consent', Details, { method: 'POST' });
 
@@ -156,9 +150,9 @@ export async function deleteMyAccount(token: string): Promise<void> {
   if (!res.ok) throw new Error(`Account deletion failed (${res.status})`);
 }
 
-/** The student's study and career plan ("Roadmap saya"): route, programme, career, in order. */
-const RoadmapStep = z.object({ type: z.enum(['route', 'programme', 'career', 'note']), programId: z.uuid().nullable().default(null), label: z.string() });
+/** The student's study and career plan ("Roadmap saya"): each route followed by the programme chosen there, the field, then the career. */
+const RoadmapStep = z.object({ type: z.enum(['route', 'field', 'programme', 'career', 'note']), programId: z.uuid().nullable().default(null), label: z.string() });
 export type RoadmapStep = z.infer<typeof RoadmapStep>;
 export const getRoadmap = (token: string) => call(token, '/me/roadmap', z.object({ steps: z.array(RoadmapStep) }));
-export const saveRoadmap = (token: string, steps: Array<{ type: 'route' | 'career' | 'note'; label: string } | { type: 'programme'; programId: string; label: string }>) =>
+export const saveRoadmap = (token: string, steps: Array<{ type: 'route' | 'field' | 'career' | 'note'; label: string } | { type: 'programme'; programId?: string; label: string }>) =>
   call(token, '/me/roadmap', z.object({ steps: z.array(z.unknown()) }), { method: 'PUT', body: JSON.stringify({ steps }) });

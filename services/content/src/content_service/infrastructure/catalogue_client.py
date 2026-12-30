@@ -55,3 +55,21 @@ class CatalogueClient:
     def epanduan_codes(self) -> list[str]:
         """Every institution's ePanduan code (two letters), for the weekly re-check."""
         return list(self._get("/internal/epanduan-codes"))  # type: ignore[arg-type]
+
+    def course_fields(self) -> dict:
+        """The fields of study with the work each covers, and the fields each industry's courses can belong to."""
+        return self._get("/internal/course-fields")  # type: ignore[return-value]
+
+    def programme_fields(self) -> list[dict]:
+        """Published diplomas and certificates by name, each with the field of study it belongs to."""
+        return self._get("/internal/programme-fields")  # type: ignore[return-value]
+
+    def college_courses(self) -> list[dict]:
+        """Kolej Vokasional courses: the choices after Form 3 that are taught at campuses."""
+        out: list[dict] = []
+        for page in range(1, MAX_PAGES + 1):
+            items = self._get("/programmes", studyLevel="form4_stream", pageSize=PAGE_SIZE, page=page)["items"]  # type: ignore[index]
+            out.extend(i for i in items if i.get("campuses"))
+            if len(items) < PAGE_SIZE:
+                break
+        return out

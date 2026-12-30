@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
+import { FieldWork, IndustryFields, StudyFields, studyFieldOf } from '@edulaunch/contracts';
 import { DRIZZLE, Public, type Database } from '@edulaunch/nest-kit';
-import { eq, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import * as schema from '../../infrastructure/db/schema.js';
 
 const activityCols = {
@@ -36,6 +37,11 @@ export class ReferenceQueries {
 
   fields() {
     return this.db.select().from(schema.fields).orderBy(schema.fields.name);
+  }
+
+  beforeDegree() {
+    const p = schema.programs;
+    return this.db.select({ name: p.name, necCode: p.necCode }).from(p).where(and(eq(p.publishStatus, 'published'), inArray(p.studyLevel, ['diploma', 'certificate']))).orderBy(p.name, p.necCode);
   }
 
   /** National Education Code fields (code, name and the broad field it belongs to), to name a field of study. */
@@ -125,6 +131,25 @@ export class ReferenceController {
   @Get('internal/epanduan-codes')
   epanduanCodes() {
     return this.queries.epanduanCodes();
+  }
+
+  /** Published diplomas and certificates by name with their field of study, whose related fields the content service's AI works out. */
+  @Public()
+  @Get('internal/programme-fields')
+  async programmeFields() {
+    const fields = new Map<string, string>();
+    for (const p of await this.queries.beforeDegree()) {
+      const field = studyFieldOf(p);
+      if (field && !fields.has(p.name)) fields.set(p.name, field);
+    }
+    return [...fields].map(([name, field]) => ({ name, field }));
+  }
+
+  /** What the content service's AI is given to place a skills or vocational course in a field of study. */
+  @Public()
+  @Get('internal/course-fields')
+  courseFields() {
+    return { fields: StudyFields.map((f) => ({ key: f.key, name: f.en, work: FieldWork[f.key] ?? '' })), industries: IndustryFields };
   }
 
   @Public()

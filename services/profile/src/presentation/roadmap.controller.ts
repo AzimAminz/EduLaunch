@@ -8,17 +8,18 @@ import { GetOrCreateMe } from '../modules/students/application/student.use-cases
 const { roadmapSteps } = schema;
 
 /**
- * A step of the student's plan, in order: the route after their current level (e.g. "diploma"), the programme they
- * aim for, the career it leads to, or a note. Programme and career names come from the catalogue (ePanduan); the
+ * A step of the student's plan, in order: the route after their current level (e.g. "diploma"), the field of study
+ * (a StudyFields key, e.g. "nursing"), the programme chosen at the route before it (by name alone when it is taught at many places), the career it leads to, or a note. Programme and career names come from the catalogue (ePanduan); the
  * label keeps what the student saw, so the plan still reads if the catalogue changes.
  */
 const Step = z.discriminatedUnion('type', [
   z.object({ type: z.literal('route'), label: z.string().trim().min(1).max(60) }),
-  z.object({ type: z.literal('programme'), programId: z.uuid(), label: z.string().trim().min(1).max(200) }),
+  z.object({ type: z.literal('programme'), programId: z.uuid().nullish(), label: z.string().trim().min(1).max(200) }),
+  z.object({ type: z.literal('field'), label: z.string().trim().min(1).max(60) }),
   z.object({ type: z.literal('career'), label: z.string().trim().min(1).max(120) }),
   z.object({ type: z.literal('note'), label: z.string().trim().min(1).max(200) }),
 ]);
-const PlanBody = z.object({ steps: z.array(Step).max(8) });
+const PlanBody = z.object({ steps: z.array(Step).max(16) });
 
 /** The student's own study and career plan ("Roadmap saya"). */
 @Roles('student')
@@ -44,7 +45,7 @@ export class RoadmapController {
       await tx.delete(roadmapSteps).where(eq(roadmapSteps.studentId, studentId));
       if (body.steps.length)
         await tx.insert(roadmapSteps).values(
-          body.steps.map((s, i) => ({ studentId, stepOrder: i, stepType: s.type, programId: s.type === 'programme' ? s.programId : null, careerId: null, label: s.label })),
+          body.steps.map((s, i) => ({ studentId, stepOrder: i, stepType: s.type, programId: s.type === 'programme' ? (s.programId ?? null) : null, careerId: null, label: s.label })),
         );
     });
     return { steps: body.steps };

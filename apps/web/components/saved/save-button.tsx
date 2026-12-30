@@ -9,7 +9,7 @@ type T = Dictionary['saved']['button'];
 
 /**
  * Saves or unsaves a programme. Saving happens at once; unsaving asks first in a confirmation dialog so a student
- * does not accidentally stop following requirement updates. Goes back if the request fails, with the reason below.
+ * does not lose a saved programme by accident. Goes back if the request fails, with the reason below.
  */
 export function SaveButton({
   locale,

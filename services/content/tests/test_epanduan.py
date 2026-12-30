@@ -17,6 +17,7 @@ from content_service.domain.epanduan import (
 from content_service.infrastructure.epanduan_parser import (
     PageIncomplete,
     PageLayoutChanged,
+    college_campus,
     parse_listing,
     requirement_text,
 )
@@ -157,3 +158,34 @@ def test_the_same_programme_under_several_categories_keeps_each_one_and_the_meri
     assert a.routes == ["diploma", "stpm"]
     assert a.merit == 88.91
     assert a.to_dict()["categories"][1] == {"jenprog": "stpm", "category": "S", "route": "stpm", "generalRequirements": "STPM …"}
+
+
+def test_reads_the_campuses_of_a_polytechnic_programme():
+    """Politeknik, Kolej Komuniti and MARA list their campuses in a panel shaped differently from the universities'."""
+    page = parse_listing((FIXTURES / "epanduan_spm_A_FB_one.html").read_text(), "spm", "A")
+    campuses = page.programmes[0].campuses
+    assert page.programmes[0].code == "FB4522002" and len(campuses) == 7
+    assert all(c.startswith("Politeknik ") and "Premier" not in c for c in campuses)
+
+
+@pytest.mark.parametrize(
+    ("written", "campus"),
+    [
+        ("- Politeknik Merlimau, Melaka (Politeknik Premier)", "Politeknik Merlimau, Melaka"),
+        ("- Politeknik Ungku Omar Ipoh Perak (Politeknik Premier)", "Politeknik Ungku Omar, Ipoh, Perak"),
+        ("- Politeknik Metro Kuala Lumpur", "Politeknik Metro Kuala Lumpur, WP Kuala Lumpur"),
+        (
+            "- Politeknik Sultan Salahuddin Abdul Aziz Shah, Shah Alam, Selangor (Politeknik Premier) Program Kerjasama Tentera Laut Diraja Malaysia",
+            "Politeknik Sultan Salahuddin Abdul Aziz Shah (Program Kerjasama Tentera Laut Diraja Malaysia), Shah Alam, Selangor",
+        ),
+        ("- Kolej Komuniti Kepala Batas, P.pinang.", "Kolej Komuniti Kepala Batas, Pulau Pinang"),
+        ("- Kolej Komuniti Kelana Jaya,Selangor", "Kolej Komuniti Kelana Jaya, Selangor"),
+        ("- Kolej Komuniti Papar", "Kolej Komuniti Papar, Sabah"),
+        ("- Kpm Beranang", "Kolej Profesional MARA Beranang, Selangor"),
+        # A place not known here is kept without a state, never guessed.
+        ("- Kpm Tempat Baharu", "Kolej Profesional MARA Tempat Baharu"),
+        ("- ", None),
+    ],
+)
+def test_college_campuses_are_written_with_their_state_last(written, campus):
+    assert college_campus(written) == campus

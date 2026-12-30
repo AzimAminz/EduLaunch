@@ -124,11 +124,10 @@ These replace the two-admin rule described in older entries below.
 ### Changes since v3 (student portal pages, 22 Nov 2026)
 | Change | Detail |
 |---|---|
-| Student home (`/utama`) | Where students land after logging in: best match they can reach, the one next step, merit, interests, results, saved programmes and notices; Form 1–3 sees Form 4 streams |
+| Student home (`/utama`) | Where students land after logging in: best match they can reach, the one next step, merit, interests, results and saved programmes; Form 1–3 sees Form 4 streams |
 | Saved programmes (`/simpanan`) | Save buttons on programme pages, Cadangan and directory cards; the saved list with where the student stands |
 | Compare (`/banding`) | Up to three saved programmes side by side, differences marked; no invented rows |
 | Eligibility check (`/kelayakan`) | Built, then removed (22 Nov 2026): the programme page already shows the check, so a separate page repeated it |
-| Updates (`/kemas-kini`) | Notices with unread badge; read one or all |
 | Help and support (`/bantuan`, `/admin/sokongan`) | Removed 21 Dec 2026, with the contact form, on the web, the app and the engagement service |
 | Roadmap (`/roadmap`) | The road by level, target programme with ePanduan careers, saved plan (new `GET/PUT me/roadmap`), next actions |
 | Still "coming soon" in the menu | Exploration activities |
@@ -285,7 +284,7 @@ These replace the two-admin rule described in older entries below.
 | Prediction v1 | Margin bands from `ADMISSION_STAT`, "No data" state | **Done** (8 Nov 2026) | The programme page shows the student's merit beside the programme's ePanduan average merit, only when both belong to the same group of candidates (SPM leavers or pre-university); bands are a house rule (+3 above, -2 near) and never shown as a chance or a promise |
 | Alternative pathways | Certificate/skills programmes, stepping-stone pathways, what-if "improve a result", supportive wording | **Done** | Done (7 Dec 2026): "Laluan lain" on the programme page, worked out from the catalogue: steps through another route the programme takes (diploma, matriculation or foundation, certificate, skills, STPM) and similar programmes, each checked against a published requirement; what-if: the fewest grade raises that would make the student eligible, and "Cuba gred lain" to try other grades (never saved) |
 | Study roadmap | Roadmap per level: Form 1–3 stream suggestion, after-Diploma branches (work now, degree, professional qualification, work first) with careers | **Done** (13 Dec 2026) | Roadmap by level, target programme with careers, MASCO careers with salaries, after-Diploma branches and the roadmap as a tree (10 Dec 2026), data-gap list, and **career drafts** for NEC fields eMASCO links no occupation to (`/admin/draf-kerjaya`: the text model ranks the nearest field's MASCO occupations, admins approve; students see only approved ones, labelled) |
-| Notifications | Requirement change alerts, result-release prompts | **Done** (13 Dec 2026) | Requirement change notices, support answers, Kemas kini and unread badge, and **result-release notices**: admins record official release dates with a source (`/admin/pengumuman-keputusan`); on the day students still waiting for those results are told once; settings toggle |
+| Notifications | Requirement change alerts, result-release prompts | **Removed** (31 Dec 2026) | Not needed for now; removed from the website, the admin console, the Android app and the services. It had: Requirement change notices, support answers, Kemas kini and unread badge, and **result-release notices**: admins record official release dates with a source (`/admin/pengumuman-keputusan`); on the day students still waiting for those results are told once; settings toggle |
 | All education levels | Form 1–3, Form 4–5, after SPM, after certificate (Sijil/SVM/SKM), after pre-university or diploma (STPM, matriculation, foundation, A-Level, diploma, DVM, DKM) | **Done** (8 Dec 2026) | Results forms and the student home per level (Form 1–3 sees Form 4 streams by interest fit); alternative pathways for students who do not qualify yet |
 | Staging deployment | The whole system online for supervisors and testers | Not Started | Choose free hosting; production compose file; deployment guide |
 

@@ -105,11 +105,12 @@ function refresh() {
   revalidatePath('/[lang]', 'layout');
 }
 
-/** Universities on ePanduan are public universities; FB and FC are the polytechnics and community colleges. */
+/** Universities on ePanduan are public universities; FB, FC and OP are the polytechnics, community colleges and MARA's colleges. */
 function typeFromEpanduan(code: string | null): (typeof InstitutionTypes)[number] | undefined {
   if (!code) return undefined;
   if (code === 'FB') return 'polytechnic';
   if (code === 'FC') return 'community_college';
+  if (code === 'OP') return 'mara_college';
   return code.startsWith('U') ? 'public_university' : undefined;
 }
 

@@ -66,6 +66,26 @@ describe('Translations of one programme (integration)', () => {
     expect(await read('programme_name', 'Diploma 2u2i')).toEqual({ sourceLanguage: 'ms', translated: null });
   });
 
+  it('lets an admin who waits for a suggestion go before the background run', async () => {
+    const asked: string[] = [];
+    let answer = (_: string) => {};
+    const model = {
+      translate: (_kind: string, text: string) => {
+        asked.push(text);
+        return text === 'Yuran' ? new Promise<string>((r) => (answer = r)) : Promise.resolve('A note in English');
+      },
+    } as unknown as LocalTranslator;
+    const own = new Translations(db, model);
+    const suggested = own.suggest('detail', 'Yuran', 'ms');
+    await vi.waitFor(() => expect(asked).toEqual(['Yuran']));
+    const background = own.read({ kind: 'detail', source: 'Catatan dalam Melayu', sourceLanguage: 'ms' }, []);
+    await new Promise((r) => setTimeout(r, 700));
+    expect(asked).toEqual(['Yuran']);
+    answer('Fees');
+    expect((await suggested).translated).toBe('Fees');
+    expect((await background).translated).toBe('A note in English');
+  });
+
   it('lists its name and sentences in order, with how many programmes share each', async () => {
     const texts = await translations.ofProgramme(a);
     expect(texts.map((x) => [x.part, x.source, x.usedBy, x.waiting])).toEqual([

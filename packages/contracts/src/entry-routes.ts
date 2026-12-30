@@ -45,6 +45,7 @@ export const InstitutionTypes = [
   'private_university',
   'polytechnic',
   'community_college',
+  'mara_college',
   'matriculation_college',
   'vocational_college',
   'secondary_school',

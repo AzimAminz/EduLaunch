@@ -27,7 +27,6 @@
     "groupHelp": "Documents & help",
     "documents": "Academic documents",
     "askAi": "Ask AI with sources",
-    "updates": "Updates",
     "toggleSidebar": "Toggle sidebar",
     "skipToContent": "Skip to main content",
     "settings": "Settings",
@@ -180,8 +179,8 @@
     "relatedField": "Earlier field of study"
   },
   "soon": {
-    "title": "Coming soon",
-    "body": "This part is not ready yet. It will be added in a later step.",
+    "title": "Page not found",
+    "body": "This page does not exist or has been removed.",
     "back": "Go to the programme directory"
   },
   "auth": {
@@ -348,12 +347,12 @@
       "groupProgramme": "Catalogue",
       "programmes": "Programmes",
       "institutions": "Institutions",
-      "resultReleases": "Result notices",
       "careerDrafts": "Careers",
       "more": "More",
       "account": "Account",
       "close": "Close",
-      "insights": "Student insights"
+      "insights": "Student insights",
+      "skills": "Course fields"
     },
     "status": {
       "draft": "Draft",
@@ -829,6 +828,7 @@
         "private_university": "Private university",
         "polytechnic": "Polytechnic",
         "community_college": "Community college",
+        "mara_college": "MARA college",
         "matriculation_college": "Matriculation college",
         "vocational_college": "Vocational college",
         "secondary_school": "Secondary school",
@@ -946,7 +946,6 @@
         "intro": "The system reads this institution's programme list from the public ePanduan site for 13 candidate categories, then prepares the programme and requirement drafts by itself. Syarat Khas read in the last 30 days is not read again. You only check and publish them in the Programmes tab.",
         "noCode": "Set the ePanduan code first to find this institution's programmes.",
         "setCode": "Set the code",
-        "shared": "Code {code} is shared by several colleges. Choose only this institution's programmes.",
         "start": "Find programmes",
         "again": "Check again",
         "running": "Reading ePanduan… {pages} pages",
@@ -1074,7 +1073,6 @@
           "read": "Read ePanduan",
           "review": "Check what changed",
           "reviewLater": "Once the reading is done.",
-          "reviewShared": "Several colleges share this code: tick this college's programmes in the table, then press Accept.",
           "reviewNone": "Nothing changed. All {n} programmes match ePanduan.",
           "reviewSome": "{new} new · {changed} changed · {missing} no longer in ePanduan",
           "drafts": "Drafts on the Programmes tab",
@@ -1178,12 +1176,11 @@
       "addPage": {
         "question": "Is this institution in ePanduan?",
         "inEpanduan": "In ePanduan",
-        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA institutions. Pick it from the list; its programmes and campuses are imported next.",
+        "inEpanduanBody": "Public universities, polytechnics, community colleges and MARA colleges. Pick it from the list; its programmes and campuses are imported next.",
         "notInEpanduan": "Not in ePanduan",
         "notInEpanduanBody": "Private universities and colleges, skills institutes and others. Fill in a short form.",
         "pickPlaceholder": "Type a name or abbreviation, e.g. UiTM",
-        "allAdded": "Every university in ePanduan has been added.",
-        "collegeName": "College name",
+        "allAdded": "Every institution in ePanduan has been added.",
         "campusFromEpanduan": "No need to fill in the state or campus. They come from ePanduan for each programme, so a university with many campuses (such as UiTM) shows correctly.",
         "mainCampus": "State of the main campus",
         "mainCampusHint": "Optional. If there are other campuses, write the campus on each programme.",
@@ -1196,27 +1193,14 @@
         "back": "Back",
         "search": "Search institutions",
         "alreadyAdded": "Already added",
-        "sharedTitle": "One code for many colleges",
+        "manyCollegesTitle": "One institution, many campuses",
         "epanduanCode": "ePanduan code",
-        "shared": {
-          "FB": {
-            "name": "Polytechnic",
-            "body": "All polytechnics share one ePanduan code (FB). Write the name of the polytechnic."
-          },
-          "FC": {
-            "name": "Community college",
-            "body": "All community colleges share one ePanduan code (FC). Write the name of the college."
-          },
-          "OP": {
-            "name": "MARA college or institute",
-            "body": "MARA programmes in ePanduan share one code (OP). Write the name of the MARA college or institute."
-          }
+        "manyColleges": {
+          "FB": "One institution for every polytechnic. Each polytechnic is a campus of its programmes, e.g. Politeknik Ungku Omar.",
+          "FC": "One institution for every community college. Each college is a campus of its programmes, e.g. Kolej Komuniti Selayang.",
+          "OP": "One institution for every MARA college. Each college is a campus of its programmes, e.g. Kolej Profesional MARA Beranang."
         },
-        "collegeNamePlaceholders": {
-          "FB": "e.g. Politeknik Ungku Omar",
-          "FC": "e.g. Kolej Komuniti Selayang",
-          "OP": "e.g. Kolej Profesional MARA Beranang"
-        },
+        "manyCollegesCampus": "No need to add each branch. The campuses come from ePanduan for each programme.",
         "afterForm3": "After Form 3 (KPM)",
         "afterForm3Body": "KPM secondary schools and Kolej Vokasional. Pick one to add.",
         "afterForm3Title": "Institutions after Form 3",
@@ -1629,41 +1613,6 @@
       },
       "notFetched": "{gap} (not in ePanduan)"
     },
-    "resultReleases": {
-      "title": "Result notices",
-      "intro": "Students are told on the day official results come out.",
-      "newTitle": "New notice",
-      "exam": "Exam",
-      "exams": {
-        "spm": "SPM",
-        "stpm": "STPM",
-        "matriculation": "Matriculation"
-      },
-      "examYear": "Exam year",
-      "releaseDate": "Results release date",
-      "releaseDateHint": "If today or past, the notice goes out at once.",
-      "sourceUrl": "Official announcement link",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Notice saved.",
-      "remove": "Remove",
-      "removing": "Removing…",
-      "empty": "No result notices yet.",
-      "itemTitle": "{exam} {year} results",
-      "sent": "Sent to {count} students",
-      "waiting": "Waiting for the date",
-      "errors": {
-        "invalid": "Check the details you entered.",
-        "source_url": "The source link must be a valid https address.",
-        "exam_year": "The exam year must be within the last two years or next year.",
-        "release_date": "The release date must be in the exam year or up to two years after.",
-        "duplicate": "This exam and year already have an announcement.",
-        "already_sent": "This announcement has been sent to students and cannot be removed.",
-        "generic": "Could not save. Try again."
-      },
-      "removed": "Notice removed.",
-      "removeHint": "Students will not get this notice."
-    },
     "careerDrafts": {
       "checkNow": "Check now",
       "checking": "Checking…",
@@ -1731,8 +1680,7 @@
       "searching": "Searching…",
       "all": "All results for \"{query}\"",
       "keys": "↑↓ choose · Enter open · Esc close",
-      "addInstitution": "Add institution",
-      "addNotice": "Add result notice"
+      "addInstitution": "Add institution"
     },
     "home": {
       "hello": "Hi, {name}",
@@ -1760,7 +1708,6 @@
       "complete": "complete",
       "healthEmpty": "No programmes published yet.",
       "recent": "Continue",
-      "nextNotice": "Next result notice",
       "viewAll": "View all",
       "importAction": "Import from ePanduan",
       "epanduan": {
@@ -1937,6 +1884,44 @@
         "base": "Number of students",
         "made": "Generated"
       }
+    },
+    "skills": {
+      "readLine": "Read {when} · the system reads it by itself every week",
+      "neverRead": "Never read · the system reads it by itself every week",
+      "readNow": "Read now",
+      "reading": "Reading…",
+      "starting": "Just started",
+      "progress": "{read} of {pages} pages",
+      "startError": "Could not start reading. Try again.",
+      "failed": "The last reading did not work. The older list is still in use and the system will try again.",
+      "changed": "Last reading: {added} new courses, {removed} removed.",
+      "empty": "The list has not been read yet. Press Read now.",
+      "how": "Where does this list come from?",
+      "intro": "SKM and DKM courses come from JPK's list of accredited programmes; diplomas and certificates from our catalogue. The AI picks a field for each course, and the other fields it is related to. If something is wrong, change it here. The AI will not change your choice.",
+      "source": "See JPK's list (MySPIKE)",
+      "search": "Search a programme, course or field",
+      "filter": "Filter the list",
+      "filters": {
+        "all": "All",
+        "none": "No field",
+        "admin": "Corrected",
+        "programme": "Diplomas & certificates"
+      },
+      "noMatch": "Nothing matches.",
+      "unit": "programmes and courses",
+      "facts": "Level {levels} · Centres: {n}",
+      "notListed": "Kolej Vokasional, or no longer on JPK's list",
+      "byAdmin": "Corrected",
+      "waiting": "Waiting for the AI",
+      "fieldOf": "Field for {name}",
+      "noField": "No field fits",
+      "saved": "{name}: field saved.",
+      "saveError": "Could not be saved. Try again.",
+      "related": "Also for",
+      "addRelated": "Add a related field for {name}",
+      "add": "+ Add",
+      "removeRelated": "Remove {field} from {name}",
+      "programme": "Diploma or certificate"
     }
   },
   "footer": {
@@ -2538,12 +2523,9 @@
       "saveChanges": "Save Changes",
       "cancel": "Cancel",
       "notSet": "Not set",
-      "on": "On",
-      "off": "Off",
       "editProfile": "Edit Profile",
       "changeEmail": "Change Email",
       "changePassword": "Change Password",
-      "editPreferences": "Edit Preferences",
       "discardTitle": "Discard unsaved changes?",
       "discardBody": "Any changes you made in this section have not been saved and will be lost.",
       "keepEditing": "Keep editing",
@@ -2561,10 +2543,6 @@
       "log-masuk": {
         "title": "Sign-in & security",
         "hint": "E-mail, password, devices"
-      },
-      "notifikasi": {
-        "title": "Notifications",
-        "hint": "What we tell you about"
       },
       "privasi": {
         "title": "Privacy & data",
@@ -2621,17 +2599,9 @@
         "confirm": "Sign out"
       }
     },
-    "notifications": {
-      "title": "Notices in the portal",
-      "hint": "They appear under Updates. We never send marketing e-mail.",
-      "requirementChanges": "Changes to saved programmes' requirements",
-      "requirementChangesHint": "Tell me when the entry requirements of a programme in Saved choices change.",
-      "resultReleases": "Exam results released",
-      "resultReleasesHint": "Tell me when SPM, STPM or matriculation results come out, if I have not entered them yet."
-    },
     "privacy": {
       "dataTitle": "Download your data",
-      "dataHint": "One file (JSON) with everything we keep about you: account, profile, results, saved programmes and notification choices.",
+      "dataHint": "One file (JSON) with everything we keep about you: account, profile, results and saved programmes.",
       "download": "Download data",
       "consentTitle": "Parental consent",
       "consentHint": "Students under 18 need a parent's or guardian's consent to use EduLaunch.",
@@ -2650,7 +2620,7 @@
       "deleteCancel": "Cancel",
       "deleteWhat": [
         "Your sign-in account, profile and picture are deleted.",
-        "Your academic results, saved programmes, notifications and recommendations are deleted.",
+        "Your academic results, saved programmes and recommendations are deleted.",
         "You can sign up again with the same e-mail, but the old data does not come back."
       ],
       "confirmWordLabel": "Type DELETE to confirm",
@@ -3149,7 +3119,7 @@
       },
       "save": {
         "title": "Save programmes you like",
-        "body": "We will tell you when the entry requirements of a saved programme change.",
+        "body": "Saved programmes are easy to find and compare later.",
         "action": "See suggestions"
       },
       "spm": {
@@ -3186,15 +3156,6 @@
       "all": "All",
       "empty": "No saved programmes yet. Save programmes from Suggestions or Explore to follow them here."
     },
-    "updates": {
-      "title": "Updates",
-      "titleNew": "Updates · {count} new",
-      "all": "All",
-      "empty": "No updates for now.",
-      "unavailable": "Updates could not be loaded right now.",
-      "requirementChanged": "Entry requirements for {programme} have been updated",
-      "aProgramme": "a programme you saved"
-    },
     "school": {
       "title": "Next step: after Form 3",
       "lead": "Choose a package at a secondary school or a course at a vocational college. These matches rest on your interest test.",
@@ -3223,14 +3184,14 @@
       "limit": "You have saved 100 programmes. Remove some you no longer need first.",
       "confirmRemove": {
         "title": "Remove saved programme?",
-        "body": "You will stop getting requirement change updates for {name}.",
-        "bodyGeneric": "You will stop getting requirement change updates for this programme.",
+        "body": "{name} will be removed from Saved choices.",
+        "bodyGeneric": "This programme will be removed from Saved choices.",
         "cancel": "Keep saved",
         "confirm": "Remove"
       }
     },
     "title": "Saved programmes",
-    "intro": "The programmes you follow. We will tell you when their entry requirements change.",
+    "intro": "The programmes you saved.",
     "loading": "Loading saved programmes…",
     "unavailable": "Saved programmes could not be loaded right now. Please try again shortly.",
     "emptyTitle": "No saved programmes yet",
@@ -3248,45 +3209,11 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {total}",
-    "followNote": "Requirement change notices can be turned off in Settings › Notifications.",
     "cannotCheck": {
       "no_route": "Not a route for your level",
       "ask_university": "Check with the university",
       "no_results": "Enter results to check",
       "no_requirement": "Requirements not published yet"
-    }
-  },
-  "updates": {
-    "title": "Updates",
-    "intro": "Notices about the programmes you saved.",
-    "loading": "Loading updates…",
-    "unavailable": "Updates could not be loaded right now. Please try again shortly.",
-    "unreadCount": "{count} unread",
-    "allRead": "All read.",
-    "markAll": "Mark all as read",
-    "markFailed": "Could not update. Please try again.",
-    "markRead": "Mark as read",
-    "unread": "Unread:",
-    "view": "View programme",
-    "aProgramme": "a programme you saved",
-    "emptyTitle": "No updates",
-    "emptyBody": "Save programmes you like. We will tell you here when their entry requirements change.",
-    "note": "Requirement change and results notices can be turned off in Settings › Notifications.",
-    "types": {
-      "requirementChanged": {
-        "title": "Entry requirements for {programme} have been updated",
-        "body": "Check the latest requirements and where you stand on the programme page."
-      },
-      "resultsReleased": {
-        "title": "{exam} {year} results are out",
-        "body": "Enter your actual results to check your eligibility and latest recommendations."
-      }
-    },
-    "openResults": "Enter results",
-    "exams": {
-      "spm": "SPM",
-      "stpm": "STPM",
-      "matriculation": "Matriculation"
     }
   },
   "compare": {
@@ -3320,236 +3247,339 @@
     "campusCount": "{n} campuses"
   },
   "roadmap": {
-    "eyebrow": "FUTURE MAP",
     "title": "My roadmap",
-    "intro": "The road from where you are now to a career, based on your results and the programmes in the catalogue.",
     "loading": "Loading your roadmap…",
-    "needLevel": "Choose your education level first so we can draw your road.",
+    "unavailable": "Your roadmap cannot be loaded right now. Try again in a moment.",
+    "needLevel": "Choose your education level first so we can prepare your roadmap.",
     "chooseLevel": "Choose level",
-    "routes": {
-      "form4_stream": {
-        "name": "After Form 3",
-        "detail": "Usually chosen at the end of Form 3"
+    "or": " or ",
+    "and": " and ",
+    "close": "Close",
+    "now": {
+      "after": "After {name}",
+      "form": "Form {form}",
+      "missingItems": {
+        "results": "Enter your results",
+        "spm": "Enter SPM results",
+        "interest": "Take the Interest Quest",
+        "cgpa": "Enter your CGPA",
+        "muet": "Enter your MUET band",
+        "study": "Enter your previous field of study"
+      },
+      "other": "Using another qualification?",
+      "back": "Back to my roadmap",
+      "unverified": "This is a general guide for {name}. Confirm the requirements with the university or college."
+    },
+    "picks": {
+      "title": "Suggested fields",
+      "browse": "See all fields",
+      "browseTitle": "All fields",
+      "search": "Search a field, for example nursing",
+      "empty": "No matching field. Try another word.",
+      "noRoute": "No verified path",
+      "question": "What do you want to study?",
+      "browseAll": "Choose a field",
+      "failed": "Could not be saved. Try again."
+    },
+    "groups": {
+      "computing": "Computing and data",
+      "engineering": "Engineering",
+      "built": "Building and environment",
+      "health": "Health",
+      "science": "Science",
+      "agriculture": "Agriculture and nature",
+      "business": "Business and finance",
+      "social": "Humanities and society",
+      "education": "Education",
+      "arts": "Arts and media",
+      "services": "Services"
+    },
+    "reasons": {
+      "interestHigh": "Your {types} interests fit very well here.",
+      "interest": "Your {types} interests fit here.",
+      "strengths": "You are strong in {subjects}.",
+      "continues": "You already have a base from {name}.",
+      "improve": "Give more time to {subjects}."
+    },
+    "standing": {
+      "eligible": "Requirements met",
+      "almost": "Almost eligible",
+      "not_yet": "Not enough yet",
+      "verify": "To be confirmed",
+      "later": "Later step",
+      "no_results": "Needs your results",
+      "open": "Still open"
+    },
+    "map": {
+      "label": "Map of the path to {field}",
+      "work": "Can start work",
+      "career": "Careers",
+      "noRoute": "There is no verified path to this field from your qualification yet. Try another field.",
+      "saveError": "Could not be saved. Try again.",
+      "open": "See details of {name}",
+      "hint": "Tap any box to see or change your choice.",
+      "keep": "Choose this field",
+      "change": "Change field",
+      "reset": "Start over",
+      "changeRoute": "Change route",
+      "pick": "Not chosen yet"
+    },
+    "detail": {
+      "what": "What is it?",
+      "duration": "Duration",
+      "position": "Where you stand",
+      "requirements": "Requirements checked",
+      "requirementsNote": "From the programme closest to your results.",
+      "met": "Met",
+      "unmet": "Not met yet",
+      "notes": "Good to know",
+      "next": "Next step",
+      "work": "Careers after this qualification",
+      "noWork": "This qualification is for further study. Careers come after the degree.",
+      "programmes": "See programmes in Explore",
+      "why": "Why this field?"
+    },
+    "position": {
+      "reach": "You meet the requirements of {open} of {total} related {name} programmes.",
+      "general": "You meet the general requirements of {open} of {total} related {name} programmes.",
+      "spm": "Your SPM meets the requirements of {open} of {total} degrees in this field.",
+      "accepts": "{count} degrees in this field accept this route.",
+      "verify": "We hold no verified official requirements for this step yet. Check its official website.",
+      "noResults": "Enter your results first so we can check this.",
+      "generalOnly": "Only general requirements are published for this route. Ask the university about its special requirements and accepted fields.",
+      "cgpa": "Lowest CGPA {lowest}. Stricter programmes ask for {demanding}.",
+      "cgpaOne": "Minimum CGPA {lowest}.",
+      "muet": "At least MUET Band {band}."
+    },
+    "targets": {
+      "title": {
+        "school": "Grades to keep up",
+        "spm": "Grade targets",
+        "fixed": "Your SPM results",
+        "degree": "Degree entry"
+      },
+      "current": "Now",
+      "required": "Minimum",
+      "suggested": "Target",
+      "none": "None",
+      "start": "Start here",
+      "how": "How do I raise it?",
+      "tips": {
+        "numbers": "Revise one weak topic each week, then answer past papers without looking at the answers.",
+        "science": "Write short notes on key concepts, practise experiment questions and go over your mistakes.",
+        "language": "Read and write a little every day. Ask your teacher to check your essays.",
+        "facts": "Make a timeline or mind map, then test your memory every week."
+      },
+      "cgpa": "CGPA",
+      "muet": "MUET",
+      "band": "Band {n}",
+      "more": "All subjects ({n})",
+      "reached": "Good enough already",
+      "disclaimer": "Meeting the requirements does not guarantee a place. The university decides.",
+      "edit": "Update grades",
+      "fixedTitle": "You still have options",
+      "fixedRoute": "Try going through {name}.",
+      "fixedField": "Look at {field}. You already meet the requirements.",
+      "notTakenHelp": "You do not take this subject. Ask your teacher first.",
+      "blocking": "Still missing",
+      "fixedRepeat": "Resit SPM for Bahasa Melayu, Sejarah or Mathematics. For other subjects, ask the Examinations Syndicate.",
+      "opens": {
+        "degreeSpm": "With these grades, your SPM is enough for {open} of {total} degrees.",
+        "degree": "You meet the requirements of {open} of {total} degrees.",
+        "general": "You meet the general requirements of {open} of {total} degrees. Ask the university about its special ones.",
+        "diploma": "You meet the requirements of {open} of {total} diplomas.",
+        "suggested": "Reach the targets below and {open} of {total} open up.",
+        "zero": "You do not meet the requirements for this field yet."
+      }
+    },
+    "streams": {
+      "opens": "{open} of {total} degrees",
+      "degrees": "Degrees: {count}",
+      "names": {
+        "stpm_science": "Science",
+        "stpm_arts": "Arts",
+        "science": "Science",
+        "social_science": "Social Science",
+        "accounting": "Accounting",
+        "tvet": "TVET"
+      }
+    },
+    "careers": {
+      "tiers": {
+        "skills": "After a certificate or SKM",
+        "diploma": "After a diploma",
+        "degree": "After a degree",
+        "senior": "After experience or further study"
+      },
+      "salary": "Starting pay RM{amount} a month",
+      "critical": "In demand",
+      "empty": "Careers for this field are not available yet.",
+      "source": "Source: eMASCO (MASCO 2020) and KESUMA's starting salary guide. Salaries are a guide, not a guarantee.",
+      "more": "{n} more",
+      "chosen": "My target"
+    },
+    "qualifications": {
+      "lower_secondary": {
+        "name": "Form 1–3",
+        "what": "Time to build strong basics and find out what you like.",
+        "next": "Keep your core subjects steady and try different activities."
+      },
+      "upper_secondary": {
+        "name": "Form 4–5",
+        "what": "Study a subject package, then sit the SPM.",
+        "duration": "2 years",
+        "next": "Choose a package that opens the field you like."
+      },
+      "vocational_college": {
+        "name": "Vocational College",
+        "what": "Hands-on skills training after Form 3.",
+        "duration": "2 years",
+        "next": "Check the courses and how to apply while in Form 3."
       },
       "spm": {
         "name": "SPM",
-        "detail": "Exam at the end of Form 5"
+        "what": "The exam at the end of Form 5. Its results decide what you can take next.",
+        "next": "Plan each subject's grade early."
+      },
+      "igcse": {
+        "name": "IGCSE",
+        "what": "An international qualification at around Form 5 level.",
+        "next": "Ask the university or college to confirm how your results count."
+      },
+      "o_level": {
+        "name": "O-Level",
+        "what": "An international qualification at around Form 5 level.",
+        "next": "Ask the university or college to confirm how your results count."
+      },
+      "svm": {
+        "name": "SVM",
+        "what": "The certificate at the end of Vocational College.",
+        "next": "Keep good results to continue to the DVM."
+      },
+      "skm": {
+        "name": "SKM",
+        "what": "A skills certificate earned through hands-on training.",
+        "duration": "Depends on the level and centre",
+        "next": "Find an accredited training centre that offers this field."
+      },
+      "certificate": {
+        "name": "Certificate",
+        "what": "A basic skills course at a polytechnic or college.",
+        "duration": "Depends on the programme",
+        "next": "Check the programme's requirements with the institution."
       },
       "foundation": {
         "name": "Foundation",
-        "detail": "A university foundation programme, usually 1 year"
+        "what": "Preparation for a degree. It is not a qualification to start work with.",
+        "duration": "Usually 1 year",
+        "next": "Choose a foundation that degrees in this field accept."
       },
       "matriculation": {
         "name": "Matriculation",
-        "detail": "A Ministry of Education programme, 1 or 2 years"
+        "what": "A Ministry of Education programme that prepares you for a degree.",
+        "duration": "1 or 2 years",
+        "next": "Check the requirements and dates on the ministry's website."
       },
       "stpm": {
-        "name": "STPM (Form 6)",
-        "detail": "Usually a year and a half in Form 6"
+        "name": "STPM",
+        "what": "Form 6, which prepares you for a degree.",
+        "duration": "Usually 1½ years",
+        "next": "Choose the STPM subjects that degrees in this field ask for."
+      },
+      "a_level": {
+        "name": "A-Level",
+        "what": "An international qualification taken before a degree.",
+        "next": "Ask the university to confirm its conditions for A-Level holders."
+      },
+      "ib": {
+        "name": "IB Diploma",
+        "what": "An international qualification taken before a degree.",
+        "next": "Ask the university to confirm its conditions for IB holders."
+      },
+      "stam": {
+        "name": "STAM",
+        "what": "The Malaysian Higher Religious Certificate, taken before a degree.",
+        "next": "Ask the university which fields accept STAM."
       },
       "diploma": {
         "name": "Diploma",
-        "detail": "Usually two and a half to three years"
+        "what": "Study one field in depth. Afterwards you can work or continue to a degree.",
+        "duration": "Usually 2½ to 3 years",
+        "next": "Check each diploma's requirements before you apply."
       },
-      "tvet": {
-        "name": "TVET (certificate, SKM, SVM)",
-        "detail": "Skills at technical and vocational institutions"
+      "dvm": {
+        "name": "DVM",
+        "what": "The Malaysian Vocational Diploma, taken after the SVM.",
+        "duration": "Usually 2 years",
+        "next": "Ask your Vocational College about conditions and intake."
+      },
+      "dkm": {
+        "name": "DKM",
+        "what": "The Malaysian Skills Diploma, taken after the SKM.",
+        "duration": "Depends on the training centre",
+        "next": "Not every degree accepts a DKM. Ask the university first."
       },
       "degree": {
         "name": "Bachelor's degree",
-        "detail": "Usually 3 to 5 years at university"
+        "what": "University study in the field you choose.",
+        "duration": "Usually 3 to 5 years",
+        "next": "Look at the degrees and each one's special requirements."
       }
     },
-    "actions": {
-      "title": "Next actions",
-      "results": "Complete your academic results",
-      "interest": "Take the Interest Quest",
-      "check": "Check the requirements of {programme}",
-      "save": "Save {programme} to be told when its requirements change",
-      "pickTarget": "Choose a target programme from Suggestions",
-      "targets": "Set your SPM target grades",
-      "doneLabel": "Done:"
+    "choices": {
+      "career": "Pick one career in {field} as your target.",
+      "of": {
+        "foundation": "Foundations that lead to a {field} degree.",
+        "diploma": "Diplomas in {field}.",
+        "upper_secondary": "Packages, and the {field} degrees you could apply for after each.",
+        "vocational_college": "Courses close to {field}.",
+        "degree": "Degree programmes in {field}.",
+        "certificate": "Certificates in {field}.",
+        "skm": "Skills courses in {field}.",
+        "dkm": "Skills diploma courses in {field}.",
+        "svm": "Vocational college courses in {field}.",
+        "dvm": "Vocational college courses in {field}.",
+        "stpm": "Streams that {field} degrees accept.",
+        "matriculation": "Streams that {field} degrees accept."
+      },
+      "more": "Requirements and more details",
+      "spm": {
+        "eligible": "SPM requirements met",
+        "almost": "Close to the SPM requirements",
+        "not_yet": "Below the SPM requirements"
+      },
+      "all": "See {n} more",
+      "none": "We have no programmes in this field on our list yet.",
+      "skillsNote": "Level {levels} · Accredited centres: {n}",
+      "skillsSource": "Source: JPK's list of accredited programmes (MySPIKE).",
+      "see": "See {name} in Explore",
+      "suggested": "Suggested for you",
+      "browse": "All choices",
+      "search": "Search by programme or course name",
+      "empty": "Nothing matches. Try another word.",
+      "related": "Related field: {field}"
     },
-    "tree": {
-      "label": "Your path chart",
-      "intro": "Press any box to see its details.",
-      "columns": {
-        "now": "Now",
-        "route": "Route",
-        "programme": "Programme",
-        "career": "Career",
-        "path": "Option",
-        "stream": "Package or course",
-        "next": "Career or programme"
-      },
-      "legendPlan": "Your plan",
-      "legendMuted": "No match yet",
-      "onPlan": "In your plan:",
-      "loading": "Loading…",
-      "close": "Close",
-      "saving": "Saving…",
-      "saveError": "Your choice could not be saved. Try again.",
-      "addResult": "Add your diploma result",
-      "kinds": {
-        "now": "You now",
-        "route": "Route",
-        "programme": "Programme",
-        "career": "Career",
-        "stream": "Option after Form 3",
-        "path": "After your diploma",
-        "more": "More programmes",
-        "branch": "Path after Form 3"
-      },
-      "nodes": {
-        "reachable": "{count} matches",
-        "noMatch": "No match yet",
-        "eligible": "Eligible",
-        "almost": "Almost eligible",
-        "notYet": "Not yet eligible",
-        "more": "+{count} more",
-        "takeInterest": "Take the Interest Quest first",
-        "interestFit": {
-          "high": "Interest: high",
-          "medium": "Interest: medium",
-          "low": "Interest: low"
-        },
-        "paths": {
-          "work": "Work now",
-          "degree": "Continue to a degree",
-          "both": "Work first, continue later"
-        },
-        "careers": "{count} careers",
-        "degrees": "{count} degree programmes",
-        "addResult": "Add your result first",
-        "chooseField": "Choose your diploma field",
-        "preparing": "Being prepared",
-        "bothSub": "Compare salaries",
-        "branches": {
-          "school": "Secondary school",
-          "college": "Vocational college"
-        },
-        "packages": "{count} packages",
-        "courses": "{count} courses",
-        "colleges": "{count} colleges",
-        "generalOnly": "General requirements met"
-      },
-      "now": {
-        "body": "This is where you are now. Press a route beside it to see the programmes you can reach.",
-        "start": "Start choosing a route",
-        "change": "Change education level"
-      },
-      "route": {
-        "matches": "Your matches",
-        "count": "{count} programmes you qualify or almost qualify for",
-        "none": "None yet",
-        "pick": "Choose a programme on this route",
-        "complete": "Complete your results",
-        "all": "See all in My recommendations"
-      },
-      "programme": {
-        "institution": "Institution",
-        "level": "Level",
-        "duration": "Duration",
-        "semesters": "{count} semesters",
-        "status": "Eligibility",
-        "eligibility": {
-          "eligible": "Eligible",
-          "almost": "Almost eligible",
-          "not_yet": "Not yet eligible",
-          "general_only": "General requirements met"
-        },
-        "merit": "Average merit {year}",
-        "hint": "Make this programme your target, then choose a career under it.",
-        "isTarget": "This is your target programme. Choose a career under it to complete your plan.",
-        "choose": "Make it my target",
-        "seeCareers": "See careers",
-        "open": "See programme details"
-      },
-      "career": {
-        "salary": "Starting salary ({qualification})",
-        "demand": "Demand",
-        "critical": "High (KESUMA critical occupation)",
-        "examples": "Example jobs",
-        "sourceMasco": "Source: eMASCO (MASCO 2020) and KESUMA's starting-salary guide. Salaries are a guide, not a promise.",
-        "sourceEpanduan": "Source: careers ePanduan lists for this programme.",
-        "choose": "Choose this career",
-        "chosen": "✓ Your chosen career",
-        "emasco": "See on eMASCO"
-      },
-      "stream": {
-        "fit": "Interest match",
-        "levels": {
-          "high": "High",
-          "medium": "Medium",
-          "low": "Low"
-        },
-        "open": {
-          "school": "See this package",
-          "college": "See this course"
-        },
-        "interest": "Take the Interest Quest",
-        "interestBody": "Answer the Interest Quest so we can suggest school packages and vocational college courses that suit you.",
-        "offeredAt": "Offered at"
-      },
-      "work": {
-        "body": "Start working with your diploma. These careers are in your field of study according to eMASCO.",
-        "pay": "Diploma starting salary",
-        "chooseField": "Choose your diploma field",
-        "pick": "Choose a career beside it"
-      },
-      "degree": {
-        "body": "Continue to a bachelor's degree. These programmes come from your recommendations, based on your results and diploma field.",
-        "complete": "Complete your SPM and diploma results",
-        "pick": "Choose a programme beside it"
-      },
-      "both": {
-        "body": "Start working with your diploma, then continue to a degree. Entry requirements can change every year, so check again before you apply.",
-        "compare": "Starting salary for the same careers:",
-        "now": "With a diploma",
-        "later": "With a degree"
-      },
-      "more": {
-        "body": "There are {count} more programmes on this route in your recommendations."
-      },
-      "steps": {
-        "title": "Your plan in 3 steps",
-        "route": "Route",
-        "programme": "Programme",
-        "career": "Career",
-        "empty": "Not chosen",
-        "clear": "Start again",
-        "hintRoute": "Press a route in the chart, then choose a programme you like.",
-        "hintCareer": "Press your target programme in the chart, then choose a career.",
-        "hintDone": "Your plan is complete. You can change it at any time."
-      },
-      "next": {
-        "title": "Next step",
-        "all": "All steps ({count})",
-        "done": "All steps done."
-      },
-      "branch": {
-        "duration": "Duration",
-        "award": "Certificate",
-        "next": "After that",
-        "apply": "How to enter",
-        "empty": "The options on this path are being prepared.",
-        "school": {
-          "body": "Study one subject package in Form 4 and 5, then sit for SPM.",
-          "duration": "2 years",
-          "award": "Sijil Pelajaran Malaysia (SPM)",
-          "next": "Foundation, Matriculation, Form 6, a diploma or TVET",
-          "apply": "Packages are offered by your school",
-          "pick": "Choose a package"
-        },
-        "college": {
-          "body": "Learn one skilled field hands-on at a vocational college (Kolej Vokasional).",
-          "duration": "2 years (4 semesters)",
-          "award": "Sijil Vokasional Malaysia (SVM) and SKM",
-          "next": "A diploma at a vocational college, or work",
-          "apply": "Apply on the KPM SPSKT4 portal while in Form 3",
-          "pick": "Choose a course"
-        }
-      }
+    "ask": {
+      "afterSpm": "What do you want to take after SPM?",
+      "route": "Which route do you want to take?",
+      "after": "What do you want to do after your {name}?",
+      "work": "Work",
+      "study": "Keep studying",
+      "career": "What job do you want?",
+      "unsure": "Not sure yet",
+      "back": "Back",
+      "programme": "Which {name} do you want to take?",
+      "stream": "Which {name} stream do you want?",
+      "course": "Which {name} course do you want?",
+      "package": "Which package do you want?",
+      "noList": "We have no {name} in this field on our list yet."
+    },
+    "next": {
+      "close": "Closest to {name}",
+      "rest": "Other choices",
+      "finding": "Finding what fits…",
+      "refused": "{n} more do not take {name} holders or this stream.",
+      "check": "The university decides whether your qualification is accepted."
     }
   },
   "site": {
@@ -3699,7 +3729,6 @@
           "title": "Offers & registration",
           "points": [
             "Update your roadmap with the offer you accept",
-            "Get notified when a saved programme's requirements change",
             "Plan your steps to a career"
           ]
         }
@@ -3984,7 +4013,7 @@
           {
             "title": "Why we use it",
             "body": [
-              "To check eligibility, recommend programmes, estimate merit, keep your roadmap and tell you when a saved programme's requirements change.",
+              "To check eligibility, recommend programmes, estimate merit and keep your roadmap.",
               "To answer the questions and messages you send."
             ]
           },

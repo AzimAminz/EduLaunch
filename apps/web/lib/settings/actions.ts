@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { authErrorKey } from '../auth/errors';
 import { MIN_PASSWORD_LENGTH, type AuthErrorKey } from '../auth/schemas';
 import { isLocale, type Locale } from '../i18n/locale';
-import { deleteMyAccount, giveParentConsent, setNotificationPrefs, updateDetails } from '../profile/api';
+import { deleteMyAccount, giveParentConsent, updateDetails } from '../profile/api';
 import { createClient, getAccessToken, getAccount } from '../supabase/server';
 
 /** What a settings form shows after a submit: saved (a new time each save), a message, or what to fix. */
@@ -111,18 +111,6 @@ export async function signOutOtherDevices(): Promise<SettingsState> {
   const { error } = await supabase.auth.signOut({ scope: 'others' });
   if (error) return { error: authErrorKey(error) };
   return { savedAt: Date.now(), notice: 'signedOutOthers' };
-}
-
-/** Which notices the student wants; saved at once when a switch changes. */
-export async function saveNotifications(_prev: SettingsState, form: FormData): Promise<SettingsState> {
-  const token = await getAccessToken();
-  if (!token) return { error: 'generic' };
-  try {
-    await setNotificationPrefs(token, { requirementChanges: form.get('requirementChanges') === 'on', resultReleases: form.get('resultReleases') === 'on' });
-  } catch {
-    return { error: 'generic' };
-  }
-  return { savedAt: Date.now() };
 }
 
 /** A student under 18 records that a parent or guardian agreed, after ticking the statement. */

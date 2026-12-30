@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { date, integer, jsonb, pgSchema, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
-/** Tables owned by the engagement service. User IDs are Supabase Auth user IDs. */
+/** Tables owned by the engagement service (not used since student notices were removed). User IDs are Supabase Auth user IDs. */
 export const engagement = pgSchema('engagement');
 
 export const notifications = engagement.table('notification', {

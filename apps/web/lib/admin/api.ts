@@ -593,6 +593,20 @@ export const prepareCareerDrafts = (token: string) => call(token, '/admin/career
 /** The careers students see for a field; none keeps the nearest field's. */
 export const chooseCareers = (token: string, nec: string, chosen: string[]) => call(token, `/admin/career-drafts/${nec}`, z.object({ chosen: z.number() }), send({ chosen }, 'PUT'));
 
+const SkillsAnswer = z.object({
+  run: z.object({ status: z.enum(['running', 'done', 'failed']), pages: z.number(), pagesRead: z.number(), found: z.number(), added: z.number(), removed: z.number() }).nullable(),
+  readAt: z.coerce.date().nullable(),
+  /** `levels` is empty for a Kolej Vokasional course, or one JPK no longer lists; `method` null waits for the AI. */
+  courses: z.array(z.object({ kind: z.enum(['programme', 'course']), name: z.string(), levels: z.array(z.number()), centres: z.number(), field: z.string().nullable(), method: z.enum(['ai', 'admin']).nullable(), related: z.array(z.string()), relatedMethod: z.enum(['ai', 'admin']).nullable() })),
+});
+export type SkillsAnswer = z.infer<typeof SkillsAnswer>;
+/** SKM and DKM courses as last read from JPK's list, each with its field of study. */
+export const getSkills = (token: string) => callService('content', token, '/skills', SkillsAnswer);
+export const startSkillsRun = (token: string) => callService('content', token, '/skills/runs', z.object({ id: z.uuid() }), { method: 'POST' });
+export const placeCourse = (token: string, name: string, field: string | null) => callService('content', token, '/skills/field', z.undefined(), send({ name, field }, 'PUT'));
+
+export const relateCourse = (token: string, kind: 'programme' | 'course', name: string, fields: string[]) => callService('content', token, '/skills/related', z.undefined(), send({ kind, name, fields }, 'PUT'));
+
 const ProgrammeText = z.object({
   /** Null for a moment after a change, until the service gives the text its row. */
   id: z.uuid().nullable(),

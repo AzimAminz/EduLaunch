@@ -1,0 +1,75 @@
+package my.utem.ftmk.edulaunch.data
+
+import io.ktor.http.HttpMethod
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+
+// Ask AI, as the website does it (apps/web/lib/ask).
+
+/** A page or programme an answer was written from. [url] starting with "/" is a page of the website. */
+data class AskSource(val n: Int, val kind: String, val title: String, val url: String, val officialUrl: String?)
+
+/**
+ * What the assistant answered. [status] is the service's word: answered (with [answer] and [sources]), or a fixed
+ * reply such as greeting, off_topic, eligibility, recommend, busy; "error" when the question could not be sent.
+ */
+data class AskReply(val status: String, val answer: String? = null, val sources: List<AskSource> = emptyList())
+
+/**
+ * EduLaunch's assistant (content service). Only the questions in this chat are sent, never the student's profile or
+ * results; [earlier] is the student's previous questions, so follow-ups make sense. The model runs on our own
+ * machine, so an answer can take a while.
+ */
+object AskApi {
+    private const val TIMEOUT = 50_000L
+
+    suspend fun ask(question: String, english: Boolean, earlier: List<String>): AskReply {
+        val text = question.trim().take(400)
+        val body = buildJsonObject {
+            put("question", text)
+            put("lang", if (english) "en" else "ms")
+            putJsonArray("earlier") { earlier.takeLast(3).forEach { add(it.take(400)) } }
+        }
+        return try {
+            parseAsk(studentCall(HttpMethod.Post, "/content/ask", body, TIMEOUT))
+        } catch (e: ApiException) {
+            if (e.status == 401) throw e
+            AskReply(if (e.status == 429) "busy" else "error")
+        }
+    }
+}
+
+// ---- JSON ----
+
+private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
+
+private val ASK_STATUSES = setOf(
+    "answered", "ungrounded", "no_sources", "unavailable", "busy", "eligibility", "off_topic", "blocked",
+    "personal_data", "self_harm", "greeting", "thanks", "about", "recommend",
+)
+
+/** The service's answer as the website reads it: an "answered" without text counts as not found. */
+fun parseAsk(body: String): AskReply {
+    val o = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return AskReply("error")
+    val status = o.text("status")?.takeIf { it in ASK_STATUSES } ?: return AskReply("error")
+    val sources = (o["sources"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.take(10).map {
+        AskSource((it["n"] as? JsonPrimitive)?.intOrNull ?: 0, it.text("kind").orEmpty(), it.text("title").orEmpty(), it.text("url").orEmpty(), it.text("officialUrl"))
+    }
+    val answer = o.text("answer")
+    return when {
+        status == "answered" && !answer.isNullOrBlank() -> AskReply(status, answer, sources)
+        status == "answered" -> AskReply("ungrounded")
+        status == "unavailable" || status == "eligibility" -> AskReply(status, sources = sources)
+        else -> AskReply(status)
+    }
+}

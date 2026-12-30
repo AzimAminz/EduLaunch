@@ -34,7 +34,6 @@ interface Props {
   locale: Locale;
   institutionId: string;
   code: string;
-  shared: boolean;
   run: RunSummary | null;
   rows: ImportRow[];
   /** Syarat Khas read so far for found programmes (only accepted ones are read). */
@@ -59,10 +58,10 @@ const TONE: Record<ImportStatus, Tone> = { new: 'info', changed: 'warn', same: '
 
 /**
  * "Programmes from ePanduan" on an institution's profile: the admin starts a read, and what is found becomes drafts
- * by itself, requirements and translation included, to check and publish on the Programmes tab. Only a code shared by
- * many colleges needs the admin to pick; the list is also there to accept again by hand.
+ * by itself, requirements and translation included, to check and publish on the Programmes tab. The list is also
+ * there to accept again by hand.
  */
-export function EpanduanImport({ locale, institutionId, code, shared, run, rows, special, missing, counts, t, levels }: Props) {
+export function EpanduanImport({ locale, institutionId, code, run, rows, special, missing, counts, t, levels }: Props) {
   const m = t.institutions.import;
   const router = useRouter();
   const [startState, onStart, starting] = useFormAction<AdminFormState>(startEpanduanImport, {});
@@ -101,8 +100,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     },
     [institutionId, locale, router],
   );
-  // Nothing is ticked for a shared code (Politeknik, Kolej Komuniti): the admin picks this college's programmes.
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(shared ? [] : rows.filter(acceptable).map((r) => r.found.code)));
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(rows.filter(acceptable).map((r) => r.found.code)));
   const [pageNo, setPageNo] = useState(1);
   const [detail, setDetail] = useState<ImportRow['found'] | null>(null);
 
@@ -143,7 +141,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   // A read started on this device goes on by itself: everything new or changed becomes drafts.
   const done = run?.status === 'done';
   useEffect(() => {
-    if (!done || shared || localStorage.getItem(autoKey(institutionId)) === null) return;
+    if (!done || localStorage.getItem(autoKey(institutionId)) === null) return;
     const codes = rows.filter(acceptable).map((r) => r.found.code);
     // Started a moment later, so leaving at once (or React running effects twice in development) does not start it.
     const timer = setTimeout(() => {
@@ -151,7 +149,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       void accept(codes);
     }, 300);
     return () => clearTimeout(timer);
-  }, [done, shared, institutionId, rows, accept]);
+  }, [done, institutionId, rows, accept]);
   // Accepted programmes always end up with their requirement drafts: when the tab opens (filling any left out by
   // an accept that was cut short), and when Syarat Khas has been read (untouched drafts take it in; edited drafts
   // are left alone).
@@ -219,7 +217,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
     action: (
       <form
         onSubmit={(event) => {
-          if (!shared) localStorage.setItem(autoKey(institutionId), '1');
+          localStorage.setItem(autoKey(institutionId), '1');
           onStart(event);
         }}
       >
@@ -235,11 +233,9 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   };
   const reviewStep: Step = {
     title: s.review,
-    state: !finished ? 'todo' : shared || toReview > 0 || accepting ? 'current' : 'done',
+    state: !finished ? 'todo' : toReview > 0 || accepting ? 'current' : 'done',
     body: !finished ? (
       <p>{s.reviewLater}</p>
-    ) : shared ? (
-      <p>{s.reviewShared}</p>
     ) : toReview + counts.missing === 0 ? (
       <p>{format(s.reviewNone, { n: rows.length })}</p>
     ) : (
@@ -248,7 +244,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   };
   const draftStep: Step = {
     title: s.drafts,
-    state: progress || readingSpecial ? 'current' : finished && toReview === 0 && !shared ? 'done' : 'todo',
+    state: progress || readingSpecial ? 'current' : finished && toReview === 0 ? 'done' : 'todo',
     body: progress ? (
       <div className="flex flex-col gap-1.5" role="status">
         <Meter value={progress.done} max={progress.total} label={m.title} />
@@ -271,7 +267,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
   };
 
   // Nothing left to do: one line instead of the three steps (they come back while reading or when something changed).
-  const settled = finished && !shared && toReview === 0 && !progress && !readingSpecial && !accepting;
+  const settled = finished && toReview === 0 && !progress && !readingSpecial && !accepting;
   const pages = Math.max(1, Math.ceil(visible.length / PAGE));
   const page = Math.min(pageNo, pages);
   const pageRows = visible.slice((page - 1) * PAGE, page * PAGE);
@@ -321,7 +317,6 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
             {t.errors[startState.error]}
           </Callout>
         )}
-        {shared && <Callout tone="warn">{format(m.shared, { code })}</Callout>}
       </Card>
 
       {acceptState.imported && !accepting && (
@@ -355,7 +350,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
       {run?.status === 'done' && rows.length === 0 && <EmptyState icon="search" text={m.empty} />}
 
       {/* When settled, the card above already says so. */}
-      {rows.length > 0 && toReview + counts.missing === 0 && !shared && !settled && (
+      {rows.length > 0 && toReview + counts.missing === 0 && !settled && (
         <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
           {format(s.sameOnly, { n: counts.same })}
           <Link href={`/${locale}/admin/institusi/${institutionId}?tab=program`} className="font-semibold text-info hover:underline">
@@ -364,7 +359,7 @@ export function EpanduanImport({ locale, institutionId, code, shared, run, rows,
         </p>
       )}
 
-      {rows.length > 0 && (toReview + counts.missing > 0 || shared) && (
+      {rows.length > 0 && toReview + counts.missing > 0 && (
         <form
           onSubmit={(event) => {
             event.preventDefault();

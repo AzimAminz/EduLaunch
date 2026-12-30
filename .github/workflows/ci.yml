@@ -48,5 +48,9 @@ jobs:
         working-directory: services/content
         run: uv sync --locked
 
-      - name: Build, type-check, test and lint
-        run: pnpm turbo run build typecheck test lint
+      - name: Build, type-check and lint
+        run: pnpm turbo run build typecheck lint
+
+      # On their own, two suites at a time: beside the builds, tests on this small machine ran out of time.
+      - name: Test
+        run: pnpm turbo run test --concurrency=2

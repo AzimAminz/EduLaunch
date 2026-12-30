@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import hmac
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
@@ -236,3 +236,88 @@ def rebuild_knowledge(request: Request, background: BackgroundTasks) -> dict:
 @router.get("/knowledge/status", dependencies=[Depends(require_admin)])
 def knowledge_status(request: Request) -> dict:
     return {"build": request.app.state.knowledge.latest_build()}
+
+
+# --- Skills courses (SKM, DKM) from JPK's list ---------------------------------------------------------------------
+
+
+def require_service(
+    settings: Annotated[Settings, Depends(get_settings)], x_internal_token: Annotated[str, Header()] = ""
+) -> None:
+    """Another of our services; the gateway does not route /internal."""
+    if not hmac.compare_digest(x_internal_token, settings.internal_token):
+        raise HTTPException(401, detail={"code": "unauthorized", "message": "Internal token needed"})
+
+
+@router.get("/internal/skills", dependencies=[Depends(require_service)])
+def skills_courses(request: Request) -> dict:
+    """The skills courses offered now with their field of study, and the field of each Kolej Vokasional course."""
+    skills = request.app.state.skills
+    courses = skills.courses()
+    offered = {c["name"] for c in courses}
+    return {
+        "readAt": skills.read_at(),
+        "courses": [{k: c[k] for k in ("name", "level", "centres", "field")} for c in courses],
+        "colleges": [{"name": n, "field": f["field"]} for n, f in skills.main_fields().items() if n not in offered],
+        "related": [{k: r[k] for k in ("kind", "name", "fields")} for r in skills.related() if r["fields"]],
+    }
+
+
+@router.get("/skills", dependencies=[Depends(require_admin)])
+def skills_for_admin(request: Request) -> dict:
+    skills = request.app.state.skills
+    by_name: dict[str, dict] = {}
+    for c in skills.courses():
+        row = by_name.setdefault(c["name"], {"name": c["name"], "levels": [], "centres": 0, "field": c["field"], "method": c["method"]})
+        row["levels"].append(c["level"])
+        row["centres"] = max(row["centres"], c["centres"])
+    for name, f in skills.main_fields().items():
+        # Kept for a course JPK no longer lists, or a Kolej Vokasional course: the page tells them apart.
+        by_name.setdefault(name, {"name": name, "levels": [], "centres": 0, "field": f["field"], "method": f["method"]})
+    rows = [{"kind": "course", **c} for c in by_name.values()]
+    # A diploma or certificate takes its field from its NEC code; only its related fields are kept here.
+    rows += [
+        {"kind": "programme", "name": p["name"], "levels": [], "centres": 0, "field": p["field"], "method": None}
+        for p in request.app.state.catalogue.programme_fields()
+    ]
+    related = {(r["kind"], r["name"]): r for r in skills.related()}
+    for row in rows:
+        r = related.get((row["kind"], row["name"]))
+        row["related"], row["relatedMethod"] = (r["fields"], r["method"]) if r else ([], None)
+    return {"run": skills.latest(), "readAt": skills.read_at(), "courses": rows}
+
+
+@router.post("/skills/runs", status_code=202, dependencies=[Depends(require_admin)])
+def start_skills_run(request: Request, background: BackgroundTasks, x_user_id: Annotated[str, Header()] = "") -> dict:
+    """Reads JPK's list again; it takes about ten minutes, so the answer comes at once."""
+    use_case = request.app.state.read_skills
+    try:
+        requested_by = UUID(x_user_id) if x_user_id else None
+    except ValueError:
+        requested_by = None
+    run_id = use_case.start(requested_by)
+    background.add_task(use_case.run, run_id)
+    return {"id": str(run_id), "status": "running"}
+
+
+class CourseFieldRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=300)
+    field: str | None = Field(default=None, max_length=60, pattern="^[a-z_]+$")
+
+
+@router.put("/skills/field", status_code=204, dependencies=[Depends(require_admin)])
+def place_course(body: CourseFieldRequest, request: Request) -> None:
+    """An admin says which field a course belongs to (null: none of them); the AI does not change it again."""
+    request.app.state.skills.place(body.name, body.field, "admin")
+
+
+class RelatedFieldsRequest(BaseModel):
+    kind: Literal["programme", "course"]
+    name: str = Field(min_length=1, max_length=300)
+    fields: list[Annotated[str, Field(max_length=60, pattern="^[a-z_]+$")]] = Field(max_length=8)
+
+
+@router.put("/skills/related", status_code=204, dependencies=[Depends(require_admin)])
+def relate_course(body: RelatedFieldsRequest, request: Request) -> None:
+    """An admin says which other fields it prepares for; the AI does not change it again."""
+    request.app.state.skills.relate(body.kind, body.name, list(dict.fromkeys(body.fields)), "admin")

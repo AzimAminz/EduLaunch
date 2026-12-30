@@ -1,84 +1,64 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { studyField } from '@edulaunch/contracts';
 import { z } from 'zod';
-import { getCareers, getProgramme } from '../catalogue/api';
+import { saveRoadmap } from '../profile/api';
 import { getAccessToken } from '../supabase/server';
-import { getRoadmap, saveRoadmap } from '../profile/api';
-import { routeOfLevel } from './paths';
-import { programmeCareerNodes, type TreeNode } from './tree';
+import { getNextProgrammes } from './api';
+import { Qualifications } from './types';
 
-/** Careers under one programme on the roadmap tree, fetched when the student opens it. */
-export async function loadProgrammeCareers(programId: string, lang: string): Promise<TreeNode[]> {
-  const id = z.uuid().safeParse(programId);
-  if (!id.success) return [];
+const Pick = z.object({ step: z.enum(Qualifications), name: z.string().trim().min(1).max(200) });
+const Choice = z.object({ field: z.string().refine((key) => studyField(key) !== null), route: z.enum(Qualifications), end: z.enum(Qualifications), picks: z.array(Pick).max(6).default([]), career: z.string().trim().min(1).max(120).nullish() });
+
+async function save(steps: Parameters<typeof saveRoadmap>[1]): Promise<{ ok: boolean }> {
   const token = await getAccessToken();
-  if (!token) return [];
+  if (!token) return { ok: false };
   try {
-    const [programme, plan] = await Promise.all([getProgramme(id.data), getRoadmap(token).catch(() => null)]);
-    const nec = programme.details.necCode ?? programme.necCode;
-    const careers = nec ? await getCareers(nec).catch(() => null) : null;
-    const planCareer = plan?.steps.some((s) => s.programId === programme.id) ? (plan.steps.find((s) => s.type === 'career')?.label ?? null) : null;
-    return programmeCareerNodes({ programId: programme.id, studyLevel: programme.studyLevel, careers: programme.details.careers, nec }, careers && careers.match !== 'none' ? careers.groups : [], lang, planCareer);
+    await saveRoadmap(token, steps);
   } catch {
-    return [];
+    return { ok: false };
   }
+  revalidatePath('/[lang]/roadmap', 'page');
+  return { ok: true };
 }
 
-const Choice = z.object({
-  programId: z.uuid().nullable(),
-  career: z.string().max(200).nullable(),
-  /** The NEC field a MASCO career came from, for "work now" after a diploma (no programme). */
-  nec: z.string().regex(/^\d{4}$/).nullable(),
-});
-
-/** Whether a career title is one we hold for this field: a MASCO unit group or one of its occupations. */
-async function inMasco(nec: string | null, career: string) {
-  if (!nec) return false;
-  const answer = await getCareers(nec).catch(() => null);
-  return Boolean(answer?.groups.some((g) => g.title === career || g.occupations.some((o) => o.title === career)));
+/** Saves the field a student wants to study. The route and career of the field before it no longer apply. */
+export async function chooseField(field: string): Promise<{ ok: boolean }> {
+  if (!studyField(field)) return { ok: false };
+  return save([{ type: 'field', label: field }]);
 }
 
-/**
- * Saves the student's choice from the roadmap tree: a target programme (with its route), a career under it, or a
- * career alone under "work now". Names are read again from the catalogue, so only real programmes and careers are saved.
- */
-export async function choosePlan(input: { programId: string | null; career: string | null; nec: string | null }): Promise<{ ok: boolean }> {
+/** Saves the student's goal: the qualifications of the path, each followed by the programme chosen there, the field of
+ * study and, when they picked one, a career. The roadmap opens on it next time. `picks` are in the order of the path. */
+export async function chooseGoal(input: { field: string; route: string; end: string; picks?: Array<{ step: string; name: string }>; career?: string | null }): Promise<{ ok: boolean }> {
   const choice = Choice.safeParse(input);
   if (!choice.success) return { ok: false };
-  const token = await getAccessToken();
-  if (!token) return { ok: false };
-  const { programId, career, nec } = choice.data;
-  try {
-    if (programId) {
-      const programme = await getProgramme(programId);
-      const field = programme.details.necCode ?? programme.necCode;
-      const careerOk = career !== null && (programme.details.careers.includes(career) || (await inMasco(field, career)));
-      const route = routeOfLevel(programme.studyLevel);
-      await saveRoadmap(token, [
-        ...(route ? [{ type: 'route' as const, label: route }] : []),
-        { type: 'programme' as const, programId: programme.id, label: programme.name },
-        ...(careerOk && career ? [{ type: 'career' as const, label: career }] : []),
-      ]);
-    } else {
-      if (!career || !(await inMasco(nec, career))) return { ok: false };
-      await saveRoadmap(token, [{ type: 'career' as const, label: career }]);
-    }
-  } catch {
-    return { ok: false };
-  }
-  revalidatePath('/[lang]/roadmap', 'page');
-  return { ok: true };
+  const { route, end, field, picks, career } = choice.data;
+  const path = [...new Set([route, ...picks.map((p) => p.step), end])].flatMap((step) => {
+    const pick = picks.find((p) => p.step === step);
+    return [{ type: 'route' as const, label: step }, ...(pick ? [{ type: 'programme' as const, label: pick.name }] : [])];
+  });
+  return save([...path, { type: 'field', label: field }, ...(career ? [{ type: 'career' as const, label: career }] : [])]);
 }
 
-export async function clearPlan(): Promise<{ ok: boolean }> {
+export async function clearGoal(): Promise<{ ok: boolean }> {
+  return save([]);
+}
+
+const After = z.object({ field: z.string().refine((key) => studyField(key) !== null), from: z.enum(Qualifications), name: z.string().max(200).nullable(), to: z.enum(Qualifications) });
+export interface NextProgrammes {
+  close: string[];
+  refused: string[];
+  /** What they follow on from: the choice before, or what the student already studied. */
+  after: string | null;
+}
+
+/** Which programmes follow on from the one just chosen; empty lists when it cannot be worked out. */
+export async function findNextProgrammes(input: { field: string; from: string; name: string | null; to: string }): Promise<NextProgrammes> {
+  const none = { close: [], refused: [], after: null };
+  const after = After.safeParse(input);
   const token = await getAccessToken();
-  if (!token) return { ok: false };
-  try {
-    await saveRoadmap(token, []);
-  } catch {
-    return { ok: false };
-  }
-  revalidatePath('/[lang]/roadmap', 'page');
-  return { ok: true };
+  if (!after.success || !token) return none;
+  return getNextProgrammes(token, after.data).catch(() => none);
 }

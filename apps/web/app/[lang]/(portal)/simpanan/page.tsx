@@ -252,7 +252,6 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
         })}
       </ul>
 
-      <p className="text-[13px] text-muted">{t.followNote}</p>
     </div>
   );
 }

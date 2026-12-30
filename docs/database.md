@@ -128,8 +128,8 @@ ATAU); `condition_type` (`min_grade`, `subjects_from_list`, `min_credits`, `min_
 
 **career**: `field_id`; `career_title`; `description`; `min_study_level`; `outlook_note`.
 
-**roadmap_step**: one step of a student's plan. `student_id`; `step_order`; `step_type` (programme, career or
-note); `program_id`; `career_id`; `step_label`.
+**roadmap_step**: one step of a student's plan. `student_id`; `step_order`; `step_type` (route, field, programme, career or
+note); `program_id` (empty when the plan names a programme many institutions teach); `career_id`; `step_label`.
 
 ### Careers from MASCO 2020 (`catalogue`)
 
@@ -192,11 +192,32 @@ stpm, kept under its ePanduan name); `category`; `status`; `special_text`; `read
 **import_seen**: the updates an admin has hidden from the home page. `institution_code`; `keys` (programme code and kind
 of change); `seen_at`.
 
+### Skills courses (`content`)
+
+Read once a week from JPK's public lists on MySPIKE; nothing is typed in by hand.
+
+**skill_run**: one reading of the list. `status`; `requested_by` (null when the service read it by itself); `pages`;
+`pages_read`; `found`; `added`; `removed`; `error`; `started_at`; `finished_at`.
+
+**skill_programme**: a course at one level as last read. `name`; `level` (1 to 3 SKM, 4 DKM, 5 DLKM); `codes` (NOSS);
+`centres` (accredited centres that teach it).
+
+**noss_industry**: the industry of a NOSS. `code`; `division` (MSIC 2008); `industry`.
+
+**course_field**: the field of study of a skills or Kolej Vokasional course. `name`; `field_key` (null when none fits);
+`method` (ai, or admin when corrected; the AI never replaces an admin's choice); `decided_at`.
+
+**related_field**: the other fields a diploma, certificate, skills or Kolej Vokasional course also prepares for (a computer
+science diploma: software engineering, cyber security). `kind` (programme, course); `name`; `field_keys` (empty: none);
+`method`; `decided_at`. Asked of the AI once for each name, never while a student waits.
+
 ### Weekly jobs (`catalogue`)
 
 **job_run**: when a weekly job last finished. `name`; `finished_at`.
 
-### Notifications (`engagement`)
+### Notifications (`engagement`, not used)
+
+Student notices were removed on 31 Dec 2026. The tables `notification` and `result_release`, and `student.notification_prefs`, are kept but nothing reads or writes them.
 
 **notification**: `account_id`; `program_id`; `notification_type`; `message`; `read_at`.
 

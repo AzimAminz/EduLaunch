@@ -8,14 +8,12 @@ import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.materialswitch.MaterialSwitch
 import java.util.Calendar
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -30,12 +28,9 @@ import my.utem.ftmk.edulaunch.data.AcademicRecord
 import my.utem.ftmk.edulaunch.data.ApiException
 import my.utem.ftmk.edulaunch.data.CatalogueApi
 import my.utem.ftmk.edulaunch.data.Details
-import my.utem.ftmk.edulaunch.data.EngagementApi
 import my.utem.ftmk.edulaunch.data.Me
 import my.utem.ftmk.edulaunch.data.MeritBasis
 import my.utem.ftmk.edulaunch.data.MeritInputs
-import my.utem.ftmk.edulaunch.data.NoticePrefs
-import my.utem.ftmk.edulaunch.data.Notice
 import my.utem.ftmk.edulaunch.data.ProfileApi
 import my.utem.ftmk.edulaunch.data.Subject
 import my.utem.ftmk.edulaunch.data.exportMyData
@@ -44,7 +39,6 @@ import my.utem.ftmk.edulaunch.documents.DocumentsActivity
 import my.utem.ftmk.edulaunch.explore.Load
 import my.utem.ftmk.edulaunch.explore.english
 import my.utem.ftmk.edulaunch.explore.loadInto
-import my.utem.ftmk.edulaunch.explore.openProgramme
 import my.utem.ftmk.edulaunch.explore.optional
 import my.utem.ftmk.edulaunch.explore.ready
 import my.utem.ftmk.edulaunch.explore.waiting
@@ -68,8 +62,8 @@ import my.utem.ftmk.edulaunch.ui.openFresh
 import my.utem.ftmk.edulaunch.ui.openOnce
 import my.utem.ftmk.edulaunch.ui.shortDate
 
-// The student's own pages, as the website has them: "Kemas kini" (notices), "Profil saya" (what the profile holds),
-// "Tetapan" (account, security, notices, privacy) and "Bantuan" (common questions, and questions to the team).
+// The student's own pages, as the website has them: "Profil saya" (what the profile holds),
+// "Tetapan" (account, security, privacy) and "Bantuan" (common questions, and questions to the team).
 
 /** Runs a change for a screen; true when it worked. A session that ended opens "Sesi anda telah tamat". */
 private suspend fun AppCompatActivity.attempt(block: suspend () -> Unit): Exception? = try {
@@ -83,129 +77,6 @@ private suspend fun AppCompatActivity.attempt(block: suspend () -> Unit): Except
 }
 
 private fun Context.toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
-
-// ---- Updates ----
-
-/** Figma: M / Kemas kini yang berkaitan. The student's notices, newest first, unread ones marked. */
-class UpdatesActivity : BlockActivity(Tab.HOME, gap = 12) {
-    private class Shown(val notices: List<Notice>, val names: Map<String, String>)
-
-    private var state: Load<Shown> = Load.Loading
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        load()
-    }
-
-    override fun onRestart() {
-        super.onRestart()
-        load(quietly = true)
-    }
-
-    private fun load(quietly: Boolean = false) = loadInto({
-        val english = english
-        val notices = EngagementApi.notices()
-        val tr = CatalogueApi.translator(english)
-        val ids = notices.mapNotNull { it.programmeId }.distinct()
-        val names = ids.map { id -> optional { id to tr(CatalogueApi.programme(id).first.name) } }.mapNotNull { it.await() }.toMap()
-        Shown(notices, names)
-    }, quietly) { state = it; rebuild(); refreshNoticeBadge() }
-
-    override fun Blocks.build() {
-        eyebrow(R.string.updates_eyebrow)
-        title(R.string.updates_title)
-        if (waiting(state, R.string.updates_loading, R.string.updates_unavailable) { load() }) return
-        val s = state.ready ?: return
-        val unread = s.notices.count { it.unread }
-        intro(when {
-            unread > 0 -> say(R.string.updates_unread_count, "count" to unread)
-            s.notices.isNotEmpty() -> str(R.string.updates_all_read)
-            else -> str(R.string.updates_intro)
-        })
-        if (unread > 0) button(R.string.updates_mark_all, R.drawable.ic_action_check, style = ButtonStyle.OUTLINED, radius = 14) {
-            lifecycleScope.launch { if (attempt { EngagementApi.markAllRead() } == null) load(quietly = true) else toast(R.string.updates_mark_failed) }
-        }
-        if (s.notices.isEmpty()) {
-            card(radius = 18, padding = 18, innerGap = 8) {
-                text(str(R.string.updates_empty_title), 19f, R.font.outfit_bold)
-                intro(R.string.updates_empty_body, 14f)
-                button(R.string.tool_saved, R.drawable.ic_action_bookmark, radius = 14) { openOnce(SavedActivity::class.java) }
-            }
-        }
-        s.notices.forEach { notice(it, s) }
-        text(str(R.string.updates_note), 13f, color = R.color.muted, top = 16)
-    }
-
-    private fun Blocks.notice(n: Notice, s: Shown) = card(if (n.unread) Tone.BLUE else Tone.WHITE, radius = 18, padding = 16, innerGap = 6) {
-        val released = n.type == "results_released" && n.exam in setOf("spm", "stpm", "matriculation")
-        val exam = when (n.exam) { "spm" -> R.string.updates_exams_spm; "stpm" -> R.string.updates_exams_stpm; else -> R.string.updates_exams_matriculation }
-        val title = when {
-            n.type == "requirement_changed" -> say(R.string.updates_types_requirement_changed_title, "programme" to (n.programmeId?.let { s.names[it] } ?: str(R.string.updates_a_programme)))
-            released -> say(R.string.updates_types_results_released_title, "exam" to str(exam), "year" to n.year.orEmpty())
-            else -> n.message
-        }
-        val body = when {
-            n.type == "requirement_changed" -> R.string.updates_types_requirement_changed_body
-            released -> R.string.updates_types_results_released_body
-            else -> null
-        }
-        if (n.unread) text("● " + str(R.string.updates_unread).trimEnd(':'), 12f, R.font.outfit_semibold, R.color.link)
-        text(title, 16f, R.font.outfit_semibold, top = if (n.unread) 2 else 0)
-        body?.let { intro(it, 14f, top = 2) }
-        noticeTime(n.createdAt)?.let { text(it, 12f, color = R.color.muted, top = 2) }
-        val open: Pair<Int, () -> Unit>? = when {
-            n.type == "results_released" -> R.string.updates_open_results to { openOnce(AcademicProfileActivity::class.java) }
-            n.programmeId != null && n.programmeId in s.names -> R.string.updates_view to { openProgramme(n.programmeId) }
-            else -> null
-        }
-        open?.let { (label, go) ->
-            button(label, R.drawable.ic_arrow_right, iconAtEnd = true, radius = 12) {
-                if (n.unread) lifecycleScope.launch { attempt { EngagementApi.markRead(n.id) } }
-                go()
-            }
-        }
-        if (n.unread) button(R.string.updates_mark_read, R.drawable.ic_action_check, style = ButtonStyle.PLAIN, radius = 12, top = 4) {
-            lifecycleScope.launch { if (attempt { EngagementApi.markRead(n.id) } == null) load(quietly = true) else toast(R.string.updates_mark_failed) }
-        }
-    }
-
-    /** "17 Dis 2026, 3:20 PTG" in Malaysian time, as the website writes it. */
-    private fun noticeTime(timestamp: String?): String? {
-        val date = runCatching {
-            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(timestamp ?: return null)
-        }.getOrNull() ?: return null
-        val locale = resources.configuration.locales[0]
-        return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
-            .apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Kuala_Lumpur") }.format(date)
-    }
-}
-
-/** The bell's count of unread notices in the top bar; hidden at none, or when it cannot be read. */
-fun AppCompatActivity.refreshNoticeBadge() {
-    val badge = findViewById<TextView>(R.id.notifications_badge) ?: return
-    NoticeCount.last?.let { show(badge, it) }
-    lifecycleScope.launch {
-        val count = try {
-            EngagementApi.unreadCount()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return@launch
-        }
-        NoticeCount.last = count
-        show(badge, count)
-    }
-}
-
-private fun show(badge: TextView, count: Int) {
-    badge.text = if (count > 9) "9+" else count.toString()
-    badge.visibility = if (count > 0) android.view.View.VISIBLE else android.view.View.GONE
-}
-
-/** The last count read, so a new screen shows it at once while it reads it again. */
-private object NoticeCount {
-    @Volatile var last: Int? = null
-}
 
 // ---- Profile ----
 
@@ -361,7 +232,6 @@ class ProfileActivity : BlockActivity(activeTab = null, gap = 14) {
         card(radius = 18, padding = 10, innerGap = 0) {
             listOf(
                 Triple(R.string.profile_saved, R.drawable.ic_action_bookmark) { openOnce(SavedActivity::class.java) },
-                Triple(R.string.updates_title, R.drawable.ic_arrow_right) { openOnce(UpdatesActivity::class.java) },
                 Triple(R.string.settings_title, R.drawable.ic_arrow_right) { openOnce(PrivacyActivity::class.java) },
                 Triple(R.string.privacy_manage_documents, R.drawable.ic_action_document) { openOnce(DocumentsActivity::class.java) },
             ).forEach { (label, icon, go) ->
@@ -407,10 +277,10 @@ class ProfileActivity : BlockActivity(activeTab = null, gap = 14) {
 
 // ---- Settings ----
 
-/** Figma: M / Privasi & tetapan, as the website's "Tetapan": four areas, each saving on its own. */
+/** Figma: M / Privasi & tetapan, as the website's "Tetapan": three areas, each saving on its own. */
 class PrivacyActivity : BlockActivity(activeTab = null, gap = 12) {
-    /** [details] or [prefs] is null when it could not be loaded; its form is then hidden so a save cannot blank real values. */
-    private class Shown(val details: Details?, val prefs: NoticePrefs?)
+    /** [details] is null when it could not be loaded; its form is then hidden so a save cannot blank real values. */
+    private class Shown(val details: Details?)
 
     private var state: Load<Shown> = Load.Loading
     private var section = 0
@@ -427,9 +297,8 @@ class PrivacyActivity : BlockActivity(activeTab = null, gap = 12) {
     }
 
     private fun load() = loadInto({
-        val prefs = optional { ProfileApi.noticePrefs() }
         val details = runCatching { ProfileApi.details() }.getOrElse { if ((it as? ApiException)?.status == 401) throw it; null }
-        Shown(details, prefs.await())
+        Shown(details)
     }) { loaded -> state = loaded; loaded.ready?.let { dateOfBirth = it.details?.dateOfBirth }; rebuild() }
 
     override fun Blocks.build() {
@@ -437,12 +306,11 @@ class PrivacyActivity : BlockActivity(activeTab = null, gap = 12) {
         intro(R.string.settings_intro)
         if (waiting(state, R.string.academic_loading) { load() }) return
         val s = state.ready ?: return
-        val sections = listOf(R.string.settings_sections_profil_title, R.string.settings_sections_log_masuk_title, R.string.settings_sections_notifikasi_title, R.string.settings_sections_privasi_title)
+        val sections = listOf(R.string.settings_sections_profil_title, R.string.settings_sections_log_masuk_title, R.string.settings_sections_privasi_title)
         chips(sections.mapIndexed { i, t -> ChipSpec(str(t), Tone.WHITE, selected = i == section, sizeSp = 14f, padH = 14, padV = 9, onClick = { section = i; rebuild() }) })
         when (section) {
             0 -> profile(s)
             1 -> security()
-            2 -> notices(s)
             else -> privacy(s)
         }
     }
@@ -509,28 +377,6 @@ class PrivacyActivity : BlockActivity(activeTab = null, gap = 12) {
             message("devices")
             button(R.string.settings_security_sign_out_others, R.drawable.ic_action_log_out, style = ButtonStyle.OUTLINED, radius = 12) { signOutOthers() }.enableWhen(busy == null)
         }
-    }
-
-    private fun Blocks.notices(s: Shown) = panel(R.string.settings_notifications_title, R.string.settings_notifications_hint) {
-        val prefs = s.prefs ?: return@panel unavailable()
-        fun toggle(title: Int, hint: Int, on: Boolean, change: (Boolean) -> NoticePrefs) {
-            val texts = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-            texts.addView(textView(str(title), 15f, R.font.outfit_semibold))
-            texts.addView(textView(str(hint), 13f, color = R.color.muted))
-            val switch = MaterialSwitch(activity).apply {
-                isChecked = on
-                contentDescription = str(title)
-                setOnCheckedChangeListener { _, checked -> saveNotices(change(checked)) }
-            }
-            add(LinearLayout(activity).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(switch)
-            }, 10)
-        }
-        toggle(R.string.settings_notifications_requirement_changes, R.string.settings_notifications_requirement_changes_hint, prefs.requirementChanges) { prefs.copy(requirementChanges = it) }
-        toggle(R.string.settings_notifications_result_releases, R.string.settings_notifications_result_releases_hint, prefs.resultReleases) { prefs.copy(resultReleases = it) }
-        message("notices")
     }
 
     private fun Blocks.privacy(s: Shown) {
@@ -650,21 +496,11 @@ class PrivacyActivity : BlockActivity(activeTab = null, gap = 12) {
         AccountService.signOutOtherDevices()?.let { false to getString(messageFor(it)) } ?: (true to getString(R.string.settings_security_signed_out_others))
     }
 
-    private fun saveNotices(prefs: NoticePrefs) {
-        lifecycleScope.launch {
-            val failed = attempt { ProfileApi.setNoticePrefs(prefs) }
-            val shown = state.ready
-            if (failed == null && shown != null) state = Load.Ready(Shown(shown.details, prefs))
-            messages["notices"] = (failed == null) to getString(if (failed == null) R.string.settings_saved else R.string.auth_errors_generic)
-            rebuild()
-        }
-    }
-
     private fun giveConsent() {
         if (!consentTicked) { messages["consent"] = false to getString(R.string.settings_privacy_consent_required); rebuild(); return }
         run("consent") {
             val details = ProfileApi.giveParentConsent()
-            state.ready?.let { state = Load.Ready(Shown(details, it.prefs)) }
+            state = Load.Ready(Shown(details))
             null
         }
     }

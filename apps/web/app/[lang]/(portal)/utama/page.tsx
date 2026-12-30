@@ -6,7 +6,6 @@ import { lang as rootLang } from 'next/root-params';
 import { SaveButton } from '@/components/saved/save-button';
 import { Pending } from '@/components/ui/pending';
 import { getProgramme, getReferenceData } from '@/lib/catalogue/api';
-import { listNotifications, type Notification } from '@/lib/engagement/api';
 import { dayPart, nextStep, type NextStep } from '@/lib/home/next-step';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -17,7 +16,7 @@ import { getMe, listRecords, listSavedProgrammes } from '@/lib/profile/api';
 import { getRecommendations, type Recommendation } from '@/lib/recommendation/api';
 import { standingOf } from '@/lib/recommendation/standing';
 import { CHANCE_LEVEL, MATCH_STYLE, matchOf } from '@/lib/recommendation/present';
-import { isCollegeCourse } from '@/lib/roadmap/tree';
+import { isCollegeCourse } from '@/lib/recommendation/college';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
 
 type Reference = Awaited<ReturnType<typeof getReferenceData>>;
@@ -26,7 +25,7 @@ type T = Dictionary['home'];
 /**
  * The student home (Figma: W02 / Dashboard pelajar, W / Dashboard · Tingkatan 1–3): a greeting, the best matches
  * (or, in Form 1–3, the Form 4 streams), the one step that unlocks the most, the merit, interests and results at a
- * glance, saved programmes and the latest notices. Every block reads real data and drops out quietly if its
+ * glance, and saved programmes. Every block reads real data and drops out quietly if its
  * service does not answer, so one failure never blanks the page.
  */
 export default async function HomePage() {
@@ -45,14 +44,13 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const [account, token] = await Promise.all([getAccount(), getAccessToken()]);
   if (!account || !token) notFound();
 
-  const [me, records, interest, merit, recs, saved, notices, reference] = await Promise.all([
+  const [me, records, interest, merit, recs, saved, reference] = await Promise.all([
     getMe(token).catch(() => null),
     listRecords(token).catch(() => []),
     getInterestTest(token).catch(() => null),
     loadMeritInputs(token, lang).catch(() => null),
     getRecommendations(token, lang).catch(() => null),
     listSavedProgrammes(token).catch(() => []),
-    listNotifications(token).catch(() => null),
     getReferenceData().catch(() => null),
   ]);
 
@@ -71,9 +69,9 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     recommendationCount: items.length,
   });
 
-  // Names of programmes that are not in the student's list (saved ones, notices), looked up once each.
+  // Names of programmes that are not in the student's list (saved ones), looked up once each.
   const known = new Map(items.map((i) => [i.programId, { name: i.programName, institutionId: i.details.institutionId }]));
-  const lookups = [...new Set([...saved.slice(0, 3).map((s) => s.programId), ...(notices ?? []).slice(0, 3).flatMap((n) => (n.programId ? [n.programId] : []))])].filter((id) => !known.has(id));
+  const lookups = saved.slice(0, 3).map((s) => s.programId).filter((id) => !known.has(id));
   const fetched = await Promise.all(lookups.map((id) => getProgramme(id, lang).then((p) => [id, { name: p.name, institutionId: p.institutionId }] as const).catch(() => null)));
   for (const f of fetched) if (f) known.set(f[0], f[1]);
 
@@ -89,7 +87,6 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const basis = merit?.basis === 'target' ? t.basis.target : merit?.basis === 'actual' ? t.basis.actual : null;
   const myMerit = merit ? studentMerit(merit) : null;
   const code = (interest?.result?.code.split('') ?? []) as RiasecType[];
-  const unread = notices?.filter((n) => !n.readAt).length ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,10 +133,7 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-        <Saved lang={lang} t={t} saved={saved} items={items} known={known} reference={reference} dict={dict} />
-        <Updates lang={lang} t={t} notices={notices} unread={unread} known={known} />
-      </div>
+      <Saved lang={lang} t={t} saved={saved} items={items} known={known} reference={reference} dict={dict} />
     </div>
   );
 }
@@ -451,39 +445,6 @@ function Saved(props: {
               </li>
             );
           })}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function Updates({ lang, t, notices, unread, known }: { lang: Locale; t: T; notices: Notification[] | null; unread: number; known: Map<string, { name: string }> }) {
-  const text = (n: Notification) =>
-    n.type === 'requirement_changed'
-      ? format(t.updates.requirementChanged, { programme: (n.programId && known.get(n.programId)?.name) || t.updates.aProgramme })
-      : n.message;
-  return (
-    <section className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-semibold">{unread > 0 ? format(t.updates.titleNew, { count: unread }) : t.updates.title}</h2>
-        {notices && notices.length > 0 && (
-          <Link href={`/${lang}/kemas-kini`} className="text-sm font-semibold text-[#2f5bd3] hover:underline">
-            {t.updates.all} →
-          </Link>
-        )}
-      </div>
-      {notices === null ? (
-        <p className="text-sm text-muted">{t.updates.unavailable}</p>
-      ) : notices.length === 0 ? (
-        <p className="text-sm text-muted">{t.updates.empty}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {notices.slice(0, 3).map((n) => (
-            <li key={n.id} className={`flex flex-col gap-0.5 rounded-[12px] px-4 py-3 ${n.readAt ? 'bg-bg' : 'bg-blue'}`}>
-              <span className="text-sm font-semibold">{text(n)}</span>
-              <span className="text-[12px] text-muted">{n.createdAt.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-            </li>
-          ))}
         </ul>
       )}
     </section>

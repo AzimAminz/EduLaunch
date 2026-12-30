@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/modal';
 import { Notice } from '@/components/ui/notice';
 import { useFormAction } from '@/components/ui/use-form-action';
 import type { Dictionary } from '@/lib/i18n/locale';
-import { changeEmail, changePassword, confirmParentConsent, deleteAccount, saveNotifications, saveProfile, signOutOtherDevices, type SettingsState } from '@/lib/settings/actions';
+import { changeEmail, changePassword, confirmParentConsent, deleteAccount, saveProfile, signOutOtherDevices, type SettingsState } from '@/lib/settings/actions';
 
 type Errors = Dictionary['auth']['errors'];
 type T = Dictionary['settings'];
@@ -317,57 +317,6 @@ export function PasswordForm({ locale, t, errors }: { locale: string; t: T; erro
       />
       <DiscardModal open={confirmDiscard} t={t.view} onKeep={() => setConfirmDiscard(false)} onDiscard={() => { setConfirmDiscard(false); setEditing(false); setDirty(false); }} />
     </>
-  );
-}
-
-export function NotificationsForm({ locale, prefs, t, errors }: { locale: string; prefs: { requirementChanges: boolean; resultReleases: boolean }; t: T; errors: Errors }) {
-  const [state, onSubmit, pending] = useFormAction<SettingsState>(saveNotifications, {});
-  const [values, setValues] = useState(prefs);
-  const form = useRef<HTMLFormElement>(null);
-  const toggles = [
-    { name: 'requirementChanges' as const, on: values.requirementChanges, title: t.notifications.requirementChanges, hint: t.notifications.requirementChangesHint },
-    { name: 'resultReleases' as const, on: values.resultReleases, title: t.notifications.resultReleases, hint: t.notifications.resultReleasesHint },
-  ];
-
-  return (
-    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-4">
-      <input type="hidden" name="locale" value={locale} />
-      {toggles.map((x) => (
-        <label key={x.name} className="flex cursor-pointer items-center justify-between gap-4 border-b border-line pb-4 last:border-0 last:pb-0">
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-semibold text-navy">{x.title}</span>
-            <span className="text-sm text-muted">{x.hint}</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-2.5">
-            <span className={`text-xs font-semibold ${x.on ? 'text-[#145c3b]' : 'text-muted'}`} aria-hidden>
-              {x.on ? t.view.on : t.view.off}
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              name={x.name}
-              checked={x.on}
-              aria-checked={x.on}
-              aria-busy={pending || undefined}
-              disabled={pending}
-              onChange={(e) => {
-                setValues((prev) => ({ ...prev, [x.name]: e.target.checked }));
-                form.current?.requestSubmit();
-              }}
-              className="peer sr-only"
-            />
-            <span
-              aria-hidden
-              className="relative h-6 w-11 shrink-0 rounded-full bg-[#c3c9d4] transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-[#1f6b47] peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-navy/40 peer-disabled:opacity-60 motion-reduce:after:transition-none"
-            />
-          </span>
-        </label>
-      ))}
-      <div className="min-h-5">
-        <Notice showKey={state.savedAt}>{t.saved}</Notice>
-        {!pending && state.error && <p role="alert" className="text-[13px] text-[#b33a35]">{errors[state.error]}</p>}
-      </div>
-    </form>
   );
 }
 

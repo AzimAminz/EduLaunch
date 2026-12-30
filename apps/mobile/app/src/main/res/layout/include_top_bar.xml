@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Top bar (Figma: Mobile / Bar atas, signed in): logo, search, notifications, profile.
+    Top bar (Figma: Mobile / Bar atas, signed in): logo, search, profile.
     Shared by every signed-in screen; AppChrome.kt wires the buttons.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -44,38 +44,6 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_search" />
-    </FrameLayout>
-
-    <FrameLayout
-        android:id="@+id/button_notifications"
-        style="@style/Edulaunch.TopButton"
-        android:clipChildren="false"
-        android:contentDescription="@string/home_notifications">
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_bell" />
-
-        <TextView
-            android:id="@+id/notifications_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="15dp"
-            android:layout_marginStart="23dp"
-            android:layout_marginTop="-3dp"
-            android:background="@drawable/bg_badge"
-            android:fontFamily="@font/outfit_bold"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:includeFontPadding="false"
-            android:minWidth="15dp"
-            android:paddingStart="5dp"
-            android:paddingEnd="5dp"
-            android:textColor="@color/white"
-            android:textSize="10sp"
-            tools:text="3" />
     </FrameLayout>
 
     <TextView

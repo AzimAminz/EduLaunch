@@ -11,8 +11,8 @@ import { z } from 'zod';
 import { env } from '../../config.js';
 import * as schema from '../../infrastructure/db/schema.js';
 import { translateCareer } from './careers.js';
-import { nearestPairs, type Pair } from './examples.js';
-import { everyLine, keepsFacts, languageOf, sameInBoth, translateProgrammeName, translateRequirement } from './rules.js';
+import { byLine, nearestPairs, type Pair } from './examples.js';
+import { everyLine, isInstitutionName, keepsFacts, languageOf, sameInBoth, translateProgrammeName, translateRequirement } from './rules.js';
 import { tidyStoredTexts } from './stored-texts.js';
 import { waits } from './waiting.js';
 
@@ -75,6 +75,8 @@ export class LocalTranslator {
 export class Translations {
   private readonly log = new Logger(Translations.name);
   private translating = false;
+  /** Admins waiting for a suggestion now; the background run lets them go first, as the model reads one text at a time well. */
+  private asking = 0;
 
   constructor(
     @Inject(DRIZZLE) private readonly db: Database<typeof schema>,
@@ -288,14 +290,18 @@ export class Translations {
           .map((x) => (x.sourceLanguage === 'ms' ? { ms: x.source, en: x.translated! } : { ms: x.translated!, en: x.source })),
         ...(kind === 'career' || kind === 'detail' ? titles : []),
       ];
-      pairs.set(kind, list);
-      return list;
+      const lines = kind === 'career' ? list : byLine(list);
+      pairs.set(kind, lines);
+      return lines;
     };
   }
 
   /** One text read by the model, paragraph by paragraph. `translated` is null when a number, grade or acronym was lost. */
   async read(row: { kind: Kind; source: string; sourceLanguage: 'ms' | 'en' }, known: readonly Pair[], { modelOnly = false } = {}) {
-    const one = async (text: string, from: 'ms' | 'en') => (await this.model.translate(row.kind, text, from, nearestPairs(text, from, known))).trim();
+    const one = async (text: string, from: 'ms' | 'en') => {
+      while (!modelOnly && this.asking > 0) await new Promise((r) => setTimeout(r, 500));
+      return (await this.model.translate(row.kind, text, from, nearestPairs(text, from, known))).trim();
+    };
     const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
     if (row.kind === 'career') {
       // Job titles are too short to tell the language of. One that comes back unchanged is tried the other way; unchanged
@@ -311,7 +317,7 @@ export class Translations {
     for (const line of row.source.split('\n')) {
       const [, mark = '', text = ''] = /^([•-] )?(.*)$/.exec(line.trim())!;
       // A line the glossary or the official job titles already know needs no model.
-      const sure = !text ? '' : !modelOnly && row.sourceLanguage === 'ms' ? (translateRequirement(text) ?? translateCareer(text) ?? known.find((p) => same(p.ms, text))?.en) : undefined;
+      const sure = !text ? '' : isInstitutionName(text) ? text : !modelOnly && row.sourceLanguage === 'ms' ? (translateRequirement(text) ?? translateCareer(text) ?? known.find((p) => same(p.ms, text))?.en) : undefined;
       const out = sure ?? (await one(text, row.sourceLanguage));
       const kept = sure !== undefined || (keepsFacts(text, out, row.sourceLanguage) && !(row.sourceLanguage === 'en' && INDONESIAN.test(out))) || (same(out, text) && sameInBoth(text));
       if (!kept) asWritten++;
@@ -331,9 +337,14 @@ export class Translations {
    * it and saves. Null when a number, grade or acronym was lost.
    */
   async suggest(kind: Kind, text: string, from: 'ms' | 'en'): Promise<{ from: 'ms' | 'en'; translated: string | null }> {
-    const known = await this.known();
-    const out = await this.read({ kind, source: text.trim(), sourceLanguage: from }, known(kind), { modelOnly: true });
-    return { from: out.sourceLanguage, translated: out.translated };
+    this.asking++;
+    try {
+      const known = await this.known();
+      const out = await this.read({ kind, source: text.trim(), sourceLanguage: from }, known(kind), { modelOnly: true });
+      return { from: out.sourceLanguage, translated: out.translated };
+    } finally {
+      this.asking--;
+    }
   }
 
   /**

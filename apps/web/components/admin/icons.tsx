@@ -161,12 +161,6 @@ const PATHS = {
       <path d="m22 7-10 6L2 7" />
     </>
   ),
-  bell: (
-    <>
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a2 2 0 0 0 3.4 0" />
-    </>
-  ),
   pulse: <path d="M22 12h-4l-3 8L9 4l-3 8H2" />,
   briefcase: (
     <>

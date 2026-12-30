@@ -4,25 +4,22 @@ import userEvent from '@testing-library/user-event';
 import en from '@/dictionaries/en.json';
 
 const saveProfile = vi.fn();
-const saveNotifications = vi.fn();
 const signOutOtherDevices = vi.fn();
 const deleteAccount = vi.fn();
 vi.mock('@/lib/settings/actions', () => ({
   saveProfile: (...args: unknown[]) => saveProfile(...args),
   changeEmail: vi.fn(),
   changePassword: vi.fn(),
-  saveNotifications: (...args: unknown[]) => saveNotifications(...args),
   signOutOtherDevices: (...args: unknown[]) => signOutOtherDevices(...args),
   confirmParentConsent: vi.fn(),
   deleteAccount: (...args: unknown[]) => deleteAccount(...args),
 }));
 
-const { ProfileForm, EmailForm, PasswordForm, NotificationsForm, SignOutOthers, DeleteAccountForm } = await import('./forms');
+const { ProfileForm, EmailForm, PasswordForm, SignOutOthers, DeleteAccountForm } = await import('./forms');
 
 describe('Settings view-first forms', () => {
   beforeEach(() => {
     saveProfile.mockReset();
-    saveNotifications.mockReset();
   });
 
   it('shows read-only values by default and opens Edit Mode only on click', async () => {
@@ -62,27 +59,16 @@ describe('Settings view-first forms', () => {
     expect(screen.getByText('Saved')).toBeInTheDocument();
   });
 
-  it('uses descriptive action labels for email and password, and direct toggle switches for notifications', async () => {
-    saveNotifications.mockResolvedValue({ savedAt: Date.now() });
+  it('uses descriptive action labels for email and password', () => {
     render(
       <>
         <EmailForm locale="en" email="aina@example.com" t={en.settings} errors={en.auth.errors} />
         <PasswordForm locale="en" t={en.settings} errors={en.auth.errors} />
-        <NotificationsForm locale="en" prefs={{ requirementChanges: true, resultReleases: false }} t={en.settings} errors={en.auth.errors} />
       </>,
     );
     expect(screen.getByRole('button', { name: 'Change Email' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Change Password' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit Preferences' })).not.toBeInTheDocument();
     expect(screen.getByText('aina@example.com')).toBeInTheDocument();
-
-    const switches = screen.getAllByRole('switch');
-    expect(switches[0]).toBeChecked();
-    expect(switches[1]).not.toBeChecked();
-
-    await userEvent.click(switches[1]!);
-    expect(saveNotifications).toHaveBeenCalledTimes(1);
-    expect(switches[1]).toBeChecked();
   });
 
   it('asks for confirmation before signing out other devices', async () => {

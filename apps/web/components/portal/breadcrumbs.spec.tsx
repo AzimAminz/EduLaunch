@@ -13,7 +13,6 @@ const settingsSections = {
   profil: en.settings.sections.profil.title,
   akademik: en.settings.sections.akademik.title,
   'log-masuk': en.settings.sections['log-masuk'].title,
-  notifikasi: en.settings.sections.notifikasi.title,
   privasi: en.settings.sections.privasi.title,
 };
 

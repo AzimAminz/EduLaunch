@@ -80,15 +80,13 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 5.6 | `/ms/banding` | Pilih dua hingga tiga program | Perbandingan sebelah-menyebelah | [ ] |
 | 5.7 | Halaman program | Simpan program, kemudian buka `/ms/simpanan` | Program muncul dengan status kelayakan | [ ] |
 | 5.8 | `/ms/merit-lab` | Kira merit SPM atau CGPA | Nilai merit dan perbandingan dengan purata program (jika ada data) | [ ] |
-| 5.9 | `/ms/roadmap` | Buka roadmap, pilih program sasaran | Pokok laluan ikut tahap; panel butiran; kerjaya bagi bidang sasaran | [ ] |
+| 5.9 | `/ms/roadmap` | Jawab soalan satu demi satu: bidang, **Diploma**, satu program diploma, **Sambung belajar**, satu program ijazah, satu kerjaya. Muat semula halaman. Kemudian tekan setiap kotak pada peta dan tukar program diploma, cuba **Belum pasti**, **Kembali**, **Tukar laluan** (pilih **Asasi**), **Tukar bidang** dan **Mula semula** | Peta hanya keluar selepas soalan habis dan menunjukkan program yang dipilih di setiap kotak; semuanya kekal selepas muat semula; soalan ijazah meletakkan yang paling hampir dengan diploma tadi di atas; menukar diploma mengosongkan pilihan ijazah selepasnya ("Belum dipilih"); **Belum pasti** melangkau soalan itu; senarai hanya menunjukkan program bidang yang dipilih, dan kalau panjang, lima cadangan dahulu; **Lihat lagi** membuka semua pilihan di panel sebelah kanan dengan carian; laluan yang tiada program (contohnya Sijil sebelum program Politeknik diterbitkan) tidak ditawarkan; Asasi, Matrikulasi dan STPM hanya menuju ijazah, dan STPM serta Matrikulasi bertanya aliran; SKM dan DKM menyenaraikan kursus JPK dengan tahap dan bilangan pusat; anak panah pada satu program membukanya di Teroka; **Mula semula** membawa balik ke soalan bidang | [ ] |
 | 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
 
-## 6. Notifikasi, tetapan dan aplikasi
+## 6. Tetapan dan aplikasi
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 6.2 | `/ms/kemas-kini` | Selepas admin menerbitkan perubahan syarat program yang disimpan | Notis perubahan; lencana belum dibaca pada menu | [ ] |
-| 6.3 | `/ms/tetapan` | Matikan dan hidupkan dua suis notifikasi | Pilihan kekal selepas muat semula halaman | [ ] |
 | 6.4 | `/ms/tetapan` (binaan produksi: `pnpm build`, kemudian `pnpm --filter @edulaunch/web start`; service worker tidak aktif dalam `pnpm dev`) | Panel "Pasang aplikasi" (Chrome desktop atau Android) | Butang Pasang; selepas dipasang, aplikasi dibuka dalam tetingkap sendiri. Di iPhone: arahan "Tambah ke Skrin Utama" | [ ] |
 | 6.5 | Mana-mana halaman (binaan produksi, seperti 6.4) | Matikan internet (DevTools, Network: Offline), muat semula; kemudian hidupkan internet tetapi hentikan pelayan web | Pertama: "Tiada sambungan internet". Kedua: "EduLaunch tidak dapat dihubungi". Kedua-duanya dalam BM dan EN dengan butang Cuba lagi | [ ] |
 | 6.6 | `/ms/tanya-ai` | Tanya "Apakah syarat Diploma Sains Komputer di UiTM?" | Jawapan pendek dengan sumber; label beta | [ ] |
@@ -99,7 +97,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 Hanya ada satu jenis admin. Aliran kerja: ambil data, semak, terbitkan. Tiada lagi peti semakan atau kelulusan admin kedua.
 
-Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
+Menu: **Kerja** (Utama, Statistik pelajar) dan **Katalog** (Institusi, Program, Kerjaya). Pada telefon, menu berada di bawah skrin dan selebihnya dalam "Lagi". Tindakan yang jarang atau berisiko (arkib, padam, buang draf) berada dalam butang "⋯". Selepas sesuatu disimpan, pengesahan muncul sebentar di bawah skrin.
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -167,7 +165,9 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ke
 | 7.19t | **Institusi**, butang **Tambah institusi**, pilihan selepas Tingkatan 3 (selepas `form4:load`) | Buka pilihan itu; semak dua baris: Sekolah Menengah KPM dan Kolej Vokasional | Kedua-duanya bertanda "Sudah ada" kerana data sudah dimuatkan | [ ] |
 | 7.19u | Institusi **Kolej Vokasional**, program **Teknologi Elektrik** | Buka tab Maklumat; tekan **57 kampus** | Satu institusi KV sahaja; kampus dikumpul ikut negeri; tiada amaran NEC, fakulti atau kod program | [ ] |
 | 7.19v | Pelajar Tingkatan 1 hingga 3, keputusan peperiksaan | Isi gred dan pilih TP (1 hingga 6); simpan; buka semula | Lajur TP ada dan nilainya kekal; TP boleh dikosongkan (–); peringkat lain tiada lajur ini | [ ] |
-| 7.19w | Pelajar Tingkatan 3, selepas admin menerbitkan pakej KPM dan kursus KV | Buka **Cadangan** dan **Roadmap** | Pakej sekolah dan kursus KV muncul; satu kad bagi setiap kursus KV dengan senarai kolej ikut negeri; roadmap ada dua cabang | [ ] |
+| 7.19w | Pelajar Tingkatan 3, selepas admin menerbitkan pakej KPM dan kursus KV | Buka **Cadangan** dan **Roadmap** | Pakej sekolah dan kursus KV muncul; satu kad bagi setiap kursus KV dengan senarai kolej ikut negeri; pada roadmap, kotak **Tingkatan 4–5** menunjukkan pakej sekolah, dan kotak **Kolej Vokasional** menunjukkan kursus bagi bidang praktikal (contoh: Kejuruteraan Mekanikal) | [ ] |
+| 7.19x | Admin | Buka **Bidang kursus**, cari satu kursus dan tukar bidangnya; kemudian buka roadmap pelajar bagi bidang itu, kotak **SKM** | Tarikh bacaan terakhir senarai JPK dipaparkan; bidang yang ditukar bertanda **Dibetulkan** dan kekal selepas **Baca sekarang**; dalam 10 minit kursus itu muncul pada bidang baharu | [ ] |
+| 7.19y | Admin | Buka **Bidang kursus**, tekan tapis **Diploma & sijil**, cari **Diploma Sains Komputer**; buang satu bidang pada baris **Juga untuk**, kemudian tambah semula. Buka roadmap pelajar bagi **Kejuruteraan Perisian** dan pilih **Diploma** | Bidang berkaitan dipilih oleh AI; yang ditukar bertanda **Dibetulkan** dan AI tidak mengubahnya; roadmap menunjukkan Diploma Sains Komputer dengan nota **Bidang berkaitan: Sains Komputer** (perubahan admin muncul dalam 10 minit) | [ ] |
 | 7.19x | Institusi **Kolej Vokasional**, tab **Import** | Buka tab; tekan **Baca sekarang** (membaca portal KPM sebenar, beberapa minit); tunggu siap | Tiada ePanduan; bilangan halaman bertambah; selepas siap, perubahan disenaraikan atau "Tiada perubahan menunggu"; tiada apa diterbitkan | [ ] |
 | 7.19y | Institusi **Sekolah Menengah KPM**, tab **Import** | Buka tab | 5 pakej, pautan pekeliling dan tarikh semakan; butang **Sudah semak** hanya ada mulai Julai | [ ] |
 | 7.19z | Halaman Utama admin, mulai 1 Julai | Buka Utama | Kad "Peringatan tahunan: selepas Tingkatan 3" dengan pautan ke tab Import KV dan KPM; hilang selepas selesai | [ ] |
@@ -176,14 +176,12 @@ Menu: **Kerja** (Utama, Notis keputusan) dan **Katalog** (Institusi, Program, Ke
 | 7.19c | Halaman satu program, tab Maklumat | Lihat panel status di atas, kemudian kad Maklumat program | Panel status hanya ada Terbitkan dan menu ⋯; butang **Sunting** ada di kanan tajuk kad Maklumat program dan membuka borang sunting; tab Syarat kemasukan tiada butang Sunting | [ ] |
 | 7.20 | Terjemahan (perlu `pnpm ai:start`) | Cipta draf program dengan nama luar biasa (contoh "Diploma Kejuruteraan Landasan Kereta Api"), tunggu sebentar, buka tab Terjemahan | Nama English dibuat sendiri (label AI); boleh diubah atau ditukar kepada teks asal. Padam draf itu selepas ujian | [ ] |
 
-## 8. Admin: pelajar dan notis
+## 8. Admin: ciri yang dibuang
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 8.1 | Notis keputusan (`/ms/admin/pengumuman-keputusan`) | Tekan "Notis baharu"; rekod tarikh keputusan SPM dengan pautan `https://` rasmi, tarikh akan datang | Disimpan dengan status menunggu; boleh dipadam | [ ] |
-| 8.2 | Notis keputusan | Rekod tarikh hari ini untuk SPM tahun lepas | "Dihantar kepada N pelajar"; pelajar Lepasan SPM tanpa keputusan SPM yang disahkan menerima notis di Kemas kini dengan butang "Masukkan keputusan"; tidak boleh dipadam lagi | [ ] |
 | 8.3 | `/ms/admin/sokongan`, `/ms/bantuan`, `/ms/hubungi` | Buka setiap satu | Halaman tidak dijumpai (ciri Sokongan dibuang); tiada pautan Sokongan, Bantuan atau Hubungi di menu dan footer | [ ] |
-| 8.4 | Program yang disimpan pelajar | Terbitkan perubahan syarat | Pelajar yang menyimpan program menerima notis perubahan syarat | [ ] |
+| 8.4 | `/ms/kemas-kini`, `/ms/admin/pengumuman-keputusan`, aplikasi Android | Buka setiap satu | Pelajar nampak "Halaman tidak dijumpai", admin dibawa ke Utama admin (notis dibuang); tiada loceng, Kemas kini atau tetapan Notifikasi dalam web dan aplikasi | [ ] |
 
 ## 9. Keselamatan dan ralat
 

@@ -5,15 +5,15 @@ import { lang as rootLang } from 'next/root-params';
 import { AvatarField } from '@/components/settings/avatar-field';
 import { AcademicProfilePanels } from '@/components/profile/profile-sections';
 import { InstallApp } from '@/components/settings/install-app';
-import { DeleteAccountForm, EmailForm, NotificationsForm, ParentConsentForm, PasswordForm, ProfileForm, SignOutOthers } from '@/components/settings/forms';
+import { DeleteAccountForm, EmailForm, ParentConsentForm, PasswordForm, ProfileForm, SignOutOthers } from '@/components/settings/forms';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
-import { getDetails, getNotificationPrefs } from '@/lib/profile/api';
+import { getDetails } from '@/lib/profile/api';
 import { getAccessToken, getAccount } from '@/lib/supabase/server';
 import { Pending } from '@/components/ui/pending';
 
 /** The settings areas, each its own view with its own address (?bahagian=…), as settings pages usually are. */
-const SETTINGS_SECTIONS = ['profil', 'akademik', 'log-masuk', 'notifikasi', 'privasi'] as const;
+const SETTINGS_SECTIONS = ['profil', 'akademik', 'log-masuk', 'privasi'] as const;
 type Section = (typeof SETTINGS_SECTIONS)[number];
 
 /**
@@ -128,11 +128,6 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
               <SignOutOthers t={t} errors={dict.auth.errors} />
             </Panel>
           </>
-        )}
-        {section === 'notifikasi' && (
-          <Panel title={t.notifications.title} description={t.notifications.hint}>
-            <NotificationsForm locale={lang} prefs={(await getNotificationPrefs(token).catch(() => null)) ?? { requirementChanges: true, resultReleases: true }} t={t} errors={dict.auth.errors} />
-          </Panel>
         )}
         {section === 'privasi' && (
           <>

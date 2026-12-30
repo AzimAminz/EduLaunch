@@ -99,14 +99,6 @@ object ProfileApi {
     /** Records that a parent or guardian agreed (students under 18). */
     suspend fun giveParentConsent(): Details = parseDetails(call(HttpMethod.Post, "/me/parent-consent"))
 
-    /** Which notices the student wants. */
-    suspend fun noticePrefs(): NoticePrefs = parseNoticePrefs(call(HttpMethod.Get, "/me/notifications"))
-
-    suspend fun setNoticePrefs(prefs: NoticePrefs): NoticePrefs = parseNoticePrefs(call(HttpMethod.Patch, "/me/notifications", buildJsonObject {
-        put("requirementChanges", prefs.requirementChanges)
-        put("resultReleases", prefs.resultReleases)
-    }))
-
     /** Deletes the account and everything in it, for good (after the password was checked). */
     suspend fun deleteAccount() {
         call(HttpMethod.Delete, "/me")
@@ -119,18 +111,10 @@ object ProfileApi {
 /** [dateOfBirth] is "YYYY-MM-DD"; [parentConsentAt] an ISO timestamp. */
 data class Details(val schoolName: String?, val dateOfBirth: String?, val parentConsentAt: String?)
 
-data class NoticePrefs(val requirementChanges: Boolean, val resultReleases: Boolean)
-
 fun parseDetails(body: String): Details {
     val o = Json.parseToJsonElement(body).jsonObject
     fun text(key: String) = o[key]?.takeIf { it !is kotlinx.serialization.json.JsonNull }?.jsonPrimitive?.contentOrNull
     return Details(text("schoolName"), text("dateOfBirth")?.take(10), text("parentConsentAt"))
-}
-
-fun parseNoticePrefs(body: String): NoticePrefs {
-    val o = Json.parseToJsonElement(body).jsonObject
-    fun flag(key: String) = o[key]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: true
-    return NoticePrefs(flag("requirementChanges"), flag("resultReleases"))
 }
 
 /** The service's word for "this student already saved as many programmes as allowed". */
@@ -193,10 +177,8 @@ suspend fun exportMyData(id: String?, email: String?, name: String?): String = k
     val details = read("/profile/me/details")
     val records = read("/profile/me/records", needed = true)
     val saved = read("/profile/me/saved-programmes")
-    val prefs = read("/profile/me/notifications")
     val roadmap = read("/profile/me/roadmap")
     val interest = read("/profile/me/interest-test")
-    val notices = read("/engagement/me/notifications")
     val pretty = Json { prettyPrint = true }
     pretty.encodeToString(JsonObject.serializer(), buildJsonObject {
         put("exportedAt", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date()))
@@ -207,9 +189,7 @@ suspend fun exportMyData(id: String?, email: String?, name: String?): String = k
         })
         put("academicRecords", records.await())
         put("savedProgrammes", saved.await())
-        put("notificationPreferences", prefs.await())
         put("roadmap", (roadmap.await() as? JsonObject)?.get("steps") ?: kotlinx.serialization.json.JsonNull)
         put("interestTest", interest.await())
-        put("notices", notices.await())
     })
 }

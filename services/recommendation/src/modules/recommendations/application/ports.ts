@@ -12,6 +12,8 @@ export abstract class CatalogueGateway {
   /** Every route's requirements, or only those of the routes given. */
   abstract publishedRequirements(programIds: string[], entryRoutes?: EntryRoute[]): Promise<PublishedRequirement[]>;
   abstract subjectNames(): Promise<Map<string, string>>;
+  /** Every subject with the exam it belongs to. */
+  abstract subjects(): Promise<Array<{ id: string; name: string; nameEn: string | null; qualification: string }>>;
   /** NEC field (4 digits) -> the broad field it belongs to, for "diploma in a related field" lines. */
   abstract necFields(): Promise<Map<string, string | null>>;
   /** The broad fields of study: their RIASEC profile and English name (field relations are keyed by it). */
@@ -27,6 +29,31 @@ export abstract class CatalogueGateway {
 export abstract class TextEmbedder {
   /** Cosine similarity of the query to each passage, in order. */
   abstract similarity(query: string, passages: string[]): Promise<number[] | null>;
+}
+
+/** A skills course (SKM level 1 to 3, DKM 4, DLKM 5) JPK's accredited centres offer now, whoever teaches it. */
+export interface SkillsCourse {
+  name: string;
+  level: number;
+  centres: number;
+  /** The field of study it belongs to; null when none fits, or it was not placed yet. */
+  field: string | null;
+}
+
+export interface SkillsList {
+  /** When JPK's list was last read; null when it never was. */
+  readAt: string | null;
+  courses: SkillsCourse[];
+  /** The field of study of Kolej Vokasional courses, by name. */
+  colleges: Array<{ name: string; field: string | null }>;
+  /** The other fields a published diploma or certificate (programme), or a skills or vocational course, prepares for. */
+  related: Array<{ kind: 'programme' | 'course'; name: string; fields: string[] }>;
+}
+export const NO_SKILLS: SkillsList = { readAt: null, courses: [], colleges: [], related: [] };
+
+/** What this service needs from the content service, which reads JPK's list. */
+export abstract class SkillsGateway {
+  abstract skills(): Promise<SkillsList>;
 }
 
 /** What this service needs from the profile service. */

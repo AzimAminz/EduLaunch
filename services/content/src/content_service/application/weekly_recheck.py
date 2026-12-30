@@ -21,8 +21,6 @@ RETRY_AFTER = timedelta(days=1)
 CHECK_EVERY_SECONDS = 6 * 3600
 # The first look waits, so restarting the service several times does not start readings that are cut off.
 FIRST_CHECK_SECONDS = 120
-# Codes shared by many colleges: an admin picks each college's programmes by hand, so reading them weekly helps nobody.
-SHARED_CODES = {"FB", "FC", "OP"}
 
 
 def due(latest: dict | None, now: datetime) -> bool:
@@ -47,7 +45,7 @@ class WeeklyRecheck:
         codes = await asyncio.to_thread(self._catalogue.epanduan_codes)
         done: list[str] = []
         for code in codes:
-            if code in SHARED_CODES or not due(self._runs.latest(code), now):
+            if not due(self._runs.latest(code), now):
                 continue
             try:
                 run_id = self._find.start(code, None)
