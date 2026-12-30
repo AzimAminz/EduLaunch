@@ -6,7 +6,7 @@ import { CatalogueGateway, ProfileGateway } from '../application/ports.js';
 import type { Riasec } from '../domain/scoring.js';
 
 /** Small HTTP client: internal token on every call, typed responses validated with zod. */
-class ServiceClient {
+export class ServiceClient {
   private readonly logger = new Logger(ServiceClient.name);
 
   constructor(

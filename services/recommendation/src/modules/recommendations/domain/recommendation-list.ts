@@ -64,8 +64,10 @@ export interface RecommendationItem {
  * 5: Tahap Penguasaan conditions; the campuses of each programme. 6: A-Level is no longer checked against STPM requirements.
  * 7: programmes checked on Syarat Am only are marked; average merits of the 2026 intake.
  * 8: DVM and DKM holders are matched on their own route only, no longer on the diploma route.
+ * 9: the same ranks; a summary of every programme checked is kept beside the list for the admin statistics.
+ * 10: the same ranks; the summary also says which requirements the student does not meet yet.
  */
-export const SCORING_VERSION = 8;
+export const SCORING_VERSION = 10;
 /** Kept in place of the version when the catalogue changed since: the list is worked out again on the next visit. */
 export const STALE_VERSION = 0;
 

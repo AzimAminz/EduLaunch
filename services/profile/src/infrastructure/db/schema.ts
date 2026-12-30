@@ -34,6 +34,8 @@ export const students = profile.table('student', {
   higherQualification: text('higher_qualification'),
   streamProgramId: uuid('stream_program_id'),
   schoolName: text('school_name'),
+  /** One of MalaysianStates; optional, only ever used in totals per state. */
+  state: text('state'),
   dateOfBirth: date('date_of_birth'),
   parentConsentAt: timestamp('parent_consent_at', { withTimezone: true }),
   /** Result of the interest test (RIASEC), worked out from the student's answers in `assessment`. */

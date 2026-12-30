@@ -352,7 +352,8 @@
       "careerDrafts": "Careers",
       "more": "More",
       "account": "Account",
-      "close": "Close"
+      "close": "Close",
+      "insights": "Student insights"
     },
     "status": {
       "draft": "Draft",
@@ -1795,7 +1796,148 @@
         }
       }
     },
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "insights": {
+      "title": "Student insights",
+      "intro": "What {count} students in {place} like, qualify for and need.",
+      "introNone": "What students across Malaysia like, qualify for and need.",
+      "country": "Malaysia",
+      "open": "Open insights",
+      "export": "Export CSV",
+      "unavailable": "Statistics cannot be read right now. Try again shortly.",
+      "groups": {
+        "all": "All",
+        "f1": "Form 1",
+        "f2": "Form 2",
+        "f3": "Form 3",
+        "f45": "Form 4–5",
+        "spm": "SPM",
+        "spm_eq": "SPM equivalents",
+        "stpm": "STPM",
+        "stpm_eq": "STPM equivalents"
+      },
+      "filters": {
+        "label": "Filters",
+        "group": "Student level",
+        "range": "Registration date",
+        "allTime": "All time",
+        "30": "Registered in the last 30 days",
+        "90": "Registered in the last 90 days",
+        "tahun": "Registered this year",
+        "remove": "Remove the filter {label}"
+      },
+      "base": "Based on {n} students",
+      "few": "Under 5 students",
+      "notEnough": {
+        "title": "Not enough data yet",
+        "count": "{n} of {min} students",
+        "few": "Fewer than 5 of {min} students",
+        "interest": "Counted once students do the interest test.",
+        "match": "Needs the interest test and actual exam results.",
+        "blockers": "Needs actual exam results.",
+        "excellent": "Needs students with results who have saved a programme.",
+        "excellentFew": "Too few excellent students have saved a programme to compare.",
+        "pathways": "Needs actual results of students past SPM or STPM.",
+        "states": "Counted once students fill in \"Your state\" in Settings and do the interest test."
+      },
+      "interest": {
+        "title": "Which fields do students like?",
+        "top": "{field} is the most liked: {percent}% of students.",
+        "tie": "Several fields are equally popular.",
+        "note": "A student can like more than one field."
+      },
+      "match": {
+        "title": "Do they qualify for the fields they like?",
+        "gap": "About {n} in 10 students who like {field} do not qualify yet.",
+        "even": "No single field has the widest gap.",
+        "none": "Almost all students qualify for the fields they like.",
+        "people": "{n} of 10 people do not qualify yet",
+        "eligible": "Eligible",
+        "verify": "To be verified",
+        "notYet": "Not eligible yet",
+        "unknown": "Not checked",
+        "note": "Eligible for at least one programme in the field."
+      },
+      "blockers": {
+        "title": "What stands in their way most?",
+        "grade": "The {subject} grade is the biggest obstacle.",
+        "gradeOf": "{subject} grade",
+        "other": "The biggest obstacle: {name}.",
+        "tie": "Several requirements stand in the way equally often.",
+        "none": "No single requirement often stands in the way.",
+        "note": "The share of programmes students miss because of that requirement. A programme can have several obstacles.",
+        "types": {
+          "not_taken": "Required subject not taken",
+          "min_credits": "Not enough credits",
+          "min_cgpa": "CGPA",
+          "min_muet": "MUET",
+          "related_field": "Field of earlier study",
+          "other": "Other requirement"
+        }
+      },
+      "excellent": {
+        "title": "What do excellent students choose?",
+        "top": "{field} comes first: {percent}% of excellent students saved it.",
+        "tie": "Excellent students choose a range of fields.",
+        "excellent": "Excellent students",
+        "others": "Other students",
+        "programmes": "Programmes excellent students save most",
+        "note": "Excellent: an A average, or a CGPA of 3.67 and above."
+      },
+      "pathways": {
+        "title": "Which pathways are open after SPM or STPM?",
+        "top": "On average, {group} students qualify for {percent}% of {level} programmes.",
+        "verify": "Most {group} students were only checked on general requirements.",
+        "eligible": "Eligible",
+        "verifyLabel": "To be verified",
+        "plusVerify": "+{percent}% to be verified",
+        "note": "The average share of programmes at that level open to a student."
+      },
+      "supply": {
+        "title": "Are there enough programmes for what students like?",
+        "short": "{percent}% of students like {field}, but only {n} of {total} programmes are in that field.",
+        "even": "The programmes match what students like.",
+        "programmesOnly": "{field} has the most programmes: {n} of {total}.",
+        "interest": "Students who like it",
+        "programmes": "Programmes",
+        "waiting": "There is not enough interest data yet, so only programmes are shown."
+      },
+      "states": {
+        "title": "Interest by state",
+        "top": "Interest in {field} is highest in {state}: {percent}% of students.",
+        "tie": "Interest in {field} is about the same in every state.",
+        "field": "Field",
+        "cell": "{state}: {percent}% of students like {field}",
+        "empty": "{state}: not enough data",
+        "scale": "Share of students who like it",
+        "none": "Not enough data",
+        "note": "Press a state to see every chart for it."
+      },
+      "lists": {
+        "stale": "Eligibility for {n} students is missing or out of date. Work it out again to keep these charts right.",
+        "refresh": "Work out again",
+        "running": "Working out: {done} of {total} students.",
+        "started": "Started.",
+        "failed": "Could not start. Try again."
+      },
+      "limits": {
+        "title": "How are these figures worked out?",
+        "body": "Every chart needs at least 30 students, and groups under 5 students are not shown so nobody can be recognised. Interest comes from the interest test. Eligibility comes from actual results and published requirements, not target grades. \"To be verified\" means only the general requirements were checked. The system does not record university applications or admissions, so these charts do not show who was accepted."
+      },
+      "csv": {
+        "question": "Question",
+        "item": "Item",
+        "measure": "Measure",
+        "value": "Value",
+        "percent": "Percent of students",
+        "programmes": "Number of programmes",
+        "open": "Average % of programmes eligible for",
+        "openVerify": "Average % of programmes to be verified",
+        "blocked": "Percent of programmes missed",
+        "base": "Number of students",
+        "made": "Generated"
+      }
+    }
   },
   "footer": {
     "disclaimer": "Disclaimer: EduLaunch is an independent platform. Programme information refers to official sources from institutions and related agencies; please confirm with them before applying. EduLaunch does not guarantee an offer of admission.",
@@ -2443,6 +2585,9 @@
       "fullName": "Full name",
       "school": "School or institution",
       "schoolHint": "Optional. Helps us tailor information to you.",
+      "state": "Your state",
+      "stateHint": "Optional. Only used in overall statistics, not in your recommendations.",
+      "stateEmpty": "Not chosen",
       "dateOfBirth": "Date of birth",
       "dateOfBirthHint": "Optional. Students under 18 need a parent's consent for some features.",
       "language": "Language",

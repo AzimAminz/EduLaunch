@@ -1,5 +1,6 @@
 'use server';
 
+import { MalaysianStates } from '@edulaunch/contracts';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -25,11 +26,12 @@ const localeOf = (form: FormData): Locale => {
 };
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
 
-/** Name (kept in the sign-in account), school and date of birth (kept in the profile). Each saves on its own form. */
+/** Name (kept in the sign-in account), school, state and date of birth (kept in the profile). Each saves on its own form. */
 export async function saveProfile(_prev: SettingsState, form: FormData): Promise<SettingsState> {
   const fullName = text(form, 'fullName');
   const schoolName = text(form, 'schoolName');
   const dateOfBirth = text(form, 'dateOfBirth');
+  const state = MalaysianStates.find((s) => s === text(form, 'state')) ?? null;
   const fieldErrors: SettingsState['fieldErrors'] = {};
   if (fullName.length < 2 || fullName.length > 120) fieldErrors.fullName = 'required';
   if (schoolName.length > 160) fieldErrors.schoolName = 'tooLong';
@@ -42,7 +44,7 @@ export async function saveProfile(_prev: SettingsState, form: FormData): Promise
   const token = await getAccessToken();
   if (!token) return { error: 'generic' };
   try {
-    await updateDetails(token, { schoolName: schoolName || null, dateOfBirth: dateOfBirth || null });
+    await updateDetails(token, { schoolName: schoolName || null, state, dateOfBirth: dateOfBirth || null });
   } catch {
     // The profile service refuses an impossible date of birth (for example a future date).
     return dateOfBirth ? { fieldErrors: { dateOfBirth: 'invalidDate' } } : { error: 'generic' };

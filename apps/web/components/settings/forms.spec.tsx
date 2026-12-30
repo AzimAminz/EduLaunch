@@ -26,7 +26,7 @@ describe('Settings view-first forms', () => {
   });
 
   it('shows read-only values by default and opens Edit Mode only on click', async () => {
-    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: 'SMK Melaka', dateOfBirth: '2008-05-12' }} t={en.settings} errors={en.auth.errors} />);
+    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: 'SMK Melaka', state: '', dateOfBirth: '2008-05-12' }} t={en.settings} errors={en.auth.errors} />);
     expect(screen.getByText('Aina')).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /Full name/ })).not.toBeInTheDocument();
 
@@ -37,7 +37,7 @@ describe('Settings view-first forms', () => {
   });
 
   it('asks for confirmation when cancelling with unsaved changes', async () => {
-    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: '', dateOfBirth: '' }} t={en.settings} errors={en.auth.errors} />);
+    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: '', state: '', dateOfBirth: '' }} t={en.settings} errors={en.auth.errors} />);
     await userEvent.click(screen.getByRole('button', { name: 'Edit Profile' }));
     await userEvent.type(screen.getByRole('textbox', { name: /Full name/ }), ' Rahman');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -50,7 +50,7 @@ describe('Settings view-first forms', () => {
 
   it('saves profile and returns to View Mode with updated info', async () => {
     saveProfile.mockResolvedValue({ savedAt: Date.now() });
-    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: '', dateOfBirth: '' }} t={en.settings} errors={en.auth.errors} />);
+    render(<ProfileForm locale="en" values={{ fullName: 'Aina', schoolName: '', state: '', dateOfBirth: '' }} t={en.settings} errors={en.auth.errors} />);
     await userEvent.click(screen.getByRole('button', { name: 'Edit Profile' }));
     const input = screen.getByRole('textbox', { name: /Full name/ });
     await userEvent.clear(input);

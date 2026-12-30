@@ -67,7 +67,7 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
   const section: Section = SETTINGS_SECTIONS.find((s) => s === sp.bahagian) ?? 'profil';
   const [account, token] = await Promise.all([getAccount(), getAccessToken()]);
   if (!account || !token) notFound();
-  const details = await getDetails(token).catch(() => ({ schoolName: null, dateOfBirth: null, parentConsentAt: null }));
+  const details = await getDetails(token).catch(() => ({ schoolName: null, state: null, dateOfBirth: null, parentConsentAt: null }));
   const name = account.name ?? account.email;
   const href = (s: Section) => `/${lang}/tetapan${s === 'profil' ? '' : `?bahagian=${s}`}`;
 
@@ -99,7 +99,7 @@ async function Settings({ lang, dict, searchParams }: { lang: Locale; dict: Dict
             <Panel title={t.profile.avatar} description={t.profile.avatarHint}>
               <AvatarField userId={account.id} name={name} url={account.avatarUrl} t={t.avatar} errors={dict.auth.errors} />
             </Panel>
-            <ProfileForm locale={lang} values={{ fullName: account.name ?? '', schoolName: details.schoolName ?? '', dateOfBirth: details.dateOfBirth ?? '' }} t={t} errors={dict.auth.errors} />
+            <ProfileForm locale={lang} values={{ fullName: account.name ?? '', schoolName: details.schoolName ?? '', state: details.state ?? '', dateOfBirth: details.dateOfBirth ?? '' }} t={t} errors={dict.auth.errors} />
             <Panel title={t.profile.language} description={t.profile.languageHint}>
               <div className="flex gap-2">
                 {(['ms', 'en'] as const).map((l) => (

@@ -1,6 +1,7 @@
 import type { Caller } from '@edulaunch/nest-kit';
 import type { EntryRoute, ProgramSummary, PublishedRequirement, StudentSnapshot, StudyLevel } from '@edulaunch/contracts';
 import type { Riasec } from '../domain/scoring.js';
+import type { StudentOutlook } from '../domain/outlook.js';
 import type { RecommendationItem } from '../domain/recommendation-list.js';
 
 /** What this service needs from the catalogue service. */
@@ -35,7 +36,8 @@ export abstract class ProfileGateway {
 }
 
 export abstract class RecommendationStore {
-  abstract replaceFor(studentId: string, items: RecommendationItem[]): Promise<void>;
+  /** Replaces the list, and the summary of every programme checked that the statistics read. */
+  abstract replaceFor(studentId: string, items: RecommendationItem[], outlook: StudentOutlook): Promise<void>;
   abstract listFor(studentId: string): Promise<RecommendationItem[]>;
   /** When the student's list was last worked out and with which scoring; null when there is none. */
   abstract status(studentId: string): Promise<{ generatedAt: Date; scoringVersion: number } | null>;

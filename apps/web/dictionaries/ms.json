@@ -352,7 +352,8 @@
       "careerDrafts": "Kerjaya",
       "more": "Lagi",
       "account": "Akaun",
-      "close": "Tutup"
+      "close": "Tutup",
+      "insights": "Statistik pelajar"
     },
     "status": {
       "draft": "Draf",
@@ -1795,7 +1796,148 @@
         }
       }
     },
-    "moreActions": "Tindakan lain"
+    "moreActions": "Tindakan lain",
+    "insights": {
+      "title": "Statistik pelajar",
+      "intro": "Apa yang {count} pelajar di {place} minat, layak dan perlukan.",
+      "introNone": "Apa yang pelajar di seluruh Malaysia minat, layak dan perlukan.",
+      "country": "seluruh Malaysia",
+      "open": "Lihat statistik",
+      "export": "Eksport CSV",
+      "unavailable": "Statistik tidak dapat dibaca sekarang. Cuba lagi sebentar.",
+      "groups": {
+        "all": "Semua",
+        "f1": "Tingkatan 1",
+        "f2": "Tingkatan 2",
+        "f3": "Tingkatan 3",
+        "f45": "Tingkatan 4–5",
+        "spm": "SPM",
+        "spm_eq": "Setaraf SPM",
+        "stpm": "STPM",
+        "stpm_eq": "Setaraf STPM"
+      },
+      "filters": {
+        "label": "Tapisan",
+        "group": "Tahap pelajar",
+        "range": "Tarikh mendaftar",
+        "allTime": "Sepanjang masa",
+        "30": "Mendaftar 30 hari lepas",
+        "90": "Mendaftar 90 hari lepas",
+        "tahun": "Mendaftar tahun ini",
+        "remove": "Buang tapisan {label}"
+      },
+      "base": "Berdasarkan {n} pelajar",
+      "few": "Bawah 5 pelajar",
+      "notEnough": {
+        "title": "Belum cukup data",
+        "count": "{n} daripada {min} pelajar",
+        "few": "Kurang daripada 5 daripada {min} pelajar",
+        "interest": "Dikira selepas pelajar membuat ujian minat.",
+        "match": "Perlukan ujian minat dan keputusan peperiksaan sebenar.",
+        "blockers": "Perlukan keputusan peperiksaan sebenar.",
+        "excellent": "Perlukan pelajar yang ada keputusan dan sudah menyimpan program.",
+        "excellentFew": "Pelajar cemerlang yang menyimpan program belum cukup untuk dibandingkan.",
+        "pathways": "Perlukan keputusan sebenar pelajar lepasan SPM atau STPM.",
+        "states": "Dikira selepas pelajar mengisi \"Negeri anda\" di Tetapan dan membuat ujian minat."
+      },
+      "interest": {
+        "title": "Pelajar minat bidang apa?",
+        "top": "{field} paling diminati: {percent}% pelajar.",
+        "tie": "Beberapa bidang sama popular.",
+        "note": "Seorang pelajar boleh minat lebih daripada satu bidang."
+      },
+      "match": {
+        "title": "Mereka layak untuk bidang yang diminati?",
+        "gap": "Kira-kira {n} daripada 10 pelajar yang minat {field} belum layak.",
+        "even": "Tiada satu bidang yang jurangnya paling ketara.",
+        "none": "Hampir semua pelajar layak untuk bidang yang mereka minat.",
+        "people": "{n} daripada 10 orang belum layak",
+        "eligible": "Layak",
+        "verify": "Perlu disahkan",
+        "notYet": "Belum layak",
+        "unknown": "Belum disemak",
+        "note": "Layak untuk sekurang-kurangnya satu program dalam bidang itu."
+      },
+      "blockers": {
+        "title": "Apa yang paling menghalang mereka?",
+        "grade": "Gred {subject} jadi halangan paling besar.",
+        "gradeOf": "Gred {subject}",
+        "other": "Halangan paling besar: {name}.",
+        "tie": "Beberapa syarat sama kerap menghalang pelajar.",
+        "none": "Tiada satu syarat yang kerap menghalang pelajar.",
+        "note": "Peratus program yang pelajar belum layak kerana syarat itu. Satu program boleh ada beberapa halangan.",
+        "types": {
+          "not_taken": "Subjek yang diminta tidak diambil",
+          "min_credits": "Bilangan kredit tidak cukup",
+          "min_cgpa": "PNGK",
+          "min_muet": "MUET",
+          "related_field": "Bidang pengajian terdahulu",
+          "other": "Syarat lain"
+        }
+      },
+      "excellent": {
+        "title": "Pelajar cemerlang pilih apa?",
+        "top": "{field} jadi pilihan utama: {percent}% pelajar cemerlang menyimpannya.",
+        "tie": "Pelajar cemerlang memilih pelbagai bidang.",
+        "excellent": "Pelajar cemerlang",
+        "others": "Pelajar lain",
+        "programmes": "Program paling banyak disimpan pelajar cemerlang",
+        "note": "Cemerlang: purata gred A, atau PNGK 3.67 ke atas."
+      },
+      "pathways": {
+        "title": "Laluan mana terbuka selepas SPM atau STPM?",
+        "top": "Secara purata, pelajar {group} layak untuk {percent}% program {level}.",
+        "verify": "Kebanyakan pelajar {group} baru disemak pada syarat am.",
+        "eligible": "Layak",
+        "verifyLabel": "Perlu disahkan",
+        "plusVerify": "+{percent}% perlu disahkan",
+        "note": "Purata bahagian program pada peringkat itu yang terbuka kepada seorang pelajar."
+      },
+      "supply": {
+        "title": "Program cukup untuk minat pelajar?",
+        "short": "{percent}% pelajar minat {field}, tetapi hanya {n} daripada {total} program ada dalam bidang itu.",
+        "even": "Bilangan program selari dengan minat pelajar.",
+        "programmesOnly": "{field} ada paling banyak program: {n} daripada {total}.",
+        "interest": "Pelajar yang minat",
+        "programmes": "Program",
+        "waiting": "Minat pelajar belum cukup data, jadi hanya program dipaparkan."
+      },
+      "states": {
+        "title": "Minat ikut negeri",
+        "top": "Minat terhadap {field} paling tinggi di {state}: {percent}% pelajar.",
+        "tie": "Minat terhadap {field} hampir sama di semua negeri.",
+        "field": "Bidang",
+        "cell": "{state}: {percent}% pelajar minat {field}",
+        "empty": "{state}: belum cukup data",
+        "scale": "Peratus pelajar yang minat",
+        "none": "Belum cukup data",
+        "note": "Tekan satu negeri untuk melihat semua carta bagi negeri itu."
+      },
+      "lists": {
+        "stale": "Kelayakan {n} pelajar belum dikira atau sudah lama. Kira semula supaya carta ini tepat.",
+        "refresh": "Kira semula",
+        "running": "Mengira semula: {done} daripada {total} pelajar.",
+        "started": "Pengiraan bermula.",
+        "failed": "Pengiraan tidak dapat dimulakan. Cuba lagi."
+      },
+      "limits": {
+        "title": "Bagaimana angka ini dikira?",
+        "body": "Setiap carta perlukan sekurang-kurangnya 30 pelajar, dan kumpulan bawah 5 pelajar tidak dipaparkan supaya tiada sesiapa boleh dikenal pasti. Minat datang daripada ujian minat. Kelayakan datang daripada keputusan sebenar dan syarat program yang diterbitkan, bukan gred sasaran. \"Perlu disahkan\" bermaksud baru syarat am disemak. Sistem tidak merekod permohonan atau kemasukan universiti, jadi carta ini tidak menunjukkan siapa yang diterima."
+      },
+      "csv": {
+        "question": "Soalan",
+        "item": "Perkara",
+        "measure": "Ukuran",
+        "value": "Nilai",
+        "percent": "Peratus pelajar",
+        "programmes": "Bilangan program",
+        "open": "Purata % program yang layak",
+        "openVerify": "Purata % program perlu disahkan",
+        "blocked": "Peratus program yang belum layak",
+        "base": "Bilangan pelajar",
+        "made": "Dijana"
+      }
+    }
   },
   "footer": {
     "disclaimer": "Penafian: EduLaunch ialah platform bebas. Maklumat program dirujuk kepada sumber rasmi institusi dan agensi berkaitan; sila sahkan dengan pihak berkenaan sebelum membuat permohonan. EduLaunch tidak menjamin tawaran kemasukan.",
@@ -2443,6 +2585,9 @@
       "fullName": "Nama penuh",
       "school": "Sekolah atau institusi",
       "schoolHint": "Pilihan. Membantu kami menyesuaikan maklumat untuk anda.",
+      "state": "Negeri anda",
+      "stateHint": "Pilihan. Hanya digunakan untuk statistik keseluruhan, bukan untuk cadangan anda.",
+      "stateEmpty": "Belum dipilih",
       "dateOfBirth": "Tarikh lahir",
       "dateOfBirthHint": "Pilihan. Pelajar bawah 18 tahun memerlukan persetujuan ibu bapa untuk sesetengah ciri.",
       "language": "Bahasa",

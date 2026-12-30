@@ -12,6 +12,11 @@ import { DrizzleRecommendationStore } from './modules/recommendations/infrastruc
 import { GenerateRecommendations } from './modules/recommendations/application/generate-recommendations.use-case.js';
 import { RecomputeOnChange } from './modules/recommendations/application/recompute-on-change.listener.js';
 import { RecommendationsController } from './modules/recommendations/presentation/recommendations.controller.js';
+import { InsightSources, InsightStore } from './modules/insights/application/ports.js';
+import { InsightsService } from './modules/insights/application/insights.service.js';
+import { DrizzleInsightStore } from './modules/insights/infrastructure/drizzle-insight.store.js';
+import { HttpInsightSources } from './modules/insights/infrastructure/http-insight.sources.js';
+import { InsightsController } from './modules/insights/presentation/insights.controller.js';
 
 @Module({
   imports: [
@@ -19,7 +24,7 @@ import { RecommendationsController } from './modules/recommendations/presentatio
     MessagingModule.forRoot({ serviceName: 'recommendation', url: env.RABBITMQ_URL }),
     HealthModule,
   ],
-  controllers: [RecommendationsController, EligibilityController, PathwaysController],
+  controllers: [RecommendationsController, EligibilityController, PathwaysController, InsightsController],
   providers: [
     CheckEligibility,
     FindPathways,
@@ -29,6 +34,13 @@ import { RecommendationsController } from './modules/recommendations/presentatio
     { provide: TextEmbedder, useFactory: () => new TransformersEmbedder({ enabled: env.EMBEDDINGS === 'on', modelsDir: env.MODELS_DIR, model: env.EMBEDDING_MODEL }) },
     GenerateRecommendations,
     RecomputeOnChange,
+    {
+      provide: InsightSources,
+      useFactory: (catalogue: CatalogueGateway) => new HttpInsightSources(catalogue, { catalogue: env.CATALOGUE_URL, profile: env.PROFILE_URL }, env.INTERNAL_TOKEN),
+      inject: [CatalogueGateway],
+    },
+    { provide: InsightStore, useClass: DrizzleInsightStore },
+    InsightsService,
   ],
 })
 export class AppModule {}

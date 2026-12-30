@@ -3,10 +3,12 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { DismissUpdates } from '@/components/admin/dismiss-updates';
 import { PartsLegend, Ring, StackBar, percent } from '@/components/admin/charts';
+import { answers } from '@/components/admin/insights/questions';
 import { AdminIcon, type AdminIconName } from '@/components/admin/icons';
 import { AdminHeading, ButtonLink, Callout, Card, IconTile, LoadError, Monogram, MoreLink, STATUS_TONE, focusRing, timeAgo, type Tone } from '@/components/admin/ui';
 import { DataGaps, INFO_ONLY_GAPS, type ReviewStatus } from '@/lib/admin/api';
 import { toFixCount } from '@/lib/admin/data-gaps';
+import { getInsights } from '@/lib/admin/insights';
 import { loadOverview } from '@/lib/admin/overview';
 import { withFrom } from '@/lib/admin/trail';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -120,6 +122,10 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
           </ul>
         </nav>
       )}
+      {/* Its own load: the statistics never hold up, or hide, the day's work. */}
+      <Suspense fallback={<div aria-hidden className="h-[120px] animate-pulse rounded-[14px] bg-white motion-reduce:animate-none" />}>
+        <StudentsAtAGlance locale={locale} dict={dict} />
+      </Suspense>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           {reminders.length > 0 && (
@@ -265,5 +271,36 @@ async function AdminHome({ locale, dict }: { locale: Locale; dict: Dictionary })
         </div>
       </div>
     </>
+  );
+}
+
+/** The key figures of the statistics page; left out when they cannot be read. */
+async function StudentsAtAGlance({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const data = await getInsights((await getAccessToken())!, '').catch(() => null);
+  if (!data) return null;
+  const t = dict.admin.insights;
+  const { interest, match, blockers } = answers({ data, locale, dict });
+  const found = [
+    { title: t.interest.title, answer: interest },
+    { title: t.match.title, answer: match },
+    { title: t.blockers.title, answer: blockers },
+  ].filter((x) => x.answer);
+  return (
+    <Card title={t.title} icon="users" action={<MoreLink href={`/${locale}/admin/statistik`}>{t.open}</MoreLink>}>
+      {found.length ? (
+        <dl className="grid gap-4 md:grid-cols-3">
+          {found.map((x) => (
+            <div key={x.title} className="flex flex-col gap-1">
+              <dt className="text-[13px] text-muted">{x.title}</dt>
+              <dd className="text-[15px] font-semibold leading-snug">{x.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-navy">{t.notEnough.title}.</span> {t.notEnough.interest}
+        </p>
+      )}
+    </Card>
   );
 }

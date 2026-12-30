@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { connectTestDatabase } from '@edulaunch/nest-kit/testing';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import * as schema from '../../../infrastructure/db/schema.js';
+import type { StudentOutlook } from '../domain/outlook.js';
 import type { RecommendationItem } from '../domain/recommendation-list.js';
 import { SCORING_VERSION, STALE_VERSION } from '../domain/recommendation-list.js';
 import { DrizzleRecommendationStore } from './drizzle-recommendation.store.js';
@@ -37,6 +38,8 @@ const item = (over: Partial<RecommendationItem> = {}): RecommendationItem => ({
   ...over,
 });
 
+const outlook: StudentOutlook = { fields: [], levels: [], missed: 0, blockers: [], isTargetBased: false };
+
 const newStudent = () => {
   const id = randomUUID();
   studentsUsed.push(id);
@@ -45,6 +48,7 @@ const newStudent = () => {
 
 afterAll(async () => {
   await db.delete(schema.recommendations).where(inArray(schema.recommendations.studentId, studentsUsed));
+  await db.delete(schema.studentOutlooks).where(inArray(schema.studentOutlooks.studentId, studentsUsed));
   await close();
 });
 
@@ -54,7 +58,7 @@ describe('DrizzleRecommendationStore (integration)', () => {
     const top = item({ score: 81, isTopMatch: true, offerChance: 'high', offerMargin: 3.5 });
     const second = item({ score: 90 });
     const third = item({ score: 40, eligibility: 'almost', missing: ['Physics needs C (you have D)'] });
-    await store.replaceFor(studentId, [third, second, top]);
+    await store.replaceFor(studentId, [third, second, top], outlook);
 
     const list = await store.listFor(studentId);
     expect(list.map((i) => i.programId)).toEqual([top.programId, second.programId, third.programId]);
@@ -66,7 +70,7 @@ describe('DrizzleRecommendationStore (integration)', () => {
     const studentId = newStudent();
     const notYet = item({ score: 99, eligibility: 'not_yet', details: { ...item().details, unmet: [[{ type: 'min_cgpa', subjectId: null, required: 3, actual: 2.5, passed: false }]] } });
     const eligible = item({ score: 20 });
-    await store.replaceFor(studentId, [notYet, eligible]);
+    await store.replaceFor(studentId, [notYet, eligible], outlook);
 
     const list = await store.listFor(studentId);
     expect(list.map((i) => i.programId)).toEqual([eligible.programId, notYet.programId]);
@@ -80,9 +84,9 @@ describe('DrizzleRecommendationStore (integration)', () => {
   it('replaces the whole list for a student, and leaves other students alone', async () => {
     const a = newStudent();
     const b = newStudent();
-    await store.replaceFor(a, [item(), item()]);
-    await store.replaceFor(b, [item()]);
-    await store.replaceFor(a, [item({ score: 55 })]);
+    await store.replaceFor(a, [item(), item()], outlook);
+    await store.replaceFor(b, [item()], outlook);
+    await store.replaceFor(a, [item({ score: 55 })], outlook);
 
     expect(await store.listFor(a)).toHaveLength(1);
     expect(await store.listFor(b)).toHaveLength(1);
@@ -90,8 +94,8 @@ describe('DrizzleRecommendationStore (integration)', () => {
 
   it('clears a list when given no items', async () => {
     const s = newStudent();
-    await store.replaceFor(s, [item()]);
-    await store.replaceFor(s, []);
+    await store.replaceFor(s, [item()], outlook);
+    await store.replaceFor(s, [], outlook);
     expect(await store.listFor(s)).toEqual([]);
   });
 
@@ -102,12 +106,12 @@ describe('DrizzleRecommendationStore (integration)', () => {
       .transaction(async (tx) => {
         const inside = new DrizzleRecommendationStore(tx as unknown as typeof db);
         const [a, b] = [newStudent(), newStudent()];
-        await inside.replaceFor(a, [item()]);
-        await inside.replaceFor(b, [item()]);
+        await inside.replaceFor(a, [item()], outlook);
+        await inside.replaceFor(b, [item()], outlook);
         await inside.markAllStale();
         expect((await inside.status(a))?.scoringVersion).toBe(STALE_VERSION);
         expect((await inside.status(b))?.scoringVersion).toBe(STALE_VERSION);
-        await inside.replaceFor(a, [item()]);
+        await inside.replaceFor(a, [item()], outlook);
         expect((await inside.status(a))?.scoringVersion).toBe(SCORING_VERSION);
         throw undo;
       })
@@ -116,10 +120,24 @@ describe('DrizzleRecommendationStore (integration)', () => {
       });
   });
 
+  it('keeps the outlook beside the list, with the day of the first one, and forgets both', async () => {
+    const s = newStudent();
+    const kept = async () => (await db.select().from(schema.studentOutlooks).where(eq(schema.studentOutlooks.studentId, s)))[0];
+    await store.replaceFor(s, [item()], outlook);
+    const first = await kept();
+    await store.replaceFor(s, [], { ...outlook, isTargetBased: true });
+    const second = await kept();
+    expect(second?.outlook.isTargetBased).toBe(true);
+    expect(second?.scoringVersion).toBe(SCORING_VERSION);
+    expect(second?.firstGeneratedAt).toEqual(first?.firstGeneratedAt);
+    await store.forget(s);
+    expect(await kept()).toBeUndefined();
+  });
+
   it('takes two replacements of the same list at once', async () => {
     const s = newStudent();
     const same = item();
-    await Promise.all([store.replaceFor(s, [same]), store.replaceFor(s, [same]), store.replaceFor(s, [same])]);
+    await Promise.all([store.replaceFor(s, [same], outlook), store.replaceFor(s, [same], outlook), store.replaceFor(s, [same], outlook)]);
     expect(await store.listFor(s)).toHaveLength(1);
   });
 });
