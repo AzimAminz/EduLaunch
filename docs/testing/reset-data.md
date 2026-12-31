@@ -15,7 +15,7 @@ Reset memadam semua rekod dan semua akaun. Struktur pangkalan data kekal. Skrip 
    node tools/scripts/reset-data.mjs --backup <fail backup> --yes
    ```
 
-3. Masukkan 30 soalan ujian minat daripada `services/profile/drizzle/0013_interest_test_mini_ip.sql`, dengan log masuk pangkalan data servis profile.
+3. Masukkan 30 soalan ujian minat daripada `services/profile/drizzle/0013_interest_test_mini_ip.sql` dan kemudian `services/profile/drizzle/0018_plain_interest_questions.sql` (ayat yang lebih mudah), dengan log masuk pangkalan data servis profile.
 
 4. Isi data asas (dari `services/catalogue`), kemudian akaun:
 

@@ -4,6 +4,7 @@ import { lang as rootLang } from 'next/root-params';
 import { InterestTest } from '@/components/interests/interest-test';
 import { Rimau } from '@/components/interests/pixel';
 import { Confetti, RetakeButton } from '@/components/interests/result-parts';
+import { InfoTip } from '@/components/ui/info-tip';
 import { Pending } from '@/components/ui/pending';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
@@ -94,15 +95,15 @@ function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: 
         <Hexagon scores={result.scores} top={top} label={t.result.chartLabel} names={Object.fromEntries(RIASEC.map((x) => [x, t.types[x].name])) as Record<RiasecType, string>} />
       </section>
 
-      {/* The three types: one line each, the fields as chips, more on request. */}
+      {/* The three types: what each means behind an "i", the fields as chips. */}
       <ol className="grid gap-3 md:grid-cols-3">
         {top.map((type, i) => (
           <li key={type} className="flex flex-col gap-3 rounded-[18px] bg-white p-5">
             <div className="flex items-center gap-3">
               <span className={`grid size-11 place-items-center rounded-[6px] text-[22px] font-bold ${i === 0 ? 'bg-yellow' : 'bg-blue'}`}>{type}</span>
-              <div className="flex flex-col">
+              <div className="flex items-center gap-1.5">
                 <p className="text-[17px] font-semibold leading-tight">{t.types[type].name}</p>
-                <p className="text-sm text-muted">{t.types[type].tagline}</p>
+                <InfoTip text={t.types[type].body} />
               </div>
             </div>
             <ul className="flex flex-wrap gap-1.5">
@@ -112,12 +113,6 @@ function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: 
                 </li>
               ))}
             </ul>
-            <details className="group text-sm">
-              <summary className="cursor-pointer list-none font-semibold text-[#2f5bd3] [&::-webkit-details-marker]:hidden">
-                {t.result.more} <span className="inline-block transition-transform group-open:rotate-90">›</span>
-              </summary>
-              <p className="pt-2">{t.types[type].body}</p>
-            </details>
           </li>
         ))}
       </ol>

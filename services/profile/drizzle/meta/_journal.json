@@ -127,6 +127,13 @@
       "when": 1798590059909,
       "tag": "0017_student_state",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798677578682,
+      "tag": "0018_plain_interest_questions",
+      "breakpoints": true
     }
   ]
 }
