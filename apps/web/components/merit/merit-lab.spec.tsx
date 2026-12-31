@@ -60,21 +60,33 @@ describe('MeritLab', () => {
     expect(screen.getByRole('combobox', { name: 'Fizik' })).toBe(physics);
   });
 
-  it('keeps the stream in step with the subjects until the student picks one', async () => {
+  it('keeps the stream in step with the subjects until the student tries another', async () => {
     lab();
     const stream = screen.getByRole('combobox', { name: 'Aliran' });
+    const note = () => screen.queryByText(ms.meritLab.shortOfStem);
+    const pick = (name: string, grade: string) => userEvent.selectOptions(screen.getByRole('combobox', { name }), grade);
     expect(stream).toHaveValue('stem_a');
-    await userEvent.click(screen.getByRole('button', { name: 'Tambah subjek' }));
-    await userEvent.type(screen.getByRole('combobox', { name: 'Subjek' }), 'computer{Enter}');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Gred' }), 'A');
-    await userEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    expect(stream).toHaveValue('stem_c');
-    await userEvent.selectOptions(stream, 'humanities');
-    await userEvent.click(screen.getByRole('button', { name: 'Buang Sains Komputer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Buang' }));
-    expect(screen.queryByRole('combobox', { name: 'Sains Komputer' })).not.toBeInTheDocument();
+    expect(note()).not.toBeInTheDocument();
+    // Three of the four sciences make no STEM stream: say so, and keep the fourth one there to fill in.
+    await pick('Fizik', 'A');
+    await pick('Kimia', 'A');
+    await pick('Matematik Tambahan', 'A');
     expect(stream).toHaveValue('humanities');
-    await userEvent.selectOptions(stream, 'Pilih automatik');
+    expect(note()).toBeInTheDocument();
+    await pick('Biologi', 'B');
     expect(stream).toHaveValue('stem_a');
+    expect(note()).not.toBeInTheDocument();
+    await userEvent.selectOptions(stream, 'stem_c');
+    await pick('Biologi', '');
+    expect(stream).toHaveValue('stem_c');
+    await userEvent.selectOptions(stream, 'Pilih automatik');
+    expect(stream).toHaveValue('humanities');
+  });
+
+  it('calls it a trial when another stream is chosen', async () => {
+    lab();
+    expect(screen.getByText('Keputusan sebenar')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Aliran' }), 'stem_c');
+    expect(screen.getByText('Cubaan')).toBeInTheDocument();
   });
 });

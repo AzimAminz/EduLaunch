@@ -2396,10 +2396,10 @@
       "humanities": "Kemanusiaan, sastera ikhtisas dan lain-lain"
     },
     "streamHint": {
-      "stem_a": "Subjek pakej: Biologi, Fizik, Kimia atau Matematik Tambahan (dua terbaik).",
-      "stem_b": "Subjek pakej: subjek STEM A atau subjek teknikal seperti Sains Komputer dan Pengajian Kejuruteraan (dua terbaik).",
-      "stem_c": "Subjek pakej: satu subjek vokasional atau teknikal.",
-      "humanities": "Subjek pakej: bahasa, kesusasteraan, pengajian Islam, kemanusiaan dan seni (dua terbaik)."
+      "stem_a": "Ambil keempat-empat: Fizik, Kimia, Biologi dan Matematik Tambahan.",
+      "stem_b": "Ambil Matematik Tambahan, dua daripada Fizik, Kimia dan Biologi, serta satu elektif lain.",
+      "stem_c": "Ambil dua subjek teknikal, contohnya Sains Komputer dan Reka Cipta, atau satu subjek vokasional.",
+      "humanities": "Untuk pelajar yang tidak memenuhi syarat STEM A, B atau C."
     },
     "part": {
       "universal": "Universal",
@@ -2461,7 +2461,8 @@
     "grade": "Gred",
     "add": "Tambah",
     "cancel": "Batal",
-    "fromSpm": "Merit ini dikira daripada keputusan SPM anda."
+    "fromSpm": "Merit ini dikira daripada keputusan SPM anda.",
+    "shortOfStem": "Subjek belum cukup untuk STEM. Dah isi semua subjek?"
   },
   "meritStanding": {
     "title": "Merit anda berbanding purata program",

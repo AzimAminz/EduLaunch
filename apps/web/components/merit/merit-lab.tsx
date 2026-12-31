@@ -7,7 +7,7 @@ import { Dropdown } from '@/components/ui/dropdown';
 import { InfoTip } from '@/components/ui/info-tip';
 import { Modal } from '@/components/ui/modal';
 import { format, type Dictionary } from '@/lib/i18n/locale';
-import { SPM_STREAMS, bestStream, isPackageSubject } from '@/lib/merit/stream';
+import { SPM_STREAMS, isPackageSubject, isShortOfStem, startingStream } from '@/lib/merit/stream';
 
 type T = Dictionary['meritLab'];
 
@@ -102,9 +102,10 @@ export function MeritLab({
   };
   const id = useId();
   const [rows, setRows] = useState<Row[]>(start);
-  // The best stream for the subjects on the page, worked out again as they change, until the student picks their own.
+  // The official stream for the subjects on the page, worked out again as they change, until the student tries another.
   const [ownStream, setOwnStream] = useState<SpmStream | null>(null);
-  const autoStream = useMemo(() => bestStream(rows.map((r) => ({ subject: r.name, grade: r.grade }))), [rows]);
+  const taken = useMemo(() => rows.filter((r) => r.grade).map((r) => ({ subject: r.name, grade: r.grade })), [rows]);
+  const autoStream = useMemo(() => startingStream(taken), [taken]);
   const stream = ownStream ?? autoStream;
   const [koko, setKokoState] = useState(cocurricular.toFixed(2));
   const setKoko = (value: string) => {
@@ -121,14 +122,18 @@ export function MeritLab({
 
   const kokoValue = Math.min(Math.max(Number.parseFloat(koko) || 0, 0), 10);
   const pngkValue = Math.min(Math.max(Number.parseFloat(pngk) || 0, 0), 4);
-  const spm = useMemo(() => spmMerit(rows.filter((r) => r.grade).map((r) => ({ subject: r.name, grade: r.grade })), stream, kokoValue), [rows, stream, kokoValue]);
+  const spm = useMemo(() => spmMerit(taken, stream, kokoValue), [taken, stream, kokoValue]);
   const merit = mode === 'spm' ? spm.merit : mode === 'cgpa' ? cgpaMerit(pngkValue, kokoValue).merit : diplomaMerit(pngkValue);
-  const changed = mode === 'spm' ? rows.some((r) => r.grade !== (r.saved ?? '')) : cgpa !== null && pngkValue !== cgpa;
+  const changed = mode === 'spm' ? stream !== autoStream || rows.some((r) => r.grade !== (r.saved ?? '')) : cgpa !== null && pngkValue !== cgpa;
   const label = changed || basis === 'none' ? t.basis.simulation : basis === 'actual' ? t.basis.actual : t.basis.target;
 
   // The order holds still while grades are filled in: saved subjects, then the listed package subjects, then added ones.
   const packageAll = catalogue.filter((c) => isPackageSubject(c.name, stream));
-  const listed = packageAll.length <= MAX_LISTED ? packageAll.filter((c) => !subjects.some((x) => x.name === c.name)) : [];
+  // With no saved elective the page starts on STEM A; its subjects stay listed while the stream changes with each grade.
+  const blank = !ownStream && startingStream(subjects.map((s) => ({ subject: s.name, grade: s.grade }))) === 'stem_a' && !subjects.some((s) => isPackageSubject(s.name, 'stem_a'));
+  const ready = blank ? catalogue.filter((c) => isPackageSubject(c.name, 'stem_a')) : packageAll.length <= MAX_LISTED ? packageAll : [];
+  const listed = ready.filter((c) => !subjects.some((x) => x.name === c.name));
+  const shortOfStem = !ownStream && isShortOfStem(taken);
   const isListed = (name: string) => listed.some((c) => c.name === name);
   const others: Row[] = [
     ...rows.filter((r) => !isSpmUniversal(r.name) && r.saved !== null),
@@ -234,6 +239,8 @@ export function MeritLab({
               </span>
             </div>
 
+            {shortOfStem && <p className="-mt-1 rounded-[12px] bg-cream px-3 py-2 text-[13px]">{t.shortOfStem}</p>}
+
             <div className={divided}>
               <h2>
                 <StepTitle n={2}>{t.required}</StepTitle>
@@ -291,7 +298,7 @@ export function MeritLab({
 
         <div className="flex flex-col gap-3 px-1 text-[13px]">
           {mode === 'spm' && spm.universal.missing.length > 0 && <p className="font-semibold">{t.missingUniversal}</p>}
-          {mode === 'spm' && spm.package.subjects.length < SpmStreams[stream].count && <p className="font-semibold">{t.missingPackage}</p>}
+          {mode === 'spm' && !shortOfStem && spm.package.subjects.length < SpmStreams[stream].count && <p className="font-semibold">{t.missingPackage}</p>}
           <p>{t.disclaimer}</p>
           <details>
             <summary className={`-my-2.5 inline-flex h-11 cursor-pointer list-none items-center rounded-[8px] font-semibold underline underline-offset-4 ${ring} [&::-webkit-details-marker]:hidden`}>{t.how}</summary>

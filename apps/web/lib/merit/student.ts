@@ -1,11 +1,10 @@
 import 'server-only';
-import { cgpaMerit, diplomaMerit, spmMerit } from '@edulaunch/contracts';
+import { cgpaMerit, diplomaMerit, spmMerit, spmStream } from '@edulaunch/contracts';
 import { cookies } from 'next/headers';
 import { getReferenceData, localName } from '@/lib/catalogue/api';
 import type { Locale } from '@/lib/i18n/locale';
 import { getMe, listRecords } from '@/lib/profile/api';
 import type { MeritMode } from './compare';
-import { bestStream } from './stream';
 
 /** The co-curricular mark the student last set in Merit Lab (this browser only); full marks until then. */
 export const KOKO_COOKIE = 'edulaunch_koko';
@@ -81,7 +80,7 @@ export function studentMerit(inputs: MeritInputs): number | null {
   if (inputs.mode === 'spm') {
     if (inputs.subjects.length === 0) return null;
     const results = inputs.subjects.map((s) => ({ subject: s.name, grade: s.grade }));
-    return spmMerit(results, bestStream(results), inputs.cocurricular).merit;
+    return spmMerit(results, spmStream(results), inputs.cocurricular).merit;
   }
   if (inputs.cgpa === null) return null;
   return inputs.mode === 'cgpa' ? cgpaMerit(inputs.cgpa, inputs.cocurricular).merit : diplomaMerit(inputs.cgpa);

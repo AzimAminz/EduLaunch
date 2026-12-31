@@ -2396,10 +2396,10 @@
       "humanities": "Humanities, professional arts and others"
     },
     "streamHint": {
-      "stem_a": "Package subjects: Biology, Physics, Chemistry or Additional Mathematics (best two).",
-      "stem_b": "Package subjects: STEM A subjects or technical subjects such as Computer Science and Engineering Studies (best two).",
-      "stem_c": "Package subject: one vocational or technical subject.",
-      "humanities": "Package subjects: languages, literature, Islamic studies, humanities and arts (best two)."
+      "stem_a": "Takes all four: Physics, Chemistry, Biology and Additional Mathematics.",
+      "stem_b": "Takes Additional Mathematics, two of Physics, Chemistry and Biology, and one more elective.",
+      "stem_c": "Takes two technical subjects, such as Computer Science and Design (Reka Cipta), or one vocational subject.",
+      "humanities": "For students who do not meet the rules for STEM A, B or C."
     },
     "part": {
       "universal": "Universal",
@@ -2455,13 +2455,14 @@
     "autoStream": "Choose automatically",
     "required": "Required subjects",
     "others": "Other subjects you took",
-    "pickGrade": "Choose grade",
+    "pickGrade": "Pick grade",
     "subject": "Subject",
     "pickSubject": "Search or choose a subject",
     "grade": "Grade",
     "add": "Add",
     "cancel": "Cancel",
-    "fromSpm": "This merit comes from your SPM results."
+    "fromSpm": "This merit comes from your SPM results.",
+    "shortOfStem": "Not enough subjects for STEM yet. Have you added them all?"
   },
   "meritStanding": {
     "title": "Your merit against the programme average",
