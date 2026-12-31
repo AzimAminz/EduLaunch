@@ -2383,14 +2383,11 @@
     "improveBodyGeneral": "Jika anda mencapai gred ini, anda memenuhi syarat am. Syarat Khas masih perlu disemak dengan universiti:"
   },
   "meritLab": {
-    "eyebrow": "KALKULATOR MERIT",
     "title": "Jom kira merit anda!",
-    "intro": "Terokai markah merit anda menggunakan formula rasmi. Cuba gred berbeza dan lihat kesannya tanpa mengubah keputusan sebenar anda.",
-    "gradesTitle": "Keputusan SPM anda",
+    "gradesTitle": "Gred SPM",
     "cgpaTitle": "PNGK anda",
-    "fromActual": "Diambil daripada keputusan SPM sebenar dalam profil anda.",
-    "fromTarget": "Diambil daripada gred sasaran SPM dalam profil anda.",
-    "noRecord": "Profil anda belum ada keputusan SPM. Isi gred di bawah untuk mencuba.",
+    "fromActual": "Cuba tukar gred. Keputusan sebenar anda tidak berubah.",
+    "fromTarget": "Cuba tukar gred. Gred sasaran anda tidak berubah.",
     "stream": "Aliran",
     "streams": {
       "stem_a": "STEM A",
@@ -2407,11 +2404,8 @@
     "part": {
       "universal": "Universal",
       "package": "Pakej",
-      "additional": "Tambahan",
-      "notCounted": "Tidak dikira"
+      "additional": "Tambahan"
     },
-    "wasGrade": "asalnya {grade}",
-    "gradeFor": "Gred {subject}",
     "remove": "Buang {subject}",
     "confirmRemove": {
       "title": "Buang subjek?",
@@ -2420,20 +2414,18 @@
       "confirm": "Buang"
     },
     "addSubject": "Tambah subjek",
-    "add": "Tambah",
-    "cgpa": "PNGK (0.00 – 4.00)",
+    "cgpa": "PNGK",
     "cocurricular": "Kokurikulum",
-    "cocurricularHint": "Markah 0 – 10 daripada rekod kokurikulum sekolah anda. Jika belum tahu, biarkan sebagai anggaran.",
+    "cocurricularHint": "0 hingga 10, dari sekolah. Belum tahu? Guna 10.",
     "resultTitle": "Markah merit anda",
-    "outOf": "daripada 100",
     "basis": {
-      "actual": "Berdasarkan keputusan sebenar anda",
-      "target": "Anggaran berdasarkan gred sasaran anda",
-      "simulation": "Simulasi: anda menukar keputusan di sebelah"
+      "actual": "Keputusan sebenar",
+      "target": "Gred sasaran",
+      "simulation": "Cubaan"
     },
     "academic": "Akademik",
-    "missingUniversal": "Satu atau lebih subjek universal belum ada gred, jadi ia dikira sifar.",
-    "missingPackage": "Subjek pakej untuk aliran ini belum cukup, jadi bahagian pakej kurang daripada penuh.",
+    "missingUniversal": "Subjek universal tanpa gred dikira sifar.",
+    "missingPackage": "Subjek pakej belum cukup untuk aliran ini.",
     "formula": {
       "spm": "Formula: universal (40) + pakej (30) + tambahan (10), ditukar kepada 90, campur kokurikulum (10).",
       "cgpa": "Formula: (PNGK ÷ 4.00) × 90, campur kokurikulum (10).",
@@ -2441,27 +2433,35 @@
     },
     "source": "Kalkulator merit ePanduan, Kementerian Pendidikan Tinggi",
     "checked": "disemak 8 Nov 2026",
-    "disclaimer": "Ini anggaran untuk perancangan. Markah rasmi ditentukan semasa permohonan, dan merit tidak menjamin tawaran.",
+    "disclaimer": "Ini anggaran. Merit tidak menjamin tawaran.",
     "aLevel": "Tiada formula merit rasmi untuk A-Level, jadi merit di bawah dikira daripada keputusan SPM anda.",
     "addResults": "Mahu hasil yang tepat untuk anda?",
     "addResultsLink": "Isi keputusan dalam profil",
-    "nextTitle": "Dari merit kepada pilihan program",
-    "nextBody": "Bandingkan merit anda dengan purata merit program yang anda minati.",
     "nextAction": "Cari program",
-    "titleTarget": "Merit sasaran anda.",
-    "introTarget": "Merit dikira daripada gred sasaran SPM dalam profil anda dengan formula rasmi. Cuba naikkan satu gred dan lihat kesannya; profil anda tidak berubah.",
+    "titleTarget": "Merit sasaran anda",
     "resultTitleTarget": "Merit sasaran anda",
     "early": {
-      "title": "Merit bermula di Tingkatan 4.",
-      "intro": "Markah merit dikira daripada keputusan SPM, iaitu subjek teras, subjek aliran dan kokurikulum. Di Tingkatan 1–3, anda belum memilih aliran, jadi belum ada merit untuk dikira.",
+      "title": "Merit bermula di Tingkatan 4",
       "nowTitle": "Yang berguna sekarang",
       "now": [
-        "Kenali minat anda supaya pilihan aliran di Tingkatan 4 lebih yakin.",
-        "Teroka program universiti dan lihat subjek SPM yang biasanya diperlukan.",
-        "Bila anda masuk Tingkatan 4, isi gred sasaran SPM dalam profil; Kalkulator Merit akan muncul di menu."
+        "Kenali minat anda sebelum pilih aliran.",
+        "Lihat subjek SPM yang diminta oleh universiti.",
+        "Isi gred sasaran SPM bila anda di Tingkatan 4."
       ],
       "interest": "Mula ujian minat"
-    }
+    },
+    "how": "Cara kira",
+    "noMatches": "Tiada padanan",
+    "autoStream": "Pilih automatik",
+    "required": "Subjek wajib",
+    "others": "Subjek lain yang anda ambil",
+    "pickGrade": "Pilih gred",
+    "subject": "Subjek",
+    "pickSubject": "Cari atau pilih subjek",
+    "grade": "Gred",
+    "add": "Tambah",
+    "cancel": "Batal",
+    "fromSpm": "Merit ini dikira daripada keputusan SPM anda."
   },
   "meritStanding": {
     "title": "Merit anda berbanding purata program",

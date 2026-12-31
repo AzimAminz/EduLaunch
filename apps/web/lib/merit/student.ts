@@ -1,10 +1,11 @@
 import 'server-only';
-import { SpmStreams, cgpaMerit, diplomaMerit, spmMerit, suggestSpmStream, type SpmStream } from '@edulaunch/contracts';
+import { cgpaMerit, diplomaMerit, spmMerit } from '@edulaunch/contracts';
 import { cookies } from 'next/headers';
 import { getReferenceData, localName } from '@/lib/catalogue/api';
 import type { Locale } from '@/lib/i18n/locale';
 import { getMe, listRecords } from '@/lib/profile/api';
 import type { MeritMode } from './compare';
+import { bestStream } from './stream';
 
 /** The co-curricular mark the student last set in Merit Lab (this browser only); full marks until then. */
 export const KOKO_COOKIE = 'edulaunch_koko';
@@ -18,7 +19,7 @@ export interface MeritInputs {
   /** SPM grades with the subject's official name and its name in the page language. */
   subjects: Array<{ name: string; label: string; grade: string }>;
   /** Every SPM subject, for Merit Lab's "add a subject". */
-  catalogue: Array<{ name: string; label: string }>;
+  catalogue: Array<{ name: string; label: string; keywords: string[] }>;
   cgpa: number | null;
   higherQualification: string | null;
   /** The student's education level (null before onboarding). */
@@ -66,19 +67,13 @@ export async function loadMeritInputs(token: string, locale: Locale): Promise<Me
       const subject = byId.get(s.subjectId);
       return subject ? [{ name: subject.name, label: localName(subject, locale), grade: s.grade }] : [];
     }),
-    catalogue: spmSubjects.map((s) => ({ name: s.name, label: localName(s, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale)),
+    catalogue: spmSubjects.map((s) => ({ name: s.name, label: localName(s, locale), keywords: [s.name, s.nameEn ?? '', ...s.aliases].filter(Boolean) })).sort((a, b) => a.label.localeCompare(b.label, locale)),
     cgpa: null,
     higherQualification: higher,
     level: me.educationLevel,
     cocurricular,
     priorName: higherRecord?.programmeName ?? higherRecord?.customFieldName ?? null,
   };
-}
-
-/** The stream that gives these SPM results the best merit (ties go to the stream the subjects suggest). */
-export function bestStream(results: Array<{ subject: string; grade: string }>): SpmStream {
-  const streams = Object.keys(SpmStreams) as SpmStream[];
-  return streams.reduce((best, s) => (spmMerit(results, s, 0).merit > spmMerit(results, best, 0).merit ? s : best), suggestSpmStream(results));
 }
 
 /** The student's merit from their profile, or null when there is nothing to work it out from. */

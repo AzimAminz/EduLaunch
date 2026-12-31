@@ -2383,14 +2383,11 @@
     "improveBodyGeneral": "If you reach these grades, you meet the general requirements. The programme's own requirements still need checking with the university:"
   },
   "meritLab": {
-    "eyebrow": "MERIT CALCULATOR",
     "title": "Let's calculate your merit!",
-    "intro": "Explore your merit score using the official formula. Try different grades and see how they affect your score without changing your actual results.",
-    "gradesTitle": "Your SPM results",
+    "gradesTitle": "SPM grades",
     "cgpaTitle": "Your CGPA",
-    "fromActual": "Taken from the actual SPM results in your profile.",
-    "fromTarget": "Taken from the SPM target grades in your profile.",
-    "noRecord": "Your profile has no SPM results yet. Fill in grades below to try it.",
+    "fromActual": "Try other grades. Your real results stay the same.",
+    "fromTarget": "Try other grades. Your target grades stay the same.",
     "stream": "Stream",
     "streams": {
       "stem_a": "STEM A",
@@ -2407,11 +2404,8 @@
     "part": {
       "universal": "Universal",
       "package": "Package",
-      "additional": "Additional",
-      "notCounted": "Not counted"
+      "additional": "Additional"
     },
-    "wasGrade": "was {grade}",
-    "gradeFor": "Grade for {subject}",
     "remove": "Remove {subject}",
     "confirmRemove": {
       "title": "Remove subject?",
@@ -2420,20 +2414,18 @@
       "confirm": "Remove"
     },
     "addSubject": "Add a subject",
-    "add": "Add",
-    "cgpa": "CGPA (0.00 – 4.00)",
+    "cgpa": "CGPA",
     "cocurricular": "Co-curricular",
-    "cocurricularHint": "A mark from 0 to 10 from your school co-curricular record. If you do not know it yet, leave it as an estimate.",
+    "cocurricularHint": "0 to 10, from your school. Not sure? Use 10.",
     "resultTitle": "Your merit",
-    "outOf": "out of 100",
     "basis": {
-      "actual": "Based on your actual results",
-      "target": "An estimate from your target grades",
-      "simulation": "Simulation: you changed the results beside it"
+      "actual": "Actual results",
+      "target": "Target grades",
+      "simulation": "Trying out"
     },
     "academic": "Academic",
-    "missingUniversal": "One or more universal subjects have no grade, so they count as zero.",
-    "missingPackage": "There are not enough package subjects for this stream, so the package part is not full.",
+    "missingUniversal": "Universal subjects without a grade count as zero.",
+    "missingPackage": "Not enough package subjects for this stream yet.",
     "formula": {
       "spm": "Formula: universal (40) + package (30) + additional (10), converted to 90, plus co-curricular (10).",
       "cgpa": "Formula: (CGPA ÷ 4.00) × 90, plus co-curricular (10).",
@@ -2441,27 +2433,35 @@
     },
     "source": "ePanduan merit calculator, Ministry of Higher Education",
     "checked": "checked 8 Nov 2026",
-    "disclaimer": "This is an estimate for planning. The official mark is set when you apply, and merit does not guarantee an offer.",
+    "disclaimer": "This is an estimate. Merit does not guarantee an offer.",
     "aLevel": "There is no official merit formula for A-Level, so the merit below comes from your SPM results.",
     "addResults": "Want a result that is exactly yours?",
     "addResultsLink": "Add your results to your profile",
-    "nextTitle": "From merit to programme choices",
-    "nextBody": "Compare your merit with the average merit of the programmes you like.",
     "nextAction": "Find programmes",
-    "titleTarget": "Your target merit.",
-    "introTarget": "Worked out from the SPM target grades in your profile with the official formula. Try raising one grade to see what it does; your profile stays as it is.",
+    "titleTarget": "Your target merit",
     "resultTitleTarget": "Your target merit",
     "early": {
-      "title": "Merit starts in Form 4.",
-      "intro": "Merit is worked out from SPM results: core subjects, stream subjects and co-curricular marks. In Form 1–3 you have not chosen a stream yet, so there is no merit to work out.",
+      "title": "Merit starts in Form 4",
       "nowTitle": "What helps now",
       "now": [
-        "Get to know your interests, so choosing a Form 4 stream feels surer.",
-        "Explore university programmes and see which SPM subjects they usually ask for.",
-        "When you reach Form 4, add your SPM target grades to your profile; Merit Calculator will appear in the menu."
+        "Get to know your interests before you pick a stream.",
+        "See which SPM subjects universities ask for.",
+        "Add your SPM target grades once you are in Form 4."
       ],
       "interest": "Start the interest test"
-    }
+    },
+    "how": "How it is worked out",
+    "noMatches": "No matches",
+    "autoStream": "Choose automatically",
+    "required": "Required subjects",
+    "others": "Other subjects you took",
+    "pickGrade": "Choose grade",
+    "subject": "Subject",
+    "pickSubject": "Search or choose a subject",
+    "grade": "Grade",
+    "add": "Add",
+    "cancel": "Cancel",
+    "fromSpm": "This merit comes from your SPM results."
   },
   "meritStanding": {
     "title": "Your merit against the programme average",
