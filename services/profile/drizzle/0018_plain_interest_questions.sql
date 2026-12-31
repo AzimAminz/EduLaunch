@@ -26,7 +26,7 @@ FROM (VALUES
   ('21549e45-e6ff-56a0-816d-781b73a25718'::uuid, 'Cat latar belakang pentas untuk teater'),
   ('cc3415d8-f954-5843-99af-01003693e78a'::uuid, 'Jadi sukarelawan di badan kebajikan'),
   ('56322651-f093-5ccc-86f9-c55b7c867968'::uuid, 'Promosikan koleksi pakaian baharu supaya orang beli'),
-  ('60691a94-e7b2-5112-9226-a8cfae7c6106'::uuid, 'Kira stok barang dan rekod guna alat kecil seperti pengimbas'),
+  ('60691a94-e7b2-5112-9226-a8cfae7c6106'::uuid, 'Kira stok barang guna mesin pengimbas (scanner)'),
   ('4de08fa9-c9c1-5b95-8103-bd9083f79cc5'::uuid, 'Uji alat ganti untuk pastikan kualitinya bagus sebelum dihantar'),
   ('e186565d-0e05-580c-a553-3be97cf976c6'::uuid, 'Cari cara untuk ramal cuaca dengan lebih tepat'),
   ('a988b89a-d6f3-5735-b95b-f856c95d6e3d'::uuid, 'Tulis skrip filem atau rancangan TV'),
