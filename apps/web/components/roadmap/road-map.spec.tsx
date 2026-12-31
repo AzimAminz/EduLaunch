@@ -138,7 +138,10 @@ describe('RoadMap', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /^Kejururawatan/ }));
     expect(await within(dialog).findByText(t.picks.failed)).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Kejururawatan/ }));
+    // The message can show a moment before the list may be pressed again.
+    const again = within(dialog).getByRole<HTMLButtonElement>('button', { name: /^Kejururawatan/ });
+    await waitFor(() => expect(again).toBeEnabled());
+    fireEvent.click(again);
     await waitFor(() => expect(push).toHaveBeenCalledWith('/ms/roadmap', { scroll: false }));
     expect(chooseField).toHaveBeenLastCalledWith('nursing');
   });
