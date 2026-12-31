@@ -1,0 +1,1 @@
+ALTER TABLE "profile"."student" ADD COLUMN "interest_picks" jsonb;

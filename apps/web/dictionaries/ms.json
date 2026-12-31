@@ -2639,105 +2639,102 @@
     "title": "Ujian minat",
     "unavailable": "Ujian minat belum tersedia. Cuba lagi kemudian.",
     "result": {
-      "codeLabel": "Kod minat anda",
       "completedOn": "Diambil pada {date}",
-      "allTitle": "Keenam-enam jenis minat",
-      "note": "Minat menunjukkan apa yang anda suka, bukan apa yang anda mampu. Gunakannya untuk meneroka pilihan, bukan sebagai keputusan muktamad.",
+      "allTitle": "Markah enam jenis minat",
+      "note": "Ujian ini tunjuk apa yang anda suka, bukan apa yang anda pandai. Guna sebagai panduan sahaja.",
       "explore": "Cari program",
       "retake": "Jawab semula",
       "freshLabel": "Keputusan anda sudah siap",
-      "headline": "Minat anda lebih ke arah {a}, {b} dan {c}.",
-      "chartLabel": "Skor minat bagi enam jenis",
+      "headline": "Anda paling minat bidang {types}.",
+      "chartLabel": "Markah untuk enam jenis minat",
       "retakeTitle": "Jawab semula ujian minat?",
-      "retakeBody": "Anda sudah menjawab pada {date}. Jawapan lama akan dikosongkan, tetapi keputusan anda sekarang kekal sehingga anda selesai menjawab semula.",
-      "retakeBodyNoDate": "Jawapan lama akan dikosongkan, tetapi keputusan anda sekarang kekal sehingga anda selesai menjawab semula.",
+      "retakeBody": "Anda sudah jawab pada {date}. Jawapan lama akan dipadam, tapi keputusan sekarang kekal sampai anda habis jawab semula.",
+      "retakeBodyNoDate": "Jawapan lama akan dipadam, tapi keputusan sekarang kekal sampai anda habis jawab semula.",
       "retakeCancel": "Batal",
       "retakeConfirm": "Ya, jawab semula",
       "retakeStarting": "Memulakan…",
       "retakingTitle": "Anda sedang menjawab semula.",
-      "retakingBody": "{count}/{total} soalan sudah dijawab. Keputusan di bawah ialah keputusan lama.",
+      "retakingBody": "{count}/{total} soalan sudah dijawab. Di bawah ini keputusan lama anda.",
       "retakingAction": "Sambung menjawab",
-      "questDone": "Quest selesai!",
-      "more": "Lagi"
+      "questDone": "Dah siap!",
+      "tied": "Selepas itu, {types} sama kuat.",
+      "tiedOnly": "Minat anda sama kuat dalam bidang {types}.",
+      "flat": "Minat anda sama rata. Pilih kerja yang anda paling suka.",
+      "picked": "Anda pilih {types}.",
+      "label": "Minat anda"
     },
     "types": {
       "R": {
         "name": "Realistik",
-        "body": "Suka kerja praktikal: membina, membaiki dan mengendalikan alat, mesin, tumbuhan atau haiwan. Lebih suka hasil yang nampak berbanding kerja di atas kertas.",
+        "body": "Anda suka kerja dengan tangan: buat barang, baiki alat, guna mesin, jaga tanaman atau haiwan. Anda lebih suka hasil yang boleh nampak daripada kerja di atas kertas.",
         "fields": [
           "kejuruteraan",
           "teknologi",
           "automotif",
           "pertanian",
           "pembinaan"
-        ],
-        "tagline": "Suka membina & membaiki"
+        ]
       },
       "I": {
         "name": "Penyiasat",
-        "body": "Suka memerhati, mengkaji dan menyelesaikan masalah dengan idea dan data. Suka bertanya kenapa dan bagaimana sesuatu berlaku.",
+        "body": "Anda suka tahu kenapa dan bagaimana sesuatu berlaku. Anda suka kaji masalah dan cari jawapan guna fakta dan data.",
         "fields": [
           "sains",
           "perubatan",
           "farmasi",
           "sains komputer",
           "penyelidikan"
-        ],
-        "tagline": "Suka mengkaji & menyiasat"
+        ]
       },
       "A": {
         "name": "Artistik",
-        "body": "Suka mencipta dan meluahkan idea melalui reka bentuk, tulisan, muzik atau persembahan. Lebih selesa dengan kerja yang bebas berbanding peraturan yang ketat.",
+        "body": "Anda suka cipta sesuatu melalui reka bentuk, tulisan, muzik atau lakonan. Anda lebih selesa bila bebas berkarya tanpa banyak peraturan.",
         "fields": [
           "seni reka",
           "media",
           "muzik",
           "seni bina",
           "penulisan"
-        ],
-        "tagline": "Suka mencipta & berkarya"
+        ]
       },
       "S": {
         "name": "Sosial",
-        "body": "Suka membantu, mengajar, menjaga dan bekerjasama dengan orang lain. Rasa puas apabila dapat memberi kesan kepada hidup orang.",
+        "body": "Anda suka tolong, ajar dan jaga orang. Anda gembira bila dapat bantu hidup orang lain jadi lebih baik.",
         "fields": [
           "pendidikan",
           "kejururawatan",
           "kaunseling",
           "kerja sosial",
           "kesihatan"
-        ],
-        "tagline": "Suka membantu orang"
+        ]
       },
       "E": {
         "name": "Keusahawanan",
-        "body": "Suka memimpin, memujuk dan membuat keputusan. Berani mengambil risiko untuk mencapai sasaran, termasuk dalam perniagaan.",
+        "body": "Anda suka memimpin, yakinkan orang dan buat keputusan. Anda berani ambil risiko untuk capai sasaran, termasuk dalam perniagaan.",
         "fields": [
           "perniagaan",
           "pengurusan",
           "pemasaran",
           "undang-undang",
           "keusahawanan"
-        ],
-        "tagline": "Suka memimpin & berniaga"
+        ]
       },
       "C": {
         "name": "Konvensional",
-        "body": "Suka kerja yang tersusun dengan data, nombor, rekod dan prosedur yang jelas. Teliti dan suka memastikan semuanya tepat.",
+        "body": "Anda suka kerja yang tersusun, dengan nombor, data dan cara kerja yang jelas. Anda teliti dan suka pastikan semuanya betul.",
         "fields": [
           "perakaunan",
           "kewangan",
           "pentadbiran",
           "logistik",
           "sistem maklumat"
-        ],
-        "tagline": "Suka menyusun & mengurus data"
+        ]
       }
     },
     "source": "Soalan daripada O*NET Mini Interest Profiler (O*NET Career Exploration Tools, U.S. Department of Labor, Employment and Training Administration). EduLaunch menterjemah dan mengubah suai sebahagian maklumat ini; USDOL/ETA tidak meluluskan, menyokong atau menguji pengubahsuaian ini. Digunakan di bawah",
     "game": {
-      "title": "Quest Minat",
-      "startLine": "Pilih sejauh mana anda suka setiap aktiviti.",
+      "title": "Ujian Minat",
+      "startLine": "Baca setiap kerja, kemudian pilih sama ada anda suka atau tidak.",
       "facts": [
         "30 soalan",
         "±5 minit",
@@ -2749,25 +2746,25 @@
       "xp": "{xp} XP",
       "levelUp": "Level {n} siap!",
       "question": "Soalan {n}",
-      "flag": "Tanda",
-      "flagged": "Ditanda",
+      "flag": "Semak nanti",
+      "flagged": "Semak nanti",
       "map": "Peta",
       "mapTitle": "Peta soalan",
       "close": "Tutup",
       "done": "Siap",
-      "open": "Kosong",
+      "open": "Belum jawab",
       "back": "Sebelum",
       "skip": "Langkau",
       "review": "Hantar",
       "answered": "{count}/{total} dijawab",
-      "reviewOpen": "Ada soalan kosong",
+      "reviewOpen": "Ada soalan belum dijawab",
       "reviewDone": "Semua siap!",
       "reviewBack": "Kembali",
       "finish": "Lihat keputusan",
       "saving": "Menyimpan…",
       "saved": "Disimpan ✓",
-      "saveError": "Gagal simpan",
-      "incomplete": "Ada soalan belum dijawab.",
+      "saveError": "Tak dapat simpan. Cuba lagi.",
+      "incomplete": "Ada soalan yang belum dijawab.",
       "progress": "Kemajuan",
       "scale": [
         "Sangat tak suka",
@@ -2776,9 +2773,26 @@
         "Suka",
         "Sangat suka"
       ],
-      "prompt": "Sejauh mana anda suka melakukan aktiviti ini?"
+      "prompt": "Kalau anda buat kerja ini, suka tak?"
     },
-    "sourceShort": "Sumber soalan: O*NET Mini Interest Profiler (USDOL/ETA) · butiran lesen"
+    "sourceShort": "Sumber soalan: O*NET Mini Interest Profiler (USDOL/ETA) · butiran lesen",
+    "pick": {
+      "title": "Pilih sampai tiga",
+      "cards": {
+        "R": "Baiki dan bina barang",
+        "I": "Kaji dan cari jawapan",
+        "A": "Cipta dan reka sesuatu",
+        "S": "Bantu dan ajar orang",
+        "E": "Memimpin dan berniaga",
+        "C": "Urus nombor dan data"
+      },
+      "save": "Simpan pilihan",
+      "saving": "Menyimpan…",
+      "skip": "Langkau",
+      "cancel": "Batal",
+      "change": "Tukar pilihan",
+      "failed": "Tak dapat simpan. Cuba lagi."
+    }
   },
   "recommendations": {
     "eyebrow": "CADANGAN PROGRAM · BERDASARKAN PROFIL ANDA",
@@ -3058,6 +3072,11 @@
     "generalOnly": {
       "title": "Semak Syarat Khas sebelum memohon",
       "body": "Program ini disemak dengan syarat am sahaja. Sumber rasmi kami tidak menyenaraikan Syarat Khas untuk lepasan Diploma, DVM dan DKM. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
+    },
+    "flatInterest": {
+      "title": "Minat anda sama rata",
+      "body": "Buat masa ini, cadangan disusun ikut keputusan dan pengajian lepas anda sahaja.",
+      "action": "Pilih minat"
     }
   },
   "home": {
@@ -3139,7 +3158,8 @@
       "title": "Minat",
       "view": "Lihat",
       "take": "Ambil quest",
-      "none": "Belum diambil. Ambil Quest Minat untuk mengetahui kod minat anda."
+      "none": "Belum diambil. Ambil Quest Minat untuk mengetahui kod minat anda.",
+      "choose": "Pilih"
     },
     "results": {
       "title": "Keputusan akademik",
@@ -3262,7 +3282,7 @@
       "missingItems": {
         "results": "Isi keputusan anda",
         "spm": "Isi keputusan SPM",
-        "interest": "Ambil Quest Minat",
+        "interest": "Isi minat anda",
         "cgpa": "Isi PNGK",
         "muet": "Isi band MUET",
         "study": "Isi bidang pengajian lepas"

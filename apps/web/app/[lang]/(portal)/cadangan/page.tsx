@@ -12,6 +12,7 @@ import { explainRule } from '@/lib/eligibility/explain';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getInterestTest, type InterestTest, type RiasecType } from '@/lib/interests/api';
+import { shortTypes } from '@/lib/interests/top';
 import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit, type MeritInputs } from '@/lib/merit/student';
 import { recalculateRecommendations } from '@/lib/recommendation/actions';
@@ -104,7 +105,7 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
     if (next.page && next.page > 1) q.set('page', String(next.page));
     return `/${lang}/cadangan?${q.toString()}`;
   };
-  const code = (interest?.result?.code.split('') ?? []) as RiasecType[];
+  const code = interest?.result ? shortTypes(interest.result) : [];
   const typeNames = (types: RiasecType[]) => types.map((x) => dict.interest.types[x].name).join(' · ');
   const noResults = merit.basis === 'none';
   // Diploma, DVM and DKM holders are checked on Syarat Am only: the first tab says so instead of "eligible".
@@ -113,8 +114,9 @@ async function RecommendationsView({ lang, dict, searchParams }: { lang: Locale;
 
   return (
     <>
-      <BasedOn lang={lang} dict={dict} merit={merit} interestTypes={code.length ? typeNames(code.slice(0, 2)) : null} generatedAt={list.generatedAt} />
+      <BasedOn lang={lang} dict={dict} merit={merit} interestTypes={code.length ? typeNames(code) : null} generatedAt={list.generatedAt} />
 
+      {interest?.result && code.length === 0 && <Prompt title={t.flatInterest.title} body={t.flatInterest.body} href={`/${lang}/penilaian-minat`} action={t.flatInterest.action} />}
       {!interest?.result && (
         <Prompt title={t.noInterest.title} body={t.noInterest.body} href={`/${lang}/penilaian-minat`} action={t.noInterest.action} />
       )}

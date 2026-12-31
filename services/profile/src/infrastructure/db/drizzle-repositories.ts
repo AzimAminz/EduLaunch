@@ -3,6 +3,7 @@ import { DRIZZLE, type Database } from '@edulaunch/nest-kit';
 import type { HigherQualification, RecordQualification } from '@edulaunch/contracts';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import * as schema from './schema.js';
+import { effectiveScores } from '../../modules/interests/domain/mini-ip.js';
 import { Student } from '../../modules/students/domain/student.js';
 import { StudentRepository } from '../../modules/students/domain/student.repository.js';
 import { AcademicRecord, type RecordKind } from '../../modules/academic-records/domain/academic-record.js';
@@ -43,8 +44,8 @@ export class DrizzleStudentRepository extends StudentRepository {
   }
 
   async latestRiasec(studentId: string) {
-    const [row] = await this.db.select({ scores: students.riasecScores }).from(students).where(eq(students.id, studentId)).limit(1);
-    return row?.scores ?? null;
+    const [row] = await this.db.select({ scores: students.riasecScores, picks: students.interestPicks }).from(students).where(eq(students.id, studentId)).limit(1);
+    return row?.scores ? effectiveScores(row.scores, row.picks) : null;
   }
 
   async activityRatings(studentId: string) {

@@ -64,6 +64,12 @@ describe('fitLevel and sharedTypes', () => {
     expect(sharedTypes(student, { R: 1, I: 2, A: 3, S: 5, E: 2, C: 2 })).toEqual([]);
     expect(sharedTypes(null, { R: 1, I: 2, A: 3, S: 5, E: 2, C: 2 })).toEqual([]);
   });
+  it('counts every type that shares the third place, and none that is level with the lowest', () => {
+    const business = { R: 1, I: 1, A: 1, S: 2, E: 5, C: 4 };
+    expect(sharedTypes({ R: 10, I: 20, A: 5, S: 5, E: 10, C: 15 }, business)).toEqual(['C', 'E']);
+    expect(sharedTypes({ R: 20, I: 15, A: 15, S: 15, E: 15, C: 15 }, business)).toEqual([]);
+    expect(sharedTypes({ R: 10, I: 10, A: 10, S: 10, E: 11, C: 10 }, business)).toEqual(['E']);
+  });
 });
 
 describe('activity nudges', () => {

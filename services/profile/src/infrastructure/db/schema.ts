@@ -41,6 +41,8 @@ export const students = profile.table('student', {
   /** Result of the interest test (RIASEC), worked out from the student's answers in `assessment`. */
   riasecScores: jsonb('riasec_scores').$type<Record<'R' | 'I' | 'A' | 'S' | 'E' | 'C', number>>(),
   interestTestAt: timestamp('interest_test_at', { withTimezone: true }),
+  /** The types a student chose when all six scores were the same (one to three); they break that tie. */
+  interestPicks: jsonb('interest_picks').$type<Array<'R' | 'I' | 'A' | 'S' | 'E' | 'C'>>(),
   /** Where the student is in the interest test: the question open and the questions flagged to come back to. */
   interestProgress: jsonb('interest_progress').$type<{ current: number; flags: string[] }>(),
   /** Not used: which notices the student wanted, before notices were removed (31 Dec 2026). */

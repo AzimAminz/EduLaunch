@@ -58,6 +58,15 @@ describe('DrizzleStudentRepository (integration)', () => {
     await db.update(schema.students).set({ riasecScores: scores, interestTestAt: new Date('2026-06-01') }).where(eq(schema.students.id, s.id));
     expect(await students.latestRiasec(s.id)).toEqual(scores);
   });
+
+  it('gives no interests when all six scores are the same, until the student chooses', async () => {
+    const s = await newStudent();
+    const same = { R: 10, I: 10, A: 10, S: 10, E: 10, C: 10 };
+    await db.update(schema.students).set({ riasecScores: same }).where(eq(schema.students.id, s.id));
+    expect(await students.latestRiasec(s.id)).toBeNull();
+    await db.update(schema.students).set({ interestPicks: ['S'] }).where(eq(schema.students.id, s.id));
+    expect(await students.latestRiasec(s.id)).toEqual({ ...same, S: 11 });
+  });
 });
 
 describe('DrizzleAcademicRecordRepository (integration)', () => {

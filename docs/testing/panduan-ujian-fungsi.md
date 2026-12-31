@@ -59,7 +59,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
-| 4.1 | `/ms/penilaian-minat` | Jawab 30 soalan, selesaikan | Kod tiga huruf (contoh IRC) dan skor bagi setiap jenis | [ ] |
+| 4.1 | `/ms/penilaian-minat` | Jawab 30 soalan, selesaikan | Tiga jenis teratas dan markah keenam-enam jenis. Kalau tempat ketiga seri, semua yang seri ditunjuk sebagai "sama kuat". Kalau keenam-enam sama (contoh jawab "Tak pasti" untuk semua), pelajar boleh pilih sampai tiga jenis kerja atau tekan Langkau; sebelum memilih, Cadangan menunjukkan minat "Belum dinilai" | [ ] |
 | 4.2 | `/ms/aktiviti` | Buka senarai | Lima aktiviti: jenis, minit, bidang, ringkasan, butang Mula | [ ] |
 | 4.3 | `/ms/aktiviti/...` | Pilih satu jawapan, tekan Semak jawapan | Jawapan betul hijau, pilihan salah merah, penerangan dipaparkan | [ ] |
 | 4.4 | Aktiviti yang sama | Selesaikan semua soalan | Ringkasan markah dengan nota bahawa markah tidak disimpan | [ ] |

@@ -37,15 +37,15 @@ export function fitLevel(fit: number): FitLevel {
 
 /**
  * The student's strongest types that the field also leans on: of the student's three highest types (the Holland
- * code), those the field weighs above its own average. Used for "Minat Penyiasat & Realistik sepadan bidang …".
+ * code; more when the third place is shared), those the field weighs above its own average. A type level with the
+ * student's lowest is no interest of theirs, so R 20 and the rest 15 names R alone. Used for "Minat Penyiasat & Realistik sepadan bidang …".
  */
 export function sharedTypes(student: Riasec | null, field: Riasec | null): RiasecType[] {
   if (!student || !field) return [];
   const fieldMean = KEYS.reduce((s, k) => s + field[k], 0) / KEYS.length;
-  return [...KEYS]
-    .sort((x, y) => student[y] - student[x])
-    .slice(0, 3)
-    .filter((k) => student[k] > 0 && field[k] > fieldMean);
+  const ordered = [...KEYS].sort((x, y) => student[y] - student[x]);
+  const [third, lowest] = [student[ordered[2]!], student[ordered[5]!]];
+  return ordered.filter((k) => student[k] >= third && student[k] > lowest && field[k] > fieldMean);
 }
 
 /** Offer chance from the margin between the student's merit and the average lowest merit offered. */
