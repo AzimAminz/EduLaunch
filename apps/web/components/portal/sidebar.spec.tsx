@@ -31,7 +31,15 @@ describe('Sidebar', () => {
 
   it('marks the current page', () => {
     render(<Sidebar {...props} account={null} />);
-    expect(screen.getByRole('link', { name: 'Teroka program' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Cari program' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('keeps Saved programmes marked while comparing, which has no item of its own', () => {
+    nav.pathname = '/ms/banding';
+    render(<Sidebar {...props} account={null} />);
+    nav.pathname = '/ms/teroka';
+    expect(screen.getByRole('link', { name: 'Program disimpan' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Banding program' })).not.toBeInTheDocument();
   });
 
   it('combines Settings and profile into one account card, with a separate log out button', () => {

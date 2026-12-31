@@ -491,7 +491,7 @@ Formulas come from the ePanduan merit calculator (Kementerian Pendidikan Tinggi)
 ### A. SPM merit
 
 - [ ] **Merit Lab** opens with the student's SPM grades (actual results, else targets). The four universal subjects come first (BM, BI, Matematik, Sejarah); a missing one is listed with "—".
-- [ ] The stream starts on the one that gives the best merit; changing it changes which subjects count as **Pakej** (each row says Universal, Pakej, Tambahan or Tidak dikira).
+- [ ] The stream follows the official rule for the subjects taken (Physics, Chemistry, Additional Mathematics and Computer Science is STEM B); choosing another one marks the merit **Cubaan**.
 - [ ] Check one case by hand against the official calculator (https://online.mohe.gov.my/epanduan/kalkulatorMerit/spm) with the same grades, stream and co-curricular mark: both give the same merit to two decimals.
 - [ ] Straight A+ in BM, BI, Matematik, Sejarah, Biologi, Kimia, Fizik and Pendidikan Islam, STEM A, co-curricular 10 gives **100.00**.
 - [ ] Changing a grade updates the mark at once, the label turns to "Simulasi", and the row shows "asalnya X". Reloading the page brings back the profile's grades (nothing was saved).

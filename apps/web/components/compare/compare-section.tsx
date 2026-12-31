@@ -45,11 +45,8 @@ export function CompareSection({ action, options, selectedIds, maxCompared, defa
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
-          <p className="text-[15px] text-muted">{format(t.comparing, { count: selectedIds.length, total: options.length })}</p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
         <button
           type="button"
           aria-expanded={open}

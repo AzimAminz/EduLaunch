@@ -16,7 +16,7 @@ export async function setProgrammeSaved(locale: string, programId: string, saved
   if (!token) redirect(`/${isLocale(locale) ? locale : 'ms'}/log-masuk`);
   try {
     const result = saved ? await saveProgramme(token, programId) : await unsaveProgramme(token, programId);
-    // The home page and Pilihan disimpan show the saved list.
+    // The home page and Program disimpan show the saved list.
     revalidatePath('/[lang]/utama', 'page');
     revalidatePath('/[lang]/simpanan', 'page');
     return { ok: true, saved: result.saved };

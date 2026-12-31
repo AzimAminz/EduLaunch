@@ -17,26 +17,15 @@ export default async function MeritLabPage() {
   const lang = await rootLang();
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
-  const t = dict.meritLab;
   return (
-    <>
-      <p className="-mb-2 text-xs font-semibold tracking-wide text-muted">{t.eyebrow}</p>
-      {/* The student's level and records are request-time data. */}
-      <Pending label={dict.academic.loading} variant="form">
-        <Lab locale={lang} dict={dict} />
-      </Pending>
-    </>
+    // The student's level and records are request-time data.
+    <Pending label={dict.academic.loading} variant="form">
+      <Lab locale={lang} dict={dict} />
+    </Pending>
   );
 }
 
-function Header({ title, intro }: { title: string; intro: string }) {
-  return (
-    <header className="flex flex-col gap-3">
-      <h1 className="text-[32px] font-bold leading-tight lg:text-[44px]">{title}</h1>
-      <p className="text-[15px] text-muted">{intro}</p>
-    </header>
-  );
-}
+const Title = ({ children }: { children: string }) => <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{children}</h1>;
 
 async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const t = dict.meritLab;
@@ -57,7 +46,7 @@ async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   if (inputs.level === 'form1_3') {
     return (
       <>
-        <Header title={t.early.title} intro={t.early.intro} />
+        <Title>{t.early.title}</Title>
         <section className="grid items-center gap-6 rounded-[18px] bg-white p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_200px]">
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">{t.early.nowTitle}</h2>
@@ -83,10 +72,13 @@ async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
   // Form 4–5 work from target grades: say so in the title, so the number is never read as a real result.
   const target = inputs.level === 'form4_5' || inputs.basis === 'target';
+  // Studied past SPM, yet asked for SPM grades: say why.
+  const higher = inputs.higherQualification ?? '';
+  const note = higher === 'a_level' ? t.aLevel : ['certificate', 'svm', 'skm'].includes(higher) ? t.fromSpm : null;
   return (
     <>
-      <Header title={target ? t.titleTarget : t.title} intro={target ? t.introTarget : t.intro} />
-      {inputs.higherQualification === 'a_level' && <p className="rounded-[14px] bg-cream px-4 py-3 text-sm">{t.aLevel}</p>}
+      <Title>{target ? t.titleTarget : t.title}</Title>
+      {note && <p className="rounded-[14px] bg-cream px-4 py-3 text-sm">{note}</p>}
       <MeritLab
         mode={inputs.mode}
         basis={inputs.basis}
@@ -96,15 +88,6 @@ async function Lab({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         cocurricular={inputs.cocurricular}
         cookieName={KOKO_COOKIE}
         t={t}
-        afterResult={
-          <section className="flex flex-col gap-3 rounded-[18px] bg-blue p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">{t.nextTitle}</h2>
-            <p className="text-sm text-muted">{t.nextBody}</p>
-            <Link href={`/${locale}/teroka`} className="inline-flex h-11 items-center justify-center self-start rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
-              {t.nextAction} →
-            </Link>
-          </section>
-        }
       />
       {inputs.basis === 'none' && (
         <p className="text-sm">

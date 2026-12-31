@@ -1,10 +1,13 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState, type ReactNode } from 'react';
-import { GradeScales, MeritSources, SpmStreams, cgpaMerit, diplomaMerit, isSpmUniversal, spmMerit, suggestSpmStream, type SpmStream } from '@edulaunch/contracts';
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { GradeScales, MeritSources, SpmStreams, cgpaMerit, diplomaMerit, isSpmUniversal, spmMerit, type SpmStream } from '@edulaunch/contracts';
+import { Dropdown } from '@/components/ui/dropdown';
+import { InfoTip } from '@/components/ui/info-tip';
 import { Modal } from '@/components/ui/modal';
 import { format, type Dictionary } from '@/lib/i18n/locale';
+import { SPM_STREAMS, isPackageSubject, isShortOfStem, startingStream } from '@/lib/merit/stream';
 
 type T = Dictionary['meritLab'];
 
@@ -21,15 +24,37 @@ interface Row extends LabSubject {
   saved: string | null;
 }
 
-const STREAMS = Object.keys(SpmStreams) as SpmStream[];
+/** Package subjects are listed ready to fill in when a stream has only this few (STEM A); others are found by typing. */
+const MAX_LISTED = 4;
 const UNIVERSAL: LabSubject[] = [
   { name: 'Bahasa Melayu', label: 'Bahasa Melayu' },
   { name: 'Bahasa Inggeris', label: 'Bahasa Inggeris' },
   { name: 'Matematik', label: 'Matematik' },
   { name: 'Sejarah', label: 'Sejarah' },
 ];
+const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-navy/50';
+const box = `h-11 w-full min-w-0 rounded-[12px] border-[1.5px] px-3 text-[15px] ${ring}`;
+const plain = 'border-[#8792a6] bg-white font-semibold text-navy';
 
-const field = 'h-10 rounded-[10px] border border-[#9aa3b2] bg-white px-3 text-[15px] text-navy outline-none transition-colors focus:border-navy focus:ring-2 focus:ring-navy/15';
+/** A filled grade is coloured, so what is still empty stands out and strong or weak subjects are seen at a glance. */
+function gradeLook(grade: string): string {
+  if (!grade) return 'border-[#8792a6] bg-white text-muted';
+  if (grade.startsWith('A')) return 'border-[#2f9e6a] bg-[#d3f3e1] font-bold text-[#0f4a2f]';
+  if (grade.startsWith('B')) return 'border-[#3b6fd8] bg-[#dbe7ff] font-bold text-[#173a75]';
+  if (grade.startsWith('C')) return 'border-[#c99700] bg-[#ffefb3] font-bold text-[#5c3b00]';
+  return 'border-[#d24b45] bg-[#ffe0dc] font-bold text-[#7d1f1b]';
+}
+
+function StepTitle({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <span className="flex min-h-7 items-center gap-2 text-[15px] font-semibold">
+      <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-yellow text-[13px] font-bold">
+        {n}
+      </span>
+      {children}
+    </span>
+  );
+}
 
 /**
  * Merit Lab: the student's merit worked out live from their results, with the official formula. Grades, the stream
@@ -44,23 +69,20 @@ export function MeritLab({
   cocurricular,
   cookieName,
   t,
-  afterResult,
 }: {
   mode: 'spm' | 'cgpa' | 'diploma';
   /** What the starting values come from. */
   basis: 'actual' | 'target' | 'none';
   /** The saved SPM grades (SPM mode). */
   subjects: Array<LabSubject & { grade: string }>;
-  /** Every SPM subject, for "add a subject". */
-  catalogue: LabSubject[];
+  /** Every SPM subject, for "add a subject", with the other names that find it ("Add Maths"). */
+  catalogue: Array<LabSubject & { keywords: string[] }>;
   cgpa: number | null;
   /** The co-curricular mark to start from (the one set here last time, or full marks). */
   cocurricular: number;
   /** Where the co-curricular mark is remembered, so programme pages use the same one. */
   cookieName: string;
   t: T;
-  /** Optional content shown right under the merit display card in the right column. */
-  afterResult?: ReactNode;
 }) {
   const start = (): Row[] => {
     const rows = subjects.map((s) => ({ ...s, saved: s.grade }));
@@ -78,14 +100,13 @@ export function MeritLab({
     };
     return [...missing, ...rows].sort((a, b) => order(a) - order(b));
   };
+  const id = useId();
   const [rows, setRows] = useState<Row[]>(start);
-  // Start with the stream that gives the best merit for these subjects (ties go to the stream the subjects suggest);
-  // the student can pick their own.
-  const [stream, setStream] = useState<SpmStream>(() => {
-    const results = subjects.map((s) => ({ subject: s.name, grade: s.grade }));
-    const suggested = suggestSpmStream(results);
-    return STREAMS.reduce((bestSoFar, s) => (spmMerit(results, s, 0).merit > spmMerit(results, bestSoFar, 0).merit ? s : bestSoFar), suggested);
-  });
+  // The official stream for the subjects on the page, worked out again as they change, until the student tries another.
+  const [ownStream, setOwnStream] = useState<SpmStream | null>(null);
+  const taken = useMemo(() => rows.filter((r) => r.grade).map((r) => ({ subject: r.name, grade: r.grade })), [rows]);
+  const autoStream = useMemo(() => startingStream(taken), [taken]);
+  const stream = ownStream ?? autoStream;
   const [koko, setKokoState] = useState(cocurricular.toFixed(2));
   const setKoko = (value: string) => {
     setKokoState(value);
@@ -94,177 +115,267 @@ export function MeritLab({
     if (Number.isFinite(n)) document.cookie = `${cookieName}=${Math.min(Math.max(n, 0), 10).toFixed(2)}; path=/; max-age=31536000; samesite=lax`;
   };
   const [pngk, setPngk] = useState(cgpa === null ? '' : cgpa.toFixed(2));
-  const [adding, setAdding] = useState('');
+  // The small "add a subject" form: open or not, and what is chosen in it so far.
+  const [adding, setAdding] = useState(false);
+  const [pick, setPick] = useState({ name: '', grade: '' });
   const [removing, setRemoving] = useState<{ name: string; label: string } | null>(null);
 
   const kokoValue = Math.min(Math.max(Number.parseFloat(koko) || 0, 0), 10);
   const pngkValue = Math.min(Math.max(Number.parseFloat(pngk) || 0, 0), 4);
-  const spm = useMemo(() => spmMerit(rows.filter((r) => r.grade).map((r) => ({ subject: r.name, grade: r.grade })), stream, kokoValue), [rows, stream, kokoValue]);
+  const spm = useMemo(() => spmMerit(taken, stream, kokoValue), [taken, stream, kokoValue]);
   const merit = mode === 'spm' ? spm.merit : mode === 'cgpa' ? cgpaMerit(pngkValue, kokoValue).merit : diplomaMerit(pngkValue);
-  const changed = mode === 'spm' ? rows.some((r) => r.grade !== (r.saved ?? '')) : cgpa !== null && pngkValue !== cgpa;
+  const changed = mode === 'spm' ? stream !== autoStream || rows.some((r) => r.grade !== (r.saved ?? '')) : cgpa !== null && pngkValue !== cgpa;
   const label = changed || basis === 'none' ? t.basis.simulation : basis === 'actual' ? t.basis.actual : t.basis.target;
-  const counted = new Set([...spm.package.subjects, ...spm.additional.subjects].map((s) => s.subject));
-  const free = catalogue.filter((c) => !rows.some((r) => r.name === c.name));
+
+  // The order holds still while grades are filled in: saved subjects, then the listed package subjects, then added ones.
+  const packageAll = catalogue.filter((c) => isPackageSubject(c.name, stream));
+  // With no saved elective the page starts on STEM A; its subjects stay listed while the stream changes with each grade.
+  const blank = !ownStream && startingStream(subjects.map((s) => ({ subject: s.name, grade: s.grade }))) === 'stem_a' && !subjects.some((s) => isPackageSubject(s.name, 'stem_a'));
+  const ready = blank ? catalogue.filter((c) => isPackageSubject(c.name, 'stem_a')) : packageAll.length <= MAX_LISTED ? packageAll : [];
+  const listed = ready.filter((c) => !subjects.some((x) => x.name === c.name));
+  const shortOfStem = !ownStream && isShortOfStem(taken);
+  const isListed = (name: string) => listed.some((c) => c.name === name);
+  const others: Row[] = [
+    ...rows.filter((r) => !isSpmUniversal(r.name) && r.saved !== null),
+    ...listed.map((c) => rows.find((r) => r.name === c.name) ?? { name: c.name, label: c.label, grade: '', saved: null }),
+    ...rows.filter((r) => !isSpmUniversal(r.name) && r.saved === null && !isListed(r.name)),
+  ];
+  const setGrade = (row: Row, grade: string) => setRows(rows.some((r) => r.name === row.name) ? rows.map((r) => (r.name === row.name ? { ...r, grade } : r)) : [...rows, { ...row, grade }]);
+  const free = catalogue.filter((c) => !isSpmUniversal(c.name) && !others.some((r) => r.name === c.name));
+  const add = () => {
+    const subject = free.find((c) => c.name === pick.name);
+    if (!subject || !pick.grade) return;
+    setRows([...rows, { name: subject.name, label: subject.label, grade: pick.grade, saved: null }]);
+    setAdding(false);
+  };
+  const labelOf = (name: string) => rows.find((r) => r.name === name)?.label ?? name;
+  const names = (list: Array<{ subject: string }>) => list.map((x) => labelOf(x.subject)).join(', ');
+  const parts: Array<{ label: string; subjects?: string; mark: string }> =
+    mode === 'spm'
+      ? [
+          { label: t.part.universal, mark: `${spm.universal.mark.toFixed(2)} / 40` },
+          { label: t.part.package, subjects: names(spm.package.subjects), mark: `${spm.package.mark.toFixed(2)} / 30` },
+          { label: t.part.additional, subjects: names(spm.additional.subjects), mark: `${spm.additional.mark.toFixed(2)} / 10` },
+          { label: t.academic, mark: `${spm.academic.toFixed(2)} / 90` },
+          { label: t.cocurricular, mark: `${spm.cocurricular.toFixed(2)} / 10` },
+        ]
+      : mode === 'cgpa'
+        ? [
+            { label: t.academic, mark: `${cgpaMerit(pngkValue, kokoValue).academic.toFixed(2)} / 90` },
+            { label: t.cocurricular, mark: `${kokoValue.toFixed(2)} / 10` },
+          ]
+        : [];
+
+  const gradeField = (r: Row) => {
+    const fieldId = `${id}-${r.name.replace(/\W+/g, '-')}`;
+    return (
+      <li key={r.name} className="flex min-w-0 flex-col justify-end gap-1">
+        <span className="flex items-end justify-between gap-1">
+          <label htmlFor={fieldId} className="min-w-0 text-[13px] font-medium leading-tight">
+            {r.label}
+          </label>
+          {!isSpmUniversal(r.name) && !isListed(r.name) && (
+            <button
+              type="button"
+              onClick={() => (r.grade ? setRemoving({ name: r.name, label: r.label }) : setRows(rows.filter((x) => x.name !== r.name)))}
+              aria-label={format(t.remove, { subject: r.label })}
+              className={`-my-1.5 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-[17px] leading-none text-muted hover:bg-bg hover:text-navy ${ring}`}
+            >
+              ×
+            </button>
+          )}
+        </span>
+        <select id={fieldId} value={r.grade} onChange={(e) => setGrade(r, e.target.value)} className={`${box} cursor-pointer ${gradeLook(r.grade)}`}>
+          <option value="">{t.pickGrade}</option>
+          {GradeScales.spm.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
+      </li>
+    );
+  };
+  const fields = 'grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4';
+  // A single short field sits beside its title, so it takes one line.
+  const line = 'flex items-center justify-between gap-3';
+  const divided = 'flex flex-col gap-3 border-t border-line pt-4';
+  const kokoField = (n: number) => (
+    <div className={`${line} border-t border-line pt-4`}>
+      <span className="flex items-center gap-1.5">
+        <StepTitle n={n}>
+          <label htmlFor={`${id}-koko`}>{t.cocurricular}</label>
+        </StepTitle>
+        <InfoTip text={t.cocurricularHint} />
+      </span>
+      <span className="w-[110px] shrink-0">
+        <input id={`${id}-koko`} type="number" inputMode="decimal" min={0} max={10} step={0.01} value={koko} onChange={(e) => setKoko(e.target.value)} className={`${box} ${plain}`} />
+      </span>
+    </div>
+  );
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section className="flex flex-col gap-4 rounded-[18px] bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{mode === 'spm' ? t.gradesTitle : t.cgpaTitle}</h2>
-          <p className="text-[13px] text-muted">{basis === 'none' ? t.noRecord : basis === 'target' ? t.fromTarget : t.fromActual}</p>
-        </div>
-
+    // A column on a phone, so the merit can stay at the foot of the screen; two columns on a wide screen.
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5">
+      <section aria-label={mode === 'spm' ? t.gradesTitle : t.cgpaTitle} className="flex flex-col gap-4 rounded-[22px] bg-white p-4 sm:p-6">
         {mode === 'spm' ? (
           <>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">{t.stream}</span>
-              <select value={stream} onChange={(e) => setStream(e.target.value as SpmStream)} className={field}>
-                {STREAMS.map((s) => (
-                  <option key={s} value={s}>
-                    {t.streams[s]}
-                  </option>
-                ))}
-              </select>
-              <span className="text-[12px] text-muted">{t.streamHint[stream]}</span>
-            </label>
-
-            <ul className="flex flex-col gap-2">
-              {rows.map((r, i) => {
-                const universal = isSpmUniversal(r.name);
-                const used = universal || counted.has(r.name);
-                return (
-                  <li key={r.name} className={`flex items-center gap-3 rounded-[14px] px-4 py-2.5 transition-colors ${used ? 'bg-bg' : 'bg-bg/50'}`}>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[15px] font-semibold">{r.label}</span>
-                      <span className="text-[12px] text-muted">
-                        {universal ? t.part.universal : spm.package.subjects.some((s) => s.subject === r.name) ? t.part.package : counted.has(r.name) ? t.part.additional : t.part.notCounted}
-                        {r.saved !== null && r.grade !== r.saved && ` · ${format(t.wasGrade, { grade: r.saved })}`}
-                      </span>
-                    </span>
-                    <select
-                      aria-label={format(t.gradeFor, { subject: r.label })}
-                      value={r.grade}
-                      onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, grade: e.target.value } : x)))}
-                      className={`${field} w-[88px] font-semibold`}
-                    >
-                      <option value="">—</option>
-                      {GradeScales.spm.map((g) => (
-                        <option key={g} value={g}>
-                          {g}
-                        </option>
-                      ))}
-                    </select>
-                    {!universal && (
-                      <button
-                        type="button"
-                        onClick={() => setRemoving({ name: r.name, label: r.label })}
-                        aria-label={format(t.remove, { subject: r.label })}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-
-            {free.length > 0 && (
-              <div className="flex gap-2">
-                <select value={adding} onChange={(e) => setAdding(e.target.value)} aria-label={t.addSubject} className={`${field} min-w-0 flex-1`}>
-                  <option value="">{t.addSubject}</option>
-                  {free.map((c) => (
-                    <option key={c.name} value={c.name}>
-                      {c.label}
+            <div className={line}>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <StepTitle n={1}>
+                  <label htmlFor={`${id}-stream`}>{t.stream}</label>
+                </StepTitle>
+                <InfoTip text={t.streamHint[stream]} />
+              </span>
+              <span className="w-full min-w-0 max-w-[220px]">
+                <select id={`${id}-stream`} value={stream} onChange={(e) => setOwnStream(e.target.value ? (e.target.value as SpmStream) : null)} className={`${box} ${plain} cursor-pointer truncate`}>
+                  {SPM_STREAMS.map((s) => (
+                    <option key={s} value={s}>
+                      {t.streams[s]}
                     </option>
                   ))}
+                  {ownStream && <option value="">{t.autoStream}</option>}
                 </select>
+              </span>
+            </div>
+
+            {shortOfStem && <p className="-mt-1 rounded-[12px] bg-cream px-3 py-2 text-[13px]">{t.shortOfStem}</p>}
+
+            <div className={divided}>
+              <h2>
+                <StepTitle n={2}>{t.required}</StepTitle>
+              </h2>
+              <ul className={fields}>{rows.filter((r) => isSpmUniversal(r.name)).map(gradeField)}</ul>
+            </div>
+
+            <div className={divided}>
+              <h2>
+                <StepTitle n={3}>{t.others}</StepTitle>
+              </h2>
+              {others.length > 0 && <ul className={fields}>{others.map(gradeField)}</ul>}
+              {free.length > 0 && (
                 <button
                   type="button"
-                  disabled={!adding}
                   onClick={() => {
-                    const s = catalogue.find((c) => c.name === adding);
-                    if (s) setRows([...rows, { ...s, grade: 'A', saved: null }]);
-                    setAdding('');
+                    setPick({ name: '', grade: '' });
+                    setAdding(true);
                   }}
-                  className="h-10 shrink-0 rounded-[10px] bg-navy px-4 text-sm font-semibold text-white transition-colors hover:bg-navy/90 disabled:opacity-50"
+                  className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-blue px-5 text-[15px] font-semibold text-navy hover:brightness-95 sm:w-auto sm:self-start ${ring}`}
                 >
-                  {t.add}
+                  <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  {t.addSubject}
                 </button>
-              </div>
-            )}
+              )}
+            </div>
+            {kokoField(4)}
           </>
         ) : (
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">{t.cgpa}</span>
-            <input type="number" inputMode="decimal" min={0} max={4} step={0.01} value={pngk} onChange={(e) => setPngk(e.target.value)} placeholder="3.50" className={field} />
-          </label>
-        )}
-
-        {mode !== 'diploma' && (
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">{t.cocurricular}</span>
-            <input type="number" inputMode="decimal" min={0} max={10} step={0.01} value={koko} onChange={(e) => setKoko(e.target.value)} className={field} />
-            <span className="text-[12px] text-muted">{t.cocurricularHint}</span>
-          </label>
-        )}
-      </section>
-
-      <div className="flex flex-col gap-6">
-      <section aria-live="polite" className="flex flex-col gap-4 rounded-[18px] bg-yellow p-5 sm:p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{basis === 'target' ? t.resultTitleTarget : t.resultTitle}</h2>
-          <p className="text-[13px] text-navy/70">{label}</p>
-        </div>
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[64px] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[80px]">{merit.toFixed(2)}</p>
-            <p className="mt-2 text-[15px]">{t.outOf}</p>
-          </div>
-          <Image src="/illustrations/rimau-calculator.png" alt="" width={132} height={132} className="size-[110px] shrink-0 object-contain sm:size-[132px]" />
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-white/60" aria-hidden>
-          <div className="h-full rounded-full bg-navy transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${merit}%` }} />
-        </div>
-
-        <dl className="flex flex-col rounded-[14px] bg-white/70 px-4 py-2 text-sm">
-          {(mode === 'spm'
-            ? [
-                [t.part.universal, `${spm.universal.mark.toFixed(2)} / 40`],
-                [t.part.package, `${spm.package.mark.toFixed(2)} / 30`],
-                [t.part.additional, `${spm.additional.mark.toFixed(2)} / 10`],
-                [t.academic, `${spm.academic.toFixed(2)} / 90`],
-                [t.cocurricular, `${spm.cocurricular.toFixed(2)} / 10`],
-              ]
-            : mode === 'cgpa'
-              ? [
-                  [t.academic, `${cgpaMerit(pngkValue, kokoValue).academic.toFixed(2)} / 90`],
-                  [t.cocurricular, `${kokoValue.toFixed(2)} / 10`],
-                ]
-              : [[t.academic, `${merit.toFixed(2)} / 100`]]
-          ).map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-4 py-1.5">
-              <dt className="text-navy/75">{k}</dt>
-              <dd className="font-semibold tabular-nums">{v}</dd>
+          <>
+            <div className={line}>
+              <StepTitle n={1}>
+                <label htmlFor={`${id}-cgpa`}>{t.cgpa}</label>
+              </StepTitle>
+              <span className="w-[110px] shrink-0">
+                <input id={`${id}-cgpa`} type="number" inputMode="decimal" min={0} max={4} step={0.01} value={pngk} onChange={(e) => setPngk(e.target.value)} placeholder="3.50" className={`${box} ${plain}`} />
+              </span>
             </div>
-          ))}
-        </dl>
-
-        {mode === 'spm' && spm.universal.missing.length > 0 && <p className="text-[13px] font-medium">{t.missingUniversal}</p>}
-        {mode === 'spm' && spm.package.subjects.length < SpmStreams[stream].count && <p className="text-[13px] font-medium">{t.missingPackage}</p>}
-
-        <p className="text-[12px] text-navy/75">
-          {t.formula[mode]}{' '}
-          <a href={mode === 'spm' ? MeritSources.spm : MeritSources.cgpa} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
-            {t.source}
-          </a>
-          {' · '}
-          {t.checked}
-        </p>
-        <p className="text-[12px] text-navy/75">{t.disclaimer}</p>
+            {mode === 'cgpa' && kokoField(2)}
+          </>
+        )}
       </section>
-      {afterResult}
+
+      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
+        <section className="sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-[22px] bg-yellow px-5 py-3 shadow-[0_8px_24px_rgb(20_39_71/0.18)] lg:static lg:p-6 lg:shadow-none">
+          <div aria-live="polite" className="flex min-w-0 flex-col gap-0.5 lg:gap-1">
+            <h2 className="text-[14px] font-semibold lg:text-[15px]">{basis === 'target' ? t.resultTitleTarget : t.resultTitle}</h2>
+            <p className="text-[36px] font-bold leading-none tracking-[-0.02em] tabular-nums lg:text-[56px]">{merit.toFixed(2)}</p>
+            <p className="text-[13px] font-medium">{label}</p>
+          </div>
+          <Image src="/illustrations/rimau-calculator.png" alt="" width={112} height={112} loading="eager" className="size-[72px] min-w-0 shrink object-contain lg:size-[112px]" />
+        </section>
+
+        <div className="flex flex-col gap-3 px-1 text-[13px]">
+          {mode === 'spm' && spm.universal.missing.length > 0 && <p className="font-semibold">{t.missingUniversal}</p>}
+          {mode === 'spm' && !shortOfStem && spm.package.subjects.length < SpmStreams[stream].count && <p className="font-semibold">{t.missingPackage}</p>}
+          <p>{t.disclaimer}</p>
+          <details>
+            <summary className={`-my-2.5 inline-flex h-11 cursor-pointer list-none items-center rounded-[8px] font-semibold underline underline-offset-4 ${ring} [&::-webkit-details-marker]:hidden`}>{t.how}</summary>
+            <div className="flex flex-col gap-3 pt-3">
+              {basis !== 'none' && <p>{basis === 'target' ? t.fromTarget : t.fromActual}</p>}
+              {parts.length > 0 && (
+                <dl className="flex flex-col gap-2">
+                  {parts.map((p) => (
+                    <div key={p.label} className="flex items-baseline justify-between gap-4">
+                      <dt className="min-w-0">
+                        {p.label}
+                        {p.subjects && <span className="block text-[12px] text-muted">{p.subjects}</span>}
+                      </dt>
+                      <dd className="shrink-0 font-semibold tabular-nums">{p.mark}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="text-[12px] leading-relaxed text-muted">
+                {t.formula[mode]}{' '}
+                <a href={mode === 'spm' ? MeritSources.spm : MeritSources.cgpa} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+                  {t.source}
+                </a>
+                {' · '}
+                {t.checked}
+              </p>
+            </div>
+          </details>
+        </div>
       </div>
+
+      <Modal
+        open={adding}
+        onClose={() => setAdding(false)}
+        title={t.addSubject}
+        footer={
+          <>
+            <button type="button" onClick={() => setAdding(false)} className={`inline-flex h-11 items-center justify-center rounded-[12px] border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-bg ${ring}`}>
+              {t.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={add}
+              disabled={!pick.name || !pick.grade}
+              className={`inline-flex h-11 items-center justify-center rounded-[12px] bg-navy px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-[#e3e7ee] disabled:text-[#5b667a] ${ring}`}
+            >
+              {t.add}
+            </button>
+          </>
+        }
+      >
+        {/* Takes the focus itself, so a phone keyboard does not cover the form before anything is tapped. */}
+        <div data-autofocus tabIndex={-1} className="flex flex-col gap-4 outline-none">
+          <Dropdown
+            label={t.subject}
+            size="sm"
+            value={pick.name}
+            onChange={(name) => setPick({ ...pick, name })}
+            options={free.map((c) => ({ value: c.name, label: c.label, keywords: c.keywords }))}
+            placeholder={t.pickSubject}
+            noMatchesLabel={t.noMatches}
+          />
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${id}-new-grade`} className="text-sm font-semibold">
+              {t.grade}
+            </label>
+            <select id={`${id}-new-grade`} value={pick.grade} onChange={(e) => setPick({ ...pick, grade: e.target.value })} className={`${box} cursor-pointer ${gradeLook(pick.grade)}`}>
+              <option value="">{t.pickGrade}</option>
+              {GradeScales.spm.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         open={removing !== null}

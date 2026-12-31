@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { lang as rootLang } from 'next/root-params';
+import { ComparePicker, CompareTick } from '@/components/compare/compare-picker';
 import { SaveButton } from '@/components/saved/save-button';
 import { Pending } from '@/components/ui/pending';
 import { getProgramme, getReferenceData } from '@/lib/catalogue/api';
@@ -14,21 +16,21 @@ import { getAccessToken } from '@/lib/supabase/server';
 
 /** Where the student stands; when it cannot be checked, why (the programme's routes, missing results, no requirements yet). */
 type Status = 'eligible' | 'general_only' | 'almost' | 'not_yet' | 'no_route' | 'ask_university' | 'no_results' | 'no_requirement';
-const STATUS_STYLE: Record<Status, string> = {
-  eligible: 'bg-mint text-[#145c3b]',
-  general_only: 'bg-blue text-navy',
-  almost: 'bg-cream text-[#7a4f06]',
-  not_yet: 'bg-red/10 text-[#9c302b]',
-  no_route: 'bg-bg text-muted',
-  ask_university: 'bg-bg text-muted',
-  no_results: 'bg-bg text-muted',
-  no_requirement: 'bg-bg text-muted',
+const STATUS_DOT: Record<Status, string> = {
+  eligible: 'bg-ok',
+  general_only: 'bg-info',
+  almost: 'bg-warn',
+  not_yet: 'bg-bad',
+  no_route: 'bg-idle',
+  ask_university: 'bg-idle',
+  no_results: 'bg-idle',
+  no_requirement: 'bg-idle',
 };
 
 /**
- * "Pilihan disimpan": the programmes the student is following, newest first, each with where they stand (from their
- * recommendations, or checked on the spot for a programme outside that list). Saved programmes are the ones whose
- * requirement changes the student is told about.
+ * "Program disimpan": the programmes the student is following, newest first, each with where they stand (from their
+ * recommendations, or checked on the spot for a programme outside that list). Two or
+ * three can be ticked and compared (/banding).
  */
 export default async function SavedPage({ searchParams }: PageProps<'/[lang]/simpanan'>) {
   const lang = await rootLang();
@@ -36,17 +38,13 @@ export default async function SavedPage({ searchParams }: PageProps<'/[lang]/sim
   const dict = await getDictionary(lang);
   const t = dict.saved;
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{t.title}</h1>
-        <p className="text-[15px] text-muted">{t.intro}</p>
-      </header>
-      <Pending label={t.loading} variant="panels">
-        <SavedList lang={lang} dict={dict} searchParams={searchParams} />
-      </Pending>
-    </div>
+    <Pending label={t.loading} variant="panels">
+      <SavedList lang={lang} dict={dict} searchParams={searchParams} />
+    </Pending>
   );
 }
+
+const Title = ({ children }: { children: string }) => <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{children}</h1>;
 
 const statusOf = (answer: EligibilityAnswer | null): Status => (!answer ? 'no_requirement' : answer.state === 'checked' ? standingOf(answer.status, answer.generalOnly) : answer.state === 'no_route' && answer.askUniversity ? 'ask_university' : answer.state);
 
@@ -59,25 +57,31 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
     saved = await listSavedProgrammes(token);
   } catch {
     return (
-      <p role="alert" className="rounded-[18px] border border-line bg-white p-6 text-sm">
-        {t.unavailable}
-      </p>
+      <>
+        <Title>{t.title}</Title>
+        <p role="alert" className="rounded-[22px] bg-white p-6 text-sm">
+          {t.unavailable}
+        </p>
+      </>
     );
   }
   if (saved.length === 0)
     return (
-      <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6 sm:p-8">
-        <h2 className="text-[20px] font-bold">{t.emptyTitle}</h2>
-        <p className="text-sm text-muted">{t.emptyBody}</p>
-        <div className="flex flex-wrap gap-2">
-          <Link href={`/${lang}/cadangan`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
-            {dict.nav.recommendations}
-          </Link>
-          <Link href={`/${lang}/teroka`} className="inline-flex h-11 items-center rounded-[12px] border border-line bg-white px-5 text-sm font-semibold hover:bg-bg">
-            {dict.nav.explore}
-          </Link>
-        </div>
-      </section>
+      <>
+        <Title>{t.title}</Title>
+        <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6 sm:p-8">
+          <h2 className="text-[20px] font-bold">{t.emptyTitle}</h2>
+          <p className="text-sm text-muted">{t.emptyBody}</p>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/${lang}/cadangan`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90">
+              {dict.nav.recommendations}
+            </Link>
+            <Link href={`/${lang}/teroka`} className="inline-flex h-11 items-center rounded-[12px] border border-line bg-white px-5 text-sm font-semibold hover:bg-bg">
+              {dict.nav.explore}
+            </Link>
+          </div>
+        </section>
+      </>
     );
 
   const newest = [...saved].sort((a, b) => (b.savedAt?.getTime() ?? 0) - (a.savedAt?.getTime() ?? 0));
@@ -100,158 +104,130 @@ async function SavedList({ lang, dict, searchParams }: { lang: Locale; dict: Dic
     }),
   );
 
+  const toggle = (to: 'grid' | 'list', href: string, label: string, icon: ReactNode) => (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={view === to ? 'true' : undefined}
+      className={`flex size-11 items-center justify-center rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${view === to ? 'bg-white text-navy' : 'text-muted hover:text-navy'}`}
+    >
+      <svg aria-hidden width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        {icon}
+      </svg>
+    </Link>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">{format(t.count, { count: saved.length })}</p>
-          <div role="group" aria-label={t.viewMode} className="inline-flex items-center overflow-hidden rounded-[12px] border border-line bg-white">
-            <Link
-              href={gridHref}
-              aria-current={view === 'grid' ? 'true' : undefined}
-              className={`inline-flex h-10 items-center gap-2 px-4 text-sm transition-colors ${view === 'grid' ? 'bg-blue font-semibold text-navy' : 'bg-white font-medium text-navy hover:bg-bg'}`}
-            >
-              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="1.75" y="1.75" width="4.75" height="4.75" rx="1" />
-                <rect x="9.5" y="1.75" width="4.75" height="4.75" rx="1" />
-                <rect x="1.75" y="9.5" width="4.75" height="4.75" rx="1" />
-                <rect x="9.5" y="9.5" width="4.75" height="4.75" rx="1" />
-              </svg>
-              {t.grid}
-            </Link>
-            <Link
-              href={listHref}
-              aria-current={view === 'list' ? 'true' : undefined}
-              className={`inline-flex h-10 items-center gap-2 border-l border-line px-4 text-sm transition-colors ${view === 'list' ? 'bg-blue font-semibold text-navy' : 'bg-white font-medium text-navy hover:bg-bg'}`}
-            >
-              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
-              </svg>
-              {t.list}
-            </Link>
-          </div>
+    <ComparePicker action={`/${lang}/banding`} savedIds={newest.map((s) => s.programId)} t={t.compare}>
+      <header className="flex items-center justify-between gap-3">
+        <Title>{t.title}</Title>
+        <div role="group" aria-label={t.viewMode} className="flex shrink-0">
+          {toggle('grid', gridHref, t.grid, <path d="M2 2h4.5v4.5H2zM9.5 2H14v4.5H9.5zM2 9.5h4.5V14H2zM9.5 9.5H14V14H9.5z" />)}
+          {toggle('list', listHref, t.list, <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />)}
         </div>
+      </header>
 
-        {totalPages > 1 && (
-          <nav aria-label={t.pages} className="flex flex-wrap items-center justify-end gap-3 text-sm tabular-nums">
-            {page > 1 && (
-              <>
-                <Link href={savedHref(lang, view, 1)} aria-label={t.first} className="text-muted transition-colors hover:text-navy">
-                  &laquo;
-                </Link>
-                <Link href={savedHref(lang, view, page - 1)} aria-label={t.previous} className="text-muted transition-colors hover:text-navy">
-                  &lsaquo;
-                </Link>
-              </>
-            )}
-            {pageItems(page, totalPages).map((item, i) =>
-              item === 'ellipsis' ? (
-                <span key={`e-${i}`} aria-hidden className="text-muted">
-                  &hellip;
-                </span>
-              ) : item === page ? (
-                <span key={item} aria-current="page" className="font-bold text-navy underline decoration-2 underline-offset-4">
-                  {item}
-                </span>
-              ) : (
-                <Link key={item} href={savedHref(lang, view, item)} className="text-muted transition-colors hover:text-navy">
-                  {item}
-                </Link>
-              ),
-            )}
-            {page < totalPages && (
-              <>
-                <Link href={savedHref(lang, view, page + 1)} aria-label={t.next} className="text-muted transition-colors hover:text-navy">
-                  &rsaquo;
-                </Link>
-                <Link href={savedHref(lang, view, totalPages)} aria-label={t.last} className="text-muted transition-colors hover:text-navy">
-                  &raquo;
-                </Link>
-              </>
-            )}
-          </nav>
-        )}
-      </div>
-
-      <ul className={view === 'grid' ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-3'}>
+      <ul className={view === 'grid' ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col divide-y divide-line rounded-[22px] bg-white'}>
         {rows.map(({ saved: s, programme, status, name }) => {
           const institution = reference?.institutions.find((i) => i.id === programme?.institutionId)?.name ?? dict.recommendations.streamProvider;
           const years = programme?.durationSemesters ? format(dict.recommendations.years, { n: programme.durationSemesters / 2 }) : null;
           const level = programme ? ((dict.levels as Record<string, string>)[programme.studyLevel] ?? programme.studyLevel) : null;
-          const badge = (
-            <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${STATUS_STYLE[status]}`}>
+          const facts = [level, years].filter(Boolean).join(' · ');
+          // The name opens the programme, and its link covers the whole card; the bookmark and the tick sit above it.
+          const title = name ? (
+            <Link href={`/${lang}/teroka/${s.programId}`} className="text-[17px] font-semibold leading-snug outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-navy/40">
+              {name}
+            </Link>
+          ) : (
+            <p className="text-[17px] font-semibold leading-snug text-muted">{t.gone}</p>
+          );
+          const standing = name && (
+            <span className="flex min-w-0 items-center gap-2 text-[13px]">
+              <span aria-hidden className={`size-2 shrink-0 rounded-full ${STATUS_DOT[status]}`} />
               {status === 'eligible' || status === 'general_only' || status === 'almost' || status === 'not_yet' ? dict.recommendations.status[status] : t.cannotCheck[status]}
             </span>
           );
-          const savedDate = s.savedAt ? (
-            <span className="text-[12px] text-muted">
-              {format(t.savedOn, { date: s.savedAt.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) })}
-            </span>
-          ) : null;
+          const tick = name && <CompareTick id={s.programId} name={name} t={t.compare} />;
+          const bookmark = <SaveButton locale={lang} programId={s.programId} programName={name ?? undefined} initialSaved t={t.button} tone="bare" className="-mr-2.5 -mt-2.5 shrink-0" />;
 
-          if (view === 'grid') {
-            return (
-              <li key={s.programId} className="flex h-full flex-col gap-4 rounded-[18px] border border-line bg-white p-5">
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {badge}
-                    {savedDate}
-                  </div>
-                  {name ? (
-                    <Link href={`/${lang}/teroka/${s.programId}`} className="text-[17px] font-bold leading-snug text-navy hover:text-[#2f5bd3]">
-                      {name}
-                    </Link>
-                  ) : (
-                    <p className="text-[17px] font-bold text-muted">{t.gone}</p>
-                  )}
+          return view === 'grid' ? (
+            <li key={s.programId} className="relative flex flex-col gap-5 rounded-[22px] bg-white p-5 transition-shadow hover:shadow-[0_6px_24px_rgb(20_39_71/0.08)] has-checked:ring-2 has-checked:ring-navy">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  {title}
                   {programme && (
-                    <div className="flex flex-col gap-0.5 text-sm text-muted">
-                      <p>{institution}</p>
-                      <p>{[level, years].filter(Boolean).join(' · ')}</p>
-                    </div>
+                    <p className="text-[13px] leading-relaxed text-muted">
+                      {institution}
+                      <br />
+                      {facts}
+                    </p>
                   )}
                 </div>
-                <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-                  {name && (
-                    <Link href={`/${lang}/teroka/${s.programId}`} className="inline-flex h-11 items-center whitespace-nowrap rounded-[12px] border border-line bg-white px-3.5 text-[13px] font-semibold hover:bg-bg">
-                      {t.view}
-                    </Link>
-                  )}
-                  <SaveButton locale={lang} programId={s.programId} programName={name ?? undefined} initialSaved t={t.button} tone="outline" />
-                </div>
-              </li>
-            );
-          }
-
-          return (
-            <li key={s.programId} className="flex flex-col gap-3 rounded-[18px] border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  {badge}
-                  {savedDate}
-                </div>
-                {name ? (
-                  <Link href={`/${lang}/teroka/${s.programId}`} className="text-[17px] font-bold leading-snug text-navy hover:text-[#2f5bd3]">
-                    {name}
-                  </Link>
-                ) : (
-                  <p className="text-[17px] font-bold text-muted">{t.gone}</p>
-                )}
-                {programme && <p className="text-sm text-muted">{[institution, level, years].filter(Boolean).join(' · ')}</p>}
+                {bookmark}
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                {name && (
-                  <Link href={`/${lang}/teroka/${s.programId}`} className="inline-flex h-11 items-center whitespace-nowrap rounded-[12px] border border-line bg-white px-4 text-sm font-semibold hover:bg-bg">
-                    {t.view}
-                  </Link>
-                )}
-                <SaveButton locale={lang} programId={s.programId} programName={name ?? undefined} initialSaved t={t.button} tone="outline" />
+              <div className="mt-auto flex items-center justify-between gap-3">
+                {standing}
+                {tick}
               </div>
+            </li>
+          ) : (
+            <li key={s.programId} className="relative flex items-start gap-3 p-5 first:rounded-t-[22px] last:rounded-b-[22px] hover:bg-navy/[0.02] has-checked:bg-blue/50">
+              <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  {title}
+                  {programme && <p className="text-[13px] text-muted">{[institution, facts].filter(Boolean).join(' · ')}</p>}
+                </div>
+                <div className="flex items-center justify-between gap-3 sm:w-[300px] sm:shrink-0">
+                  {standing}
+                  {tick}
+                </div>
+              </div>
+              <span className="sm:self-center sm:pt-2.5">{bookmark}</span>
             </li>
           );
         })}
       </ul>
 
-    </div>
+      {totalPages > 1 && (
+        <nav aria-label={t.pages} className="flex flex-wrap items-center justify-center gap-4 text-sm tabular-nums">
+          {page > 1 && (
+            <>
+              <Link href={savedHref(lang, view, 1)} aria-label={t.first} className="text-muted transition-colors hover:text-navy">
+                &laquo;
+              </Link>
+              <Link href={savedHref(lang, view, page - 1)} aria-label={t.previous} className="text-muted transition-colors hover:text-navy">
+                &lsaquo;
+              </Link>
+            </>
+          )}
+          {pageItems(page, totalPages).map((item, i) =>
+            item === 'ellipsis' ? (
+              <span key={`e-${i}`} aria-hidden className="text-muted">
+                &hellip;
+              </span>
+            ) : item === page ? (
+              <span key={item} aria-current="page" className="font-bold text-navy underline decoration-2 underline-offset-4">
+                {item}
+              </span>
+            ) : (
+              <Link key={item} href={savedHref(lang, view, item)} className="text-muted transition-colors hover:text-navy">
+                {item}
+              </Link>
+            ),
+          )}
+          {page < totalPages && (
+            <>
+              <Link href={savedHref(lang, view, page + 1)} aria-label={t.next} className="text-muted transition-colors hover:text-navy">
+                &rsaquo;
+              </Link>
+              <Link href={savedHref(lang, view, totalPages)} aria-label={t.last} className="text-muted transition-colors hover:text-navy">
+                &raquo;
+              </Link>
+            </>
+          )}
+        </nav>
+      )}
+    </ComparePicker>
   );
 }

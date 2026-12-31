@@ -51,6 +51,9 @@ export function spmMeritSubject(name: string): (typeof SpmMeritSubjects)[number]
   return BY_NAME.get(key) ?? BY_NAME.get(normalise(SPELLINGS[key] ?? '')) ?? null;
 }
 
+/** Its code on the SPM slip; it shares the science type with Physics, Chemistry and Biology. */
+const ADDITIONAL_MATHEMATICS = '3472';
+
 export const isSpmUniversal = (name: string) => (SpmUniversalSubjects as readonly string[]).includes(normalise(name));
 
 export interface SpmResult {
@@ -60,15 +63,24 @@ export interface SpmResult {
 }
 
 /**
- * The stream a student's subjects suggest: two science subjects is STEM A; science and technical subjects make two
- * for STEM B; one vocational or technical subject is STEM C; otherwise humanities. The student may choose another.
+ * The stream a student belongs to, from the subjects they took (never from their grades). The rule is paragraph 5.3 of
+ * the ministry's admission circular for SPM leavers 2026/2027 and the "Penentuan Aliran Lepasan SPM" briefing slide,
+ * which cite KPM circular (SPI) 6/2019; read on 31 Dec 2026:
+ *   STEM A: Physics, Chemistry, Biology and Additional Mathematics, all four
+ *   STEM B: two of the three sciences, Additional Mathematics, and at least one more elective: technical, or outside
+ *           STEM. SPI 6/2019 para 10 says "elektif bukan STEM", so Islamic or Moral Education (compulsory) is not one
+ *   STEM C: two technical subjects, or one vocational subject
+ *   Humanities: everyone else
+ * https://upu.mohe.gov.my/SLIDE_KEMASUKAN_2026.pdf
  */
-export function suggestSpmStream(results: SpmResult[]): SpmStream {
-  const types = results.map((r) => spmMeritSubject(r.subject)?.type).filter((t): t is SpmSubjectType => !!t);
-  const count = (...of: SpmSubjectType[]) => types.filter((t) => of.includes(t)).length;
-  if (count('PA') >= 2) return 'stem_a';
-  if (count('PA', 'PB') >= 2) return 'stem_b';
-  if (count('PC', 'PB') >= 1) return 'stem_c';
+export function spmStream(results: SpmResult[]): SpmStream {
+  const taken = new Map(results.map((r) => spmMeritSubject(r.subject)).filter((s) => s !== null).map((s) => [s.code, s.type]));
+  const count = (...of: SpmSubjectType[]) => [...taken.values()].filter((t) => of.includes(t)).length;
+  const addMaths = taken.has(ADDITIONAL_MATHEMATICS);
+  const sciences = count('PA') - (addMaths ? 1 : 0);
+  if (addMaths && sciences === 3) return 'stem_a';
+  if (addMaths && sciences === 2 && count('PB', 'KB', 'KP', 'KS', 'PK') >= 1) return 'stem_b';
+  if (count('PB') >= 2 || count('PC') >= 1) return 'stem_c';
   return 'humanities';
 }
 

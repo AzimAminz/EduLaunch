@@ -33,13 +33,8 @@ export default async function ComparePage({ searchParams }: PageProps<'/[lang]/b
   );
 }
 
-function SimpleHeader({ title, intro }: { title: string; intro: string }) {
-  return (
-    <header className="flex flex-col gap-2">
-      <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{title}</h1>
-      <p className="text-[15px] text-muted">{intro}</p>
-    </header>
-  );
+function SimpleHeader({ title }: { title: string }) {
+  return <h1 className="text-[28px] font-bold leading-tight lg:text-[36px]">{title}</h1>;
 }
 
 type Status = Standing | null;
@@ -54,7 +49,7 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   } catch {
     return (
       <div className="flex flex-col gap-6">
-        <SimpleHeader title={t.title} intro={t.intro} />
+        <SimpleHeader title={t.title} />
         <p role="alert" className="rounded-[18px] border border-line bg-white p-6 text-sm">
           {t.unavailable}
         </p>
@@ -65,7 +60,7 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
   if (newest.length < 2)
     return (
       <div className="flex flex-col gap-6">
-        <SimpleHeader title={t.title} intro={t.intro} />
+        <SimpleHeader title={t.title} />
         <section className="flex flex-col items-start gap-3 rounded-[22px] bg-white p-6 sm:p-8">
           <h2 className="text-[20px] font-bold">{t.needTwoTitle}</h2>
           <p className="text-sm text-muted">{format(t.needTwoBody, { count: newest.length })}</p>
@@ -160,6 +155,7 @@ async function Compare({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
                     </Link>
                     <Link href={without(p.id)} className="mt-2 inline-block text-[12px] text-white/70 underline underline-offset-2 hover:text-white">
                       {t.remove}
+                      <span className="sr-only"> {p.name}</span>
                     </Link>
                   </th>
                 ))}

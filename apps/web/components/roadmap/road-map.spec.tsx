@@ -138,7 +138,10 @@ describe('RoadMap', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /^Kejururawatan/ }));
     expect(await within(dialog).findByText(t.picks.failed)).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Kejururawatan/ }));
+    // The message can show a moment before the list may be pressed again.
+    const again = within(dialog).getByRole<HTMLButtonElement>('button', { name: /^Kejururawatan/ });
+    await waitFor(() => expect(again).toBeEnabled());
+    fireEvent.click(again);
     await waitFor(() => expect(push).toHaveBeenCalledWith('/ms/roadmap', { scroll: false }));
     expect(chooseField).toHaveBeenLastCalledWith('nursing');
   });
@@ -163,7 +166,7 @@ describe('RoadMap', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat butiran Asasi' })[0]!);
     const dialog = await screen.findByRole('dialog', { name: 'Asasi' });
     expect(within(dialog).getAllByRole('heading', { level: 3 }).slice(0, 2).map((h) => h.textContent)).toEqual(['Syarat dipenuhi', 'Belum cukup syarat']);
-    expect(within(dialog).getByRole('link', { name: 'Lihat Asasi Sains Fizikal di Teroka' }).getAttribute('href')).toBe('/ms/teroka?q=fizikal');
+    expect(within(dialog).getByRole('link', { name: 'Lihat program Asasi Sains Fizikal' }).getAttribute('href')).toBe('/ms/teroka?q=fizikal');
   });
 
   it('opens a long list as five suggestions, and says the standing is on SPM', async () => {
@@ -288,7 +291,7 @@ describe('RoadMap', () => {
       fireEvent.click(screen.getAllByRole('button', { name: 'Lihat butiran Diploma' })[0]!);
       const dialog = await screen.findByRole('dialog');
       expect(within(dialog).getByRole('button', { name: /Diploma Kimia/, pressed: true })).toBeTruthy();
-      expect(within(dialog).getByRole('link', { name: 'Lihat Diploma Makmal di Teroka' })).toBeTruthy();
+      expect(within(dialog).getByRole('link', { name: 'Lihat program Diploma Makmal' })).toBeTruthy();
       fireEvent.click(within(dialog).getByRole('button', { name: /Diploma Makmal/ }));
       await waitFor(() => expect(chooseGoal).toHaveBeenCalledWith({ field: 'chemistry', route: 'diploma', end: 'degree', picks: [{ step: 'diploma', name: 'Diploma Makmal' }], career: null }));
       await waitFor(() => expect(screen.getAllByRole('button', { name: /Lihat butiran Ijazah/ })[0]!.textContent).toContain(t.map.pick));

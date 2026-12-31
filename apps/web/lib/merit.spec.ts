@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cgpaMerit, diplomaMerit, spmMerit, spmMeritSubject, stamMerit, suggestSpmStream, type SpmResult } from '@edulaunch/contracts';
+import { cgpaMerit, diplomaMerit, spmMerit, spmMeritSubject, stamMerit, spmStream, type SpmResult } from '@edulaunch/contracts';
 
 // Expected values are worked out by hand from the official calculator's formula (ePanduan, KPT, read 8 Nov 2026):
 // universal /72 × 40, package /36 × 30 (STEM C /18), additional /36 × 10, academic = total / 80 × 90, plus co-curricular.
@@ -99,11 +99,21 @@ describe('SPM merit', () => {
     expect(spmMeritSubject('Bahasa Melayu')).toBeNull();
   });
 
-  it('suggests a stream from the subjects taken', () => {
-    expect(suggestSpmStream([{ subject: 'Biologi', grade: 'A' }, { subject: 'Kimia', grade: 'A' }])).toBe('stem_a');
-    expect(suggestSpmStream([{ subject: 'Fizik', grade: 'A' }, { subject: 'Sains Komputer', grade: 'A' }])).toBe('stem_b');
-    expect(suggestSpmStream([{ subject: 'Pembuatan Perabot', grade: 'A' }])).toBe('stem_c');
-    expect(suggestSpmStream([{ subject: 'Ekonomi', grade: 'A' }])).toBe('humanities');
+  it('finds the stream by the official rule, from the subjects and not the grades', () => {
+    const of = (...names: string[]) => spmStream(names.map((subject) => ({ subject, grade: 'C' })));
+    const pure = ['Fizik', 'Kimia', 'Matematik Tambahan'];
+    // The four worked examples in the ministry's circular (Lampiran A).
+    expect(of(...pure, 'Biologi', 'Pendidikan Islam')).toBe('stem_a');
+    expect(of(...pure, 'Lukisan Kejuruteraan', 'Pengajian Kejuruteraan Awam', 'Pendidikan Moral')).toBe('stem_b');
+    expect(of('Sains', 'Produksi Reka Tanda', 'Pendidikan Islam')).toBe('stem_c');
+    expect(of('Sains', 'Ekonomi', 'Prinsip Perakaunan', 'Pendidikan Islam')).toBe('humanities');
+    // STEM B: the extra elective may be outside STEM, but Islamic Education is compulsory, not an elective.
+    expect(of(...pure, 'Bahasa Arab')).toBe('stem_b');
+    expect(of(...pure, 'Pendidikan Islam')).toBe('humanities');
+    expect(of('Fizik', 'Kimia', 'Biologi', 'Sains Komputer')).toBe('humanities');
+    // STEM C: two technical subjects; the same one twice is still one.
+    expect(of('Sains Komputer', 'Reka Cipta')).toBe('stem_c');
+    expect(of('Sains Komputer', 'Sains Komputer', 'Ekonomi')).toBe('humanities');
   });
 });
 

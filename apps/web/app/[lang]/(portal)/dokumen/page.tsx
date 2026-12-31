@@ -25,7 +25,7 @@ const SIDE_IMAGE: Record<RecordVariant, string> = {
 type SearchParams = PageProps<'/[lang]/dokumen'>['searchParams'];
 
 /**
- * "Dokumen akademik": the results form for the student's level (Figma: Profil akademik · …) and their saved records.
+ * "Keputusan peperiksaan": the results form for the student's level (Figma: Profil akademik · …) and their saved records.
  * After pre-university or diploma there are two parts: the qualification (CGPA, MUET…) and the basic SPM results.
  */
 export default async function AcademicPage({ searchParams }: PageProps<'/[lang]/dokumen'>) {

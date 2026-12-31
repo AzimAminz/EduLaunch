@@ -55,7 +55,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 3.3 | `/ms/dokumen` | Muat naik slip SPM (PDF portal atau gambar) | Baris subjek dibaca; baris yang tidak pasti ditanda; tiada yang disimpan sebelum anda tekan simpan | [ ] |
 | 3.4 | `/ms/profil` (telefon) | Buka pada lebar telefon | Borang muat tanpa tatal mendatar | [ ] |
 
-## 4. Penilaian minat dan aktiviti penerokaan
+## 4. Ujian minat dan aktiviti penerokaan
 
 | # | Di mana | Langkah | Hasil dijangka | OK |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 4.2 | `/ms/aktiviti` | Buka senarai | Lima aktiviti: jenis, minit, bidang, ringkasan, butang Mula | [ ] |
 | 4.3 | `/ms/aktiviti/...` | Pilih satu jawapan, tekan Semak jawapan | Jawapan betul hijau, pilihan salah merah, penerangan dipaparkan | [ ] |
 | 4.4 | Aktiviti yang sama | Selesaikan semua soalan | Ringkasan markah dengan nota bahawa markah tidak disimpan | [ ] |
-| 4.5 | Aktiviti yang sama | Pilih penilaian 1 hingga 5, tulis catatan, Simpan penilaian | "Disimpan"; muncul Langkah seterusnya (program dalam bidang ini, cadangan atau penilaian minat) | [ ] |
+| 4.5 | Aktiviti yang sama | Pilih penilaian 1 hingga 5, tulis catatan, Simpan penilaian | "Disimpan"; muncul Langkah seterusnya (program dalam bidang ini, cadangan atau ujian minat) | [ ] |
 | 4.6 | `/ms/aktiviti` | Kembali ke senarai | Aktiviti tadi bertanda Selesai dengan "Penilaian anda: N/5" dan butang Cuba semula | [ ] |
 | 4.7 | `/ms/cadangan` | Selepas 4.1 dan 4.5, buka cadangan | Program dalam bidang aktiviti yang diberi 5 sedikit naik berbanding sebelum penilaian (perbezaan kecil, maksimum 0.1 pada padanan minat) | [ ] |
 | 4.8 | `/en/aktiviti` | Buka dalam BI | Tajuk, soalan dan penerangan dalam Bahasa Inggeris | [ ] |
@@ -77,10 +77,10 @@ Senarai semak lama mengikut langkah pembinaan masih ada di [manual-checklist.md]
 | 5.3 | Halaman program | Bahagian "Boleh ke saya masuk?" | Layak / hampir layak / belum layak, dengan sebab setiap syarat | [ ] |
 | 5.4 | Halaman program (belum layak) | "Cuba gred lain" | Ubah gred dan semak semula; tiada yang disimpan | [ ] |
 | 5.5 | `/ms/cadangan` | Buka cadangan | Tab layak / hampir / belum; sebab bagi setiap program; peluang tawaran atau "tiada data" | [ ] |
-| 5.6 | `/ms/banding` | Pilih dua hingga tiga program | Perbandingan sebelah-menyebelah | [ ] |
+| 5.6 | `/ms/simpanan` | Simpan sekurang-kurangnya dua program, tanda **Banding** pada dua atau tiga, kemudian tekan **Banding (2)** | Perbandingan sebelah-menyebelah; pautan di atas membawa balik ke Program disimpan; dengan satu simpanan sahaja, kotak **Banding** tidak dipaparkan | [ ] |
 | 5.7 | Halaman program | Simpan program, kemudian buka `/ms/simpanan` | Program muncul dengan status kelayakan | [ ] |
-| 5.8 | `/ms/merit-lab` | Kira merit SPM atau CGPA | Nilai merit dan perbandingan dengan purata program (jika ada data) | [ ] |
-| 5.9 | `/ms/roadmap` | Jawab soalan satu demi satu: bidang, **Diploma**, satu program diploma, **Sambung belajar**, satu program ijazah, satu kerjaya. Muat semula halaman. Kemudian tekan setiap kotak pada peta dan tukar program diploma, cuba **Belum pasti**, **Kembali**, **Tukar laluan** (pilih **Asasi**), **Tukar bidang** dan **Mula semula** | Peta hanya keluar selepas soalan habis dan menunjukkan program yang dipilih di setiap kotak; semuanya kekal selepas muat semula; soalan ijazah meletakkan yang paling hampir dengan diploma tadi di atas; menukar diploma mengosongkan pilihan ijazah selepasnya ("Belum dipilih"); **Belum pasti** melangkau soalan itu; senarai hanya menunjukkan program bidang yang dipilih, dan kalau panjang, lima cadangan dahulu; **Lihat lagi** membuka semua pilihan di panel sebelah kanan dengan carian; laluan yang tiada program (contohnya Sijil sebelum program Politeknik diterbitkan) tidak ditawarkan; Asasi, Matrikulasi dan STPM hanya menuju ijazah, dan STPM serta Matrikulasi bertanya aliran; SKM dan DKM menyenaraikan kursus JPK dengan tahap dan bilangan pusat; anak panah pada satu program membukanya di Teroka; **Mula semula** membawa balik ke soalan bidang | [ ] |
+| 5.8 | `/ms/merit-lab` | Tukar gred atau PNGK; isi gred mana-mana subjek dalam langkah 3; tekan **Tambah subjek**, taip "arab" atau "accounts", pilih subjek dan gred, kemudian tekan **Tambah**; tekan **Cara kira** | Merit berubah terus dan berlabel **Cubaan**; aliran ikut syarat rasmi (Fizik, Kimia, Matematik Tambahan dan Sains Komputer ialah STEM B); nota keluar bila subjek belum cukup untuk STEM; aliran yang anda pilih sendiri dilabel **Cubaan**; subjek ditemui walaupun guna nama pendek atau Inggeris; kotak gred berwarna ikut gred; pada telefon markah kekal di bawah skrin; keputusan sebenar tidak berubah; formula rasmi dipaparkan | [ ] |
+| 5.9 | `/ms/roadmap` | Jawab soalan satu demi satu: bidang, **Diploma**, satu program diploma, **Sambung belajar**, satu program ijazah, satu kerjaya. Muat semula halaman. Kemudian tekan setiap kotak pada peta dan tukar program diploma, cuba **Belum pasti**, **Kembali**, **Tukar laluan** (pilih **Asasi**), **Tukar bidang** dan **Mula semula** | Peta hanya keluar selepas soalan habis dan menunjukkan program yang dipilih di setiap kotak; semuanya kekal selepas muat semula; soalan ijazah meletakkan yang paling hampir dengan diploma tadi di atas; menukar diploma mengosongkan pilihan ijazah selepasnya ("Belum dipilih"); **Belum pasti** melangkau soalan itu; senarai hanya menunjukkan program bidang yang dipilih, dan kalau panjang, lima cadangan dahulu; **Lihat lagi** membuka semua pilihan di panel sebelah kanan dengan carian; laluan yang tiada program (contohnya Sijil sebelum program Politeknik diterbitkan) tidak ditawarkan; Asasi, Matrikulasi dan STPM hanya menuju ijazah, dan STPM serta Matrikulasi bertanya aliran; SKM dan DKM menyenaraikan kursus JPK dengan tahap dan bilangan pusat; anak panah pada satu program membuka halamannya; **Mula semula** membawa balik ke soalan bidang | [ ] |
 | 5.10 | `/ms/utama` | Buka laman utama pelajar | Ringkasan ikut tahap; program disimpan; langkah seterusnya | [ ] |
 
 ## 6. Tetapan dan aplikasi

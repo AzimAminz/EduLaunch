@@ -31,7 +31,7 @@ describe('PortalBreadcrumbs', () => {
     navState.search = '';
     render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en/utama');
-    expect(screen.getByText('Saved choices')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Saved programmes')).toHaveAttribute('aria-current', 'page');
   });
 
   it('maps Settings tabs dynamically', () => {
@@ -49,22 +49,30 @@ describe('PortalBreadcrumbs', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en/utama');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/en/tetapan');
     expect(screen.getByRole('link', { name: 'Academic profile' })).toHaveAttribute('href', '/en/tetapan?bahagian=akademik');
-    expect(screen.getByText('Academic documents')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Exam results')).toHaveAttribute('aria-current', 'page');
   });
 
   it('maps nested detail routes back to their parent section', () => {
     navState.pathname = '/en/teroka/abc-123';
     navState.search = '';
     render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
-    expect(screen.getByRole('link', { name: 'Explore programmes' })).toHaveAttribute('href', '/en/teroka');
+    expect(screen.getByRole('link', { name: 'Find programmes' })).toHaveAttribute('href', '/en/teroka');
     expect(screen.getByText('Programme details')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('leads from the comparison back to the saved programmes', () => {
+    navState.pathname = '/en/banding';
+    navState.search = 'p=a,b';
+    render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
+    expect(screen.getByRole('link', { name: 'Saved programmes' })).toHaveAttribute('href', '/en/simpanan');
+    expect(screen.getByText('Compare programmes')).toHaveAttribute('aria-current', 'page');
   });
 
   it('maps academic document record routes', () => {
     navState.pathname = '/en/dokumen/rekod/rec-1';
     navState.search = '';
     render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
-    expect(screen.getByRole('link', { name: 'Academic documents' })).toHaveAttribute('href', '/en/dokumen');
+    expect(screen.getByRole('link', { name: 'Exam results' })).toHaveAttribute('href', '/en/dokumen');
     expect(screen.getByText('Saved record')).toHaveAttribute('aria-current', 'page');
   });
 
@@ -77,7 +85,7 @@ describe('PortalBreadcrumbs', () => {
     navState.pathname = '/en/teroka/prog-99';
     navState.search = '';
     render(<PortalBreadcrumbs locale="en" nav={en.nav} settingsSections={settingsSections} />);
-    expect(screen.getByRole('link', { name: 'Explore programmes' })).toHaveAttribute('href', '/en/teroka?q=komputer&page=2');
+    expect(screen.getByRole('link', { name: 'Find programmes' })).toHaveAttribute('href', '/en/teroka?q=komputer&page=2');
     expect(screen.getByText('Programme details')).toHaveAttribute('aria-current', 'page');
   });
 });
