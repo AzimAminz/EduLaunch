@@ -10,6 +10,7 @@ import { dayPart, nextStep, type NextStep } from '@/lib/home/next-step';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getInterestTest, type RiasecType } from '@/lib/interests/api';
+import { shortTypes } from '@/lib/interests/top';
 import { compareMerit } from '@/lib/merit/compare';
 import { loadMeritInputs, studentMerit } from '@/lib/merit/student';
 import { getMe, listRecords, listSavedProgrammes } from '@/lib/profile/api';
@@ -86,7 +87,9 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         : dict.onboarding.levels[level].title;
   const basis = merit?.basis === 'target' ? t.basis.target : merit?.basis === 'actual' ? t.basis.actual : null;
   const myMerit = merit ? studentMerit(merit) : null;
-  const code = (interest?.result?.code.split('') ?? []) as RiasecType[];
+  const code = interest?.result ? shortTypes(interest.result) : [];
+  // All six scores the same and nothing chosen yet: the test is done, but it names no interest.
+  const undecided = Boolean(interest?.result) && code.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -97,7 +100,7 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </header>
 
       {school ? (
-        <SchoolHome lang={lang} dict={dict} items={items} institutions={reference?.institutions ?? []} interestDone={Boolean(interest?.result)} code={code} hasResults={hasResults} step={step} />
+        <SchoolHome lang={lang} dict={dict} items={items} institutions={reference?.institutions ?? []} interestDone={Boolean(interest?.result)} undecided={undecided} code={code} hasResults={hasResults} step={step} />
       ) : (
         <>
           <TopMatches lang={lang} dict={dict} items={items} reference={reference} merit={merit && myMerit !== null ? { mode: merit.mode, merit: myMerit } : null} generatedAt={recs?.generatedAt ?? null} basis={basis} hasResults={hasResults} spmMissing={spmMissing} savedIds={new Set(saved.map((x) => x.programId))} />
@@ -114,14 +117,14 @@ async function Home({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                 <p className="text-sm text-muted">{t.merit.none}</p>
               )}
             </Glance>
-            <Glance title={t.interest.title} href={`/${lang}/penilaian-minat`} action={code.length ? t.interest.view : t.interest.take}>
+            <Glance title={t.interest.title} href={`/${lang}/penilaian-minat`} action={code.length ? t.interest.view : undecided ? t.interest.choose : t.interest.take}>
               {code.length ? (
                 <>
                   <p className="text-[36px] font-bold leading-none tracking-[0.12em]">{code.join('')}</p>
                   <p className="text-[13px] text-muted">{code.map((x) => dict.interest.types[x].name).join(' · ')}</p>
                 </>
               ) : (
-                <p className="text-sm text-muted">{t.interest.none}</p>
+                <p className="text-sm text-muted">{undecided ? dict.interest.result.flat : t.interest.none}</p>
               )}
             </Glance>
             <Glance title={t.results.title} href={`/${lang}/dokumen`} action={hasResults ? t.results.update : t.results.fill}>
@@ -276,7 +279,7 @@ function TopMatches(props: {
 }
 
 /** Form 1–3: the Form 4 streams that suit the student's interests, and their progress so far. */
-function SchoolHome({ lang, dict, items, institutions, interestDone, code, hasResults, step }: { lang: Locale; dict: Dictionary; items: Recommendation[]; institutions: ReadonlyArray<{ id: string; name: string; type: string }>; interestDone: boolean; code: RiasecType[]; hasResults: boolean; step: NextStep }) {
+function SchoolHome({ lang, dict, items, institutions, interestDone, undecided, code, hasResults, step }: { lang: Locale; dict: Dictionary; items: Recommendation[]; institutions: ReadonlyArray<{ id: string; name: string; type: string }>; interestDone: boolean; undecided: boolean; code: RiasecType[]; hasResults: boolean; step: NextStep }) {
   const t = dict.home;
   // Choosing a Form 4 stream rests on interests: the streams by how well they fit them, labelled by that fit (the
   // overall score also counts school results, which a Form 3 student may not have entered yet).
@@ -296,7 +299,7 @@ function SchoolHome({ lang, dict, items, institutions, interestDone, code, hasRe
           <h2 id="streams-title" className="text-[20px] font-bold">
             {t.school.title}
           </h2>
-          <p className="text-sm text-muted">{interestDone ? t.school.lead : t.school.leadNoInterest}</p>
+          <p className="text-sm text-muted">{undecided ? dict.interest.result.flat : interestDone ? t.school.lead : t.school.leadNoInterest}</p>
         </div>
         {interestDone && streams.length > 0 ? (
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -325,7 +328,7 @@ function SchoolHome({ lang, dict, items, institutions, interestDone, code, hasRe
           </Link>
           {interestDone && (
             <Link href={`/${lang}/penilaian-minat`} className="inline-flex h-11 items-center rounded-[12px] border border-line bg-white px-5 text-sm font-semibold hover:bg-bg">
-              {format(t.school.interest, { code: code.join('') })}
+              {undecided ? t.interest.choose : format(t.school.interest, { code: code.join('') })}
             </Link>
           )}
         </div>

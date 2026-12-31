@@ -2639,14 +2639,13 @@
     "title": "Interest test",
     "unavailable": "The interest test is not available yet. Please try again later.",
     "result": {
-      "codeLabel": "Your interest code",
       "completedOn": "Taken on {date}",
       "allTitle": "Your score for all six types",
       "note": "This test shows what you like, not what you are good at. Use it only as a guide.",
       "explore": "Find programmes",
       "retake": "Retake",
       "freshLabel": "Your result is ready",
-      "headline": "You are most interested in {a}, {b} and {c} work.",
+      "headline": "You are most interested in {types} work.",
       "chartLabel": "Scores for the six interest types",
       "retakeTitle": "Take the interest test again?",
       "retakeBody": "You answered it on {date}. Your old answers will be cleared, but your current result stays until you finish again.",
@@ -2657,7 +2656,12 @@
       "retakingTitle": "You are taking the test again.",
       "retakingBody": "{count}/{total} questions answered. The result below is your earlier one.",
       "retakingAction": "Carry on",
-      "questDone": "All done!"
+      "questDone": "All done!",
+      "tied": "After that, {types} are equally strong.",
+      "tiedOnly": "You like {types} work equally.",
+      "flat": "Your interests are all level. Choose the work you like most.",
+      "picked": "You chose {types}.",
+      "label": "Your interests"
     },
     "types": {
       "R": {
@@ -2771,7 +2775,24 @@
       ],
       "prompt": "Would you like doing this?"
     },
-    "sourceShort": "Questions: O*NET Mini Interest Profiler (USDOL/ETA) · licence details"
+    "sourceShort": "Questions: O*NET Mini Interest Profiler (USDOL/ETA) · licence details",
+    "pick": {
+      "title": "Choose up to three",
+      "cards": {
+        "R": "Fix and build things",
+        "I": "Study and find answers",
+        "A": "Create and design things",
+        "S": "Help and teach people",
+        "E": "Lead and do business",
+        "C": "Organise numbers and data"
+      },
+      "save": "Save my choice",
+      "saving": "Saving…",
+      "skip": "Skip",
+      "cancel": "Cancel",
+      "change": "Change my choice",
+      "failed": "Could not be saved. Try again."
+    }
   },
   "recommendations": {
     "eyebrow": "PROGRAMME RECOMMENDATIONS · BASED ON YOUR PROFILE",
@@ -3051,6 +3072,11 @@
     "generalOnly": {
       "title": "Check the programme requirements before you apply",
       "body": "These programmes were checked against the general requirements only. Our official source does not list programme requirements (Syarat Khas) for Diploma, DVM and DKM holders. Ask the university about the minimum CGPA and the fields it accepts."
+    },
+    "flatInterest": {
+      "title": "Your interests are all level",
+      "body": "For now, suggestions are ordered by your results and earlier study only.",
+      "action": "Choose interests"
     }
   },
   "home": {
@@ -3132,7 +3158,8 @@
       "title": "Interests",
       "view": "View",
       "take": "Take the quest",
-      "none": "Not taken yet. Take the Interest Quest to find your interest code."
+      "none": "Not taken yet. Take the Interest Quest to find your interest code.",
+      "choose": "Choose"
     },
     "results": {
       "title": "Academic results",
@@ -3255,7 +3282,7 @@
       "missingItems": {
         "results": "Enter your results",
         "spm": "Enter SPM results",
-        "interest": "Take the Interest Quest",
+        "interest": "Add your interests",
         "cgpa": "Enter your CGPA",
         "muet": "Enter your MUET band",
         "study": "Enter your previous field of study"

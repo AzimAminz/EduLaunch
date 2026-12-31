@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { lang as rootLang } from 'next/root-params';
 import { InterestTest } from '@/components/interests/interest-test';
+import { PickTypes } from '@/components/interests/pick-types';
 import { Rimau } from '@/components/interests/pixel';
 import { Confetti, RetakeButton } from '@/components/interests/result-parts';
 import { InfoTip } from '@/components/ui/info-tip';
@@ -9,11 +10,13 @@ import { Pending } from '@/components/ui/pending';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { format, isLocale, type Dictionary, type Locale } from '@/lib/i18n/locale';
 import { getInterestTest, RIASEC, type InterestTest as Test, type RiasecType } from '@/lib/interests/api';
+import { listNames, topTypes } from '@/lib/interests/top';
 import { getAccessToken } from '@/lib/supabase/server';
 
 /**
  * "Ujian minat" as a small pixel quest: the O*NET Mini Interest Profiler (30 activities, answered 0–4). The result
- * (the three highest of the six Holland types) is shown here and feeds recommendations. ?ulang=1 opens the test again.
+ * (the highest of the six Holland types, with every type that ties) is shown here and feeds recommendations. When all
+ * six are the same, the student chooses instead. ?ulang=1 opens the test again, ?pilih=1 that choice.
  */
 export default async function InterestPage({ searchParams }: PageProps<'/[lang]/penilaian-minat'>) {
   const lang = await rootLang();
@@ -48,17 +51,27 @@ async function Interest({ lang, dict, searchParams }: { lang: Locale; dict: Dict
   }
   if (test.questions.length === 0) return <p className="rounded-[18px] bg-white p-6 text-sm">{t.unavailable}</p>;
 
-  if (test.result && sp.ulang !== '1') return <Result lang={lang} t={t} result={test.result} fresh={sp.baru === '1'} retaking={test.answeredSinceResult} total={test.questions.length} />;
+  if (test.result && sp.ulang !== '1') return <Result lang={lang} t={t} result={test.result} fresh={sp.baru === '1'} choosing={sp.pilih === '1'} retaking={test.answeredSinceResult} total={test.questions.length} />;
 
   const questions = test.questions.map((q) => ({ id: q.id, text: lang === 'en' ? (q.textEn ?? q.text) : q.text }));
   return <InterestTest locale={lang} questions={questions} saved={test.answers} progress={test.progress} t={t.game} />;
 }
 
-function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: Dictionary['interest']; result: NonNullable<Test['result']>; fresh: boolean; retaking: number; total: number }) {
-  const top = result.code.split('') as RiasecType[];
+function Result({ lang, t, result, fresh, choosing, retaking, total }: { lang: Locale; t: Dictionary['interest']; result: NonNullable<Test['result']>; fresh: boolean; choosing: boolean; retaking: number; total: number }) {
+  const top = topTypes(result);
+  // The first place in colour: only the clear types can hold it.
+  const first = result.clear[0];
+  const choose = result.flat && (choosing || top.length === 0);
   const ordered = [...RIASEC].sort((a, b) => result.scores[b] - result.scores[a] || RIASEC.indexOf(a) - RIASEC.indexOf(b));
   const takenOn = result.completedAt ? result.completedAt.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
-  const names = top.map((x) => t.types[x].name);
+  const names = (types: RiasecType[]) => ({ types: listNames(types.map((x) => t.types[x].name), lang) });
+  const headline = result.flat
+    ? top.length
+      ? format(t.result.picked, names(top))
+      : t.result.flat
+    : result.clear.length === 0
+      ? format(t.result.tiedOnly, names(result.tied))
+      : [format(t.result.headline, names(result.clear)), result.tied.length ? format(t.result.tied, names(result.tied)) : null].filter(Boolean).join(' ');
   return (
     <div className="flex flex-col gap-5">
       {retaking > 0 && (
@@ -80,33 +93,35 @@ function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: 
             <div className={fresh ? 'px-hop' : ''}>
               <Rimau height={72} />
             </div>
-            <p className="text-[20px] font-bold uppercase text-yellow">{fresh ? t.result.questDone : t.result.codeLabel}</p>
+            <p className="text-[20px] font-bold uppercase text-yellow">{fresh ? t.result.questDone : t.result.label}</p>
           </div>
-          <div className="flex gap-2">
+          {top.length > 0 && <div className="flex flex-wrap gap-2">
             {top.map((x, i) => (
-              <span key={x} className={`quiz-hex px-btn grid size-16 place-items-center rounded-[4px] text-[36px] font-bold sm:size-20 sm:text-[44px] ${i === 0 ? 'bg-yellow text-navy' : 'bg-[#2f5bd3]'}`} style={{ animationDelay: `${i * 90}ms` }}>
+              <span key={x} className={`quiz-hex px-btn grid size-16 place-items-center rounded-[4px] text-[36px] font-bold sm:size-20 sm:text-[44px] ${x === first ? 'bg-yellow text-navy' : 'bg-[#2f5bd3]'}`} style={{ animationDelay: `${i * 90}ms` }}>
                 {x}
               </span>
             ))}
-          </div>
-          <p className="text-[24px] font-semibold leading-snug sm:text-[28px]">{format(t.result.headline, { a: names[0]!, b: names[1]!, c: names[2]! })}</p>
+          </div>}
+          <p className="text-[24px] font-semibold leading-snug sm:text-[28px]">{headline}</p>
           {takenOn && <p className="font-sans text-[14px] text-white/60">{format(t.result.completedOn, { date: takenOn })}</p>}
         </div>
         <Hexagon scores={result.scores} top={top} label={t.result.chartLabel} names={Object.fromEntries(RIASEC.map((x) => [x, t.types[x].name])) as Record<RiasecType, string>} />
       </section>
 
-      {/* The three types: what each means behind an "i", the fields as chips. */}
-      <ol className="grid gap-3 md:grid-cols-3">
-        {top.map((type, i) => (
+      {choose && <PickTypes locale={lang} t={t.pick} chosen={result.picks} />}
+
+      {/* The top types: what each means behind an "i", the fields as chips (left out on a phone when the list is long). */}
+      {!choose && <ol className={`grid gap-3 ${top.length === 4 || top.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+        {top.map((type) => (
           <li key={type} className="flex flex-col gap-3 rounded-[18px] bg-white p-5">
             <div className="flex items-center gap-3">
-              <span className={`grid size-11 place-items-center rounded-[6px] text-[22px] font-bold ${i === 0 ? 'bg-yellow' : 'bg-blue'}`}>{type}</span>
+              <span className={`grid size-11 place-items-center rounded-[6px] text-[22px] font-bold ${type === first ? 'bg-yellow' : 'bg-blue'}`}>{type}</span>
               <div className="flex items-center gap-1.5">
                 <p className="text-[17px] font-semibold leading-tight">{t.types[type].name}</p>
                 <InfoTip text={t.types[type].body} />
               </div>
             </div>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className={`flex flex-wrap gap-1.5 ${top.length > 4 ? 'max-md:hidden' : ''}`}>
               {t.types[type].fields.map((f) => (
                 <li key={f} className="rounded-full bg-bg px-2.5 py-1 text-[13px] font-medium">
                   {f}
@@ -115,7 +130,7 @@ function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: 
             </ul>
           </li>
         ))}
-      </ol>
+      </ol>}
 
       {/* All six scores as pixel bars of 20 blocks. */}
       <section className="flex flex-col gap-3 rounded-[18px] bg-white p-5 sm:p-6">
@@ -144,6 +159,11 @@ function Result({ lang, t, result, fresh, retaking, total }: { lang: Locale; t: 
         <Link href={`/${lang}/teroka`} className="inline-flex h-11 items-center rounded-[12px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy/90">
           {t.result.explore} →
         </Link>
+        {result.flat && !choose && (
+          <Link href={`/${lang}/penilaian-minat?pilih=1`} className="inline-flex h-11 items-center rounded-[12px] border border-line bg-white px-5 text-sm font-semibold transition-colors hover:bg-bg">
+            {t.pick.change}
+          </Link>
+        )}
         <RetakeButton locale={lang} t={t.result} takenOn={takenOn} />
       </div>
     </div>

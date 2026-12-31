@@ -29,7 +29,37 @@ export function scoreInterestTest(questions: ReadonlyArray<{ id: string; riasecT
   return scores;
 }
 
-/** The Holland code: the three highest types, ties kept in R-I-A-S-E-C order (the order of the hexagon). */
+/** How many types a student may choose when all six score the same. */
+export const MAX_PICKS = 3;
+
+/**
+ * Which types stand out. Normally the three highest. When the third place is shared, the types above it are `clear`
+ * and every type sharing it is `tied`, so none is dropped for coming later in the alphabet of the hexagon. When all
+ * six are the same the scores say nothing: `flat`, with no type in either list.
+ */
+export function strongestTypes(scores: RiasecScores): { clear: RiasecType[]; tied: RiasecType[]; flat: boolean } {
+  const ordered = [...RIASEC_TYPES].sort((a, b) => scores[b] - scores[a]);
+  const third = scores[ordered[2]!];
+  if (scores[ordered[0]!] === scores[ordered[5]!]) return { clear: [], tied: [], flat: true };
+  if (scores[ordered[3]!] < third) return { clear: ordered.slice(0, 3), tied: [], flat: false };
+  return { clear: ordered.filter((t) => scores[t] > third), tied: ordered.filter((t) => scores[t] === third), flat: false };
+}
+
+/**
+ * The profile that recommendations use. The scores themselves, except when all six are the same: then the types the
+ * student chose are put just above the rest, and without a choice there is no known interest (null). The match only
+ * looks at the shape of the profile, so one point is enough. The stored scores never change.
+ */
+export function effectiveScores(scores: RiasecScores, picks: readonly RiasecType[] | null): RiasecScores | null {
+  if (!strongestTypes(scores).flat) return scores;
+  if (!picks?.length) return null;
+  return Object.fromEntries(RIASEC_TYPES.map((t) => [t, scores[t] + (picks.includes(t) ? 1 : 0)])) as RiasecScores;
+}
+
+/**
+ * The Holland code: the three highest types, ties kept in R-I-A-S-E-C order (the order of the hexagon). Always three
+ * letters, for clients that show only the code; `strongestTypes` says when the third letter is one of several.
+ */
 export function hollandCode(scores: RiasecScores): string {
   return [...RIASEC_TYPES]
     .sort((a, b) => scores[b] - scores[a] || RIASEC_TYPES.indexOf(a) - RIASEC_TYPES.indexOf(b))

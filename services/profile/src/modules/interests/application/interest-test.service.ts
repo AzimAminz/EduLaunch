@@ -5,9 +5,14 @@ import { DRIZZLE, EventBus, type Caller, type Database } from '@edulaunch/nest-k
 import { Events } from '@edulaunch/contracts';
 import * as schema from '../../../infrastructure/db/schema.js';
 import { GetOrCreateMe } from '../../students/application/student.use-cases.js';
-import { MINI_IP_VERSION, hollandCode, scoreInterestTest, type RiasecScores } from '../domain/mini-ip.js';
+import { MINI_IP_VERSION, effectiveScores, hollandCode, scoreInterestTest, strongestTypes, type RiasecScores, type RiasecType } from '../domain/mini-ip.js';
 
 const { questions, assessments, students } = schema;
+
+/** What a result says: the scores, the types that stand out, and the student's own choice when none does. */
+function readResult(scores: RiasecScores, picks: RiasecType[] | null, completedAt: Date | null) {
+  return { scores, code: hollandCode(effectiveScores(scores, picks) ?? scores), ...strongestTypes(scores), picks: picks ?? [], completedAt };
+}
 
 /**
  * The interest test (O*NET Mini-IP): its questions, the student's answers saved as they go (so they can stop and carry
@@ -35,10 +40,10 @@ export class InterestTestService {
     const [list, saved, [student]] = await Promise.all([
       this.activeQuestions(),
       this.db.select({ questionId: assessments.questionId, answer: assessments.answer, at: assessments.answeredAt }).from(assessments).where(eq(assessments.studentId, studentId)),
-      this.db.select({ scores: students.riasecScores, at: students.interestTestAt, progress: students.interestProgress }).from(students).where(eq(students.id, studentId)),
+      this.db.select({ scores: students.riasecScores, picks: students.interestPicks, at: students.interestTestAt, progress: students.interestProgress }).from(students).where(eq(students.id, studentId)),
     ]);
     const ids = new Set(list.map((q) => q.id));
-    const result = student?.scores ? { scores: student.scores, code: hollandCode(student.scores), completedAt: student.at } : null;
+    const result = student?.scores ? readResult(student.scores, student.picks, student.at) : null;
     return {
       questions: list.map(({ id, text, textEn }) => ({ id, text, textEn })),
       answers: Object.fromEntries(saved.filter((a) => ids.has(a.questionId)).map((a) => [a.questionId, a.answer])),
@@ -86,9 +91,23 @@ export class InterestTestService {
     if (list.length === 0) throw new DomainError('test_unavailable', 'The interest test is not set up yet');
     const scores: RiasecScores = scoreInterestTest(list, new Map(saved.map((a) => [a.questionId, a.answer])));
     const completedAt = new Date();
-    await this.db.update(students).set({ riasecScores: scores, interestTestAt: completedAt, interestProgress: null }).where(eq(students.id, studentId));
+    await this.db.update(students).set({ riasecScores: scores, interestPicks: null, interestTestAt: completedAt, interestProgress: null }).where(eq(students.id, studentId));
     await this.events.publish([createEvent(Events.AssessmentCompleted, { studentId })]);
-    return { scores, code: hollandCode(scores), completedAt };
+    return readResult(scores, null, completedAt);
+  }
+
+  /**
+   * The types the student likes most, when all six scored the same: they break the tie in recommendations. An empty
+   * list takes the choice back. Refused for any other result, where the scores already answer the question.
+   */
+  async savePicks(caller: Caller, picks: RiasecType[]) {
+    const { studentId } = await this.me.execute(caller);
+    const [student] = await this.db.select({ scores: students.riasecScores, at: students.interestTestAt }).from(students).where(eq(students.id, studentId));
+    if (!student?.scores || !strongestTypes(student.scores).flat) throw new DomainError('interest_not_tied', 'Types can only be chosen when all six scores are the same');
+    const chosen = [...new Set(picks)];
+    await this.db.update(students).set({ interestPicks: chosen.length ? chosen : null }).where(eq(students.id, studentId));
+    await this.events.publish([createEvent(Events.AssessmentCompleted, { studentId })]);
+    return readResult(student.scores, chosen, student.at);
   }
 
   /** Starts again: clears the answers; the last result stays until the new one is worked out. */

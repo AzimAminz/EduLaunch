@@ -134,6 +134,13 @@
       "when": 1798677578682,
       "tag": "0018_plain_interest_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798681273691,
+      "tag": "0019_interest_picks",
+      "breakpoints": true
     }
   ]
 }

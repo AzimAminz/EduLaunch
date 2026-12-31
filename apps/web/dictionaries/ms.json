@@ -2639,14 +2639,13 @@
     "title": "Ujian minat",
     "unavailable": "Ujian minat belum tersedia. Cuba lagi kemudian.",
     "result": {
-      "codeLabel": "Kod minat anda",
       "completedOn": "Diambil pada {date}",
       "allTitle": "Markah enam jenis minat",
       "note": "Ujian ini tunjuk apa yang anda suka, bukan apa yang anda pandai. Guna sebagai panduan sahaja.",
       "explore": "Cari program",
       "retake": "Jawab semula",
       "freshLabel": "Keputusan anda sudah siap",
-      "headline": "Anda paling minat bidang {a}, {b} dan {c}.",
+      "headline": "Anda paling minat bidang {types}.",
       "chartLabel": "Markah untuk enam jenis minat",
       "retakeTitle": "Jawab semula ujian minat?",
       "retakeBody": "Anda sudah jawab pada {date}. Jawapan lama akan dipadam, tapi keputusan sekarang kekal sampai anda habis jawab semula.",
@@ -2657,7 +2656,12 @@
       "retakingTitle": "Anda sedang menjawab semula.",
       "retakingBody": "{count}/{total} soalan sudah dijawab. Di bawah ini keputusan lama anda.",
       "retakingAction": "Sambung menjawab",
-      "questDone": "Dah siap!"
+      "questDone": "Dah siap!",
+      "tied": "Selepas itu, {types} sama kuat.",
+      "tiedOnly": "Minat anda sama kuat dalam bidang {types}.",
+      "flat": "Minat anda sama rata. Pilih kerja yang anda paling suka.",
+      "picked": "Anda pilih {types}.",
+      "label": "Minat anda"
     },
     "types": {
       "R": {
@@ -2771,7 +2775,24 @@
       ],
       "prompt": "Kalau anda buat kerja ini, suka tak?"
     },
-    "sourceShort": "Sumber soalan: O*NET Mini Interest Profiler (USDOL/ETA) · butiran lesen"
+    "sourceShort": "Sumber soalan: O*NET Mini Interest Profiler (USDOL/ETA) · butiran lesen",
+    "pick": {
+      "title": "Pilih sampai tiga",
+      "cards": {
+        "R": "Baiki dan bina barang",
+        "I": "Kaji dan cari jawapan",
+        "A": "Cipta dan reka sesuatu",
+        "S": "Bantu dan ajar orang",
+        "E": "Memimpin dan berniaga",
+        "C": "Urus nombor dan data"
+      },
+      "save": "Simpan pilihan",
+      "saving": "Menyimpan…",
+      "skip": "Langkau",
+      "cancel": "Batal",
+      "change": "Tukar pilihan",
+      "failed": "Tak dapat simpan. Cuba lagi."
+    }
   },
   "recommendations": {
     "eyebrow": "CADANGAN PROGRAM · BERDASARKAN PROFIL ANDA",
@@ -3051,6 +3072,11 @@
     "generalOnly": {
       "title": "Semak Syarat Khas sebelum memohon",
       "body": "Program ini disemak dengan syarat am sahaja. Sumber rasmi kami tidak menyenaraikan Syarat Khas untuk lepasan Diploma, DVM dan DKM. Tanya universiti tentang PNGK minimum dan bidang yang diterima."
+    },
+    "flatInterest": {
+      "title": "Minat anda sama rata",
+      "body": "Buat masa ini, cadangan disusun ikut keputusan dan pengajian lepas anda sahaja.",
+      "action": "Pilih minat"
     }
   },
   "home": {
@@ -3132,7 +3158,8 @@
       "title": "Minat",
       "view": "Lihat",
       "take": "Ambil quest",
-      "none": "Belum diambil. Ambil Quest Minat untuk mengetahui kod minat anda."
+      "none": "Belum diambil. Ambil Quest Minat untuk mengetahui kod minat anda.",
+      "choose": "Pilih"
     },
     "results": {
       "title": "Keputusan akademik",
@@ -3255,7 +3282,7 @@
       "missingItems": {
         "results": "Isi keputusan anda",
         "spm": "Isi keputusan SPM",
-        "interest": "Ambil Quest Minat",
+        "interest": "Isi minat anda",
         "cgpa": "Isi PNGK",
         "muet": "Isi band MUET",
         "study": "Isi bidang pengajian lepas"
