@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * A small "i" beside a label that shows one short note: on hover, on focus, or on a tap (phones). The note is
@@ -18,14 +18,26 @@ export function InfoTip({ text }: { text: string }) {
     const anchor = tip.parentElement!.getBoundingClientRect().left - 8;
     setShift(Math.min(0, window.innerWidth - 12 - (anchor + tip.offsetWidth)));
   }, [open]);
+  const rootRef = useRef<HTMLSpanElement>(null);
+  // A tap elsewhere closes it (Safari on a phone does not move the focus, so blur alone is not enough).
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+  // Only a real mouse opens it by hovering, and only the keyboard by focus: a tap also sends both of those before its
+  // click, which then closed the note it had just opened.
   return (
-    <span className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <span ref={rootRef} className="relative inline-flex" onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}>
       <button
         type="button"
         aria-describedby={id}
         aria-expanded={open}
         onClick={() => setOpen((x) => !x)}
-        onFocus={() => setOpen(true)}
+        onFocus={(e) => e.currentTarget.matches(':focus-visible') && setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => {
           if (e.key === 'Escape') setOpen(false);
